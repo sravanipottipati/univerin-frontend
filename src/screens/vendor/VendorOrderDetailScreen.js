@@ -10,6 +10,7 @@ import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Share } from 'react-native';
 import client from '../../api/client';
+import { API_BASE_URL } from '../../config';
 
 const STATUS_INFO = {
   placed:     { label: 'New Order',        icon: 'receipt-outline',          color: '#EA580C', bg: '#FFF7ED' },
@@ -71,7 +72,7 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
       const endpoint = type === 'doc2' 
         ? `/invoices/seller/${orderId}/`
         : `/invoices/commission/${orderId}/`;
-      const url = `https://api.univerin.in/api${endpoint}`;
+      const url = `${API_BASE_URL}${endpoint}`;
       const fileUri = FileSystem.documentDirectory + `${type}_${orderId}.pdf`;
       const res = await FileSystem.downloadAsync(url, fileUri, {
         headers: { Authorization: `Bearer ${token}` }

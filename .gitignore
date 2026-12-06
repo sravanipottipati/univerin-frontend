@@ -39,3 +39,15 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Local build outputs (never commit)
+*.apk
+*.aab
+*.apks
+
+# Local backup copies (git history replaces these)
+*.backup*
+*.bak
+*.before*
+before_*
+_archive/

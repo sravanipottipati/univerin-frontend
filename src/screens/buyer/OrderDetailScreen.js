@@ -10,6 +10,7 @@ import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
+import { API_BASE_URL } from '../../config';
 
 const STATUS_INFO = {
   placed:     { label: 'Order Placed',      icon: 'receipt-outline',          color: '#EA580C', bg: '#FFF7ED', desc: 'Your order has been placed successfully!' },
@@ -224,7 +225,7 @@ export default function OrderDetailScreen({ navigation, route }) {
   const generateInvoice = async () => {
     try {
       const token = await AsyncStorage.getItem('access_token');
-      const url = `https://api.univerin.in/api/invoices/buyer/${orderId}/`;
+      const url = `${API_BASE_URL}/invoices/buyer/${orderId}/`;
       const fileUri = FileSystem.documentDirectory + `invoice_${orderId}.pdf`;
       const res = await FileSystem.downloadAsync(url, fileUri, {
         headers: { Authorization: `Bearer ${token}` },
