@@ -241,7 +241,16 @@ export default function DPHomeScreen({ navigation }) {
           console.warn('Could not stop GPS tracking:', stopError.message);
         }
       }
-      console.warn('Delivery partner status update failed:', e.message);
+      const serverError = e.response?.data?.error || e.response?.data?.detail;
+      const statusCode = e.response?.status;
+      const errorMessage = serverError
+        ? String(serverError)
+        : e.message || 'Unknown error';
+
+      console.warn('Delivery partner status update failed:', {
+        statusCode,
+        errorMessage,
+      });
       if (!value && trackingStoppedForOffline) {
         Alert.alert(
           'GPS stopped, server update failed',
@@ -249,8 +258,8 @@ export default function DPHomeScreen({ navigation }) {
         );
       } else {
         Alert.alert(
-          'Error',
-          'Failed to update status. Please try again.'
+          'Unable to go Online',
+          errorMessage + (statusCode ? ` (HTTP ${statusCode})` : '')
         );
       }
     } finally {
