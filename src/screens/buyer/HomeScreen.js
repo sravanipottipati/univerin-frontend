@@ -3,11 +3,12 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
   ScrollView, RefreshControl, Image,
-  Dimensions, FlatList, Alert, Platform, Linking,
+  Dimensions, FlatList, Alert, Platform, Linking, ToastAndroid,
 } from 'react-native';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import * as Location from 'expo-location';
 import { getDevicePosition, describePosition } from '../../utils/location';
+import { useAutoLocation, distanceMetres } from '../../hooks/useAutoLocation';
 import { Ionicons } from '@expo/vector-icons';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -464,6 +465,7 @@ export default function HomeScreen({ navigation, route }) {
 
   const onRefresh = async () => {
     setRefreshing(true);
+    recheckLocation();
 
     const savedLocation = globalStore.hasCustomLocation
       ? globalStore.lastPickedLocation
@@ -475,6 +477,44 @@ export default function HomeScreen({ navigation, route }) {
       fetchShops(town);
     }
   };
+
+  // Live location, like delivery apps: on open, when the buyer comes back
+  // to the app, and every minute while Home is open. Shops reload only
+  // when the buyer has moved more than 300 m.
+  const applyLiveLocation = useCallback((live) => {
+    const manual = globalStore.hasCustomLocation ? globalStore.lastPickedLocation : null;
+    // A location the buyer picked by hand stays while they are near it.
+    if (manual && distanceMetres(manual, live) < 1000) return;
+
+    const shortAddress =
+      (live.address || '').split(',').slice(0, 2).join(',') ||
+      live.town ||
+      'Current location';
+    const saved = {
+      lat: live.lat,
+      lng: live.lng,
+      address: live.address || shortAddress,
+      source: 'gps',
+    };
+    hasCustomLocationRef.current = false;
+    globalStore.hasCustomLocation = false;
+    globalStore.lastPickedLocation = saved;
+    AsyncStorage.setItem('lastPickedLocation', JSON.stringify(saved)).catch(() => {});
+    setLocationDenied(false);
+    setTown(shortAddress);
+    lastTownRef.current = `${live.lat},${live.lng}`;
+    lastFetchRef.current = Date.now();
+    fetchShops(shortAddress, live.lat, live.lng);
+    fetchPopularProducts(live.town || user?.town);
+    if (manual && Platform.OS === 'android') {
+      ToastAndroid.show('Location updated to your current area', ToastAndroid.SHORT);
+    }
+  }, [fetchShops, user?.town]);
+
+  const { recheck: recheckLocation } = useAutoLocation({
+    enabled: locationReady && isFocused,
+    onMove: applyLiveLocation,
+  });
 
   // When category changes reset subcategory
   const handleCategorySelect = (cat) => {
