@@ -87,6 +87,15 @@ export async function describePosition(latitude, longitude) {
     if (place) {
       const town =
         place.city || place.district || place.subregion || place.region || '';
+      // Prefer the phone's full address line ("4-59, Govindampalle,
+      // Andhra Pradesh 516110, India"): it names the village after the
+      // door number, the way people know their address. The separate
+      // fields often give the mandal instead of the village.
+      const formatted = (place.formattedAddress || '')
+        .replace(/,?\s*India\s*$/i, '')
+        .trim();
+      if (formatted) return { town, address: formatted };
+
       const parts = [place.name, place.street, place.district, place.city, place.region]
         .filter(Boolean)
         .filter((value, index, all) => all.indexOf(value) === index);
