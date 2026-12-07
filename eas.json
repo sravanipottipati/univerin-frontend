@@ -15,7 +15,7 @@
       },
       "channel": "preview",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.univerin.in/api"
+        "EXPO_PUBLIC_API_URL": "https://univerin-backend-staging-staging.up.railway.app/api"
       }
     },
     "production": {
