@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import * as Location from 'expo-location';
+import { getDevicePosition, describePosition } from '../../utils/location';
 import { Ionicons } from '@expo/vector-icons';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -262,12 +263,11 @@ export default function HomeScreen({ navigation, route }) {
 
         setLocationDenied(false);
 
-        const loc = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Low,
-        });
+        const position = await getDevicePosition();
         if (!isLatest()) return;
+        if (!position) throw new Error('Location unavailable');
 
-        const { latitude, longitude } = loc.coords;
+        const { latitude, longitude } = position;
         if (!isCoordInIndia(latitude, longitude)) {
           console.log('GPS coordinates outside supported region');
           setLocationDenied(true);
@@ -281,17 +281,10 @@ export default function HomeScreen({ navigation, route }) {
 
         if (!globalStore.hasCustomLocation && !globalStore.lastPickedLocation) {
           try {
-            const geoRes = await Location.reverseGeocodeAsync({
-              latitude: coords.lat,
-              longitude: coords.lng,
-            });
+            const described = await describePosition(coords.lat, coords.lng);
             if (!isLatest()) return;
 
-            const place = geoRes[0];
-            const address = place
-              ? [place.name, place.street, place.city, place.region, place.country]
-                  .filter(Boolean).join(', ')
-              : t;
+            const address = described.address || t;
 
             if (!globalStore.hasCustomLocation) {
               globalStore.lastPickedLocation = {

@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import client from '../../api/client';
 import * as Location from 'expo-location';
+import { getDevicePosition } from '../../utils/location';
 
 const LABELS = ['Home', 'Work', 'Other'];
 
@@ -32,8 +33,9 @@ export default function AddressScreen({ navigation, route }) {
         Alert.alert('Permission denied', 'Please allow location access');
         return;
       }
-      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
-      const { latitude, longitude } = loc.coords;
+      const position = await getDevicePosition({ precise: true });
+      if (!position) throw new Error('Location unavailable');
+      const { latitude, longitude } = position;
       const geo = await Location.reverseGeocodeAsync({ latitude, longitude });
       if (geo && geo.length > 0) {
         const g = geo[0];

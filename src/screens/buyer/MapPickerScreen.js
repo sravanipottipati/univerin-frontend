@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import * as Location from 'expo-location';
+import { getDevicePosition } from '../../utils/location';
 import { globalStore } from '../../utils/globalStore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
@@ -62,8 +63,9 @@ export default function MapPickerScreen({ navigation, route }) {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') return;
-      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      const { latitude, longitude } = loc.coords;
+      const position = await getDevicePosition({ precise: true });
+      if (!position) throw new Error('Location unavailable');
+      const { latitude, longitude } = position;
       const newRegion = { latitude, longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 };
       setRegion(newRegion);
       setMarker({ latitude, longitude });

@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import * as Location from 'expo-location';
+import { getDevicePosition } from '../../utils/location';
 import { useCart } from '../../context/CartContext';
 
 const TEAL = '#1669ef';
@@ -63,8 +64,8 @@ export default function SearchScreen({ navigation }) {
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
         if (status === 'granted') {
-          const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-          setGpsCoords({ lat: loc.coords.latitude, lng: loc.coords.longitude });
+          const position = await getDevicePosition();
+          if (position) setGpsCoords({ lat: position.latitude, lng: position.longitude });
         }
       } catch (e) {}
     };

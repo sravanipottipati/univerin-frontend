@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { globalStore } from '../../utils/globalStore';
+import { getDevicePosition, describePosition } from '../../utils/location';
 
 export default function TownSelectionScreen({ navigation }) {
   const [detecting, setDetecting]     = useState(false);
@@ -33,19 +34,31 @@ export default function TownSelectionScreen({ navigation }) {
 
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        setDetecting(false);
+        Alert.alert(
+          'Location Permission Needed',
+          'Allow location so we can show shops near you, or pick your location on the map.'
+        );
         return;
       }
-      const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      const { latitude, longitude } = location.coords;
-      const geocode = await Location.reverseGeocodeAsync({ latitude, longitude });
-      if (geocode && geocode.length > 0) {
-        const place = geocode[0];
-        const town = place.city || place.subregion || place.region || '';
-        const addressParts = [place.name, place.street, place.city, place.region].filter(Boolean);
-        const address = addressParts.join(', ') || (latitude + ', ' + longitude);
-        setDetected({ lat: latitude, lng: longitude, address, town, source: 'gps' });
+      const coords = await getDevicePosition();
+      if (!coords) {
+        Alert.alert(
+          'Could Not Find Your Location',
+          'Please move near a window or turn on GPS, then tap Re-detect My Location. You can also pick it on the map.'
+        );
+        return;
       }
+      const { latitude, longitude } = coords;
+      const { town, address } = await describePosition(latitude, longitude);
+      // Use the coordinates even when the phone cannot name the town:
+      // the backend finds shops by distance, not by town name.
+      setDetected({
+        lat: latitude,
+        lng: longitude,
+        address: address || 'Your current location',
+        town,
+        source: 'gps',
+      });
     } catch (e) {
       console.log('Location detection error:', e.message);
     } finally {

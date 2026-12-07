@@ -11,6 +11,7 @@ import client from '../../api/client';
 import { useCart } from '../../context/CartContext';
 import { globalStore } from '../../utils/globalStore';
 import * as Location from 'expo-location';
+import { getDevicePosition } from '../../utils/location';
 import { useAuth } from '../../context/AuthContext';
 import {
   prepareCodCheckout,
@@ -474,8 +475,9 @@ export default function CheckoutScreen({ navigation, route }) {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') return;
-      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
-      const { latitude, longitude } = loc.coords;
+      const position = await getDevicePosition({ precise: true });
+      if (!position) throw new Error('Location unavailable');
+      const { latitude, longitude } = position;
       const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=AIzaSyCS_YRu6O61LCZn_QlypzjcjSdeRqbQaDI`);
       const data = await res.json();
       if (data.results?.[0] &&
