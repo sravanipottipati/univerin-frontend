@@ -6,6 +6,7 @@ import {
 import * as Location from 'expo-location';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
 import client from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import * as ImagePicker from 'expo-image-picker';
@@ -112,6 +113,7 @@ export default function VendorRegisterScreen({ navigation }) {
   const [bankName,    setBankName]    = useState('');
   const [accountNo,   setAccountNo]   = useState('');
   const [accountNoConfirm, setAccountNoConfirm] = useState('');
+  const kb = useKeyboardAwareScroll();
   const [ifsc,        setIfsc]        = useState('');
 
   const [openTime,  setOpenTime]  = useState('9:00 AM');
@@ -464,7 +466,7 @@ export default function VendorRegisterScreen({ navigation }) {
 
   // ── Step 1 — Basic Info ──
   const renderStep1 = () => (
-    <ScrollView style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <Text style={styles.stepTitle}>Basic Information</Text>
       <Text style={styles.stepSubtitle}>Step 1 of 5 — Shop & Owner Details</Text>
       <Progress />
@@ -556,13 +558,13 @@ export default function VendorRegisterScreen({ navigation }) {
       </View>
 
 
-      <View style={{ height: 20 }} />
+      <View style={{ height: 20 + kb.bottomPad }} />
     </ScrollView>
   );
 
   // ── Step 2 — Shop Details + Delivery Radius ──
   const renderStep2 = () => (
-    <ScrollView style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <Text style={styles.stepTitle}>Business Details</Text>
       <Text style={styles.stepSubtitle}>Step 2 of 5 — Category & Delivery</Text>
       <Progress />
@@ -608,13 +610,13 @@ export default function VendorRegisterScreen({ navigation }) {
         </Text>
       </View>
 
-      <View style={{ height: 20 }} />
+      <View style={{ height: 20 + kb.bottomPad }} />
     </ScrollView>
   );
 
   // ── Step 3 — Bank Details ──
   const renderStep3 = () => (
-    <ScrollView style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <Text style={styles.stepTitle}>Bank Details</Text>
       <Text style={styles.stepSubtitle}>Step 3 of 5 — For weekly settlement</Text>
       <Progress />
@@ -654,13 +656,13 @@ export default function VendorRegisterScreen({ navigation }) {
           🔒 Your bank details are secure and used only for weekly settlements.
         </Text>
       </View>
-      <View style={{ height: 20 }} />
+      <View style={{ height: 20 + kb.bottomPad }} />
     </ScrollView>
   );
 
   // ── Step 4 — Timings ──
   const renderStep4 = () => (
-    <ScrollView style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <Text style={styles.stepTitle}>Shop Timings</Text>
       <Text style={styles.stepSubtitle}>Step 4 of 5 — When are you open?</Text>
       <Progress />
@@ -687,7 +689,7 @@ export default function VendorRegisterScreen({ navigation }) {
           Tip: set your regular working hours. You can change them later from your seller dashboard.
         </Text>
       </View>
-      <View style={{ height: 20 }} />
+      <View style={{ height: 20 + kb.bottomPad }} />
     </ScrollView>
   );
 
@@ -708,7 +710,7 @@ export default function VendorRegisterScreen({ navigation }) {
   );
 
   const renderStep5 = () => (
-    <ScrollView style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <Text style={styles.stepTitle}>Review & Join</Text>
       <Text style={styles.stepSubtitle}>Step 5 of 5 — Confirm & Start Selling</Text>
       <Progress />
@@ -746,7 +748,7 @@ export default function VendorRegisterScreen({ navigation }) {
         <Row k="FSSAI Number" v={fssai} />
         <Row k="Certificate" v={fssaiCert ? 'Uploaded ✓' : 'Not uploaded'} />
       </ReviewCard>
-      <View style={{ height: 20 }} />
+      <View style={{ height: 20 + kb.bottomPad }} />
     </ScrollView>
   );
 

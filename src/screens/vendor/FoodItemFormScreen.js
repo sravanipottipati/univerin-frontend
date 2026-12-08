@@ -9,6 +9,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import client from '../../api/client';
+import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
 import { categoriesFor, CUISINES, FOOD_TYPES, OTHER } from '../../constants/foodCategories';
 import CustomisationEditor, { customisationProblem, cleanCustomisations } from '../../components/CustomisationEditor';
 
@@ -134,6 +135,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
     ...g, options: g.options?.map(o => ({ name: o.name, price: String(parseFloat(o.price) || 0) })),
   })));
   const [saving, setSaving] = useState(false);
+  const kb = useKeyboardAwareScroll();
 
   useEffect(() => {
     client.get('/vendors/myshop/').then(res => {
@@ -265,7 +267,8 @@ export default function FoodItemFormScreen({ navigation, route }) {
           ) : <View style={s.iconBtn} />}
         </View>
 
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16}
+          contentContainerStyle={{ padding: 16, paddingBottom: 40 + kb.bottomPad }} keyboardShouldPersistTaps="handled">
           <View style={s.card}>
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <TouchableOpacity style={s.upload} onPress={choosePhoto}>
