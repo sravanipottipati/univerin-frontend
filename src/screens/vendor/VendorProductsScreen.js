@@ -1,6 +1,9 @@
+// Seller "Products" page (Dec 2026 redesign): a menu-style list for food
+// shops, with stock filters, menu-section chips, food type, offer prices,
+// sizes and customisation at a glance.
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, RefreshControl, Alert, Switch, Image, TextInput,
@@ -8,13 +11,39 @@ import {
 import client from '../../api/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+const BLUE = '#1669EF';
+const FOOD_DOT = {
+  veg:     { color: '#16A34A', label: 'Veg' },
+  vegan:   { color: '#15803D', label: 'Vegan' },
+  egg:     { color: '#D97706', label: 'Egg' },
+  non_veg: { color: '#DC2626', label: 'Non-Veg' },
+};
+const TYPE_EMOJI = { restaurant: '🍛', bakery: '🍰', cafe: '☕', juice_shop: '🥤' };
+
+const rupees = (v) => {
+  const n = parseFloat(v) || 0;
+  return `₹${n % 1 ? n.toFixed(2) : n.toFixed(0)}`;
+};
+
+// Cheapest option the buyer can pick, with its regular price if on offer.
+const priceOf = (p) => {
+  const list = (p.variants && p.variants.length)
+    ? p.variants.map(v => ({ price: parseFloat(v.price) || 0, mrp: parseFloat(v.mrp) || 0 }))
+    : [{ price: parseFloat(p.price) || 0, mrp: parseFloat(p.mrp) || 0 }];
+  const best = list.reduce((a, b) => (b.price < a.price ? b : a), list[0]);
+  return { ...best, from: list.length > 1 };
+};
+const foodTypeOf = (p) => p.food_type || (p.is_veg === false ? 'non_veg' : 'veg');
+const sectionOf = (p) => (p.category && !/^[a-z_]+$/.test(p.category) ? p.category : 'Other');
+
 export default function VendorProductsScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  const [products, setProducts]   = useState([]);
+  const [products, setProducts]     = useState([]);
   const [search, setSearch]         = useState('');
-  const [loading, setLoading]     = useState(true);
+  const [stockFilter, setStockFilter] = useState('all'); // all | available | out
+  const [section, setSection]       = useState('All');
+  const [loading, setLoading]       = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-
   const [shop, setShop] = useState(null);
 
   const fetchProducts = async () => {
@@ -23,8 +52,8 @@ export default function VendorProductsScreen({ navigation }) {
       const shopData = shopRes.data;
       setShop(shopData);
       await AsyncStorage.setItem('shop_category', shopData.category || '');
-      const res     = await client.get(`/vendors/${shopData.id}/products/`);
-      const data    = Array.isArray(res.data) ? res.data : res.data.products || [];
+      const res  = await client.get(`/vendors/${shopData.id}/products/`);
+      const data = Array.isArray(res.data) ? res.data : res.data.products || [];
       setProducts(data);
     } catch (e) {
       console.log('Error:', e.message);
@@ -48,19 +77,11 @@ export default function VendorProductsScreen({ navigation }) {
   };
 
   const handleToggleAvailable = async (product) => {
-    // Update UI immediately
-    setProducts(prev => prev.map(p =>
-      p.id === product.id ? { ...p, is_available: !p.is_available } : p
-    ));
+    setProducts(prev => prev.map(p => (p.id === product.id ? { ...p, is_available: !p.is_available } : p)));
     try {
-      await client.patch(`/vendors/products/${product.id}/`, {
-        is_available: !product.is_available,
-      });
+      await client.patch(`/vendors/products/${product.id}/`, { is_available: !product.is_available });
     } catch (e) {
-      // Revert on error
-      setProducts(prev => prev.map(p =>
-        p.id === product.id ? { ...p, is_available: product.is_available } : p
-      ));
+      setProducts(prev => prev.map(p => (p.id === product.id ? { ...p, is_available: product.is_available } : p)));
       Alert.alert('Error', 'Could not update product status');
     }
   };
@@ -68,269 +89,252 @@ export default function VendorProductsScreen({ navigation }) {
   const handleDelete = (productId, productName) => {
     Alert.alert('Delete Product', `Delete "${productName}"?`, [
       { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete', style: 'destructive',
-        onPress: async () => {
-          try {
-            await client.delete(`/vendors/products/${productId}/`);
-            fetchProducts();
-          } catch (e) {
-            Alert.alert('Error', 'Could not delete product');
-          }
-        },
-      },
+      { text: 'Delete', style: 'destructive', onPress: async () => {
+        try { await client.delete(`/vendors/products/${productId}/`); fetchProducts(); }
+        catch (e) { Alert.alert('Error', 'Could not delete product'); }
+      } },
     ]);
   };
 
-  const filteredProducts = search
-    ? products.filter(p => p.name.toLowerCase().includes(search.toLowerCase()))
-    : products;
+  const openAdd  = () => navigation.navigate('VendorAddProduct', { onGoBack: fetchProducts, shopCategory: shop?.category });
+  const openEdit = (product) => navigation.navigate('VendorEditProduct', { product, onGoBack: fetchProducts });
+
+  const counts = useMemo(() => ({
+    all: products.length,
+    available: products.filter(p => p.is_available && !p.is_draft).length,
+    out: products.filter(p => !p.is_available).length,
+  }), [products]);
+  const sections = useMemo(() => ['All', ...new Set(products.map(sectionOf))], [products]);
+
+  const shown = products.filter(p => {
+    if (stockFilter === 'available' && !(p.is_available && !p.is_draft)) return false;
+    if (stockFilter === 'out' && p.is_available) return false;
+    if (section !== 'All' && sectionOf(p) !== section) return false;
+    if (search) {
+      const q = search.toLowerCase();
+      const hay = `${p.name} ${p.category || ''} ${p.subcategory || ''} ${p.cuisine || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const Card = ({ product }) => {
+    const ft = FOOD_DOT[foodTypeOf(product)] || FOOD_DOT.veg;
+    const price = priceOf(product);
+    const off = price.mrp > price.price ? Math.round((1 - price.price / price.mrp) * 100) : 0;
+    const variants = product.variants || [];
+    const custom = (product.customisations || []).length;
+    const where = [sectionOf(product) !== 'Other' ? product.category : null, product.subcategory].filter(Boolean).join(' › ');
+    const dim = !product.is_available;
+    return (
+      <View style={[st.card, dim && { opacity: 0.75 }]}>
+        <TouchableOpacity style={st.cardTop} activeOpacity={0.85} onPress={() => openEdit(product)}>
+          <View style={st.thumb}>
+            {product.image_url
+              ? <Image source={{ uri: product.image_url }} style={st.thumbImg} resizeMode="cover" />
+              : <Text style={{ fontSize: 34 }}>{TYPE_EMOJI[shop?.category] || '🍽️'}</Text>}
+            {dim && <View style={st.soldOut}><Text style={st.soldOutText}>Out of stock</Text></View>}
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={st.nameRow}>
+              <View style={[st.dotBox, { borderColor: ft.color }]}><View style={[st.dot, { backgroundColor: ft.color }]} /></View>
+              <Text style={st.name} numberOfLines={2}>{product.name}</Text>
+            </View>
+            {!!where && <Text style={st.where} numberOfLines={1}>{where}</Text>}
+            <View style={st.priceRow}>
+              <Text style={st.price}>{price.from ? 'from ' : ''}{rupees(price.price)}</Text>
+              {off > 0 && <Text style={st.mrp}>{rupees(price.mrp)}</Text>}
+              {off > 0 && <Text style={st.off}>{off}% OFF</Text>}
+            </View>
+            <View style={st.badges}>
+              {variants.length > 0 && (
+                <Text style={st.badge} numberOfLines={1}>
+                  {variants.length} {variants.length === 1 ? 'size' : 'sizes'}: {variants.map(v => v.name).join(' · ')}
+                </Text>
+              )}
+              {custom > 0 && <Text style={[st.badge, st.badgeCustom]}>Customisable</Text>}
+              {!!product.cuisine && <Text style={st.badge}>{product.cuisine}</Text>}
+              {product.is_draft && <Text style={[st.badge, st.badgeDraft]}>Draft</Text>}
+            </View>
+          </View>
+        </TouchableOpacity>
+
+        <View style={st.cardBottom}>
+          <View style={st.stockRow}>
+            <Switch value={!!product.is_available} onValueChange={() => handleToggleAvailable(product)}
+              trackColor={{ false: '#D1D5DB', true: '#86EFAC' }} thumbColor={product.is_available ? '#16A34A' : '#F9FAFB'} />
+            <Text style={[st.stockText, { color: product.is_available ? '#15803D' : '#B91C1C' }]}>
+              {product.is_available ? 'In Stock' : 'Out of Stock'}
+            </Text>
+          </View>
+          {product.is_draft && (
+            <TouchableOpacity style={st.publishBtn} onPress={() => handlePublish(product.id, product.name)}>
+              <Text style={st.publishText}>Publish</Text>
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity style={st.actionBtn} onPress={() => openEdit(product)}>
+            <Ionicons name="create-outline" size={19} color={BLUE} />
+            <Text style={st.actionText}>Edit</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[st.actionBtn, st.deleteBtn]} onPress={() => handleDelete(product.id, product.name)}>
+            <Ionicons name="trash-outline" size={18} color="#DC2626" />
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
+  const Chip = ({ on, label, onPress, tone }) => (
+    <TouchableOpacity onPress={onPress} style={[st.chip, on && (tone === 'red' ? st.chipRed : st.chipOn)]}>
+      <Text style={[st.chipText, on && { color: tone === 'red' ? '#B91C1C' : '#1257C7' }]}>{label}</Text>
+    </TouchableOpacity>
+  );
 
   return (
-    <View style={styles.container}>
-
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Products</Text>
-        <TouchableOpacity
-          style={styles.bellBtn}
-          onPress={() => navigation.navigate('VendorNotifications')}
-        >
-          <Ionicons name="notifications-outline" size={24} color="#444" />
+    <View style={st.container}>
+      <View style={st.header}>
+        <View>
+          <Text style={st.headerTitle}>My Menu</Text>
+          <Text style={st.headerSub}>{counts.all} items · {counts.available} available</Text>
+        </View>
+        <TouchableOpacity style={st.bellBtn} onPress={() => navigation.navigate('VendorNotifications')}>
+          <Ionicons name="notifications-outline" size={23} color="#374151" />
         </TouchableOpacity>
       </View>
 
-      {/* Add Button + Count */}
-      <View style={styles.topRow}>
-        <TouchableOpacity
-          style={styles.addBtn}
-          onPress={() => navigation.navigate('VendorAddProduct', { onGoBack: fetchProducts, shopCategory: shop?.category })}
-        >
-          <Text style={styles.addBtnText}>+ Add New Product</Text>
-        </TouchableOpacity>
-        <View style={styles.countBox}>
-          <Text style={styles.countLabel}>Total Products</Text>
-          <Text style={styles.countValue}>{products.length}</Text>
+      <View style={st.toolbar}>
+        <View style={st.searchBox}>
+          <Ionicons name="search-outline" size={18} color="#6B7280" />
+          <TextInput style={st.searchInput} placeholder="Search your items..." placeholderTextColor="#6B7280"
+            value={search} onChangeText={setSearch} />
+          {!!search && (
+            <TouchableOpacity onPress={() => setSearch('')}><Ionicons name="close-circle" size={18} color="#9CA3AF" /></TouchableOpacity>
+          )}
         </View>
+        <View style={st.chipRow}>
+          <Chip on={stockFilter === 'all'} label={`All (${counts.all})`} onPress={() => setStockFilter('all')} />
+          <Chip on={stockFilter === 'available'} label={`Available (${counts.available})`} onPress={() => setStockFilter('available')} />
+          <Chip on={stockFilter === 'out'} tone="red" label={`Out of stock (${counts.out})`} onPress={() => setStockFilter('out')} />
+        </View>
+        {sections.length > 2 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 8 }}>
+            {sections.map(s => (
+              <TouchableOpacity key={s} onPress={() => setSection(s)} style={[st.section, section === s && st.sectionOn]}>
+                <Text style={[st.sectionText, section === s && { color: '#fff' }]}>{s}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        )}
       </View>
 
-
-      {/* Search Bar */}
-      <View style={{ paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3F4F6', borderRadius: 10, paddingHorizontal: 12, gap: 8 }}>
-          <Ionicons name="search-outline" size={18} color="#9CA3AF" />
-          <TextInput
-            style={{ flex: 1, paddingVertical: 10, fontSize: 14, color: '#111' }}
-            placeholder="Search products..."
-            placeholderTextColor="#9CA3AF"
-            value={search}
-            onChangeText={setSearch}
-          />
-          {search ? (
-            <TouchableOpacity onPress={() => setSearch('')}>
-              <Ionicons name="close-circle" size={18} color="#9CA3AF" />
-            </TouchableOpacity>
-          ) : null}
-        </View>
-      </View>
       {loading ? (
-        <ActivityIndicator size="large" color="#1669ef" style={{ marginTop: 40 }} />
+        <View style={st.center}><ActivityIndicator size="large" color={BLUE} /></View>
       ) : (
         <ScrollView
-          showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-          contentContainerStyle={{ padding: 16 }}
-        >
-          {filteredProducts.length === 0 ? (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyEmoji}>📦</Text>
-              <Text style={styles.emptyTitle}>No products yet</Text>
-              <Text style={styles.emptySubtitle}>Add your first product!</Text>
-              <TouchableOpacity
-                style={styles.addFirstBtn}
-                onPress={() => navigation.navigate('VendorAddProduct', { onGoBack: fetchProducts, shopCategory: shop?.category })}
-              >
-                <Text style={styles.addFirstBtnText}>+ Add Product</Text>
+          contentContainerStyle={{ padding: 16, paddingBottom: 170 + insets.bottom }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[BLUE]} />}>
+          {products.length === 0 ? (
+            <View style={st.empty}>
+              <Text style={{ fontSize: 48 }}>{TYPE_EMOJI[shop?.category] || '🍽️'}</Text>
+              <Text style={st.emptyTitle}>Your menu is empty</Text>
+              <Text style={st.emptySub}>Add your first item so buyers can order from you.</Text>
+              <TouchableOpacity style={st.emptyBtn} onPress={openAdd}><Text style={st.emptyBtnText}>+ Add First Item</Text></TouchableOpacity>
+            </View>
+          ) : shown.length === 0 ? (
+            <View style={st.empty}>
+              <Ionicons name="search-outline" size={40} color="#9CA3AF" />
+              <Text style={st.emptyTitle}>No items match</Text>
+              <TouchableOpacity onPress={() => { setSearch(''); setStockFilter('all'); setSection('All'); }}>
+                <Text style={[st.actionText, { marginTop: 8 }]}>Clear filters</Text>
               </TouchableOpacity>
             </View>
-          ) : (
-            filteredProducts.map(product => (
-              <View key={product.id} style={styles.productCard}>
-                {/* Product Image */}
-                <View style={styles.productInfo}>
-                  {(product.image_url || product.image) ? (
-                    <Image
-                      source={{ uri: product.image_url || product.image }}
-                      style={{ width: '100%', height: 100, borderRadius: 10, marginBottom: 8, resizeMode: 'cover' }}
-                    />
-                  ) : null}
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 }}>
-                    <Text style={styles.productName}>{product.name}</Text>
-                    {product.is_draft && (
-                      <View style={{ backgroundColor: '#FEF3C7', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: '#FDE68A' }}>
-                        <Text style={{ fontSize: 10, color: '#D97706', fontWeight: '700' }}>DRAFT</Text>
-                      </View>
-                    )}
-                  </View>
-                  {product.variants && product.variants.length > 0 ? (
-                    <Text style={{ fontSize: 11, color: '#1669ef', fontWeight: '600', marginBottom: 4 }}>
-                      {product.variants.length} variant{product.variants.length > 1 ? 's' : ''}: {product.variants.map(v => v.name).join(', ')}
-                    </Text>
-                  ) : null}
-                  {product.description ? (
-                    <Text style={styles.productDesc} numberOfLines={1}>
-                      {product.description}
-                    </Text>
-                  ) : null}
-                  <View style={styles.stockRow}>
-                    <Switch
-                      value={product.is_available}
-                      onValueChange={() => handleToggleAvailable(product)}
-                      trackColor={{ false: '#fecaca', true: '#bbf7d0' }}
-                      thumbColor={product.is_available ? '#16A34A' : '#EF4444'}
-                      style={{ transform: [{ scaleX: 0.8 }, { scaleY: 0.8 }] }}
-                    />
-                    <Text style={[styles.stockText, { color: product.is_available ? '#16A34A' : '#EF4444' }]}>
-                      {product.is_available ? 'In Stock' : 'Out of Stock'}
-                    </Text>
-                  </View>
-                </View>
-                <View style={styles.productRight}>
-                  <Text style={styles.productPrice}>
-                    ₹{product.variants && product.variants.length > 0
-                      ? Math.min(...product.variants.map(v => parseFloat(v.price))).toFixed(2)
-                      : parseFloat(product.price).toFixed(2)}
-                  </Text>
-                  {product.is_draft && (
-                    <TouchableOpacity
-                      style={{ backgroundColor: '#16A34A', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 6 }}
-                      onPress={() => handlePublish(product.id, product.name)}
-                    >
-                      <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>Publish</Text>
-                    </TouchableOpacity>
-                  )}
-                  <View style={styles.actionBtns}>
-                    <TouchableOpacity
-                      style={styles.editBtn}
-                      onPress={() => navigation.navigate('VendorEditProduct', {
-                        product,
-                        onGoBack: fetchProducts,
-                      })}
-                    >
-                      <Text style={styles.editBtnText}>✏️</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={styles.deleteBtn}
-                      onPress={() => handleDelete(product.id, product.name)}
-                    >
-                      <Text style={styles.deleteBtnText}>🗑</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
-            ))
-          )}
-          <View style={{ height: 100 }} />
+          ) : shown.map(p => <Card key={p.id} product={p} />)}
         </ScrollView>
       )}
 
-      {/* Bottom Tab */}
-      <View style={[styles.bottomTab, { paddingBottom: Math.max(insets.bottom, 24) }]}>
-        <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorHome')}>
+      {products.length > 0 && (
+        <TouchableOpacity style={[st.fab, { bottom: 86 + Math.max(insets.bottom, 24) - 24 }]} onPress={openAdd} activeOpacity={0.9}>
+          <Ionicons name="add" size={22} color="#fff" />
+          <Text style={st.fabText}>Add Item</Text>
+        </TouchableOpacity>
+      )}
+
+      <View style={[st.bottomTab, { paddingBottom: Math.max(insets.bottom, 24) }]}>
+        <TouchableOpacity style={st.tabItem} onPress={() => navigation.navigate('VendorHome')}>
           <Ionicons name="grid-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Dashboard</Text>
+          <Text style={st.tabLabel}>Dashboard</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorOrders')}>
+        <TouchableOpacity style={st.tabItem} onPress={() => navigation.navigate('VendorOrders')}>
           <Ionicons name="receipt-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Orders</Text>
+          <Text style={st.tabLabel}>Orders</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.tabItem}>
-          <Ionicons name="cube" size={22} color="#1669ef" />
-          <Text style={styles.tabLabelActive}>Products</Text>
+        <TouchableOpacity style={st.tabItem}>
+          <Ionicons name="cube" size={22} color={BLUE} />
+          <Text style={st.tabLabelActive}>Products</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorProfile')}>
+        <TouchableOpacity style={st.tabItem} onPress={() => navigation.navigate('VendorProfile')}>
           <Ionicons name="person-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Profile</Text>
+          <Text style={st.tabLabel}>Profile</Text>
         </TouchableOpacity>
       </View>
-
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
-
-  header: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
-  },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  bellBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
-  bellIcon: { fontSize: 22 },
-
-  topRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingHorizontal: 16, paddingVertical: 14, backgroundColor: '#fff',
-    borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
-  },
-  addBtn: {
-    backgroundColor: '#1669ef', borderRadius: 12,
-    paddingHorizontal: 16, paddingVertical: 10,
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-  },
-  addBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
-  countBox: { alignItems: 'flex-end' },
-  countLabel: { fontSize: 11, color: '#888' },
-  countValue: { fontSize: 24, fontWeight: 'bold', color: '#111' },
-
-  productCard: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    backgroundColor: '#fff', borderRadius: 14,
-    marginBottom: 10, padding: 16,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05, shadowRadius: 4, elevation: 2,
-  },
-  productInfo: { flex: 1, paddingRight: 12 },
-  productName: { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 4 },
-  productDesc: { fontSize: 12, color: '#888', marginBottom: 6 },
-  stockRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
-  stockText: { fontSize: 12, fontWeight: '600' },
-  availableBadge: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
-  availableText: { fontSize: 11, fontWeight: '600' },
-  productRight: { alignItems: 'flex-end', justifyContent: 'space-between' },
-  productPrice: { fontSize: 16, fontWeight: 'bold', color: '#111' },
-  actionBtns: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  editBtn: {
-    width: 34, height: 34, borderRadius: 8,
-    backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center',
-  },
-  editBtnText: { fontSize: 16 },
-  deleteBtn: {
-    width: 34, height: 34, borderRadius: 8,
-    backgroundColor: '#FEF2F2', justifyContent: 'center', alignItems: 'center',
-  },
-  deleteBtnText: { fontSize: 16 },
-
-  emptyState: { alignItems: 'center', marginTop: 60 },
-  emptyEmoji: { fontSize: 50, marginBottom: 12 },
-  emptyTitle: { fontSize: 16, fontWeight: 'bold', color: '#111', marginBottom: 6 },
-  emptySubtitle: { fontSize: 13, color: '#888', marginBottom: 20 },
-  addFirstBtn: {
-    backgroundColor: '#1669ef', borderRadius: 12,
-    paddingHorizontal: 24, paddingVertical: 12,
-  },
-  addFirstBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
-
-  bottomTab: {
-    flexDirection: 'row', backgroundColor: '#fff',
-    borderTopWidth: 1, borderTopColor: '#F0F0F0',
-    paddingBottom: 24, paddingTop: 10,
-    position: 'absolute', bottom: 0, left: 0, right: 0,
-  },
-  tabItem: { flex: 1, alignItems: 'center' },
-  tabIcon: { fontSize: 22, marginBottom: 2, color: '#9CA3AF' },
-  tabLabel: { fontSize: 11, color: '#9CA3AF' },
-  tabLabelActive: { fontSize: 11, color: '#1669ef', fontWeight: 'bold' },
+const st = StyleSheet.create({
+  container:   { flex: 1, backgroundColor: '#F3F5F8' },
+  header:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 10, backgroundColor: '#fff' },
+  headerTitle: { fontSize: 22, fontWeight: '800', color: '#111827' },
+  headerSub:   { fontSize: 13, color: '#4B5563', marginTop: 2 },
+  bellBtn:     { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' },
+  toolbar:     { backgroundColor: '#fff', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  searchBox:   { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F3F4F6', borderRadius: 12, paddingHorizontal: 12 },
+  searchInput: { flex: 1, paddingVertical: 10, fontSize: 15, color: '#111827' },
+  chipRow:     { flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' },
+  chip:        { borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 16, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: '#fff' },
+  chipOn:      { borderColor: BLUE, backgroundColor: '#EFF6FF' },
+  chipRed:     { borderColor: '#DC2626', backgroundColor: '#FEF2F2' },
+  chipText:    { fontSize: 12.5, fontWeight: '600', color: '#4B5563' },
+  section:     { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#F3F4F6' },
+  sectionOn:   { backgroundColor: BLUE },
+  sectionText: { fontSize: 13, fontWeight: '600', color: '#374151' },
+  center:      { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  card:        { backgroundColor: '#fff', borderRadius: 16, marginBottom: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' },
+  cardTop:     { flexDirection: 'row', gap: 12, padding: 12 },
+  thumb:       { width: 92, height: 92, borderRadius: 12, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  thumbImg:    { width: '100%', height: '100%' },
+  soldOut:     { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(17,24,39,0.72)', paddingVertical: 3 },
+  soldOutText: { color: '#fff', fontSize: 10.5, fontWeight: '700', textAlign: 'center' },
+  nameRow:     { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  dotBox:      { width: 14, height: 14, borderWidth: 1.5, borderRadius: 3, alignItems: 'center', justifyContent: 'center', marginTop: 3 },
+  dot:         { width: 6, height: 6, borderRadius: 3 },
+  name:        { flex: 1, fontSize: 16, fontWeight: '700', color: '#111827' },
+  where:       { fontSize: 12.5, color: '#4B5563', marginTop: 3 },
+  priceRow:    { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
+  price:       { fontSize: 16, fontWeight: '800', color: '#111827' },
+  mrp:         { fontSize: 13, color: '#6B7280', textDecorationLine: 'line-through' },
+  off:         { fontSize: 11.5, fontWeight: '700', color: '#15803D', backgroundColor: '#DCFCE7', borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1 },
+  badges:      { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 7 },
+  badge:       { fontSize: 11.5, color: '#1257C7', backgroundColor: '#EFF6FF', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, maxWidth: '100%' },
+  badgeCustom: { color: '#92400E', backgroundColor: '#FFFBEB' },
+  badgeDraft:  { color: '#4B5563', backgroundColor: '#F3F4F6' },
+  cardBottom:  { flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingHorizontal: 12, paddingVertical: 6 },
+  stockRow:    { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  stockText:   { fontSize: 13.5, fontWeight: '700' },
+  publishBtn:  { backgroundColor: '#16A34A', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
+  publishText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  actionBtn:   { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EFF6FF', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
+  actionText:  { color: BLUE, fontWeight: '700', fontSize: 13.5 },
+  deleteBtn:   { backgroundColor: '#FEF2F2', paddingHorizontal: 10 },
+  empty:       { alignItems: 'center', paddingVertical: 60, paddingHorizontal: 24 },
+  emptyTitle:  { fontSize: 18, fontWeight: '700', color: '#111827', marginTop: 12 },
+  emptySub:    { fontSize: 14, color: '#4B5563', textAlign: 'center', marginTop: 6 },
+  emptyBtn:    { backgroundColor: BLUE, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 12, marginTop: 18 },
+  emptyBtnText:{ color: '#fff', fontWeight: '700', fontSize: 15 },
+  fab:         { position: 'absolute', right: 16, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: BLUE, borderRadius: 28, paddingHorizontal: 18, paddingVertical: 13, elevation: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
+  fabText:     { color: '#fff', fontWeight: '700', fontSize: 15 },
+  bottomTab:   { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 },
+  tabItem:     { flex: 1, alignItems: 'center' },
+  tabLabel:    { fontSize: 11, color: '#9CA3AF' },
+  tabLabelActive: { fontSize: 11, color: BLUE, fontWeight: 'bold' },
 });
