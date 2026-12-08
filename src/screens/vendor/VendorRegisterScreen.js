@@ -588,10 +588,7 @@ export default function VendorRegisterScreen({ navigation }) {
 
       <View style={styles.feeInfo}>
         <Text style={styles.feeInfoText}>
-          Commission: <Text style={{ fontWeight: 'bold' }}>{getCommission()}% per order</Text> • MOV: <Text style={{ fontWeight: 'bold' }}>₹{getMOV()}</Text>
-        </Text>
-        <Text style={[styles.feeInfoText, { marginTop: 4 }]}>
-          Orders of ₹{getMOV()} or more get free delivery for the buyer.
+          Commission: <Text style={{ fontWeight: 'bold' }}>{getCommission()}% per order</Text>
         </Text>
       </View>
 
