@@ -15,6 +15,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import client from '../../api/client';
 import { globalStore } from '../../utils/globalStore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useLanguage } from '../../i18n';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
@@ -38,12 +39,12 @@ const BUSINESS_TYPES = [
 ];
 // "Explore by Category": each opens search for that kind of food.
 const EXPLORE = [
-  { label: 'Biryani',      q: 'Biryani',   emoji: '🍗', bg: '#FFF1E6' },
-  { label: 'Meals',        q: 'Meals',     emoji: '🍱', bg: '#FFF1E6' },
-  { label: 'Fast Food',    q: 'Fast Food', emoji: '🍔', bg: '#FFF7E0' },
-  { label: 'Cakes',        q: 'Cakes',     emoji: '🎂', bg: '#FDECF2' },
-  { label: 'Coffee & Tea', q: 'Coffee',    emoji: '☕', bg: '#EEEBFB' },
-  { label: 'Juices',       q: 'Juice',     emoji: '🧃', bg: '#EAF7E6' },
+  { label: 'home.explore.biryani', q: 'Biryani',   emoji: '🍗', bg: '#FFF1E6' },
+  { label: 'home.explore.meals', q: 'Meals',     emoji: '🍱', bg: '#FFF1E6' },
+  { label: 'home.explore.fastFood', q: 'Fast Food', emoji: '🍔', bg: '#FFF7E0' },
+  { label: 'home.explore.cakes', q: 'Cakes',     emoji: '🎂', bg: '#FDECF2' },
+  { label: 'home.explore.coffee', q: 'Coffee',    emoji: '☕', bg: '#EEEBFB' },
+  { label: 'home.explore.juices', q: 'Juice',     emoji: '🧃', bg: '#EAF7E6' },
 ];
 const CATEGORIES = [
   { id: 'all', label: 'All', icon: 'grid', color: '#1669ef', bg: '#eff6ff' },
@@ -56,14 +57,14 @@ const CATEGORIES = [
 ];
 const TYPE_EMOJI = { restaurant: '🍛', bakery: '🍰', cafe: '☕', juice_shop: '🥤', supermarket: '🛒', veg_fruits: '🥦' };
 const MENU_ITEMS = [
-  { label: 'My Orders',          icon: 'receipt-outline',        route: 'MyOrders' },
-  { label: 'Wishlist',           icon: 'heart-outline',          route: 'Wishlist' },
-  { label: 'Saved Addresses',    icon: 'location-outline',       route: 'Address' },
-  { label: 'Notifications',      icon: 'notifications-outline',  route: 'Notifications' },
-  { label: 'Help & Support',     icon: 'help-circle-outline',    route: 'HelpSupport' },
-  { label: 'Terms & Conditions', icon: 'document-text-outline',  route: 'TermsAndConditions' },
-  { label: 'Privacy Policy',     icon: 'shield-checkmark-outline', route: 'PrivacyPolicy' },
-  { label: 'My Profile',         icon: 'person-outline',         route: 'Profile' },
+  { label: 'menu.myOrders', icon: 'receipt-outline',        route: 'MyOrders' },
+  { label: 'menu.wishlist', icon: 'heart-outline',          route: 'Wishlist' },
+  { label: 'menu.addresses', icon: 'location-outline',       route: 'Address' },
+  { label: 'menu.notifications', icon: 'notifications-outline',  route: 'Notifications' },
+  { label: 'menu.help', icon: 'help-circle-outline',    route: 'HelpSupport' },
+  { label: 'menu.terms', icon: 'document-text-outline',  route: 'TermsAndConditions' },
+  { label: 'menu.privacy', icon: 'shield-checkmark-outline', route: 'PrivacyPolicy' },
+  { label: 'menu.profile', icon: 'person-outline',         route: 'Profile' },
 ];
 
 // Up to three tags for a shop card: its cuisines, then its menu sections.
@@ -178,6 +179,7 @@ const isCoordInIndia = (lat, lng) =>
   lat >= 6.0 && lat <= 37.0 && lng >= 68.0 && lng <= 97.0;
 
 export default function HomeScreen({ navigation, route }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const [shops, setShops]             = useState([]);
@@ -577,11 +579,11 @@ export default function HomeScreen({ navigation, route }) {
         <View style={styles.emptyIconCircle}>
           <Ionicons name="wifi-outline" size={40} color="#9CA3AF" />
         </View>
-        <Text style={styles.emptyTitle}>No Internet Connection</Text>
-        <Text style={styles.emptySubtitle}>Please check your WiFi or mobile data and try again</Text>
+        <Text style={styles.emptyTitle}>{t('home.noInternet')}</Text>
+        <Text style={styles.emptySubtitle}>{t('home.noInternetSub')}</Text>
         <TouchableOpacity style={styles.emptyBtn} onPress={onRefresh}>
           <Ionicons name="refresh-outline" size={16} color="#fff" />
-          <Text style={styles.emptyBtnText}>Try Again</Text>
+          <Text style={styles.emptyBtnText}>{t('common.tryAgain')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -590,11 +592,11 @@ export default function HomeScreen({ navigation, route }) {
         <View style={styles.emptyIconCircle}>
           <Ionicons name="storefront-outline" size={40} color="#1669ef" />
         </View>
-        <Text style={styles.emptyTitle}>No Shops Found</Text>
-        <Text style={styles.emptySubtitle}>Change Location to find shops near you</Text>
+        <Text style={styles.emptyTitle}>{t('home.noShops')}</Text>
+        <Text style={styles.emptySubtitle}>{t('home.noShopsSub')}</Text>
         <TouchableOpacity style={styles.emptyBtn} onPress={() => navigation.navigate('TownSelection')}>
           <Ionicons name="location-outline" size={16} color="#fff" />
-          <Text style={styles.emptyBtnText}>Change Location</Text>
+          <Text style={styles.emptyBtnText}>{t('home.changeLocation')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -620,21 +622,21 @@ export default function HomeScreen({ navigation, route }) {
           <View style={hs.metaRow}>
             <Ionicons name="star" size={13} color="#F59E0B" />
             <Text style={hs.metaText}>
-              {shop.rating > 0 ? parseFloat(shop.rating).toFixed(1) : 'New'}
+              {shop.rating > 0 ? parseFloat(shop.rating).toFixed(1) : t('home.new')}
               {shop.total_reviews > 0 ? ` (${shop.total_reviews})` : ''}
             </Text>
             <Text style={hs.metaSep}>|</Text>
             <Ionicons name="time-outline" size={13} color="#4B5563" />
-            <Text style={hs.metaText}>{mins}–{mins + 10} mins</Text>
+            <Text style={hs.metaText}>{mins}–{mins + 10} {t('common.mins')}</Text>
           </View>
           <View style={hs.metaRow}>
             <View style={[hs.openPill, !shop.is_open && hs.closedPill]}>
-              <Text style={[hs.openText, !shop.is_open && { color: '#B91C1C' }]}>{shop.is_open ? 'Open Now' : 'Closed'}</Text>
+              <Text style={[hs.openText, !shop.is_open && { color: '#B91C1C' }]}>{shop.is_open ? t('home.openNow') : t('home.closed')}</Text>
             </View>
-            <Text style={hs.distance}>{(shop.distance === 0 || shop.distance == null) ? '0.1' : shop.distance} km</Text>
+            <Text style={hs.distance}>{(shop.distance === 0 || shop.distance == null) ? '0.1' : shop.distance} {t('common.km')}</Text>
           </View>
           <View style={hs.orderBtn}>
-            <Text style={hs.orderBtnText}>Order Now</Text>
+            <Text style={hs.orderBtnText}>{t('home.orderNow')}</Text>
             <Ionicons name="arrow-forward" size={15} color="#fff" />
           </View>
         </View>
@@ -652,7 +654,7 @@ export default function HomeScreen({ navigation, route }) {
       {isOffline && (
         <View style={styles.offlineBanner}>
           <Ionicons name="wifi-outline" size={14} color="#fff" />
-          <Text style={styles.offlineBannerText}>No internet connection</Text>
+          <Text style={styles.offlineBannerText}>{t('home.offline')}</Text>
         </View>
       )}
 
@@ -683,7 +685,7 @@ export default function HomeScreen({ navigation, route }) {
 
       <TouchableOpacity style={styles.searchBar} onPress={() => navigation.navigate('Search')} activeOpacity={0.8}>
         <Ionicons name="search-outline" size={18} color="#4B5563" />
-        <Text style={styles.searchPlaceholder}>Search for food, shops or items...</Text>
+        <Text style={styles.searchPlaceholder}>{t('home.search')}</Text>
       </TouchableOpacity>
 
       <ScrollView
@@ -692,14 +694,14 @@ export default function HomeScreen({ navigation, route }) {
       >
         {/* ── Business types (sir's design) ── */}
         <View style={hs.typesRow}>
-          {BUSINESS_TYPES.map(t => {
-            const on = category === t.id;
+          {BUSINESS_TYPES.map(bt => {
+            const on = category === bt.id;
             return (
-              <TouchableOpacity key={t.id} activeOpacity={0.85} onPress={() => handleCategorySelect(t.id)}
-                style={[hs.typeCard, { backgroundColor: t.bg }, on && hs.typeCardOn]}>
-                <Text style={hs.typeEmoji}>{t.emoji}</Text>
-                <Text style={hs.typeLabel} numberOfLines={1} adjustsFontSizeToFit>{t.label}</Text>
-                <Text style={hs.typeSub} numberOfLines={3}>{t.sub}</Text>
+              <TouchableOpacity key={bt.id} activeOpacity={0.85} onPress={() => handleCategorySelect(bt.id)}
+                style={[hs.typeCard, { backgroundColor: bt.bg }, on && hs.typeCardOn]}>
+                <Text style={hs.typeEmoji}>{bt.emoji}</Text>
+                <Text style={hs.typeLabel} numberOfLines={1} adjustsFontSizeToFit>{t(`home.type.${bt.id}`)}</Text>
+                <Text style={hs.typeSub} numberOfLines={3}>{t(`home.type.${bt.id}.sub`)}</Text>
               </TouchableOpacity>
             );
           })}
@@ -707,9 +709,9 @@ export default function HomeScreen({ navigation, route }) {
 
         {/* ── Explore by Category ── */}
         <View style={hs.sectionHead}>
-          <Text style={hs.sectionTitle}>Explore by Category</Text>
+          <Text style={hs.sectionTitle}>{t('home.explore')}</Text>
           <TouchableOpacity onPress={() => navigation.navigate('Search')} style={hs.viewAll}>
-            <Text style={hs.viewAllText}>View All</Text>
+            <Text style={hs.viewAllText}>{t('home.viewAll')}</Text>
             <Ionicons name="arrow-forward" size={15} color={TEAL} />
           </TouchableOpacity>
         </View>
@@ -717,28 +719,28 @@ export default function HomeScreen({ navigation, route }) {
           {EXPLORE.map(e => (
             <TouchableOpacity key={e.label} style={hs.exploreItem} onPress={() => navigation.navigate('Search', { query: e.q })}>
               <View style={[hs.exploreCircle, { backgroundColor: e.bg }]}><Text style={{ fontSize: 30 }}>{e.emoji}</Text></View>
-              <Text style={hs.exploreLabel} numberOfLines={1}>{e.label}</Text>
+              <Text style={hs.exploreLabel} numberOfLines={1}>{t(e.label)}</Text>
             </TouchableOpacity>
           ))}
           <TouchableOpacity style={hs.exploreItem} onPress={() => navigation.navigate('Search')}>
             <View style={[hs.exploreCircle, { backgroundColor: '#EFF6FF' }]}><Ionicons name="grid-outline" size={28} color={TEAL} /></View>
-            <Text style={hs.exploreLabel} numberOfLines={2}>All Categories</Text>
+            <Text style={hs.exploreLabel} numberOfLines={2}>{t('home.explore.all')}</Text>
           </TouchableOpacity>
         </ScrollView>
 
         {/* ── Shops ── */}
         <View style={hs.sectionHead}>
-          <Text style={hs.sectionTitle}>{activeType ? `${activeType.label} Near You` : 'Popular Shops Near You'}</Text>
+          <Text style={hs.sectionTitle}>{activeType ? t('home.typeNearYou', { type: t(`home.type.${activeType.id}`) }) : t('home.popular')}</Text>
           {filteredShops.length > 5 && (
             <TouchableOpacity onPress={() => setShowAllShops(v => !v)} style={hs.viewAll}>
-              <Text style={hs.viewAllText}>{showAllShops ? 'Show Less' : `View All (${filteredShops.length})`}</Text>
+              <Text style={hs.viewAllText}>{showAllShops ? t('home.showLess') : t('home.viewAllCount', { count: filteredShops.length })}</Text>
               {!showAllShops && <Ionicons name="arrow-forward" size={15} color={TEAL} />}
             </TouchableOpacity>
           )}
         </View>
         {activeType && (
           <TouchableOpacity onPress={() => handleCategorySelect(activeType.id)} style={hs.filterChip}>
-            <Text style={hs.filterChipText}>Showing {activeType.label} only</Text>
+            <Text style={hs.filterChipText}>{t('home.showingOnly', { type: t(`home.type.${activeType.id}`) })}</Text>
             <Ionicons name="close" size={14} color="#1257C7" />
           </TouchableOpacity>
         )}
@@ -748,11 +750,11 @@ export default function HomeScreen({ navigation, route }) {
             <View style={styles.emptyIconCircle}>
               <Ionicons name="location-outline" size={40} color="#1669ef" />
             </View>
-            <Text style={styles.emptyTitle}>Turn On Location</Text>
-            <Text style={styles.emptySubtitle}>We need your location to show nearby shops. Please allow location access or pick your location on the map.</Text>
+            <Text style={styles.emptyTitle}>{t('home.turnOnLocation')}</Text>
+            <Text style={styles.emptySubtitle}>{t('home.turnOnLocationSub')}</Text>
             <TouchableOpacity style={styles.emptyBtn} onPress={() => navigation.navigate('MapPicker', { isHomeScreen: true, onLocationSelected: null })}>
               <Ionicons name="map-outline" size={16} color="#fff" />
-              <Text style={styles.emptyBtnText}>Pick Location on Map</Text>
+              <Text style={styles.emptyBtnText}>{t('home.pickOnMap')}</Text>
             </TouchableOpacity>
           </View>
         ) : loading ? (
@@ -775,16 +777,16 @@ export default function HomeScreen({ navigation, route }) {
             <View style={hs.menuHead}>
               <View style={hs.menuAvatar}><Ionicons name="person" size={22} color={TEAL} /></View>
               <View style={{ flex: 1 }}>
-                <Text style={hs.menuName} numberOfLines={1}>{user?.full_name || 'Welcome'}</Text>
+                <Text style={hs.menuName} numberOfLines={1}>{user?.full_name || t('home.welcome')}</Text>
                 {!!user?.phone_number && <Text style={hs.menuPhone}>{user.phone_number}</Text>}
               </View>
               <TouchableOpacity onPress={() => setMenuOpen(false)}><Ionicons name="close" size={24} color={DARK} /></TouchableOpacity>
             </View>
-            {[...MENU_ITEMS, ...(isAdminUser ? [{ label: 'Admin Panel', icon: 'construct-outline', route: 'Admin' }] : [])].map(m => (
+            {[...MENU_ITEMS, ...(isAdminUser ? [{ label: 'menu.admin', icon: 'construct-outline', route: 'Admin' }] : [])].map(m => (
               <TouchableOpacity key={m.route} style={hs.menuItem}
                 onPress={() => { setMenuOpen(false); navigation.navigate(m.route); }}>
                 <Ionicons name={m.icon} size={21} color="#374151" />
-                <Text style={hs.menuItemText}>{m.label}</Text>
+                <Text style={hs.menuItemText}>{t(m.label)}</Text>
                 <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
               </TouchableOpacity>
             ))}

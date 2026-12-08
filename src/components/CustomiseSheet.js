@@ -4,10 +4,12 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, Modal, ScrollView, TouchableOpacity, TextInput, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { extraPrice, scheduleDays, SCHEDULE_SLOTS } from '../utils/customisation';
+import { useLanguage } from '../i18n';
 
 const BLUE = '#1669EF';
 
 export default function CustomiseSheet({ visible, title, subtitle, definition, basePrice, onClose, onConfirm }) {
+  const { t } = useLanguage();
   const [picks, setPicks] = useState({});
   const [texts, setTexts] = useState({});
   const [error, setError] = useState('');
@@ -23,7 +25,7 @@ export default function CustomiseSheet({ visible, title, subtitle, definition, b
     if (g.type === 'single') return { ...p, [g.name]: cur[0] === name && !g.required ? [] : [name] };
     return { ...p, [g.name]: cur.includes(name) ? cur.filter(n => n !== name) : [...cur, name] };
   });
-  const setSchedule = (g, part, value) => setTexts(t => ({ ...t, [g.name]: { ...(t[g.name] || {}), [part]: value } }));
+  const setSchedule = (g, part, value) => setTexts(prev => ({ ...prev, [g.name]: { ...(prev[g.name] || {}), [part]: value } }));
 
   const price = (parseFloat(basePrice) || 0) + extraPrice(definition, picks);
 
@@ -32,17 +34,17 @@ export default function CustomiseSheet({ visible, title, subtitle, definition, b
     for (const g of definition || []) {
       if (g.type === 'single' || g.type === 'multi') {
         const chosen = picks[g.name] || [];
-        if (g.required && !chosen.length) return setError(`Please choose ${g.name}`);
+        if (g.required && !chosen.length) return setError(t('customise.pleaseChoose', { name: g.name }));
         selection.push({ group: g.name, choices: chosen });
       } else if (g.type === 'schedule') {
         const s = texts[g.name] || {};
-        if ((s.day && !s.slot) || (!s.day && s.slot)) return setError(`Please pick both a day and a time for ${g.name}`);
-        if (g.required && !s.day) return setError(`Please pick ${g.name}`);
+        if ((s.day && !s.slot) || (!s.day && s.slot)) return setError(t('customise.pickBoth', { name: g.name }));
+        if (g.required && !s.day) return setError(t('customise.pleaseChoose', { name: g.name }));
         selection.push({ group: g.name, text: s.day ? `${s.day}, ${s.slot}` : '' });
       } else {
-        const t = (texts[g.name] || '').trim();
-        if (g.required && !t) return setError(`Please fill in ${g.name}`);
-        selection.push({ group: g.name, text: t });
+        const typed = (texts[g.name] || '').trim();
+        if (g.required && !typed) return setError(t('customise.pleaseFill', { name: g.name }));
+        selection.push({ group: g.name, text: typed });
       }
     }
     onConfirm(selection);
@@ -73,9 +75,9 @@ export default function CustomiseSheet({ visible, title, subtitle, definition, b
               <View key={g.name} style={st.section}>
                 <View style={st.sectionHead}>
                   <Text style={st.sectionTitle}>{g.name}</Text>
-                  <Text style={[st.badge, g.required ? st.req : st.opt]}>{g.required ? 'Required' : 'Optional'}</Text>
+                  <Text style={[st.badge, g.required ? st.req : st.opt]}>{g.required ? t('customise.required') : t('customise.optional')}</Text>
                 </View>
-                {g.type === 'multi' && <Text style={st.hint}>Choose any</Text>}
+                {g.type === 'multi' && <Text style={st.hint}>{t('customise.chooseAny')}</Text>}
 
                 {(g.type === 'single' || g.type === 'multi') && g.options.map(o => {
                   const on = (picks[g.name] || []).includes(o.name);
@@ -94,8 +96,8 @@ export default function CustomiseSheet({ visible, title, subtitle, definition, b
                 {g.type === 'text' && (
                   <>
                     <TextInput style={st.input} value={texts[g.name] || ''} maxLength={g.max_length || 30}
-                      onChangeText={v => setTexts(t => ({ ...t, [g.name]: v }))}
-                      placeholder={`Type ${g.name.toLowerCase()}`} placeholderTextColor="#6B7280" />
+                      onChangeText={v => setTexts(prev => ({ ...prev, [g.name]: v }))}
+                      placeholder={t('customise.type')} placeholderTextColor="#6B7280" />
                     <Text style={st.hint}>{(texts[g.name] || '').length}/{g.max_length || 30}</Text>
                   </>
                 )}
@@ -116,7 +118,7 @@ export default function CustomiseSheet({ visible, title, subtitle, definition, b
 
           {!!error && <Text style={st.error}>{error}</Text>}
           <TouchableOpacity style={st.btn} onPress={confirm}>
-            <Text style={st.btnText}>Add to cart</Text>
+            <Text style={st.btnText}>{t('customise.addToCart')}</Text>
             <Text style={st.btnText}>₹{price % 1 ? price.toFixed(2) : price}</Text>
           </TouchableOpacity>
         </View>

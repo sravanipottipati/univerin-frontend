@@ -8,6 +8,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
 import { useCart } from '../../context/CartContext';
+import { useLanguage } from '../../i18n';
 import CustomisationLines from '../../components/CustomisationLines';
 
 const TEAL = '#1669ef';
@@ -16,6 +17,7 @@ export default function CartScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const { carts, addToCart, removeFromCart, cartCount, fetchCartFromDb, clearShopCart } = useCart();
+  const { t } = useLanguage();
 
   useFocusEffect(
     useCallback(() => {
@@ -31,17 +33,17 @@ export default function CartScreen({ navigation }) {
     return (
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>My Cart</Text>
+          <Text style={styles.headerTitle}>{t('cart.title')}</Text>
         </View>
         <View style={styles.emptyBox}>
           <View style={styles.emptyIconCircle}>
             <Ionicons name="cart-outline" size={60} color="#9CA3AF" />
           </View>
-          <Text style={styles.emptyTitle}>Your cart is empty</Text>
-          <Text style={styles.emptySubtitle}>Add items from a shop to get started</Text>
+          <Text style={styles.emptyTitle}>{t('cart.empty')}</Text>
+          <Text style={styles.emptySubtitle}>{t('cart.emptySub')}</Text>
           <TouchableOpacity style={styles.shopBtn} onPress={() => navigation.navigate('Home')}>
             <Ionicons name="storefront-outline" size={18} color="#fff" />
-            <Text style={styles.shopBtnText}>Browse Shops</Text>
+            <Text style={styles.shopBtnText}>{t('cart.browse')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -71,10 +73,10 @@ export default function CartScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Cart</Text>
+        <Text style={styles.headerTitle}>{t('cart.title')}</Text>
         {shopIds.length > 1 ? (
           <View style={styles.shopCountBadge}>
-            <Text style={styles.shopCountText}>{shopIds.length} Shops</Text>
+            <Text style={styles.shopCountText}>{t('cart.shops', { count: shopIds.length })}</Text>
           </View>
         ) : <View style={{ width: 36 }} />}
       </View>
@@ -84,7 +86,7 @@ export default function CartScreen({ navigation }) {
         <View style={styles.noticeBar}>
           <Ionicons name="information-circle-outline" size={16} color="#7B6000" />
           <Text style={styles.noticeText}>
-            You have items from <Text style={styles.noticeBold}>{shopIds.length} shops</Text>. Place orders shop by shop!
+            {t('cart.multiShop', { count: shopIds.length })}
           </Text>
         </View>
       )}
@@ -119,17 +121,17 @@ export default function CartScreen({ navigation }) {
                 <Ionicons name="storefront-outline" size={22} color="#1669ef" />
                 <View style={styles.shopInfo}>
                   <Text style={styles.shopName}>{shop.shop_name}</Text>
-                  <Text style={styles.shopMeta}>{itemCount} item{itemCount !== 1 ? 's' : ''}</Text>
+                  <Text style={styles.shopMeta}>{itemCount === 1 ? t('common.item') : t('common.items', { count: itemCount })}</Text>
                 </View>
                 <TouchableOpacity
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   onPress={() => {
                     Alert.alert(
-                      'Clear Cart',
-                      `Remove all items from ${shop.shop_name}?`,
+                      t('cart.clearTitle'),
+                      t('cart.clearMsg', { shop: shop.shop_name }),
                       [
-                        { text: 'Cancel', style: 'cancel' },
-                        { text: 'Clear', style: 'destructive', onPress: () => clearShopCart(vid) },
+                        { text: t('common.cancel'), style: 'cancel' },
+                        { text: t('common.clear'), style: 'destructive', onPress: () => clearShopCart(vid) },
                       ]
                     );
                   }}
@@ -182,17 +184,17 @@ export default function CartScreen({ navigation }) {
               <View style={styles.shopFooter}>
                 <View style={styles.shopSummary}>
                   <Text style={styles.summaryText}>
-                    {itemCount} items · Subtotal <Text style={styles.summaryAmount}>₹{subtotal.toFixed(0)}</Text>
+                    {t('common.items', { count: itemCount })} · {t('cart.subtotal')} <Text style={styles.summaryAmount}>₹{subtotal.toFixed(0)}</Text>
                   </Text>
                   {isFreeDelivery ? (
                     <View style={styles.deliveryTag}>
                       <Ionicons name="bicycle-outline" size={12} color="#16A34A" />
-                      <Text style={styles.deliveryTagText}>🎉 FREE delivery!</Text>
+                      <Text style={styles.deliveryTagText}>{t('cart.freeDelivery')}</Text>
                     </View>
                   ) : (
                     <View style={[styles.deliveryTag, {backgroundColor: '#FEF3C7'}]}>
                       <Ionicons name="bicycle-outline" size={12} color="#92400e" />
-                      <Text style={[styles.deliveryTagText, {color: '#92400e'}]}>Add ₹{amountLeft.toFixed(0)} more for FREE delivery</Text>
+                      <Text style={[styles.deliveryTagText, {color: '#92400e'}]}>{t('cart.addMore', { amount: amountLeft.toFixed(0) })}</Text>
                     </View>
                   )}
                 </View>
@@ -209,9 +211,9 @@ export default function CartScreen({ navigation }) {
                 >
                   <View style={styles.orderBtnLeft}>
                     <View style={styles.itemPill}>
-                      <Text style={styles.itemPillText}>{itemCount} items</Text>
+                      <Text style={styles.itemPillText}>{t('common.items', { count: itemCount })}</Text>
                     </View>
-                    <Text style={styles.orderBtnText}>Place Order · ₹{subtotal.toFixed(0)}</Text>
+                    <Text style={styles.orderBtnText}>{t('cart.placeOrder', { amount: subtotal.toFixed(0) })}</Text>
                   </View>
                   <Ionicons name="arrow-forward" size={18} color="#fff" />
                 </TouchableOpacity>
@@ -227,9 +229,9 @@ export default function CartScreen({ navigation }) {
       {shopIds.length > 1 && (
         <View style={styles.totalBar}>
           <Text style={styles.totalBarText}>
-            <Text style={styles.totalBarBold}>{shopIds.length} shops</Text> · {totalItems} items total
+            {t('cart.total', { shops: shopIds.length, items: totalItems })}
           </Text>
-          <Text style={styles.totalBarAmount}>Est. ₹{totalAmount.toFixed(0)}</Text>
+          <Text style={styles.totalBarAmount}>{t('cart.estimate', { amount: totalAmount.toFixed(0) })}</Text>
         </View>
       )}
 

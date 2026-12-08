@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useCart } from '../context/CartContext';
+import { useLanguage } from '../i18n';
 import HomeScreen from '../screens/buyer/HomeScreen';
 import CartScreen from '../screens/buyer/CartScreen';
 import MyOrdersScreen from '../screens/buyer/MyOrdersScreen';
@@ -13,15 +14,16 @@ import ProfileScreen from '../screens/buyer/ProfileScreen';
 const Tab = createBottomTabNavigator();
 
 const TABS = [
-  { name: 'Home', label: 'Home', icon: 'home' },
-  { name: 'Cart', label: 'Cart', icon: 'cart' },
-  { name: 'MyOrders', label: 'Orders', icon: 'receipt' },
-  { name: 'Profile', label: 'Profile', icon: 'person' },
+  { name: 'Home', label: 'tabs.home', icon: 'home' },
+  { name: 'Cart', label: 'tabs.cart', icon: 'cart' },
+  { name: 'MyOrders', label: 'tabs.orders', icon: 'receipt' },
+  { name: 'Profile', label: 'tabs.profile', icon: 'person' },
 ];
 
 function BuyerTabBar({ state, navigation }) {
   const insets = useSafeAreaInsets();
   const { cartCount } = useCart();
+  const { t } = useLanguage();
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 24) }]}>
@@ -63,7 +65,7 @@ function BuyerTabBar({ state, navigation }) {
               )}
             </View>
             <Text style={[styles.label, active && styles.activeLabel]}>
-              {tab.label}
+              {t(tab.label)}
             </Text>
           </TouchableOpacity>
         );

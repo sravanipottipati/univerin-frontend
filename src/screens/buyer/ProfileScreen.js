@@ -8,12 +8,14 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage, LANGUAGES } from '../../i18n';
 import { useIsFocused } from '@react-navigation/native';
 import client from '../../api/client';
 
 export default function ProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { user, logout, setUser } = useAuth();
+  const { t, lang, setLang, canChoose } = useLanguage();
   const isFocused = useIsFocused();
   const [uploading, setUploading] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -90,12 +92,12 @@ export default function ProfileScreen({ navigation }) {
 
   const handleLogout = () => {
     Alert.alert(
-      'Logout',
-      'Are you sure you want to logout from Univerin?',
+      t('profile.logout'),
+      t('profile.logoutConfirm'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Logout',
+          text: t('profile.logout'),
           style: 'destructive',
           onPress: async () => {
             await logout();
@@ -214,14 +216,19 @@ export default function ProfileScreen({ navigation }) {
   };
 
   const menuItems = [
-    { icon: '👤', label: 'Edit Profile',   screen: 'EditProfile' },
-    { icon: '📍', label: 'My Addresses',   screen: 'Address'     },
-    { icon: '❤️',  label: 'Wishlist',       screen: 'Wishlist'    },
-    { icon: '❓', label: 'Help & Support', screen: 'HelpSupport' },
-    { icon: '🔒', label: 'Privacy Policy', screen: 'PrivacyPolicy' },
-    { icon: '📋', label: 'Terms & Conditions', screen: 'TermsAndConditions' },
-    { icon: '↩️', label: 'Refund Policy', screen: 'RefundPolicy' },
-    { icon: '📞', label: 'Contact Us', screen: 'ContactUs' },
+    { icon: '👤', label: t('profile.edit'),      screen: 'EditProfile' },
+    { icon: '📍', label: t('profile.addresses'), screen: 'Address'     },
+    { icon: '❤️',  label: t('profile.wishlist'),  screen: 'Wishlist'    },
+    ...(canChoose ? [{ icon: '🌐', label: `${t('lang.title')} · ${lang === 'te' ? 'తెలుగు' : 'English'}`, onPress: () =>
+      Alert.alert(t('lang.title'), t('lang.choose'), [
+        ...LANGUAGES.map(l => ({ text: l.native, onPress: () => setLang(l.id) })),
+        { text: t('common.cancel'), style: 'cancel' },
+      ]) }] : []),
+    { icon: '❓', label: t('profile.help'),      screen: 'HelpSupport' },
+    { icon: '🔒', label: t('profile.privacy'),   screen: 'PrivacyPolicy' },
+    { icon: '📋', label: t('profile.terms'),     screen: 'TermsAndConditions' },
+    { icon: '↩️', label: t('profile.refund'),    screen: 'RefundPolicy' },
+    { icon: '📞', label: t('profile.contact'),   screen: 'ContactUs' },
 
   ];
 
@@ -233,7 +240,7 @@ export default function ProfileScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Profile</Text>
+        <Text style={styles.headerTitle}>{t('profile.title')}</Text>
         <View style={{ width: 36 }} />
         <TouchableOpacity
           style={styles.bellBtn}
@@ -295,7 +302,7 @@ export default function ProfileScreen({ navigation }) {
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.tapPhotoHint}>Tap photo to change</Text>
+          <Text style={styles.tapPhotoHint}>{t('profile.tapPhoto')}</Text>
           <Text style={styles.userName}>{user?.full_name || 'User'}</Text>
           <Text style={styles.userPhone}>+91 {user?.phone_number || ''}</Text>
           {user?.email ? <Text style={styles.userEmail}>{user.email}</Text> : null}
@@ -315,7 +322,7 @@ export default function ProfileScreen({ navigation }) {
                 styles.menuItem,
                 index < menuItems.length - 1 && styles.menuItemBorder,
               ]}
-              onPress={() => item.screen && navigation.navigate(item.screen)}
+              onPress={() => (item.onPress ? item.onPress() : item.screen && navigation.navigate(item.screen))}
             >
               <View style={styles.menuLeft}>
                 <View style={styles.menuIconBox}>
@@ -331,12 +338,12 @@ export default function ProfileScreen({ navigation }) {
         {/* Logout */}
         <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
           <Ionicons name="log-out-outline" size={20} color="#1669ef" />
-          <Text style={styles.logoutText}>Logout</Text>
+          <Text style={styles.logoutText}>{t('profile.logout')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={[styles.logoutBtn, { borderColor: '#ef4444', marginTop: 8 }]} onPress={handleDeleteAccount}>
           <Ionicons name="trash-outline" size={20} color="#ef4444" />
-          <Text style={[styles.logoutText, { color: '#ef4444' }]}>Delete Account</Text>
+          <Text style={[styles.logoutText, { color: '#ef4444' }]}>{t('profile.deleteAccount')}</Text>
         </TouchableOpacity>
         <Text style={styles.version}>Univerin v1.0.0</Text>
         <View style={{ height: 100 }} />
