@@ -1,0 +1,409 @@
+// Add Food Item / Edit Food Item (Dec 2026), from sir's design and the
+// Food & Beverage Category Master. One screen for adding and editing:
+// editing passes `product` in the route params.
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  View, Text, TouchableOpacity, StyleSheet, ScrollView, KeyboardAvoidingView,
+  Platform, TextInput, ActivityIndicator, Alert, Image, Switch, Modal,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
+import client from '../../api/client';
+import { categoriesFor, CUISINES, FOOD_TYPES, OTHER } from '../../constants/foodCategories';
+
+const BLUE = '#1669EF';
+const GST_RATES = ['0', '5', '12', '18'];
+
+const num = (v) => {
+  const n = parseFloat(String(v ?? '').replace(/[^0-9.]/g, ''));
+  return Number.isFinite(n) ? n : NaN;
+};
+const discountPercent = (regular, offer) => {
+  const r = num(regular), o = num(offer);
+  if (!(r > 0) || !(o > 0) || o >= r) return null;
+  return Math.round(((r - o) / r) * 100);
+};
+// Server keeps `price` = what the buyer pays and `mrp` = regular price when
+// there is an offer. The form shows regular + optional offer.
+const toRow = (v) => {
+  const price = num(v.price), mrp = num(v.mrp);
+  const hasOffer = mrp > 0 && price > 0 && price < mrp;
+  return {
+    id: v.id, name: v.name || '',
+    regular: hasOffer ? String(mrp) : (price > 0 ? String(price) : ''),
+    offer: hasOffer ? String(price) : '',
+    available: v.is_available ?? true,
+  };
+};
+const toServerPrice = (row) => {
+  const regular = num(row.regular), offer = num(row.offer);
+  return offer > 0 ? { price: offer, mrp: regular } : { price: regular, mrp: null };
+};
+
+// Dropdown with an "Other – type your own" option at the end.
+function Picker({ label, required, value, options, onChange, placeholder, disabled }) {
+  const [open, setOpen] = useState(false);
+  // Typing mode: a name not in the list (seller's own), or no list at all
+  // (subcategory of the seller's own main category). The parent remounts
+  // this picker with a new `key` when its list changes.
+  const [typing, setTyping] = useState((value !== '' && !options.includes(value)) || (!disabled && options.length === 0));
+  return (
+    <View style={{ flex: 1 }}>
+      <Text style={s.label}>{label}{required && <Text style={s.req}> *</Text>}</Text>
+      <TouchableOpacity style={[s.input, s.select, disabled && { opacity: 0.5 }]} disabled={disabled}
+        onPress={() => setOpen(true)}>
+        <Text style={[s.selectText, !value && !typing && { color: '#6B7280' }]} numberOfLines={1}>
+          {typing ? OTHER : (value || placeholder)}
+        </Text>
+        <Ionicons name="chevron-down" size={16} color="#4B5563" />
+      </TouchableOpacity>
+      {typing && (
+        <TextInput style={[s.input, { marginTop: 6 }]} value={value} onChangeText={onChange}
+          placeholder={`Type ${label.toLowerCase()}`} placeholderTextColor="#6B7280" maxLength={60} />
+      )}
+      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
+        <View style={s.sheetBg}>
+          <View style={s.sheet}>
+            <View style={s.sheetHead}>
+              <Text style={s.sheetTitle}>{label}</Text>
+              <TouchableOpacity onPress={() => setOpen(false)}><Ionicons name="close" size={22} color="#111827" /></TouchableOpacity>
+            </View>
+            <ScrollView style={{ maxHeight: 420 }}>
+              {options.map(opt => (
+                <TouchableOpacity key={opt} style={s.option}
+                  onPress={() => { setTyping(false); onChange(opt); setOpen(false); }}>
+                  <Text style={[s.optionText, value === opt && !typing && { color: BLUE, fontWeight: '700' }]}>{opt}</Text>
+                  {value === opt && !typing && <Ionicons name="checkmark-circle" size={18} color={BLUE} />}
+                </TouchableOpacity>
+              ))}
+              <TouchableOpacity style={s.option}
+                onPress={() => { setTyping(true); onChange(''); setOpen(false); }}>
+                <Text style={[s.optionText, { color: BLUE }]}>{OTHER} – type your own</Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+export default function FoodItemFormScreen({ navigation, route }) {
+  const { product, onGoBack, shopCategory } = route.params || {};
+  const editing = !!product;
+
+  const [shopType, setShopType] = useState(shopCategory || '');
+  const [gstRegistered, setGstRegistered] = useState(false);
+  const master = useMemo(() => categoriesFor(shopType), [shopType]);
+  const mainOptions = Object.keys(master);
+
+  // Older products used keys like "food_meals": the seller picks a new category on edit.
+  const startCategory = product?.category && !/^[a-z_]+$/.test(product.category) ? product.category : '';
+  const [name, setName]           = useState(product?.name || '');
+  const [image, setImage]         = useState(null);
+  const [category, setCategory]   = useState(startCategory);
+  const [subcategory, setSubcat]  = useState(startCategory ? (product?.subcategory || '') : '');
+  const [foodType, setFoodType]   = useState(product?.food_type || (product ? (product.is_veg === false ? 'non_veg' : 'veg') : ''));
+  const [cuisine, setCuisine]     = useState(product?.cuisine || '');
+  const [description, setDesc]    = useState(product?.description || '');
+  const [gst, setGst]             = useState(product?.gst_percentage ? String(parseInt(product.gst_percentage, 10)) : '0');
+  const [available, setAvailable] = useState(product?.is_available ?? true);
+  const [rows, setRows] = useState(() => {
+    if (product?.variants?.length) return product.variants.map(toRow);
+    if (product) return [{ ...toRow({ price: product.price, mrp: product.mrp }), name: '' }];
+    return [{ name: '', regular: '', offer: '', available: true }];
+  });
+  const [deletedIds, setDeletedIds] = useState([]);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    client.get('/vendors/myshop/').then(res => {
+      if (res.data?.category) setShopType(res.data.category);
+      setGstRegistered(!!(res.data?.gstin && res.data.gstin.trim()));
+    }).catch(() => {});
+  }, []);
+
+  const subOptions = master[category] || [];
+  const needsCuisine = shopType === 'restaurant' || (!shopType);
+
+  const updateRow = (i, field, val) => setRows(r => r.map((row, idx) => idx === i ? { ...row, [field]: val } : row));
+  const addRow = () => setRows(r => [...r, { name: '', regular: '', offer: '', available: true }]);
+  const removeRow = (i) => {
+    if (rows.length === 1) return;
+    const row = rows[i];
+    if (row.id) setDeletedIds(d => [...d, row.id]);
+    setRows(r => r.filter((_, idx) => idx !== i));
+  };
+
+  const pickImage = async (source) => {
+    try {
+      if (source === 'camera') {
+        const { status } = await ImagePicker.requestCameraPermissionsAsync();
+        if (status !== 'granted') return Alert.alert('Permission needed', 'Camera permission required');
+      }
+      const opts = { allowsEditing: true, aspect: [1, 1], quality: 0.7 };
+      const result = source === 'camera'
+        ? await ImagePicker.launchCameraAsync(opts)
+        : await ImagePicker.launchImageLibraryAsync({ ...opts, mediaTypes: ['images'] });
+      if (!result.canceled) setImage(result.assets[0]);
+    } catch (e) { Alert.alert('Error', 'Could not pick image'); }
+  };
+  const choosePhoto = () => Alert.alert('Food Image', 'Choose image source', [
+    { text: 'Camera', onPress: () => pickImage('camera') },
+    { text: 'Gallery', onPress: () => pickImage('gallery') },
+    { text: 'Cancel', style: 'cancel' },
+  ]);
+
+  // Returns an error message, or '' when the form is ready to save.
+  const problem = () => {
+    if (!name.trim()) return 'Please enter the product name.';
+    if (!category.trim()) return 'Please choose a main category.';
+    if (!subcategory.trim()) return 'Please choose a subcategory.';
+    if (!foodType) return 'Please choose the food type.';
+    if (needsCuisine && !cuisine.trim()) return 'Please choose the cuisine.';
+    for (const [i, row] of rows.entries()) {
+      const label = rows.length > 1 ? `Variant ${i + 1}` : 'Price';
+      if (rows.length > 1 && !row.name.trim()) return `${label}: please enter a name (e.g. Half, Full).`;
+      if (!(num(row.regular) > 0)) return `${label}: please enter the regular price.`;
+      if (row.offer.trim() && !(num(row.offer) > 0 && num(row.offer) < num(row.regular)))
+        return `${label}: offer price must be lower than the regular price.`;
+    }
+    return '';
+  };
+
+  const save = async () => {
+    const err = problem();
+    if (err) return Alert.alert('Please check', err);
+    setSaving(true);
+    try {
+      // One row without a name = a single price, no variants.
+      const single = rows.length === 1 && !rows[0].name.trim();
+      const cheapest = [...rows].sort((a, b) => toServerPrice(a).price - toServerPrice(b).price)[0];
+      const base = toServerPrice(cheapest);
+      const fields = {
+        name: name.trim(), description: description.trim(),
+        category: category.trim(), subcategory: subcategory.trim(),
+        food_type: foodType, cuisine: needsCuisine ? cuisine.trim() : '',
+        price: base.price, mrp: base.mrp ?? '',
+        gst_percentage: gstRegistered ? (parseFloat(gst) || 0) : 0,
+        is_available: available,
+      };
+      const form = new FormData();
+      Object.entries(fields).forEach(([k, v]) => form.append(k, String(v)));
+      if (image?.uri) form.append('image', { uri: image.uri, name: 'product_image.jpg', type: 'image/jpeg' });
+      const multipart = { headers: { 'Content-Type': 'multipart/form-data' } };
+
+      const res = editing
+        ? await client.patch(`/vendors/products/${product.id}/`, form, multipart)
+        : await client.post('/vendors/products/add/', form, multipart);
+      const productId = editing ? product.id : res.data?.product?.id;
+
+      for (const id of deletedIds) await client.delete(`/vendors/variants/${id}/`);
+      if (single) {
+        // A product that had variants and now has one plain price: remove the old variant.
+        if (rows[0].id) await client.delete(`/vendors/variants/${rows[0].id}/`);
+      } else {
+        for (const row of rows) {
+          const body = { name: row.name.trim(), ...toServerPrice(row), is_available: row.available,
+                         stock_quantity: row.available ? 100 : 0 };
+          if (row.id) await client.patch(`/vendors/variants/${row.id}/`, body);
+          else await client.post(`/vendors/products/${productId}/variants/`, body);
+        }
+      }
+      Alert.alert(editing ? '✅ Product Updated' : '✅ Product Added', `"${name.trim()}" has been saved.`, [
+        { text: 'OK', onPress: () => { onGoBack && onGoBack(); navigation.goBack(); } },
+      ]);
+    } catch (e) {
+      const data = e.response?.data;
+      const msg = data?.error || data?.price?.[0] || data?.price || (data ? Object.values(data).flat().join('\n') : '') || 'Could not save the product. Please try again.';
+      Alert.alert('Error', String(msg));
+    } finally { setSaving(false); }
+  };
+
+  const remove = () => Alert.alert('Delete Product', `Delete "${name}"?`, [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete', style: 'destructive', onPress: async () => {
+      try { await client.delete(`/vendors/products/${product.id}/`); onGoBack && onGoBack(); navigation.goBack(); }
+      catch (e) { Alert.alert('Error', 'Could not delete product'); }
+    } },
+  ]);
+
+  const photo = image?.uri || (editing ? product?.image_url : null);
+
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <View style={s.container}>
+        <View style={s.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={s.iconBtn}>
+            <Ionicons name="arrow-back" size={22} color="#111827" />
+          </TouchableOpacity>
+          <Text style={s.headerTitle}>{editing ? 'Edit Food Item' : 'Add Food Item'}</Text>
+          {editing ? (
+            <TouchableOpacity onPress={remove} style={s.iconBtn}><Ionicons name="trash-outline" size={21} color="#DC2626" /></TouchableOpacity>
+          ) : <View style={s.iconBtn} />}
+        </View>
+
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+          <View style={s.card}>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <TouchableOpacity style={s.upload} onPress={choosePhoto}>
+                {photo ? <Image source={{ uri: photo }} style={s.uploadImg} /> : (
+                  <>
+                    <Ionicons name="image-outline" size={30} color={BLUE} />
+                    <Text style={s.uploadText}>Upload Food Image</Text>
+                    <Text style={s.uploadHint}>JPG, PNG</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+              <View style={{ flex: 1 }}>
+                <Text style={[s.label, { marginTop: 0 }]}>Product Name<Text style={s.req}> *</Text></Text>
+                <TextInput style={s.input} value={name} onChangeText={setName}
+                  placeholder="e.g., Chicken Dum Biryani" placeholderTextColor="#6B7280" maxLength={200} />
+              </View>
+            </View>
+
+            <View style={s.row}>
+              <Picker key={`main-${shopType}`} label="Main Category" required value={category} options={mainOptions}
+                placeholder="Select" onChange={(v) => { setCategory(v); setSubcat(''); }} />
+              <Picker key={`sub-${shopType}-${category in master ? category : 'own'}-${!category}`} label="Subcategory" required value={subcategory} options={subOptions}
+                placeholder="Select" onChange={setSubcat} disabled={!category} />
+            </View>
+
+            <Text style={s.label}>Food Type<Text style={s.req}> *</Text></Text>
+            <View style={s.row}>
+              {FOOD_TYPES.map(t => {
+                const on = foodType === t.id;
+                return (
+                  <TouchableOpacity key={t.id} onPress={() => setFoodType(t.id)}
+                    style={[s.chip, on && { borderColor: t.color, backgroundColor: t.bg }]}>
+                    <Ionicons name={t.icon} size={15} color={t.color} />
+                    <Text style={[s.chipText, on && { color: t.color }]}>{t.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {needsCuisine && (
+              <View style={s.row}>
+                <Picker label="Cuisine" required value={cuisine} options={CUISINES}
+                  placeholder="Select cuisine" onChange={setCuisine} />
+              </View>
+            )}
+
+            <View style={s.divider} />
+            <Text style={[s.label, { marginTop: 0 }]}>Variants (Size / Portion)<Text style={s.req}> *</Text></Text>
+            <Text style={s.hint}>Add size, portion or quantity with its price. <Text style={{ color: BLUE, fontWeight: '600' }}>Offer price is optional.</Text></Text>
+            <View style={s.tableHead}>
+              <Text style={[s.th, { flex: 1.3 }]}>Variant</Text>
+              <Text style={[s.th, { flex: 1 }]}>Regular ₹ *</Text>
+              <Text style={[s.th, { flex: 1 }]}>Offer ₹</Text>
+              <Text style={[s.th, { width: 92 }]}>Available</Text>
+            </View>
+            {rows.map((row, i) => {
+              const off = discountPercent(row.regular, row.offer);
+              const offerBad = row.offer.trim() !== '' && num(row.offer) >= num(row.regular);
+              return (
+                <View key={row.id || `new-${i}`} style={s.variant}>
+                  <View style={s.tableRow}>
+                    <TextInput style={[s.cell, { flex: 1.3 }]} value={row.name} onChangeText={v => updateRow(i, 'name', v)}
+                      placeholder={rows.length > 1 ? 'Half' : 'Optional'} placeholderTextColor="#6B7280" maxLength={100} />
+                    <TextInput style={[s.cell, { flex: 1 }]} value={row.regular} keyboardType="decimal-pad"
+                      onChangeText={v => updateRow(i, 'regular', v.replace(/[^0-9.]/g, ''))} placeholder="100" placeholderTextColor="#6B7280" />
+                    <TextInput style={[s.cell, { flex: 1 }, offerBad && { borderColor: '#DC2626' }]} value={row.offer} keyboardType="decimal-pad"
+                      onChangeText={v => updateRow(i, 'offer', v.replace(/[^0-9.]/g, ''))} placeholder="e.g. 90" placeholderTextColor="#6B7280" />
+                    <View style={{ width: 92, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
+                      <Switch value={row.available} onValueChange={v => updateRow(i, 'available', v)}
+                        trackColor={{ true: '#86EFAC', false: '#D1D5DB' }} thumbColor={row.available ? '#16A34A' : '#F9FAFB'} />
+                      <TouchableOpacity onPress={() => removeRow(i)} disabled={rows.length === 1} style={{ padding: 4, opacity: rows.length === 1 ? 0.3 : 1 }}>
+                        <Ionicons name="trash-outline" size={18} color="#4B5563" />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                  {off != null && <Text style={s.offBadge}>{off}% OFF · buyer pays ₹{num(row.offer)} (₹{num(row.regular)} shown crossed out)</Text>}
+                  {offerBad && <Text style={s.err}>Offer price must be lower than the regular price</Text>}
+                </View>
+              );
+            })}
+            <TouchableOpacity style={s.addVariant} onPress={addRow}>
+              <Ionicons name="add" size={18} color={BLUE} />
+              <Text style={s.addVariantText}>Add Variant</Text>
+            </TouchableOpacity>
+
+            <View style={s.divider} />
+            <Text style={[s.label, { marginTop: 0 }]}>Description</Text>
+            <TextInput style={[s.input, { minHeight: 70, textAlignVertical: 'top' }]} value={description} onChangeText={setDesc}
+              placeholder="e.g., Spicy Andhra-style chicken biryani" placeholderTextColor="#6B7280" multiline maxLength={500} />
+
+            {gstRegistered && (
+              <>
+                <Text style={s.label}>GST %</Text>
+                <View style={s.row}>
+                  {GST_RATES.map(r => (
+                    <TouchableOpacity key={r} onPress={() => setGst(r)} style={[s.chip, gst === r && s.chipOn]}>
+                      <Text style={[s.chipText, gst === r && { color: BLUE }]}>{r}%</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </>
+            )}
+
+            <Text style={s.label}>Availability<Text style={s.req}> *</Text></Text>
+            <View style={s.row}>
+              {[true, false].map(v => (
+                <TouchableOpacity key={String(v)} onPress={() => setAvailable(v)}
+                  style={[s.chip, available === v && (v ? { borderColor: '#16A34A', backgroundColor: '#F0FDF4' } : { borderColor: '#4B5563', backgroundColor: '#F3F4F6' })]}>
+                  <Ionicons name={available === v ? 'radio-button-on' : 'radio-button-off'} size={16} color={v ? '#16A34A' : '#4B5563'} />
+                  <Text style={[s.chipText, available === v && { color: v ? '#16A34A' : '#111827' }]}>{v ? 'Available' : 'Unavailable'}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          <TouchableOpacity style={[s.saveBtn, saving && { opacity: 0.7 }]} onPress={save} disabled={saving}>
+            {saving ? <ActivityIndicator color="#fff" /> : <Text style={s.saveText}>{editing ? 'Save Changes' : 'Save Product'}</Text>}
+          </TouchableOpacity>
+        </ScrollView>
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+const s = StyleSheet.create({
+  container:   { flex: 1, backgroundColor: '#F8F9FA' },
+  header:      { flexDirection: 'row', alignItems: 'center', paddingTop: 52, paddingHorizontal: 12, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  iconBtn:     { width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#111827' },
+  card:        { backgroundColor: '#fff', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#E5E7EB' },
+  upload:      { width: 112, height: 112, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: BLUE, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  uploadImg:   { width: '100%', height: '100%' },
+  uploadText:  { fontSize: 12, fontWeight: '600', color: '#1257C7', marginTop: 4, textAlign: 'center' },
+  uploadHint:  { fontSize: 11, color: '#4B5563' },
+  label:       { fontSize: 14, fontWeight: '600', color: '#111827', marginTop: 14, marginBottom: 6 },
+  req:         { color: '#DC2626' },
+  hint:        { fontSize: 12, color: '#4B5563', marginBottom: 8 },
+  input:       { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: '#111827', backgroundColor: '#fff' },
+  select:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  selectText:  { fontSize: 15, color: '#111827', flex: 1, marginRight: 6 },
+  row:         { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  chip:        { flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 10, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#fff' },
+  chipOn:      { borderColor: BLUE, backgroundColor: '#EFF6FF' },
+  chipText:    { fontSize: 14, fontWeight: '600', color: '#4B5563' },
+  divider:     { height: 1, backgroundColor: '#E5E7EB', marginVertical: 16 },
+  tableHead:   { flexDirection: 'row', gap: 6, backgroundColor: '#F3F4F6', borderRadius: 8, paddingVertical: 7, paddingHorizontal: 6 },
+  th:          { fontSize: 11.5, fontWeight: '700', color: '#374151' },
+  variant:     { paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  tableRow:    { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  cell:        { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7, fontSize: 14, color: '#111827' },
+  offBadge:    { alignSelf: 'flex-start', marginTop: 5, fontSize: 11.5, fontWeight: '700', color: '#15803D', backgroundColor: '#DCFCE7', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
+  err:         { fontSize: 12, color: '#B91C1C', marginTop: 4 },
+  addVariant:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 10, paddingVertical: 10, borderRadius: 10, borderWidth: 1.5, borderColor: BLUE, backgroundColor: '#F5F9FF' },
+  addVariantText: { fontSize: 15, fontWeight: '700', color: BLUE },
+  saveBtn:     { backgroundColor: BLUE, borderRadius: 14, paddingVertical: 15, alignItems: 'center', marginTop: 18 },
+  saveText:    { color: '#fff', fontSize: 16, fontWeight: '700' },
+  sheetBg:     { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
+  sheet:       { backgroundColor: '#fff', borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingBottom: 24 },
+  sheetHead:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  sheetTitle:  { fontSize: 17, fontWeight: '700', color: '#111827' },
+  option:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  optionText:  { fontSize: 15, color: '#111827' },
+});
