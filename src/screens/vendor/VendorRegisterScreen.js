@@ -1,20 +1,71 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   Alert, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform, Modal, Image, Linking
 } from 'react-native';
 import * as Location from 'expo-location';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import * as ImagePicker from 'expo-image-picker';
 
+// Food business types (Dec 2026). Commission is 20% for every type; MOV is
+// the free-delivery threshold: orders below it pay the normal delivery fee.
+const COMMISSION_PERCENT = 20;
+const MOV_RUPEES = 350;
 const CATEGORIES = [
-  { id: 'restaurant',  label: 'Restaurant',  icon: 'restaurant', color: '#dc2626', bg: '#FEF2F2', commission: 20, mov: 499 },
-  { id: 'supermarket', label: 'Supermarket', icon: 'storefront', color: '#7c3aed', bg: '#F5F3FF', commission: 8,  mov: 699 },
-  { id: 'bakery',      label: 'Bakery',      icon: 'cafe',       color: '#d97706', bg: '#FFFBEB', commission: 20, mov: 399 },
-  { id: 'veg_fruits',  label: 'Veg & Fruits',icon: 'leaf',       color: '#16a34a', bg: '#F0FDF4', commission: 8,  mov: 199 },
+  { id: 'restaurant', label: 'Restaurant', icon: 'silverware-fork-knife', color: '#DC2626', bg: '#FEF2F2' },
+  { id: 'bakery',     label: 'Bakery',     icon: 'cake-variant',          color: '#B45309', bg: '#FFF7ED' },
+  { id: 'cafe',       label: 'Cafe',       icon: 'coffee',                color: '#92400E', bg: '#FFFBEB' },
+  { id: 'juice_shop', label: 'Juice Shop', icon: 'cup',                   color: '#15803D', bg: '#F0FDF4' },
 ];
+const DRAFT_KEY = 'seller_signup_draft_v1';
+const HOURS = ['1','2','3','4','5','6','7','8','9','10','11','12'];
+const MINUTES = ['00','15','30','45'];
+
+// Masks all but the last 4 digits: 123456789012 -> XXXX9012
+const maskAccount = (n) => (n && n.length > 4 ? 'XXXX' + n.slice(-4) : n);
+
+// Simple clock picker in plain app code (no native library needed).
+function TimeField({ label, value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const m = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(value || '') || [null, '9', '00', 'AM'];
+  const [h, setH] = useState(m[1]);
+  const [mi, setMi] = useState(m[2]);
+  const [ap, setAp] = useState(m[3]);
+  const chip = (txt, on, press) => (
+    <TouchableOpacity key={txt} onPress={press}
+      style={[styles.dayBtn, on && styles.dayBtnActive, { minWidth: 48, alignItems: 'center' }]}>
+      <Text style={[styles.dayBtnText, on && styles.dayBtnTextActive]}>{txt}</Text>
+    </TouchableOpacity>
+  );
+  return (
+    <View style={styles.halfField}>
+      <Text style={styles.label}>{label} *</Text>
+      <TouchableOpacity style={[styles.input, { flexDirection: 'row', alignItems: 'center', gap: 8 }]} onPress={() => setOpen(true)}>
+        <Ionicons name="time-outline" size={18} color="#4B5563" />
+        <Text style={{ fontSize: 15, color: '#111827' }}>{value}</Text>
+      </TouchableOpacity>
+      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
+          <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 20 }}>
+            <Text style={{ fontSize: 17, fontWeight: '700', color: '#111827', marginBottom: 12 }}>{label}</Text>
+            <Text style={styles.label}>Hour</Text>
+            <View style={styles.weeklyGrid}>{HOURS.map(x => chip(x, h === x, () => setH(x)))}</View>
+            <Text style={styles.label}>Minutes</Text>
+            <View style={styles.weeklyGrid}>{MINUTES.map(x => chip(x, mi === x, () => setMi(x)))}</View>
+            <View style={[styles.weeklyGrid, { marginTop: 8 }]}>{['AM','PM'].map(x => chip(x, ap === x, () => setAp(x)))}</View>
+            <TouchableOpacity style={[styles.nextBtn, { marginTop: 16 }]}
+              onPress={() => { onChange(`${h}:${mi} ${ap}`); setOpen(false); }}>
+              <Text style={styles.nextBtnText}>Set {h}:{mi} {ap}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
 
 const WEEKLY_OFF = ['None','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 
@@ -53,26 +104,58 @@ export default function VendorRegisterScreen({ navigation }) {
   const [timingsConfirmed, setTimingsConfirmed] = useState(false);
   // MOV auto-set based on category
   const [deliveryType,    setDeliveryType]    = useState('delivery');
-  const [minOrder,        setMinOrder]        = useState('499');
+  const [minOrder,        setMinOrder]        = useState(String(MOV_RUPEES));
   const [deliveryTime,    setDeliveryTime]    = useState('30');
   const [deliveryRadius,  setDeliveryRadius]  = useState('6');
 
   const [accountName, setAccountName] = useState('');
   const [bankName,    setBankName]    = useState('');
   const [accountNo,   setAccountNo]   = useState('');
+  const [accountNoConfirm, setAccountNoConfirm] = useState('');
   const [ifsc,        setIfsc]        = useState('');
 
   const [openTime,  setOpenTime]  = useState('9:00 AM');
   const [closeTime, setCloseTime] = useState('9:00 PM');
   const [weeklyOff, setWeeklyOff] = useState('None');
 
-  const getCommission = () => {
-    const cat = CATEGORIES.find(c => c.id === category);
-    return cat ? cat.commission : 20;
-  };
-  const getMOV = () => {
-    const cat = CATEGORIES.find(c => c.id === category);
-    return cat ? cat.mov : 199;
+  const getCommission = () => COMMISSION_PERCENT;
+  const getMOV = () => MOV_RUPEES;
+  const categoryLabel = (CATEGORIES.find(c => c.id === category) || {}).label || category;
+
+  // ── Draft: resume registration after closing the app. The bank account
+  // number and the FSSAI photo are never stored on the phone, so a resumed
+  // draft goes back to the bank step at most.
+  useEffect(() => {
+    AsyncStorage.getItem(DRAFT_KEY).then(raw => {
+      if (!raw) return;
+      let d; try { d = JSON.parse(raw); } catch (e) { return; }
+      Alert.alert('Continue registration?', 'You have a saved seller registration on this phone.', [
+        { text: 'Start over', style: 'destructive', onPress: () => AsyncStorage.removeItem(DRAFT_KEY) },
+        { text: 'Continue', onPress: () => {
+          setShopName(d.shopName || ''); setOwnerName(d.ownerName || ''); setPhone(d.phone || '');
+          setTown(d.town || ''); setState(d.state || 'Andhra Pradesh'); setAddress(d.address || '');
+          setGstRegistered(!!d.gstRegistered); setGstin(d.gstin || ''); setPan(d.pan || ''); setFssai(d.fssai || '');
+          if (d.vendorLat != null) { setVendorLat(d.vendorLat); setVendorLng(d.vendorLng); }
+          if (CATEGORIES.some(c => c.id === d.category)) setCategory(d.category);
+          setDeliveryTime(d.deliveryTime || '30'); setDeliveryRadius(d.deliveryRadius || '6');
+          setAccountName(d.accountName || ''); setBankName(d.bankName || ''); setIfsc(d.ifsc || '');
+          setOpenTime(d.openTime || '9:00 AM'); setCloseTime(d.closeTime || '9:00 PM'); setWeeklyOff(d.weeklyOff || 'None');
+          // Step 1 needs the FSSAI photo again; later steps resume up to bank details.
+          setStep(1);
+          Alert.alert('Draft restored', 'Please re-upload your FSSAI certificate and re-enter your bank account number for security.');
+        } },
+      ]);
+    }).catch(() => {});
+  }, []);
+
+  const saveDraft = (nextStep) => {
+    const draft = {
+      step: nextStep, shopName, ownerName, phone, town, state, address,
+      gstRegistered, gstin, pan, fssai, vendorLat, vendorLng, category,
+      deliveryTime, deliveryRadius, accountName, bankName, ifsc,
+      openTime, closeTime, weeklyOff,
+    };
+    AsyncStorage.setItem(DRAFT_KEY, JSON.stringify(draft)).catch(() => {});
   };
 
   const handleDetectLocation = async () => {
@@ -148,6 +231,7 @@ export default function VendorRegisterScreen({ navigation }) {
     accountName.trim().length > 0 &&
     bankName.trim().length > 0 &&
     /^[0-9]{9,18}$/.test(accountNo.trim()) &&
+    accountNoConfirm.trim() === accountNo.trim() &&
     /^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc.trim().toUpperCase());
 
   const canGoNext =
@@ -162,6 +246,7 @@ export default function VendorRegisterScreen({ navigation }) {
     !loading &&
     basicInfoValid &&
     shopDetailsValid &&
+    bankDetailsValid &&
     timingsValid &&
     agreedToTerms;
 
@@ -176,6 +261,7 @@ export default function VendorRegisterScreen({ navigation }) {
       if (!vendorLat || !vendorLng) return Alert.alert('📍 Location Required', 'Please set your shop location using the GPS button. This helps customers find your shop nearby.');
 
     }
+    saveDraft(step + 1);
     setStep(prev => prev + 1);
   };
 
@@ -280,21 +366,34 @@ export default function VendorRegisterScreen({ navigation }) {
       let response;
 
       try {
-        response = await client.post('/vendors/register/', {
-          shop_name: shopName,
-          category,
-          town,
-          state,
-          gstin: gstin || '',
-          pan: pan || '',
-          fssai_number: fssai || '',
-          phone_number: phone,
-          address: address || town,
-          latitude: vendorLat ?? null,
-          longitude: vendorLng ?? null,
+        // Multipart so the FSSAI certificate photo is uploaded too.
+        const form = new FormData();
+        const fields = {
+          shop_name: shopName, category, town, state,
+          gstin: gstRegistered ? gstin.trim().toUpperCase() : '',
+          pan: pan.trim().toUpperCase(), fssai_number: fssai,
+          phone_number: phone, address: address || town,
+          latitude: vendorLat, longitude: vendorLng,
           delivery_type: deliveryType,
           estimated_delivery_time: parseInt(deliveryTime, 10),
-          delivery_radius: parseFloat(deliveryRadius) || 5.0,
+          delivery_radius: parseFloat(deliveryRadius) || 6,
+          min_order: MOV_RUPEES,
+          bank_account_name: accountName.trim(), bank_name: bankName.trim(),
+          bank_account_number: accountNo.trim(), bank_ifsc_code: ifsc.trim().toUpperCase(),
+          opening_time: openTime, closing_time: closeTime, weekly_off: weeklyOff,
+        };
+        Object.entries(fields).forEach(([k, v]) => {
+          if (v !== null && v !== undefined) form.append(k, String(v));
+        });
+        if (fssaiCert?.uri) {
+          form.append('fssai_certificate', {
+            uri: fssaiCert.uri,
+            name: fssaiCert.fileName || 'fssai_certificate.jpg',
+            type: fssaiCert.mimeType || 'image/jpeg',
+          });
+        }
+        response = await client.post('/vendors/register/', form, {
+          headers: { 'Content-Type': 'multipart/form-data' },
         });
       } catch (error) {
         const shopStatus = await checkExistingShop();
@@ -321,6 +420,7 @@ export default function VendorRegisterScreen({ navigation }) {
       }
 
       console.log('Vendor registered:', response.data);
+      AsyncStorage.removeItem(DRAFT_KEY).catch(() => {});
       setShowOtpModal(false);
 
       Alert.alert(
@@ -463,11 +563,11 @@ export default function VendorRegisterScreen({ navigation }) {
   // ── Step 2 — Shop Details + Delivery Radius ──
   const renderStep2 = () => (
     <ScrollView style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-      <Text style={styles.stepTitle}>Shop Details</Text>
+      <Text style={styles.stepTitle}>Business Details</Text>
       <Text style={styles.stepSubtitle}>Step 2 of 5 — Category & Delivery</Text>
       <Progress />
 
-      <Text style={styles.label}>Category *</Text>
+      <Text style={styles.label}>Business Category *</Text>
       <View style={styles.categoryGrid}>
         {CATEGORIES.map(cat => (
           <TouchableOpacity key={cat.id}
@@ -475,10 +575,9 @@ export default function VendorRegisterScreen({ navigation }) {
             onPress={() => {
               setCategory(cat.id);
               setCategoryConfirmed(true);
-              setMinOrder(String(cat.mov));
             }}>
             <View style={[styles.categoryIconBox, { backgroundColor: category === cat.id ? cat.color : cat.bg }]}>
-              <Ionicons name={cat.icon} size={24} color={category === cat.id ? '#fff' : cat.color} />
+              <MaterialCommunityIcons name={cat.icon} size={24} color={category === cat.id ? '#fff' : cat.color} />
             </View>
             <Text style={[styles.categoryLabel, category === cat.id && styles.categoryLabelActive]}>
               {cat.label}
@@ -491,9 +590,12 @@ export default function VendorRegisterScreen({ navigation }) {
         <Text style={styles.feeInfoText}>
           Commission: <Text style={{ fontWeight: 'bold' }}>{getCommission()}% per order</Text> • MOV: <Text style={{ fontWeight: 'bold' }}>₹{getMOV()}</Text>
         </Text>
+        <Text style={[styles.feeInfoText, { marginTop: 4 }]}>
+          Orders of ₹{getMOV()} or more get free delivery for the buyer.
+        </Text>
       </View>
 
-      <Text style={styles.label}>Delivery Time (mins)</Text>
+      <Text style={styles.label}>Delivery Time (mins) *</Text>
           <TextInput style={[styles.input, { color: '#1669ef', fontWeight: 'bold' }]} placeholder="30" placeholderTextColor="#9CA3AF"
             value={deliveryTime}
             onChangeText={(value) => setDeliveryTime(value.replace(/[^0-9]/g, ''))}
@@ -521,30 +623,38 @@ export default function VendorRegisterScreen({ navigation }) {
       <Progress />
 
       <View style={styles.feeInfo}>
-        <Text style={styles.feeInfoText}>Bank details are used by admin to settle earnings weekly</Text>
+        <Text style={styles.feeInfoText}>Add your bank account to receive weekly earnings from Univerin.</Text>
       </View>
 
-      <Text style={styles.label}>Account Holder Name</Text>
+      <Text style={styles.label}>Account Holder Name *</Text>
       <TextInput style={styles.input} placeholder="Name as per bank"
         placeholderTextColor="#9CA3AF" value={accountName} onChangeText={setAccountName} />
 
-      <Text style={styles.label}>Bank Name</Text>
+      <Text style={styles.label}>Bank Name *</Text>
       <TextInput style={styles.input} placeholder="e.g. SBI, HDFC"
         placeholderTextColor="#9CA3AF" value={bankName} onChangeText={setBankName} />
 
-      <Text style={styles.label}>Account Number</Text>
-      <TextInput style={styles.input} placeholder="Account number"
-        placeholderTextColor="#9CA3AF" value={accountNo}
-        onChangeText={setAccountNo} keyboardType="numeric" />
+      <Text style={styles.label}>Account Number *</Text>
+      <TextInput style={styles.input} placeholder="Enter account number"
+        placeholderTextColor="#6B7280" value={accountNo}
+        onChangeText={(v) => setAccountNo(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={18} />
 
-      <Text style={styles.label}>IFSC Code</Text>
+      <Text style={styles.label}>Confirm Account Number *</Text>
+      <TextInput style={styles.input} placeholder="Re-enter account number"
+        placeholderTextColor="#6B7280" value={accountNoConfirm}
+        onChangeText={(v) => setAccountNoConfirm(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={18} />
+      {accountNoConfirm.length > 0 && accountNoConfirm !== accountNo && (
+        <Text style={{ color: '#B91C1C', fontSize: 12, marginTop: 4 }}>Account numbers do not match</Text>
+      )}
+
+      <Text style={styles.label}>IFSC Code *</Text>
       <TextInput style={styles.input} placeholder="e.g. SBIN0001234"
         placeholderTextColor="#9CA3AF" value={ifsc}
-        onChangeText={setIfsc} autoCapitalize="characters" />
+        onChangeText={(v) => setIfsc(v.toUpperCase())} autoCapitalize="characters" maxLength={11} />
 
       <View style={styles.optionalNote}>
         <Text style={styles.optionalNoteText}>
-          ℹ️ Bank details can be added later from your profile settings
+          🔒 Your bank details are secure and used only for weekly settlements.
         </Text>
       </View>
       <View style={{ height: 20 }} />
@@ -559,19 +669,11 @@ export default function VendorRegisterScreen({ navigation }) {
       <Progress />
 
       <View style={styles.row}>
-        <View style={styles.halfField}>
-          <Text style={styles.label}>Opening Time</Text>
-          <TextInput style={styles.input} placeholder="e.g. 9:00 AM"
-            placeholderTextColor="#9CA3AF" value={openTime} onChangeText={setOpenTime} />
-        </View>
-        <View style={styles.halfField}>
-          <Text style={styles.label}>Closing Time</Text>
-          <TextInput style={styles.input} placeholder="e.g. 9:00 PM"
-            placeholderTextColor="#9CA3AF" value={closeTime} onChangeText={setCloseTime} />
-        </View>
+        <TimeField label="Opening Time" value={openTime} onChange={setOpenTime} />
+        <TimeField label="Closing Time" value={closeTime} onChange={setCloseTime} />
       </View>
 
-      <Text style={styles.label}>Weekly Off</Text>
+      <Text style={styles.label}>Weekly Off *</Text>
       <View style={styles.weeklyGrid}>
         {WEEKLY_OFF.map(day => (
           <TouchableOpacity key={day}
@@ -583,58 +685,70 @@ export default function VendorRegisterScreen({ navigation }) {
           </TouchableOpacity>
         ))}
       </View>
+      <View style={styles.optionalNote}>
+        <Text style={styles.optionalNoteText}>
+          Tip: set your regular working hours. You can change them later from your seller dashboard.
+        </Text>
+      </View>
       <View style={{ height: 20 }} />
     </ScrollView>
   );
 
   // ── Step 5 — Review ──
+  const ReviewCard = ({ title, editStep, children }) => (
+    <View style={styles.reviewCard}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={styles.reviewSection}>{title}</Text>
+        <TouchableOpacity onPress={() => setStep(editStep)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+          <Text style={{ color: '#1257C7', fontWeight: '600', fontSize: 13 }}>Edit</Text>
+        </TouchableOpacity>
+      </View>
+      {children}
+    </View>
+  );
+  const Row = ({ k, v }) => (
+    <Text style={styles.reviewRow}><Text style={styles.reviewKey}>{k}: </Text>{v}</Text>
+  );
+
   const renderStep5 = () => (
     <ScrollView style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-      <Text style={styles.stepTitle}>Review & Submit</Text>
-      <Text style={styles.stepSubtitle}>Step 5 of 5 — Check your details</Text>
+      <Text style={styles.stepTitle}>Review & Join</Text>
+      <Text style={styles.stepSubtitle}>Step 5 of 5 — Confirm & Start Selling</Text>
       <Progress />
 
-      <View style={styles.reviewCard}>
-        <Text style={styles.reviewSection}>🏪 Shop Info</Text>
-        <Text style={styles.reviewRow}><Text style={styles.reviewKey}>Shop: </Text>{shopName}</Text>
-        <Text style={styles.reviewRow}><Text style={styles.reviewKey}>Owner: </Text>{ownerName}</Text>
-        <Text style={styles.reviewRow}><Text style={styles.reviewKey}>Phone: </Text>{phone}</Text>
-        <Text style={styles.reviewRow}><Text style={styles.reviewKey}>Town: </Text>{town}</Text>
-        {vendorLat && (
-          <Text style={styles.reviewRow}>
-            <Text style={styles.reviewKey}>GPS: </Text>
-            {vendorLat?.toFixed(4)}, {vendorLng?.toFixed(4)} ✅
-          </Text>
-        )}
-      </View>
+      <ReviewCard title="Shop & Owner Details" editStep={1}>
+        <Row k="Shop Name" v={shopName} />
+        <Row k="Owner Name" v={ownerName} />
+        <Row k="Mobile" v={phone} />
+        <Row k="Location" v={`${town}, ${state}`} />
+        <Row k="GST" v={gstRegistered ? gstin.toUpperCase() : 'No'} />
+        <Row k="PAN" v={pan ? pan.toUpperCase() : '—'} />
+      </ReviewCard>
 
-      <View style={styles.reviewCard}>
-        <Text style={styles.reviewSection}>📦 Shop Details</Text>
-        <Text style={styles.reviewRow}><Text style={styles.reviewKey}>Category: </Text>{category}</Text>
-        <Text style={styles.reviewRow}><Text style={styles.reviewKey}>Delivery: </Text>{deliveryType}</Text>
-        <Text style={styles.reviewRow}><Text style={styles.reviewKey}>Delivery Radius: </Text>{deliveryRadius} km 📡</Text>
-        <Text style={styles.reviewRow}><Text style={styles.reviewKey}>Min Order: </Text>Rs.{minOrder}</Text>
-        <Text style={styles.reviewRow}><Text style={styles.reviewKey}>Commission: </Text>{getCommission()}% • MOV: ₹{getMOV()}</Text>
-      </View>
+      <ReviewCard title="Business Details" editStep={2}>
+        <Row k="Category" v={categoryLabel} />
+        <Row k="Commission" v={`${getCommission()}% per order`} />
+        <Row k="MOV (free delivery above)" v={`₹${getMOV()}`} />
+        <Row k="Delivery Time" v={`${deliveryTime} mins`} />
+        <Row k="Delivery Radius" v={`${deliveryRadius} km`} />
+      </ReviewCard>
 
-      {(accountName || bankName) && (
-        <View style={styles.reviewCard}>
-          <Text style={styles.reviewSection}>🏦 Bank Details</Text>
-          <Text style={styles.reviewRow}><Text style={styles.reviewKey}>Account: </Text>{accountName}</Text>
-          <Text style={styles.reviewRow}><Text style={styles.reviewKey}>Bank: </Text>{bankName}</Text>
-          <Text style={styles.reviewRow}><Text style={styles.reviewKey}>IFSC: </Text>{ifsc}</Text>
-        </View>
-      )}
+      <ReviewCard title="Bank Details" editStep={3}>
+        <Row k="Account Holder" v={accountName} />
+        <Row k="Bank" v={bankName} />
+        <Row k="Account Number" v={maskAccount(accountNo)} />
+        <Row k="IFSC" v={ifsc.toUpperCase()} />
+      </ReviewCard>
 
-      <View style={styles.reviewCard}>
-        <Text style={styles.reviewSection}>🕐 Timings</Text>
-        <Text style={styles.reviewRow}><Text style={styles.reviewKey}>Hours: </Text>{openTime} - {closeTime}</Text>
-        <Text style={styles.reviewRow}><Text style={styles.reviewKey}>Weekly Off: </Text>{weeklyOff}</Text>
-      </View>
+      <ReviewCard title="Shop Timings" editStep={4}>
+        <Row k="Hours" v={`${openTime} – ${closeTime}`} />
+        <Row k="Weekly Off" v={weeklyOff} />
+      </ReviewCard>
 
-      <View style={styles.approvalNote}>
-        <Text style={styles.approvalText}>✅ Your shop will go live immediately on Univerin!</Text>
-      </View>
+      <ReviewCard title="FSSAI Details" editStep={1}>
+        <Row k="FSSAI Number" v={fssai} />
+        <Row k="Certificate" v={fssaiCert ? 'Uploaded ✓' : 'Not uploaded'} />
+      </ReviewCard>
       <View style={{ height: 20 }} />
     </ScrollView>
   );
@@ -680,15 +794,6 @@ export default function VendorRegisterScreen({ navigation }) {
               <Text style={styles.nextBtnText}>Next →</Text>
             </TouchableOpacity>
 
-            {step === 3 && (
-              <TouchableOpacity
-                style={styles.skipBtn}
-                onPress={() => setStep(4)}
-                disabled={loading}
-              >
-                <Text style={styles.skipBtnText}>Skip for Now</Text>
-              </TouchableOpacity>
-            )}
           </View>
         ) : (
           <>
