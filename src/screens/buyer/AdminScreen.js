@@ -267,6 +267,17 @@ export default function AdminScreen({ navigation }) {
           </View>
         )}
 
+            {/* Food categories (sellers see changes at once) */}
+            <View style={styles.downloadCard}>
+              <Text style={styles.downloadTitle}>🗂 Food Categories</Text>
+              <Text style={styles.downloadSubtitle}>Add, rename, hide or delete the categories and subcategories sellers choose from</Text>
+              <TouchableOpacity style={[styles.downloadBtn, { backgroundColor: '#1669EF' }]}
+                onPress={() => navigation.navigate('AdminCategories')}>
+                <Ionicons name="list-outline" size={18} color="#fff" />
+                <Text style={styles.downloadBtnText}>Manage Food Categories</Text>
+              </TouchableOpacity>
+            </View>
+
             {/* FSSAI Verification */}
             <View style={styles.downloadCard}>
               <Text style={styles.downloadTitle}>🔍 Seller FSSAI Verification</Text>

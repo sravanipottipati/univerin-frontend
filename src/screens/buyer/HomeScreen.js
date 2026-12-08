@@ -643,6 +643,7 @@ export default function HomeScreen({ navigation, route }) {
   };
 
   const visibleShops = showAllShops ? filteredShops : filteredShops.slice(0, 5);
+  const isAdminUser = !!(user && (user.user_type === 'admin' || user.is_staff || user.is_admin));
   const activeType = BUSINESS_TYPES.find(t => t.id === category);
 
   return (
@@ -779,7 +780,7 @@ export default function HomeScreen({ navigation, route }) {
               </View>
               <TouchableOpacity onPress={() => setMenuOpen(false)}><Ionicons name="close" size={24} color={DARK} /></TouchableOpacity>
             </View>
-            {MENU_ITEMS.map(m => (
+            {[...MENU_ITEMS, ...(isAdminUser ? [{ label: 'Admin Panel', icon: 'construct-outline', route: 'Admin' }] : [])].map(m => (
               <TouchableOpacity key={m.route} style={hs.menuItem}
                 onPress={() => { setMenuOpen(false); navigation.navigate(m.route); }}>
                 <Ionicons name={m.icon} size={21} color="#374151" />

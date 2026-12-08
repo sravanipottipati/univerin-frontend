@@ -95,7 +95,22 @@ export default function FoodItemFormScreen({ navigation, route }) {
 
   const [shopType, setShopType] = useState(shopCategory || '');
   const [gstRegistered, setGstRegistered] = useState(false);
-  const master = useMemo(() => categoriesFor(shopType), [shopType]);
+  // Lists come from the server (admin can edit them); the copy built into
+  // the app is only used if the server can't be reached.
+  const [remoteMaster, setRemoteMaster] = useState(null);
+  useEffect(() => {
+    if (!shopType) return;
+    let alive = true;
+    client.get('/vendors/food-categories/', { params: { type: shopType } }).then(res => {
+      const cats = res.data?.categories;
+      if (!alive || !Array.isArray(cats) || !cats.length) return;
+      const m = {};
+      cats.forEach(c => { m[c.name] = (c.subcategories || []).map(x => x.name); });
+      setRemoteMaster(m);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [shopType]);
+  const master = useMemo(() => remoteMaster || categoriesFor(shopType), [remoteMaster, shopType]);
   const mainOptions = Object.keys(master);
 
   // Older products used keys like "food_meals": the seller picks a new category on edit.
@@ -270,9 +285,9 @@ export default function FoodItemFormScreen({ navigation, route }) {
             </View>
 
             <View style={s.row}>
-              <Picker key={`main-${shopType}`} label="Main Category" required value={category} options={mainOptions}
+              <Picker key={`main-${shopType}-${remoteMaster ? 'live' : 'local'}`} label="Main Category" required value={category} options={mainOptions}
                 placeholder="Select" onChange={(v) => { setCategory(v); setSubcat(''); }} />
-              <Picker key={`sub-${shopType}-${category in master ? category : 'own'}-${!category}`} label="Subcategory" required value={subcategory} options={subOptions}
+              <Picker key={`sub-${shopType}-${remoteMaster ? 'live' : 'local'}-${category in master ? category : 'own'}-${!category}`} label="Subcategory" required value={subcategory} options={subOptions}
                 placeholder="Select" onChange={setSubcat} disabled={!category} />
             </View>
 
