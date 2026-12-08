@@ -37,7 +37,9 @@ const QUICK_SEARCHES = [
   { label: 'Paneer',     emoji: '🧀' },
 ];
 
-export default function SearchScreen({ navigation }) {
+export default function SearchScreen({ navigation, route }) {
+  // Home "Explore by Category" opens search with a ready query.
+  const startQuery = route?.params?.query || '';
   const [query, setQuery]           = useState('');
   const [results, setResults]       = useState(null);
   const [loading, setLoading]       = useState(false);
@@ -77,6 +79,11 @@ export default function SearchScreen({ navigation }) {
       if (data) setRecentSearches(JSON.parse(data));
     }).catch(() => {});
   }, []);
+
+  // Run the Home page's query now, and again once the location is known.
+  useEffect(() => {
+    if (startQuery) handleSearch(startQuery);
+  }, [startQuery, gpsCoords]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const saveRecentSearch = async (text) => {
     try {

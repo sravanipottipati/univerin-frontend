@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
   ScrollView, RefreshControl, Image,
-  Dimensions, FlatList, Alert, Platform, Linking, ToastAndroid,
+  Dimensions, FlatList, Alert, Platform, Linking, ToastAndroid, Modal,
 } from 'react-native';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import * as Location from 'expo-location';
@@ -29,13 +29,52 @@ const TEAL_LIGHT = '#eff6ff';
 const GRAY       = '#9CA3AF';
 const DARK       = '#111827';
 
+// Home page (Dec 2026, sir's design): the four food business types.
+const BUSINESS_TYPES = [
+  { id: 'restaurant', label: 'Restaurants', sub: 'Meals, Biryani, Curries & More',   emoji: '🍛', bg: '#FFF1E6' },
+  { id: 'bakery',     label: 'Bakeries',    sub: 'Cakes, Breads, Puffs & More',      emoji: '🍰', bg: '#FDECF2' },
+  { id: 'cafe',       label: 'Cafes',       sub: 'Coffee, Snacks, Burgers & More',   emoji: '☕', bg: '#EEEBFB' },
+  { id: 'juice_shop', label: 'Juice Shops', sub: 'Fresh Juices, Milkshakes & More',  emoji: '🥤', bg: '#EAF7E6' },
+];
+// "Explore by Category": each opens search for that kind of food.
+const EXPLORE = [
+  { label: 'Biryani',      q: 'Biryani',   emoji: '🍗', bg: '#FFF1E6' },
+  { label: 'Meals',        q: 'Meals',     emoji: '🍱', bg: '#FFF1E6' },
+  { label: 'Fast Food',    q: 'Fast Food', emoji: '🍔', bg: '#FFF7E0' },
+  { label: 'Cakes',        q: 'Cakes',     emoji: '🎂', bg: '#FDECF2' },
+  { label: 'Coffee & Tea', q: 'Coffee',    emoji: '☕', bg: '#EEEBFB' },
+  { label: 'Juices',       q: 'Juice',     emoji: '🧃', bg: '#EAF7E6' },
+];
 const CATEGORIES = [
-  { id: 'all',         label: 'All',          icon: 'grid',        color: '#1669ef', bg: '#eff6ff' },
+  { id: 'all', label: 'All', icon: 'grid', color: '#1669ef', bg: '#eff6ff' },
   { id: 'restaurant',  label: 'Restaurant',   icon: 'restaurant',  color: '#dc2626', bg: '#FEF2F2' },
-  { id: 'supermarket', label: 'Supermarket',  icon: 'storefront',  color: '#7c3aed', bg: '#F5F3FF' },
   { id: 'bakery',      label: 'Bakery',       icon: 'cafe',        color: '#d97706', bg: '#FFFBEB' },
+  { id: 'cafe',        label: 'Cafe',         icon: 'cafe-outline', color: '#92400E', bg: '#FFFBEB' },
+  { id: 'juice_shop',  label: 'Juice Shop',   icon: 'beer-outline', color: '#15803D', bg: '#F0FDF4' },
+  { id: 'supermarket', label: 'Supermarket',  icon: 'storefront',  color: '#7c3aed', bg: '#F5F3FF' },
   { id: 'veg_fruits',  label: 'Veg & Fruits', icon: 'leaf',        color: '#16a34a', bg: '#F0FDF4' },
 ];
+const TYPE_EMOJI = { restaurant: '🍛', bakery: '🍰', cafe: '☕', juice_shop: '🥤', supermarket: '🛒', veg_fruits: '🥦' };
+const MENU_ITEMS = [
+  { label: 'My Orders',          icon: 'receipt-outline',        route: 'MyOrders' },
+  { label: 'Wishlist',           icon: 'heart-outline',          route: 'Wishlist' },
+  { label: 'Saved Addresses',    icon: 'location-outline',       route: 'Address' },
+  { label: 'Notifications',      icon: 'notifications-outline',  route: 'Notifications' },
+  { label: 'Help & Support',     icon: 'help-circle-outline',    route: 'HelpSupport' },
+  { label: 'Terms & Conditions', icon: 'document-text-outline',  route: 'TermsAndConditions' },
+  { label: 'Privacy Policy',     icon: 'shield-checkmark-outline', route: 'PrivacyPolicy' },
+  { label: 'My Profile',         icon: 'person-outline',         route: 'Profile' },
+];
+
+// Up to three tags for a shop card: its cuisines, then its menu sections.
+const shopTags = (shop) => {
+  const tags = [];
+  const add = (t) => { if (t && !tags.includes(t) && tags.length < 3) tags.push(t); };
+  for (const p of shop.products || []) if (p.cuisine) add(p.cuisine);
+  for (const p of shop.products || []) if (p.category && !/^[a-z_]+$/.test(p.category)) add(p.category);
+  if (!tags.length) add(CATEGORIES.find(c => c.id === shop.category)?.label || shop.category);
+  return tags;
+};
 
 // ── Subcategories shown below main categories ─────────────────────────────────
 const SUBCATEGORIES = {
@@ -147,6 +186,8 @@ export default function HomeScreen({ navigation, route }) {
   const [category, setCategory]       = useState('all');
   const [subcategory, setSubcategory] = useState('all');
   const [bannerIndex, setBannerIndex] = useState(0);
+  const [menuOpen, setMenuOpen]       = useState(false);
+  const [showAllShops, setShowAllShops] = useState(false);
   const [isOffline, setIsOffline]     = useState(false);
   const [locationDenied, setLocationDenied] = useState(false);
   const [popularProducts, setPopularProducts] = useState([]);
@@ -518,8 +559,9 @@ export default function HomeScreen({ navigation, route }) {
 
   // When category changes reset subcategory
   const handleCategorySelect = (cat) => {
-    setCategory(cat);
+    setCategory(prev => (prev === cat ? 'all' : cat));
     setSubcategory('all');
+    setShowAllShops(false);
   };
 
   const filteredShops = shops.filter(shop =>
@@ -558,80 +600,50 @@ export default function HomeScreen({ navigation, route }) {
     );
   };
 
-  const ShopCard = ({ shop, index }) => (
-    <TouchableOpacity
-      style={styles.shopCard}
-      activeOpacity={0.85}
-      onPress={() => navigation.navigate('ShopDetail', {
-        vendorId: shop.id,
-        shopName: shop.shop_name,
-        distance: shop.distance,
-      })}
-    >
-      <View style={[styles.shopThumb, { backgroundColor: getShopColor(index) }]}>
-        <Ionicons
-          name={CATEGORIES.find(c => c.id === shop.category)?.icon || 'storefront-outline'}
-          size={32}
-          color="rgba(255,255,255,0.92)"
-        />
-      </View>
+  const openShop = (shop) => navigation.navigate('ShopDetail', {
+    vendorId: shop.id, shopName: shop.shop_name, distance: shop.distance,
+  });
 
-      <View style={styles.shopCardBody}>
-        <View style={styles.shopCardTop}>
-          <Text style={styles.shopName} numberOfLines={1}>{shop.shop_name}</Text>
-          <View style={[styles.openBadge, { backgroundColor: shop.is_open ? '#DCFCE7' : '#FEF2F2' }]}>
-            <View style={[styles.openDot, { backgroundColor: shop.is_open ? '#16A34A' : '#DC2626' }]} />
-            <Text style={[styles.openBadgeText, { color: shop.is_open ? '#16A34A' : '#DC2626' }]}>
-              {shop.is_open ? 'Open' : 'Closed'}
+  const ShopCard = ({ shop }) => {
+    const mins = parseInt(shop.estimated_delivery_time, 10) || 30;
+    const tags = shopTags(shop);
+    return (
+      <TouchableOpacity style={hs.shopCard} activeOpacity={0.9} onPress={() => openShop(shop)}>
+        <View style={hs.shopImgBox}>
+          {shop.banner_image
+            ? <Image source={{ uri: shop.banner_image }} style={hs.shopImg} resizeMode="cover" />
+            : <Text style={{ fontSize: 46 }}>{TYPE_EMOJI[shop.category] || '🏪'}</Text>}
+        </View>
+        <View style={hs.shopBody}>
+          <Text style={hs.shopName} numberOfLines={2}>{shop.shop_name}</Text>
+          <Text style={hs.shopTags} numberOfLines={1}>{tags.join('  •  ')}</Text>
+          <View style={hs.metaRow}>
+            <Ionicons name="star" size={13} color="#F59E0B" />
+            <Text style={hs.metaText}>
+              {shop.rating > 0 ? parseFloat(shop.rating).toFixed(1) : 'New'}
+              {shop.total_reviews > 0 ? ` (${shop.total_reviews})` : ''}
             </Text>
+            <Text style={hs.metaSep}>|</Text>
+            <Ionicons name="time-outline" size={13} color="#4B5563" />
+            <Text style={hs.metaText}>{mins}–{mins + 10} mins</Text>
+          </View>
+          <View style={hs.metaRow}>
+            <View style={[hs.openPill, !shop.is_open && hs.closedPill]}>
+              <Text style={[hs.openText, !shop.is_open && { color: '#B91C1C' }]}>{shop.is_open ? 'Open Now' : 'Closed'}</Text>
+            </View>
+            <Text style={hs.distance}>{(shop.distance === 0 || shop.distance == null) ? '0.1' : shop.distance} km</Text>
+          </View>
+          <View style={hs.orderBtn}>
+            <Text style={hs.orderBtnText}>Order Now</Text>
+            <Ionicons name="arrow-forward" size={15} color="#fff" />
           </View>
         </View>
-        <Text style={styles.shopCategory}>
-          {CATEGORIES.find(c => c.id === shop.category)?.label || shop.category}
-        </Text>
-        <View style={styles.shopMeta}>
-          {shop.rating > 0 ? (
-            <View style={styles.ratingBox}>
-              <Text style={styles.ratingStars}>★</Text>
-              <Text style={styles.ratingText}>{parseFloat(shop.rating).toFixed(1)}</Text>
-              {shop.total_reviews > 0 && (
-                <Text style={styles.reviewCount}>({shop.total_reviews})</Text>
-              )}
-            </View>
-          ) : (
-            <View style={styles.ratingBox}>
-              <Text style={styles.ratingStars}>★</Text>
-              <Text style={styles.ratingNew}>New</Text>
-            </View>
-          )}
-          <Text style={styles.metaDot}>•</Text>
-          <Ionicons name="location-outline" size={12} color={GRAY} />
-          <Text style={styles.shopMetaText}>
-            {(shop.distance === 0 || shop.distance == null) ? '0.1' : shop.distance} km
-          </Text>
-          <Text style={styles.metaDot}>•</Text>
-          <Ionicons name="time-outline" size={12} color={GRAY} />
-          <Text style={styles.shopMetaText}>
-            {shop.estimated_delivery_time || 30} mins
-          </Text>
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
+      </TouchableOpacity>
+    );
+  };
 
-  const TabItem = ({ iconOutline, iconFilled, label, active, onPress, badge }) => (
-    <TouchableOpacity style={styles.tabItem} onPress={onPress} activeOpacity={0.7}>
-      <View style={styles.tabIconWrap}>
-        <Ionicons name={active ? iconFilled : iconOutline} size={25} color={active ? TEAL : GRAY} />
-        {badge > 0 && (
-          <View style={styles.tabBadge}>
-            <Text style={styles.tabBadgeText}>{badge > 99 ? '99+' : badge}</Text>
-          </View>
-        )}
-      </View>
-      <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{label}</Text>
-    </TouchableOpacity>
-  );
+  const visibleShops = showAllShops ? filteredShops : filteredShops.slice(0, 5);
+  const activeType = BUSINESS_TYPES.find(t => t.id === category);
 
   return (
     <View style={styles.container}>
@@ -643,24 +655,22 @@ export default function HomeScreen({ navigation, route }) {
         </View>
       )}
 
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <Text style={styles.deliverTo}>Deliver to</Text>
-          <TouchableOpacity style={styles.locationRow} onPress={() => navigation.navigate('MapPicker', { isHomeScreen: true, onLocationSelected: null })}>
-            <Ionicons name="location-sharp" size={16} color={TEAL} />
-            <Text style={styles.locationText}>{town}</Text>
-            <Ionicons name="chevron-down" size={16} color="#555" />
-          </TouchableOpacity>
-        </View>
+      <View style={[styles.header, { alignItems: 'center' }]}>
+        <TouchableOpacity onPress={() => setMenuOpen(true)} style={hs.menuBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <Ionicons name="menu" size={26} color={DARK} />
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.locationRow, { flex: 1 }]} onPress={() => navigation.navigate('MapPicker', { isHomeScreen: true, onLocationSelected: null })}>
+          <Ionicons name="location-sharp" size={18} color={TEAL} />
+          <Text style={[styles.locationText, { flexShrink: 1 }]} numberOfLines={1}>{town}</Text>
+          <Ionicons name="chevron-down" size={16} color="#4B5563" />
+        </TouchableOpacity>
         <View style={styles.headerRight}>
           <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('Wishlist')}>
-            <Ionicons name="heart-outline" size={18} color="#444" />
-            {wishlistCount > 0 && (
-              <View style={styles.wishlistDot} />
-            )}
+            <Ionicons name="heart-outline" size={20} color="#374151" />
+            {wishlistCount > 0 && <View style={styles.wishlistDot} />}
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('Notifications')}>
-            <Ionicons name="notifications-outline" size={18} color="#444" />
+            <Ionicons name="notifications-outline" size={20} color="#374151" />
             {unreadCount > 0 && (
               <View style={styles.headerBadge}>
                 <Text style={styles.tabBadgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
@@ -671,153 +681,66 @@ export default function HomeScreen({ navigation, route }) {
       </View>
 
       <TouchableOpacity style={styles.searchBar} onPress={() => navigation.navigate('Search')} activeOpacity={0.8}>
-        <Ionicons name="search-outline" size={18} color={GRAY} />
-        <Text style={styles.searchPlaceholder}>Search food, groceries & more...</Text>
+        <Ionicons name="search-outline" size={18} color="#4B5563" />
+        <Text style={styles.searchPlaceholder}>Search for food, shops or items...</Text>
       </TouchableOpacity>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={TEAL} colors={[TEAL]} />}
       >
-        {/* ── Banner Slider ── */}
-        <FlatList
-          ref={bannerRef}
-          data={OFFERS}
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          keyExtractor={item => item.id}
-          onMomentumScrollEnd={e => {
-            const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
-            setBannerIndex(index);
-          }}
-          renderItem={({ item }) => (
-            <View style={[styles.bannerCard, { backgroundColor: item.bg }]}>
-              <View style={styles.bannerLeft}>
-                <View style={styles.bannerTag}>
-                  <Text style={styles.bannerTagText}>{item.tag}</Text>
-                </View>
-                <Text style={styles.bannerTitle}>{item.title}</Text>
-                <Text style={styles.bannerTitle}>{item.title2}</Text>
-                <Text style={styles.bannerSubtitle}>{item.subtitle}</Text>
-              </View>
-              <View style={styles.bannerIconBox}>
-                <Ionicons name={item.icon} size={52} color="rgba(255,255,255,0.92)" />
-              </View>
-            </View>
-          )}
-          style={styles.bannerList}
-          contentContainerStyle={{ paddingHorizontal: 0 }}
-          snapToInterval={SCREEN_WIDTH}
-          decelerationRate="fast"
-        />
-
-        <View style={styles.dotsRow}>
-          {OFFERS.map((_, i) => (
-            <View key={i} style={[styles.dot2, i === bannerIndex && styles.dotActive]} />
-          ))}
+        {/* ── Business types (sir's design) ── */}
+        <View style={hs.typesRow}>
+          {BUSINESS_TYPES.map(t => {
+            const on = category === t.id;
+            return (
+              <TouchableOpacity key={t.id} activeOpacity={0.85} onPress={() => handleCategorySelect(t.id)}
+                style={[hs.typeCard, { backgroundColor: t.bg }, on && hs.typeCardOn]}>
+                <Text style={hs.typeEmoji}>{t.emoji}</Text>
+                <Text style={hs.typeLabel} numberOfLines={1} adjustsFontSizeToFit>{t.label}</Text>
+                <Text style={hs.typeSub} numberOfLines={3}>{t.sub}</Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
-        {/* ── Main Categories ── */}
-        <Text style={styles.sectionTitle}>Categories</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoriesRow}>
-          {CATEGORIES.map(cat => (
-            <TouchableOpacity key={cat.id} style={styles.categoryItem} onPress={() => handleCategorySelect(cat.id)}>
-              <View style={[
-                styles.categoryCard,
-                { backgroundColor: category === cat.id ? cat.color : cat.bg },
-                category === cat.id && styles.categoryCardActive,
-              ]}>
-                <Ionicons name={cat.icon} size={28} color={category === cat.id ? '#fff' : cat.color} />
-              </View>
-              <Text style={[styles.categoryLabel, { color: category === cat.id ? cat.color : '#555' }, category === cat.id && { fontWeight: '700' }]}>
-                {cat.label}
-              </Text>
+        {/* ── Explore by Category ── */}
+        <View style={hs.sectionHead}>
+          <Text style={hs.sectionTitle}>Explore by Category</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('Search')} style={hs.viewAll}>
+            <Text style={hs.viewAllText}>View All</Text>
+            <Ionicons name="arrow-forward" size={15} color={TEAL} />
+          </TouchableOpacity>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12 }}>
+          {EXPLORE.map(e => (
+            <TouchableOpacity key={e.label} style={hs.exploreItem} onPress={() => navigation.navigate('Search', { query: e.q })}>
+              <View style={[hs.exploreCircle, { backgroundColor: e.bg }]}><Text style={{ fontSize: 30 }}>{e.emoji}</Text></View>
+              <Text style={hs.exploreLabel} numberOfLines={1}>{e.label}</Text>
             </TouchableOpacity>
           ))}
+          <TouchableOpacity style={hs.exploreItem} onPress={() => navigation.navigate('Search')}>
+            <View style={[hs.exploreCircle, { backgroundColor: '#EFF6FF' }]}><Ionicons name="grid-outline" size={28} color={TEAL} /></View>
+            <Text style={hs.exploreLabel} numberOfLines={2}>All Categories</Text>
+          </TouchableOpacity>
         </ScrollView>
 
-
-        {popularProducts.length > 0 && (
-  <View>
-    <View style={styles.sectionHeader}>
-      <Text style={styles.sectionTitle}>⚡ Trending Now</Text>
-    </View>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 8 }}>
-      {popularProducts.map(product => (
-        <TouchableOpacity key={product.id} style={styles.popularCard} onPress={() => navigation.navigate('ShopDetail', { vendorId: product.vendor_id })}>
-          <View style={styles.trendingBadge}>
-            <Text style={styles.trendingBadgeText}>🔥 Trending</Text>
-          </View>
-          <View style={styles.popularImgBox}>
-            {product.image_url ? <Image source={{ uri: product.image_url }} style={styles.popularImg} resizeMode="cover" /> : <Image source={require("../../../assets/default_product.png")} style={styles.popularImg} resizeMode="contain" />}
-          </View>
-          <Text style={styles.popularName} numberOfLines={2}>{product.name}</Text>
-          {product.variants && product.variants.length > 0 && (
-            <Text style={{fontSize:10, color:'#888', marginBottom:2}}>{product.variants[0].name}</Text>
+        {/* ── Shops ── */}
+        <View style={hs.sectionHead}>
+          <Text style={hs.sectionTitle}>{activeType ? `${activeType.label} Near You` : 'Popular Shops Near You'}</Text>
+          {filteredShops.length > 5 && (
+            <TouchableOpacity onPress={() => setShowAllShops(v => !v)} style={hs.viewAll}>
+              <Text style={hs.viewAllText}>{showAllShops ? 'Show Less' : `View All (${filteredShops.length})`}</Text>
+              {!showAllShops && <Ionicons name="arrow-forward" size={15} color={TEAL} />}
+            </TouchableOpacity>
           )}
-          <Text style={styles.popularShop} numberOfLines={1}>🏬 {product.shop_name}</Text>
-          <View style={styles.popularBottom}>
-            {(() => {
-              const price = product.variants && product.variants.length > 0
-                ? parseFloat(product.variants[0].price)
-                : parseFloat(product.price);
-              const mrp = product.variants && product.variants.length > 0
-                ? parseFloat(product.variants[0].mrp || 0)
-                : parseFloat(product.mrp || 0);
-              const discountPct = mrp > price ? Math.round((1 - price/mrp) * 100) : 0;
-              return (
-                <View style={{ marginBottom: 8 }}>
-                  <Text style={styles.popularPrice}>From ₹{price.toFixed(0)}</Text>
-                  {mrp > price && (
-                    <View style={{flexDirection:'row', alignItems:'center', gap:4, marginTop: 2}}>
-                      <Text style={{fontSize:11, color:'#9CA3AF', textDecorationLine:'line-through'}}>₹{mrp.toFixed(0)}</Text>
-                      <Text style={{fontSize:11, color:'#16A34A', fontWeight:'700'}}>{discountPct}% OFF</Text>
-                    </View>
-                  )}
-                </View>
-              );
-            })()}
-            {(() => {
-              const vendorId = product.vendor_id;
-              const qty = carts[vendorId]?.items?.[product.id] || 0;
-              if (qty > 0) {
-                return (
-                  <View style={styles.popularQtyControl}>
-                    <TouchableOpacity style={styles.popularQtyBtn} onPress={() => removeFromCart(product, vendorId)}>
-                      <Text style={styles.popularQtyBtnText}>−</Text>
-                    </TouchableOpacity>
-                    <Text style={styles.popularQtyText}>{qty}</Text>
-                    <TouchableOpacity style={styles.popularQtyBtn} onPress={() => addToCart(product, { id: vendorId, shop_name: product.shop_name })}>
-                      <Text style={styles.popularQtyBtnText}>+</Text>
-                    </TouchableOpacity>
-                  </View>
-                );
-              }
-              return (
-                <TouchableOpacity
-                  style={styles.popularAddBtnFull}
-                  onPress={() => addToCart(product, { id: product.vendor_id, shop_name: product.shop_name })}
-                >
-                  <Text style={styles.popularAddBtnFullText}>ADD</Text>
-                </TouchableOpacity>
-              );
-            })()}
-          </View>
-        </TouchableOpacity>
-      ))}
-    </ScrollView>
-  </View>
-)}
-
-{/* ── Shops Section ── */}
-        <View style={styles.sectionHeader}>
-          <View style={{flexDirection:'row', alignItems:'center', gap:6, marginLeft:16}}>
-            <Ionicons name="storefront-outline" size={18} color="#111" />
-            <Text style={{fontSize:17, fontWeight:'bold', color:'#111'}}>Order from Local Shops</Text>
-          </View>
-          <Text style={styles.shopCount}>{filteredShops.length} shops</Text>
         </View>
+        {activeType && (
+          <TouchableOpacity onPress={() => handleCategorySelect(activeType.id)} style={hs.filterChip}>
+            <Text style={hs.filterChipText}>Showing {activeType.label} only</Text>
+            <Ionicons name="close" size={14} color="#1257C7" />
+          </TouchableOpacity>
+        )}
 
         {locationDenied ? (
           <View style={styles.emptyState}>
@@ -832,27 +755,87 @@ export default function HomeScreen({ navigation, route }) {
             </TouchableOpacity>
           </View>
         ) : loading ? (
-          <>{[1,2,3,4].map(i => <ShopCardSkeleton key={i} />)}</>
+          <>{[1,2,3].map(i => <ShopCardSkeleton key={i} />)}</>
         ) : filteredShops.length === 0 ? (
           <EmptyState />
         ) : (
-          filteredShops.map((shop, index) => (
-            <ShopCard key={shop.id} shop={shop} index={index} />
-          ))
+          visibleShops.map(shop => <ShopCard key={shop.id} shop={shop} />)
         )}
 
         <View style={{ height: 100 }} />
       </ScrollView>
 
-
       <ProductDetailModal product={selectedProduct} visible={showProductModal} onClose={() => setShowProductModal(false)} navigation={navigation} />
 
-      {/* ── Bottom Tab Bar ── */}
-
-
+      {/* ── ☰ Menu ── */}
+      <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
+        <View style={hs.menuBg}>
+          <View style={hs.menu}>
+            <View style={hs.menuHead}>
+              <View style={hs.menuAvatar}><Ionicons name="person" size={22} color={TEAL} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={hs.menuName} numberOfLines={1}>{user?.full_name || 'Welcome'}</Text>
+                {!!user?.phone_number && <Text style={hs.menuPhone}>{user.phone_number}</Text>}
+              </View>
+              <TouchableOpacity onPress={() => setMenuOpen(false)}><Ionicons name="close" size={24} color={DARK} /></TouchableOpacity>
+            </View>
+            {MENU_ITEMS.map(m => (
+              <TouchableOpacity key={m.route} style={hs.menuItem}
+                onPress={() => { setMenuOpen(false); navigation.navigate(m.route); }}>
+                <Ionicons name={m.icon} size={21} color="#374151" />
+                <Text style={hs.menuItemText}>{m.label}</Text>
+                <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+              </TouchableOpacity>
+            ))}
+          </View>
+          <TouchableOpacity style={{ flex: 1 }} onPress={() => setMenuOpen(false)} />
+        </View>
+      </Modal>
     </View>
   );
 }
+
+const hs = StyleSheet.create({
+  menuBtn:      { marginRight: 8, padding: 2 },
+  typesRow:     { flexDirection: 'row', gap: 8, paddingHorizontal: 12, marginTop: 14 },
+  typeCard:     { flex: 1, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 6, alignItems: 'center', borderWidth: 2, borderColor: 'transparent' },
+  typeCardOn:   { borderColor: TEAL },
+  typeEmoji:    { fontSize: 38 },
+  typeLabel:    { fontSize: 13.5, fontWeight: '800', color: DARK, marginTop: 6 },
+  typeSub:      { fontSize: 10.5, color: '#374151', textAlign: 'center', marginTop: 2, lineHeight: 14 },
+  sectionHead:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, marginTop: 22, marginBottom: 10 },
+  sectionTitle: { fontSize: 18, fontWeight: '800', color: DARK, flexShrink: 1 },
+  viewAll:      { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  viewAllText:  { fontSize: 14, fontWeight: '700', color: TEAL },
+  exploreItem:  { width: 76, alignItems: 'center', marginHorizontal: 3 },
+  exploreCircle:{ width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center' },
+  exploreLabel: { fontSize: 12, fontWeight: '600', color: DARK, marginTop: 6, textAlign: 'center' },
+  filterChip:   { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginLeft: 16, marginBottom: 8, backgroundColor: '#EFF6FF', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
+  filterChipText: { fontSize: 12.5, fontWeight: '600', color: '#1257C7' },
+  shopCard:     { flexDirection: 'row', marginHorizontal: 16, marginBottom: 12, backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: '#E5E7EB', padding: 10, gap: 12 },
+  shopImgBox:   { width: 118, minHeight: 130, borderRadius: 12, overflow: 'hidden', backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center' },
+  shopImg:      { width: '100%', height: '100%' },
+  shopBody:     { flex: 1 },
+  shopName:     { fontSize: 16, fontWeight: '800', color: DARK },
+  shopTags:     { fontSize: 12.5, color: '#4B5563', marginTop: 3 },
+  metaRow:      { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 },
+  metaText:     { fontSize: 12.5, color: '#374151', fontWeight: '600' },
+  metaSep:      { color: '#D1D5DB', marginHorizontal: 4 },
+  openPill:     { borderWidth: 1, borderColor: '#16A34A', borderRadius: 12, paddingHorizontal: 8, paddingVertical: 2 },
+  closedPill:   { borderColor: '#DC2626' },
+  openText:     { fontSize: 11.5, fontWeight: '700', color: '#15803D' },
+  distance:     { fontSize: 12, color: '#4B5563', marginLeft: 6 },
+  orderBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: TEAL, borderRadius: 20, paddingVertical: 8, marginTop: 10 },
+  orderBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  menuBg:       { flex: 1, flexDirection: 'row', backgroundColor: 'rgba(0,0,0,0.4)' },
+  menu:         { width: '78%', maxWidth: 340, backgroundColor: '#fff', paddingTop: 48 },
+  menuHead:     { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingBottom: 18, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  menuAvatar:   { width: 44, height: 44, borderRadius: 22, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center' },
+  menuName:     { fontSize: 16, fontWeight: '700', color: DARK },
+  menuPhone:    { fontSize: 13, color: '#4B5563', marginTop: 2 },
+  menuItem:     { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  menuItemText: { flex: 1, fontSize: 15, color: DARK, fontWeight: '500' },
+});
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F8F9FA' },
