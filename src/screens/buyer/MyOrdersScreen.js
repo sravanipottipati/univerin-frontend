@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import client from '../../api/client';
 import { useCart } from '../../context/CartContext';
+import { selectionFromLines } from '../../utils/customisation';
 
 const STATUS_COLORS = {
   placed:     { bg: '#1669ef', text: '#fff', border: '#1350c9' },
@@ -117,6 +118,7 @@ export default function MyOrdersScreen({ navigation }) {
         id:    item.product || item.product_id || item.id,
         name:  item.product_name || item.name,
         price: item.price,
+        ...(item.customisation?.length ? { selection: selectionFromLines(item.customisation) } : {}),
       };
       await addToCart(product, shopData);
     }

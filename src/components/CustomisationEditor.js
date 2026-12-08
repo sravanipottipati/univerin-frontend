@@ -1,0 +1,157 @@
+// Seller side of buyer customisation: option groups on a food item.
+import React from 'react';
+import { View, Text, TextInput, TouchableOpacity, Switch, StyleSheet, Alert } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { CUSTOMISATION_TEMPLATES, TEMPLATE_LABEL } from '../utils/customisation';
+
+const BLUE = '#1669EF';
+const TYPES = [
+  { id: 'single',   label: 'Pick one' },
+  { id: 'multi',    label: 'Pick many' },
+  { id: 'text',     label: 'Buyer types' },
+  { id: 'schedule', label: 'Date & time' },
+];
+
+const copy = (x) => JSON.parse(JSON.stringify(x));
+
+// Returns an error message for the seller, or '' when the groups are fine.
+export const customisationProblem = (groups) => {
+  const seen = new Set();
+  for (const g of groups) {
+    const name = (g.name || '').trim();
+    if (!name) return 'Each customisation needs a name.';
+    if (seen.has(name.toLowerCase())) return `"${name}" is listed twice.`;
+    seen.add(name.toLowerCase());
+    if (g.type === 'single' || g.type === 'multi') {
+      const opts = (g.options || []).filter(o => (o.name || '').trim());
+      if (!opts.length) return `"${name}" needs at least one choice.`;
+      for (const o of opts) {
+        const p = parseFloat(o.price || '0');
+        if (!(p >= 0) || p > 10000) return `"${name}": extra price must be between 0 and 10000.`;
+      }
+    }
+  }
+  return '';
+};
+
+// Groups ready to send to the server (empty choices dropped).
+export const cleanCustomisations = (groups) => groups.map(g => {
+  const out = { name: g.name.trim(), type: g.type, required: !!g.required };
+  if (g.type === 'single' || g.type === 'multi') {
+    out.options = g.options.filter(o => (o.name || '').trim())
+      .map(o => ({ name: o.name.trim(), price: parseFloat(o.price || '0') || 0 }));
+  }
+  if (g.type === 'text') out.max_length = parseInt(g.max_length, 10) || 30;
+  return out;
+});
+
+export default function CustomisationEditor({ groups, onChange, shopType }) {
+  const template = CUSTOMISATION_TEMPLATES[shopType];
+  const set = (i, patch) => onChange(groups.map((g, idx) => (idx === i ? { ...g, ...patch } : g)));
+  const setOption = (i, j, patch) => set(i, { options: groups[i].options.map((o, k) => (k === j ? { ...o, ...patch } : o)) });
+
+  const useTemplate = () => {
+    const have = new Set(groups.map(g => g.name.trim().toLowerCase()));
+    const add = copy(template).filter(g => !have.has(g.name.toLowerCase()));
+    onChange([...groups, ...add]);
+  };
+  const removeGroup = (i) => Alert.alert('Remove', `Remove "${groups[i].name || 'this customisation'}"?`, [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Remove', style: 'destructive', onPress: () => onChange(groups.filter((_, idx) => idx !== i)) },
+  ]);
+
+  return (
+    <View>
+      <Text style={s.title}>Customisation for buyers <Text style={s.optional}>(optional)</Text></Text>
+      <Text style={s.hint}>Choices the buyer makes when ordering, e.g. flavour, sugar level, toppings. Sizes and weights go in Variants above.</Text>
+
+      {template && (
+        <TouchableOpacity style={s.template} onPress={useTemplate}>
+          <Ionicons name="sparkles-outline" size={16} color="#1257C7" />
+          <Text style={s.templateText}>Add {TEMPLATE_LABEL[shopType]} options ({template.map(g => g.name).join(', ')})</Text>
+        </TouchableOpacity>
+      )}
+
+      {groups.map((g, i) => (
+        <View key={i} style={s.group}>
+          <View style={s.row}>
+            <TextInput style={[s.input, { flex: 1 }]} value={g.name} onChangeText={v => set(i, { name: v })}
+              placeholder="Name, e.g. Sugar level" placeholderTextColor="#6B7280" maxLength={40} />
+            <TouchableOpacity onPress={() => removeGroup(i)} style={{ padding: 6 }}>
+              <Ionicons name="trash-outline" size={20} color="#DC2626" />
+            </TouchableOpacity>
+          </View>
+          <View style={[s.row, { flexWrap: 'wrap', marginTop: 8 }]}>
+            {TYPES.map(t => (
+              <TouchableOpacity key={t.id} style={[s.type, g.type === t.id && s.typeOn]}
+                onPress={() => set(i, { type: t.id, options: (t.id === 'single' || t.id === 'multi') ? (g.options?.length ? g.options : [{ name: '', price: '0' }]) : undefined })}>
+                <Text style={[s.typeText, g.type === t.id && { color: '#1257C7' }]}>{t.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <View style={[s.row, { justifyContent: 'space-between', marginTop: 6 }]}>
+            <Text style={s.small}>Buyer must choose (required)</Text>
+            <Switch value={!!g.required} onValueChange={v => set(i, { required: v })}
+              trackColor={{ true: '#93C5FD', false: '#D1D5DB' }} thumbColor={g.required ? BLUE : '#F9FAFB'} />
+          </View>
+
+          {(g.type === 'single' || g.type === 'multi') && (
+            <View style={{ marginTop: 4 }}>
+              <View style={s.row}>
+                <Text style={[s.small, { flex: 1 }]}>Choice</Text>
+                <Text style={[s.small, { width: 92 }]}>Extra price ₹</Text>
+                <View style={{ width: 30 }} />
+              </View>
+              {(g.options || []).map((o, j) => (
+                <View key={j} style={[s.row, { marginTop: 6 }]}>
+                  <TextInput style={[s.input, { flex: 1 }]} value={o.name} onChangeText={v => setOption(i, j, { name: v })}
+                    placeholder="e.g. Less sugar" placeholderTextColor="#6B7280" maxLength={40} />
+                  <TextInput style={[s.input, { width: 92 }]} value={String(o.price ?? '')} keyboardType="decimal-pad"
+                    onChangeText={v => setOption(i, j, { price: v.replace(/[^0-9.]/g, '') })} placeholder="0" placeholderTextColor="#6B7280" />
+                  <TouchableOpacity style={{ width: 30, alignItems: 'center' }}
+                    onPress={() => set(i, { options: g.options.filter((_, k) => k !== j) })}>
+                    <Ionicons name="close-circle-outline" size={20} color="#4B5563" />
+                  </TouchableOpacity>
+                </View>
+              ))}
+              <TouchableOpacity onPress={() => set(i, { options: [...(g.options || []), { name: '', price: '0' }] })} style={{ marginTop: 8 }}>
+                <Text style={s.link}>+ Add choice</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+          {g.type === 'text' && (
+            <View style={[s.row, { marginTop: 6 }]}>
+              <Text style={[s.small, { flex: 1 }]}>Most letters the buyer can type</Text>
+              <TextInput style={[s.input, { width: 70 }]} value={String(g.max_length ?? 30)} keyboardType="number-pad"
+                onChangeText={v => set(i, { max_length: v.replace(/[^0-9]/g, '').slice(0, 3) })} />
+            </View>
+          )}
+          {g.type === 'schedule' && <Text style={[s.small, { marginTop: 6 }]}>Buyer picks a day (next 7 days) and a 2-hour time slot.</Text>}
+        </View>
+      ))}
+
+      <TouchableOpacity style={s.add} onPress={() => onChange([...groups, { name: '', type: 'single', required: false, options: [{ name: '', price: '0' }] }])}>
+        <Ionicons name="add" size={18} color={BLUE} />
+        <Text style={s.addText}>Add customisation</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  title:        { fontSize: 15, fontWeight: '700', color: '#111827' },
+  optional:     { fontSize: 13, fontWeight: '400', color: '#4B5563' },
+  hint:         { fontSize: 12, color: '#4B5563', marginTop: 4 },
+  template:     { flexDirection: 'row', gap: 6, alignItems: 'flex-start', backgroundColor: '#EFF6FF', borderRadius: 10, padding: 10, marginTop: 10 },
+  templateText: { flex: 1, fontSize: 13, color: '#1257C7', fontWeight: '600' },
+  group:        { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, marginTop: 10 },
+  row:          { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  input:        { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: '#111827', backgroundColor: '#fff' },
+  type:         { borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 16, paddingHorizontal: 10, paddingVertical: 5 },
+  typeOn:       { borderColor: BLUE, backgroundColor: '#EFF6FF' },
+  typeText:     { fontSize: 12.5, fontWeight: '600', color: '#4B5563' },
+  small:        { fontSize: 12.5, color: '#4B5563' },
+  link:         { fontSize: 14, fontWeight: '700', color: BLUE },
+  add:          { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 10, paddingVertical: 10, borderRadius: 10, borderWidth: 1.5, borderStyle: 'dashed', borderColor: BLUE },
+  addText:      { fontSize: 15, fontWeight: '700', color: BLUE },
+});

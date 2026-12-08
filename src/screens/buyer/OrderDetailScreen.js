@@ -11,6 +11,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 import { API_BASE_URL } from '../../config';
+import CustomisationLines from '../../components/CustomisationLines';
 
 const STATUS_INFO = {
   placed:     { label: 'Order Placed',      icon: 'receipt-outline',          color: '#EA580C', bg: '#FFF7ED', desc: 'Your order has been placed successfully!' },
@@ -356,6 +357,7 @@ export default function OrderDetailScreen({ navigation, route }) {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.itemName}>{item.product_name || item.name}{item.variant_name ? ` (${item.variant_name})` : ''}</Text>
+                <CustomisationLines lines={item.customisation} />
                 <Text style={styles.itemUnit}>₹{parseFloat(item.price).toFixed(0)} each</Text>
               </View>
               <Text style={styles.itemPrice}>₹{(item.quantity * parseFloat(item.price)).toFixed(0)}</Text>

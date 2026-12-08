@@ -11,6 +11,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Share } from 'react-native';
 import client from '../../api/client';
 import { API_BASE_URL } from '../../config';
+import CustomisationLines from '../../components/CustomisationLines';
+import { customisationRows } from '../../utils/customisation';
 
 const STATUS_INFO = {
   placed:     { label: 'New Order',        icon: 'receipt-outline',          color: '#EA580C', bg: '#FFF7ED' },
@@ -224,7 +226,8 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
   };
 
   const handleShareOrder = async () => {
-    const items = order.items?.map(i => `  • ${i.quantity}x ${i.product_name || i.name} — Rs.${(i.quantity * parseFloat(i.price)).toFixed(0)}`).join('\n') || '';
+    const items = order.items?.map(i => `  • ${i.quantity}x ${i.product_name || i.name} — Rs.${(i.quantity * parseFloat(i.price)).toFixed(0)}`
+      + customisationRows(i.customisation).map(r => `\n      ${r}`).join('')).join('\n') || '';
     const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.delivery_address)}`;
     const text = `🛵 *Delivery Details*
 ━━━━━━━━━━━━━━━
@@ -424,6 +427,7 @@ ${order.delivery_address}
               <View style={styles.itemQtyBox}><Text style={styles.itemQtyText}>{item.quantity}</Text></View>
               <View style={styles.itemInfo}>
                 <Text style={styles.itemName}>{item.product_name || item.name}</Text>
+                <CustomisationLines lines={item.customisation} highlight />
                 <Text style={styles.itemUnit}>Rs.{parseFloat(item.price).toFixed(0)} each</Text>
               </View>
               <Text style={styles.itemPrice}>Rs.{(item.quantity * parseFloat(item.price)).toFixed(0)}</Text>

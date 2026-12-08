@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import client from '../../api/client';
 import { categoriesFor, CUISINES, FOOD_TYPES, OTHER } from '../../constants/foodCategories';
+import CustomisationEditor, { customisationProblem, cleanCustomisations } from '../../components/CustomisationEditor';
 
 const BLUE = '#1669EF';
 const GST_RATES = ['0', '5', '12', '18'];
@@ -114,6 +115,9 @@ export default function FoodItemFormScreen({ navigation, route }) {
     return [{ name: '', regular: '', offer: '', available: true }];
   });
   const [deletedIds, setDeletedIds] = useState([]);
+  const [customs, setCustoms] = useState(() => (product?.customisations || []).map(g => ({
+    ...g, options: g.options?.map(o => ({ name: o.name, price: String(parseFloat(o.price) || 0) })),
+  })));
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -168,6 +172,8 @@ export default function FoodItemFormScreen({ navigation, route }) {
       if (row.offer.trim() && !(num(row.offer) > 0 && num(row.offer) < num(row.regular)))
         return `${label}: offer price must be lower than the regular price.`;
     }
+    const customErr = customisationProblem(customs);
+    if (customErr) return customErr;
     return '';
   };
 
@@ -187,6 +193,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
         price: base.price, mrp: base.mrp ?? '',
         gst_percentage: gstRegistered ? (parseFloat(gst) || 0) : 0,
         is_available: available,
+        customisations: JSON.stringify(cleanCustomisations(customs)),
       };
       const form = new FormData();
       Object.entries(fields).forEach(([k, v]) => form.append(k, String(v)));
@@ -328,6 +335,9 @@ export default function FoodItemFormScreen({ navigation, route }) {
               <Ionicons name="add" size={18} color={BLUE} />
               <Text style={s.addVariantText}>Add Variant</Text>
             </TouchableOpacity>
+
+            <View style={s.divider} />
+            <CustomisationEditor groups={customs} onChange={setCustoms} shopType={shopType} />
 
             <View style={s.divider} />
             <Text style={[s.label, { marginTop: 0 }]}>Description</Text>

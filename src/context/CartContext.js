@@ -1,6 +1,8 @@
 import React, { createContext, useState, useContext, useEffect, useRef } from 'react';
+import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../api/client';
+import CustomiseSheet from '../components/CustomiseSheet';
 
 const CartContext = createContext();
 
@@ -8,6 +10,8 @@ export const CartProvider = ({ children }) => {
   // carts = { vendorId: { shop: { id, shop_name }, items: { productId: qty }, products: [] } }
   const [carts, setCarts]   = useState({});
   const [loading, setLoading] = useState(false);
+  // Item waiting for the buyer's customisation choices.
+  const [customising, setCustomising] = useState(null);
   const inFlightRequest = useRef(null);
   const lastFetchTime = useRef(0);
 
@@ -52,9 +56,11 @@ export const CartProvider = ({ children }) => {
         };
       }
 
-      const key = item.variant_id
+      const baseKey = item.variant_id
         ? `${item.product_id}_${item.variant_id}`
         : item.product_id;
+      // Differently customised lines of one item are separate cart lines.
+      const key = item.custom_key ? `${baseKey}~${item.custom_key}` : baseKey;
 
       grouped[vid].items[key] = item.quantity;
       grouped[vid].dbItems.push(item);
@@ -68,6 +74,9 @@ export const CartProvider = ({ children }) => {
         gst_pricing_mode: item.product_gst_pricing_mode || 'exclusive',
         variant_id: item.variant_id || null,
         base_product_id: item.product_id,
+        customisation: item.customisation || [],
+        selection: item.custom_key ? (item.selection || []) : null,
+        custom_key: item.custom_key || '',
       });
     }
 
@@ -85,25 +94,46 @@ export const CartProvider = ({ children }) => {
     }
   });
 
-  const addToCart = (product, shopData) => enqueue(async () => {
-    try {
-      const headers = await getHeaders();
-      if (!headers.Authorization) return;
-
-      await client.post('/orders/cart/add/', {
-        product_id: product.base_product_id || product.id,
-        variant_id: product.variant_id || null,
-        vendor_id: shopData.id,
-        quantity: 1,
-        price: product.price,
-      }, { headers });
-
-      await loadCart();
-    } catch (err) {
-      console.log('addToCart error:', err?.response?.data || err.message);
-      await loadCart().catch(() => {});
-    }
+  const askForChoices = (product, shopData, definition, basePrice, title) => setCustomising({
+    product, shopData, definition, basePrice,
+    title: title || product.name,
+    subtitle: shopData?.shop_name || '',
   });
+
+  const addToCart = (product, shopData, selection) => {
+    // Customisable item with no choices yet: ask the buyer first.
+    const chosen = selection || product.selection;
+    if (!chosen && Array.isArray(product.customisations) && product.customisations.length) {
+      askForChoices(product, shopData, product.customisations, product.price);
+      return Promise.resolve();
+    }
+    return enqueue(async () => {
+      try {
+        const headers = await getHeaders();
+        if (!headers.Authorization) return;
+
+        await client.post('/orders/cart/add/', {
+          product_id: product.base_product_id || product.id,
+          variant_id: product.variant_id || null,
+          vendor_id: shopData.id,
+          quantity: 1,
+          price: product.price,
+          ...(chosen ? { customisation: chosen } : {}),
+        }, { headers });
+
+        await loadCart();
+      } catch (err) {
+        const data = err?.response?.data;
+        console.log('addToCart error:', data || err.message);
+        if (data?.needs_customisation) {
+          askForChoices(product, shopData, data.customisations, data.base_price, data.product_name);
+        } else if (data?.error) {
+          Alert.alert('Could not add item', String(data.error));
+        }
+        await loadCart().catch(() => {});
+      }
+    });
+  };
 
   const removeFromCart = (product, vendorId) => enqueue(async () => {
     try {
@@ -112,11 +142,12 @@ export const CartProvider = ({ children }) => {
 
       // Fetch current DB cart to obtain the authoritative item UUID.
       const res = await client.get('/orders/cart/', { headers });
-      const baseId = String(product.base_product_id || product.id);
+      const baseId = String(product.base_product_id || product.id).split('~')[0];
       const variantId = product.variant_id ? String(product.variant_id) : null;
       const vid = vendorId ? String(vendorId) : null;
+      const customKey = typeof product.custom_key === 'string' ? product.custom_key : null;
 
-      const item = (res.data.items || []).find(i => {
+      const matches = (res.data.items || []).filter(i => {
         const key = i.variant_id
           ? `${i.product_id}_${i.variant_id}`
           : String(i.product_id);
@@ -124,9 +155,12 @@ export const CartProvider = ({ children }) => {
         return (
           (String(i.product_id) === baseId || key === String(product.id)) &&
           (!vid || String(i.vendor_id) === vid) &&
-          (variantId === null || String(i.variant_id) === variantId)
+          (variantId === null || String(i.variant_id) === variantId) &&
+          (customKey === null || (i.custom_key || '') === customKey)
         );
       });
+      // Prefer the plain line when the caller didn't say which one.
+      const item = matches.find(i => !i.custom_key) || matches[0];
 
       if (!item) {
         await loadCart();
@@ -212,6 +246,19 @@ export const CartProvider = ({ children }) => {
       shopCount,
     }}>
       {children}
+      <CustomiseSheet
+        visible={!!customising}
+        title={customising?.title}
+        subtitle={customising?.subtitle}
+        definition={customising?.definition || []}
+        basePrice={customising?.basePrice}
+        onClose={() => setCustomising(null)}
+        onConfirm={(sel) => {
+          const c = customising;
+          setCustomising(null);
+          if (c) addToCart(c.product, c.shopData, sel);
+        }}
+      />
     </CartContext.Provider>
   );
 };

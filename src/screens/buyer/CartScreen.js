@@ -8,6 +8,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
 import { useCart } from '../../context/CartContext';
+import CustomisationLines from '../../components/CustomisationLines';
 
 const TEAL = '#1669ef';
 
@@ -156,6 +157,7 @@ export default function CartScreen({ navigation }) {
                     {/* Info */}
                     <View style={styles.itemInfo}>
                       <Text style={styles.itemName} numberOfLines={2}>{product.name}</Text>
+                      <CustomisationLines lines={product.customisation} />
                       {product.mrp && parseFloat(product.mrp) > parseFloat(product.price) && (
                         <Text style={styles.itemMrp}>MRP: <Text style={{textDecorationLine: 'line-through'}}>₹{parseFloat(product.mrp).toFixed(0)}</Text></Text>
                       )}

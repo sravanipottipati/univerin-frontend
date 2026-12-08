@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import CustomisationLines from '../../components/CustomisationLines';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   View, Text, TouchableOpacity, StyleSheet,
@@ -579,16 +580,18 @@ export default function CheckoutScreen({ navigation, route }) {
         variant_id: item.variant_id || null,
         quantity:   item.qty,
         price:      parseFloat(item.price).toFixed(2),
+        ...(item.selection ? { customisation: item.selection } : {}),
       }));
 
       if (payment === 'online') {
         // For online payment: Create Razorpay order FIRST, no Univerin order yet
         const payRes = await client.post('/orders/payment/create-razorpay/', {
           vendor_id: shop.id,
-          items: orderItems.map(({ product_id, variant_id, quantity }) => ({
+          items: orderItems.map(({ product_id, variant_id, quantity, customisation }) => ({
             product_id,
             variant_id,
             quantity,
+            ...(customisation ? { customisation } : {}),
           })),
           delivery_address: address,
           delivery_latitude: lat,
@@ -1102,6 +1105,7 @@ export default function CheckoutScreen({ navigation, route }) {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.orderItemName}>{item.name}</Text>
+                    <CustomisationLines lines={item.customisation} />
                     {item.mrp && parseFloat(item.mrp) > parseFloat(item.price) && (
                       <Text style={styles.orderItemMrp}>MRP: <Text style={{ textDecorationLine: 'line-through' }}>Rs.{parseFloat(item.mrp).toFixed(0)}</Text> • <Text style={{ color: '#16A34A' }}>{Math.round((1 - parseFloat(item.price) / parseFloat(item.mrp)) * 100)}% OFF</Text></Text>
                     )}
