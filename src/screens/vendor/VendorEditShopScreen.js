@@ -138,7 +138,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
       ]);
     } catch (e) {
       console.log('Edit shop error:', JSON.stringify(e.response?.data), e.message);
-      Alert.alert(tr('vshop.error'), JSON.stringify(e.response?.data) || e.message || 'Failed to update shop');
+      Alert.alert(tr('vshop.error'), JSON.stringify(e.response?.data) || e.message || tr('vshop.updateFailed'));
     } finally { setLoading(false); }
   };
 
@@ -202,7 +202,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
           <Text style={styles.sectionTitle}>{tr('vshop.shop_category')}</Text>
           <View style={[styles.dropdown, { backgroundColor: '#F0FDF4' }]}>
             <Text style={[styles.dropdownText, { color: '#16a34a', fontWeight: '600' }]}>
-              {selectedCat ? `${selectedCat.emoji} ${selectedCat.label}` : category}
+              {selectedCat ? `${selectedCat.emoji} ${tr(`vshop.cat.${selectedCat.key}`)}` : category}
             </Text>
             <Ionicons name="lock-closed-outline" size={16} color="#16a34a" />
           </View>
@@ -251,7 +251,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
             icon={<Ionicons name="location-sharp" size={18} color="#fff" />}
             style={styles.gpsBtn}
           >
-            {locLoading ? 'Getting Location...' : latitude ? '📍 Location Set — Tap to Update' : 'Use My Current Location'}
+            {locLoading ? tr('vshop.gettingLocation') : latitude ? tr('vshop.locationSetTap') : tr('vshop.useCurrentLocation')}
           </Button>
           <Button
             onPress={() => navigation.navigate('VendorMapPicker', {

@@ -65,7 +65,7 @@ function Picker({ label, required, value, options, onChange, placeholder, disabl
       </TouchableOpacity>
       {typing && (
         <TextInput style={[s.input, { marginTop: 6 }]} value={value} onChangeText={onChange}
-          placeholder={`Type ${label.toLowerCase()}`} placeholderTextColor="#6B7280" maxLength={60} />
+          placeholder={tr('food.typeField', { field: label.toLowerCase() })} placeholderTextColor="#6B7280" maxLength={60} />
       )}
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
         <View style={s.sheetBg}>
@@ -188,7 +188,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
     if (!foodType) return 'Please choose the food type.';
     if (needsCuisine && !cuisine.trim()) return 'Please choose the cuisine.';
     for (const [i, row] of rows.entries()) {
-      const label = rows.length > 1 ? `Variant ${i + 1}` : 'Price';
+      const label = rows.length > 1 ? tr('food.variantN', { n: i + 1 }) : tr('food.price');
       if (rows.length > 1 && !row.name.trim()) return `${label}: please enter a name (e.g. Half, Full).`;
       if (!(num(row.regular) > 0)) return `${label}: please enter the regular price.`;
       if (row.offer.trim() && !(num(row.offer) > 0 && num(row.offer) < num(row.regular)))
@@ -239,17 +239,17 @@ export default function FoodItemFormScreen({ navigation, route }) {
           else await client.post(`/vendors/products/${productId}/variants/`, body);
         }
       }
-      Alert.alert(editing ? '✅ Product Updated' : '✅ Product Added', `"${name.trim()}" has been saved.`, [
+      Alert.alert(editing ? tr('food.updatedTitle') : tr('food.addedTitle'), tr('food.savedMsg', { name: name.trim() }), [
         { text: tr('food.ok'), onPress: () => { onGoBack && onGoBack(); navigation.goBack(); } },
       ]);
     } catch (e) {
       const data = e.response?.data;
-      const msg = data?.error || data?.price?.[0] || data?.price || (data ? Object.values(data).flat().join('\n') : '') || 'Could not save the product. Please try again.';
+      const msg = data?.error || data?.price?.[0] || data?.price || (data ? Object.values(data).flat().join('\n') : '') || tr('food.saveFailed');
       Alert.alert(tr('food.error'), String(msg));
     } finally { setSaving(false); }
   };
 
-  const remove = () => Alert.alert(tr('food.delete_product'), `Delete "${name}"?`, [
+  const remove = () => Alert.alert(tr('food.delete_product'), tr('vprod.deleteConfirm', { name }), [
     { text: tr('food.cancel'), style: 'cancel' },
     { text: tr('food.delete'), style: 'destructive', onPress: async () => {
       try { await client.delete(`/vendors/products/${product.id}/`); onGoBack && onGoBack(); navigation.goBack(); }
@@ -266,7 +266,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
           <TouchableOpacity onPress={() => navigation.goBack()} style={s.iconBtn}>
             <Ionicons name="arrow-back" size={22} color="#111827" />
           </TouchableOpacity>
-          <Text style={s.headerTitle}>{editing ? 'Edit Food Item' : 'Add Food Item'}</Text>
+          <Text style={s.headerTitle}>{editing ? tr('food.editTitle') : tr('food.addTitle')}</Text>
           {editing ? (
             <TouchableOpacity onPress={remove} style={s.iconBtn}><Ionicons name="trash-outline" size={21} color="#DC2626" /></TouchableOpacity>
           ) : <View style={s.iconBtn} />}
@@ -293,9 +293,9 @@ export default function FoodItemFormScreen({ navigation, route }) {
             </View>
 
             <View style={s.row}>
-              <Picker key={`main-${shopType}-${remoteMaster ? 'live' : 'local'}`} label="Main Category" required value={category} options={mainOptions}
+              <Picker key={`main-${shopType}-${remoteMaster ? 'live' : 'local'}`} label={tr('food.mainCategory')} required value={category} options={mainOptions}
                 placeholder={tr('food.select')} onChange={(v) => { setCategory(v); setSubcat(''); }} />
-              <Picker key={`sub-${shopType}-${remoteMaster ? 'live' : 'local'}-${category in master ? category : 'own'}-${!category}`} label="Subcategory" required value={subcategory} options={subOptions}
+              <Picker key={`sub-${shopType}-${remoteMaster ? 'live' : 'local'}-${category in master ? category : 'own'}-${!category}`} label={tr('food.subcategory')} required value={subcategory} options={subOptions}
                 placeholder={tr('food.select')} onChange={setSubcat} disabled={!category} />
             </View>
 
@@ -307,7 +307,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
                   <TouchableOpacity key={t.id} onPress={() => setFoodType(t.id)}
                     style={[s.chip, on && { borderColor: t.color, backgroundColor: t.bg }]}>
                     <Ionicons name={t.icon} size={15} color={t.color} />
-                    <Text style={[s.chipText, on && { color: t.color }]}>{t.label}</Text>
+                    <Text style={[s.chipText, on && { color: t.color }]}>{tr(`food.type.${t.id}`)}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -315,7 +315,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
 
             {needsCuisine && (
               <View style={s.row}>
-                <Picker label="Cuisine" required value={cuisine} options={CUISINES}
+                <Picker label={tr('food.cuisine')} required value={cuisine} options={CUISINES}
                   placeholder={tr('food.select_cuisine')} onChange={setCuisine} />
               </View>
             )}
@@ -336,7 +336,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
                 <View key={row.id || `new-${i}`} style={s.variant}>
                   <View style={s.tableRow}>
                     <TextInput style={[s.cell, { flex: 1.3 }]} value={row.name} onChangeText={v => updateRow(i, 'name', v)}
-                      placeholder={rows.length > 1 ? 'Half' : 'Optional'} placeholderTextColor="#6B7280" maxLength={100} />
+                      placeholder={rows.length > 1 ? tr('food.half') : tr('customise.optional')} placeholderTextColor="#6B7280" maxLength={100} />
                     <TextInput style={[s.cell, { flex: 1 }]} value={row.regular} keyboardType="decimal-pad"
                       onChangeText={v => updateRow(i, 'regular', v.replace(/[^0-9.]/g, ''))} placeholder="100" placeholderTextColor="#6B7280" />
                     <TextInput style={[s.cell, { flex: 1 }, offerBad && { borderColor: '#DC2626' }]} value={row.offer} keyboardType="decimal-pad"
@@ -386,14 +386,14 @@ export default function FoodItemFormScreen({ navigation, route }) {
                 <TouchableOpacity key={String(v)} onPress={() => setAvailable(v)}
                   style={[s.chip, available === v && (v ? { borderColor: '#16A34A', backgroundColor: '#F0FDF4' } : { borderColor: '#4B5563', backgroundColor: '#F3F4F6' })]}>
                   <Ionicons name={available === v ? 'radio-button-on' : 'radio-button-off'} size={16} color={v ? '#16A34A' : '#4B5563'} />
-                  <Text style={[s.chipText, available === v && { color: v ? '#16A34A' : '#111827' }]}>{v ? 'Available' : 'Unavailable'}</Text>
+                  <Text style={[s.chipText, available === v && { color: v ? '#16A34A' : '#111827' }]}>{v ? tr('food.available') : tr('order.unavailable')}</Text>
                 </TouchableOpacity>
               ))}
             </View>
           </View>
 
           <TouchableOpacity style={[s.saveBtn, saving && { opacity: 0.7 }]} onPress={save} disabled={saving}>
-            {saving ? <ActivityIndicator color="#fff" /> : <Text style={s.saveText}>{editing ? 'Save Changes' : 'Save Product'}</Text>}
+            {saving ? <ActivityIndicator color="#fff" /> : <Text style={s.saveText}>{editing ? tr('vshop.save_changes') : tr('food.saveProduct')}</Text>}
           </TouchableOpacity>
         </ScrollView>
       </View>

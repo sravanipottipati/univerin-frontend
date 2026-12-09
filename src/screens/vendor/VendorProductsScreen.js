@@ -73,7 +73,7 @@ export default function VendorProductsScreen({ navigation }) {
   const handlePublish = async (productId, productName) => {
     try {
       await client.patch(`/vendors/products/${productId}/`, { is_draft: false });
-      Alert.alert(t('vprod.published'), `"${productName}" is now live for buyers.`);
+      Alert.alert(t('vprod.published'), t('vprod.publishedMsg', { name: productName }));
       fetchProducts();
     } catch (e) {
       Alert.alert(t('vprod.error'), t('vprod.failed_to_publish_product_please'));
@@ -91,7 +91,7 @@ export default function VendorProductsScreen({ navigation }) {
   };
 
   const handleDelete = (productId, productName) => {
-    Alert.alert(t('vprod.delete_product'), `Delete "${productName}"?`, [
+    Alert.alert(t('vprod.delete_product'), t('vprod.deleteConfirm', { name: productName }), [
       { text: t('vprod.cancel'), style: 'cancel' },
       { text: t('vprod.delete'), style: 'destructive', onPress: async () => {
         try { await client.delete(`/vendors/products/${productId}/`); fetchProducts(); }
@@ -169,7 +169,7 @@ export default function VendorProductsScreen({ navigation }) {
             <Switch value={!!product.is_available} onValueChange={() => handleToggleAvailable(product)}
               trackColor={{ false: '#D1D5DB', true: '#86EFAC' }} thumbColor={product.is_available ? '#16A34A' : '#F9FAFB'} />
             <Text style={[st.stockText, { color: product.is_available ? '#15803D' : '#B91C1C' }]}>
-              {product.is_available ? 'In Stock' : 'Out of Stock'}
+              {product.is_available ? t('vprod.inStock') : t('shop.outOfStock')}
             </Text>
           </View>
           {product.is_draft && (
@@ -217,9 +217,9 @@ export default function VendorProductsScreen({ navigation }) {
           )}
         </View>
         <View style={st.chipRow}>
-          <Chip on={stockFilter === 'all'} label={`All (${counts.all})`} onPress={() => setStockFilter('all')} />
-          <Chip on={stockFilter === 'available'} label={`Available (${counts.available})`} onPress={() => setStockFilter('available')} />
-          <Chip on={stockFilter === 'out'} tone="red" label={`Out of stock (${counts.out})`} onPress={() => setStockFilter('out')} />
+          <Chip on={stockFilter === 'all'} label={t('vprod.chipAll', { count: counts.all })} onPress={() => setStockFilter('all')} />
+          <Chip on={stockFilter === 'available'} label={t('vprod.chipAvailable', { count: counts.available })} onPress={() => setStockFilter('available')} />
+          <Chip on={stockFilter === 'out'} tone="red" label={t('vprod.chipOut', { count: counts.out })} onPress={() => setStockFilter('out')} />
         </View>
         {sections.length > 2 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 8 }}>

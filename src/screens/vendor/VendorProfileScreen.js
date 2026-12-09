@@ -121,11 +121,11 @@ export default function VendorProfileScreen({ navigation }) {
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{initials}</Text>
           </View>
-          <Text style={styles.userName}>{user?.full_name || 'Vendor'}</Text>
-          <Text style={styles.shopName}>{shop?.shop_name || 'Your Shop'}</Text>
+          <Text style={styles.userName}>{user?.full_name || t('vprof.defaultName')}</Text>
+          <Text style={styles.shopName}>{shop?.shop_name || t('vmap.your_shop')}</Text>
           <View style={styles.locationRow}>
             <Text style={styles.locationIcon}>📍</Text>
-            <Text style={styles.locationText}>{shop?.town || 'Your Town'}</Text>
+            <Text style={styles.locationText}>{shop?.town || t('vhome.yourTown')}</Text>
           </View>
         </View>
 

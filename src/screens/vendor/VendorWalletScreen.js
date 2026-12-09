@@ -102,7 +102,7 @@ export default function VendorWalletScreen({ navigation }) {
       }
     } catch (e) {
       console.log('Download error:', e.message);
-      alert('Download failed. Please try again!');
+      alert(t('vwallet.download_failed_please_try_again'));
     } finally {
       setDownloading(false);
     }
@@ -370,7 +370,7 @@ export default function VendorWalletScreen({ navigation }) {
                     styles.txnBadgeText,
                     { color: txn.status === 'settled' ? '#16A34A' : '#EA580C' }
                   ]}>
-                    ● {txn.status === 'settled' ? 'Paid' : 'Pending'}
+                    ● {txn.status === 'settled' ? t('vwallet.paid') : t('vhome.pending')}
                   </Text>
                 </View>
               </View>

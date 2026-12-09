@@ -147,7 +147,7 @@ export default function VendorHomeScreen({ navigation }) {
         <View>
           <Text style={styles.shopName}>{shop?.shop_name || user?.full_name}</Text>
           <Text style={styles.shopLocation}>
-            <Ionicons name="location-outline" size={12} color="#888" /> {shop?.town || 'Your Town'}
+            <Ionicons name="location-outline" size={12} color="#888" /> {shop?.town || t('vhome.yourTown')}
           </Text>
         </View>
 
@@ -178,8 +178,8 @@ export default function VendorHomeScreen({ navigation }) {
           <View style={styles.toggleLeft}>
             <View style={[styles.statusDot, { backgroundColor: isOpen ? '#16A34A' : '#DC2626' }]} />
             <View>
-              <Text style={styles.toggleLabel}>{isOpen ? 'Shop is Open' : 'Shop is Closed'}</Text>
-              <Text style={styles.toggleSub}>{isOpen ? 'Accepting orders' : 'Not accepting orders'}</Text>
+              <Text style={styles.toggleLabel}>{isOpen ? t('vhome.shopOpen') : t('vhome.shopClosed')}</Text>
+              <Text style={styles.toggleSub}>{isOpen ? t('vhome.accepting') : t('vhome.notAccepting')}</Text>
             </View>
           </View>
           <Switch

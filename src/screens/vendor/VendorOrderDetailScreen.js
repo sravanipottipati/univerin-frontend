@@ -86,7 +86,7 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(res.uri, {
           mimeType: 'application/pdf',
-          dialogTitle: type === 'doc2' ? 'Doc 2 - Seller Invoice' : 'Doc 4 - Commission Invoice',
+          dialogTitle: type === 'doc2' ? t('vorder.doc2Title') : t('vorder.doc4Title'),
         });
       }
     } catch (e) {
@@ -145,7 +145,7 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
   );
 
   const handleUpdateStatus = async (newStatus) => {
-    Alert.alert(t('vorder.confirm'), `Mark order as "${STATUS_INFO[newStatus]?.label}"?`, [
+    Alert.alert(t('vorder.confirm'), t('vorder.markAs', { status: t(`vorder.status.${newStatus}`) }), [
       { text: t('vorder.cancel'), style: 'cancel' },
       { text: t('vorder.yes'), onPress: async () => {
         setUpdating(true);
@@ -154,7 +154,7 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
           await fetchOrder();
         } catch (e) {
           console.log('Status update error:', JSON.stringify(e.response?.data), e.message);
-          Alert.alert(t('vorder.error'), JSON.stringify(e.response?.data) || e.message || 'Could not update status');
+          Alert.alert(t('vorder.error'), JSON.stringify(e.response?.data) || e.message || t('vorder.updateFailed'));
         } finally { setUpdating(false); }
       }}
     ]);
@@ -191,13 +191,13 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
 
       Alert.alert(
         t('vorder.delivery_partner'),
-        response.data?.message || 'Delivery request completed.'
+        response.data?.message || t('vorder.deliveryRequested')
       );
     } catch (error) {
       Alert.alert(
         t('vorder.delivery_request_failed'),
         error.response?.data?.error ||
-          'Unable to find a Delivery Partner. Please try again.'
+          t('vorder.noPartner')
       );
     } finally {
       setUpdating(false);
@@ -211,7 +211,7 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
       setShowReject(false);
       await fetchOrder();
     } catch (e) {
-      Alert.alert(t('vorder.error'), e.response?.data?.error || 'Could not reject order');
+      Alert.alert(t('vorder.error'), e.response?.data?.error || t('vorder.rejectFailed'));
     } finally { setUpdating(false); }
   };
 
@@ -299,9 +299,9 @@ ${order.delivery_address}
             <Ionicons name={statusInfo.icon} size={24} color="#fff" />
           </View>
           <View style={styles.statusInfo}>
-            <Text style={[styles.statusLabel, { color: statusInfo.color }]}>{statusInfo.label}</Text>
+            <Text style={[styles.statusLabel, { color: statusInfo.color }]}>{t(`vorder.status.${STATUS_INFO[order.status] ? order.status : 'placed'}`)}</Text>
             <Text style={styles.statusSub}>
-              {isNew ? 'Respond within 10 minutes' : isDelivered ? 'Order completed successfully' : isCancelled ? 'This order was cancelled' : 'Update status as you progress'}
+              {isNew ? t('vorder.respond10') : isDelivered ? t('vorder.completed') : isCancelled ? t('statusDesc.cancelled') : t('vorder.progressHint')}
             </Text>
           </View>
           <Text style={styles.statusAmount}>{t('vorder.rs')}{rawSubtotal.toFixed(0)}</Text>
@@ -339,7 +339,7 @@ ${order.delivery_address}
             <Text style={styles.progressTitle}>{t('vorder.update_order_status')}</Text>
             <TouchableOpacity style={[styles.progressBtn, { backgroundColor: nextAction.color }]} onPress={() => handleUpdateStatus(nextAction.next)} disabled={updating}>
               {updating ? <ActivityIndicator color="#fff" /> : (
-                <><Ionicons name={nextAction.icon} size={20} color="#fff" /><Text style={styles.progressBtnText}>{nextAction.label}</Text></>
+                <><Ionicons name={nextAction.icon} size={20} color="#fff" /><Text style={styles.progressBtnText}>{t(`vorder.action.${order.status}`)}</Text></>
               )}
             </TouchableOpacity>
           </View>
@@ -383,7 +383,7 @@ ${order.delivery_address}
               color: '#1669ef',
               marginTop: 10,
             }}>
-              {DP_PROGRESS_INFO[order.dp_status].label}
+              {t(`vorder.dp.${order.dp_status}`)}
             </Text>
 
             <Text style={{
@@ -392,7 +392,7 @@ ${order.delivery_address}
               marginTop: 6,
               lineHeight: 19,
             }}>
-              {DP_PROGRESS_INFO[order.dp_status].description}
+              {t(`vorder.dpDesc.${order.dp_status}`)}
             </Text>
           </View>
         )}
@@ -426,7 +426,7 @@ ${order.delivery_address}
         {isDelivered && (
           <View style={[styles.card, { borderWidth: 1, borderColor: '#16A34A' }]}>
             <Text style={[styles.cardTitle, { color: '#15803D' }]}>{t('vorder.settlement_breakdown')}</Text>
-            <View style={styles.billRow}><Text style={styles.billLabel}>{order.vendor_gstin?.trim() ? 'Items Total (incl. GST)' : 'Items Total'}</Text><Text style={styles.billValue}>{t('vorder.rs')}{subtotal.toFixed(2)}</Text></View>
+            <View style={styles.billRow}><Text style={styles.billLabel}>{order.vendor_gstin?.trim() ? t('vorder.itemsTotalGst') : t('checkout.itemsTotal')}</Text><Text style={styles.billValue}>{t('vorder.rs')}{subtotal.toFixed(2)}</Text></View>
             <View style={styles.billRow}><Text style={styles.billLabel}>{t('vorder.commission')}{commissionRate}%)</Text><Text style={[styles.billValue, { color: '#DC2626' }]}>{t('vorder.rs_2')}{commissionAmt.toFixed(2)}</Text></View>
             <View style={styles.billRow}><Text style={styles.billLabel}>{t('vorder.gst_tcs_0_5')}</Text><Text style={[styles.billValue, { color: '#DC2626' }]}>{t('vorder.rs_2')}{gstTcsAmt.toFixed(2)}</Text></View>
             <View style={styles.billRow}><Text style={styles.billLabel}>{t('vorder.tds_194_o_1')}</Text><Text style={[styles.billValue, { color: '#DC2626' }]}>{t('vorder.rs_2')}{tdsAmt.toFixed(2)}</Text></View>
@@ -451,7 +451,7 @@ ${order.delivery_address}
             </View>
           ))}
           <View style={styles.divider} />
-          <View style={styles.billRow}><Text style={styles.billTotalLabel}>{order.vendor_gstin?.trim() ? 'Items Total (incl. GST)' : 'Items Total'}</Text><Text style={styles.billTotalValue}>{t('vorder.rs')}{subtotal.toFixed(2)}</Text></View>
+          <View style={styles.billRow}><Text style={styles.billTotalLabel}>{order.vendor_gstin?.trim() ? t('vorder.itemsTotalGst') : 'Items Total'}</Text><Text style={styles.billTotalValue}>{t('vorder.rs')}{subtotal.toFixed(2)}</Text></View>
           <View style={styles.billRow}>
             <Text style={styles.billLabel}></Text>
           </View>
@@ -481,14 +481,14 @@ ${order.delivery_address}
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>{t('vorder.payment_mode')}</Text>
             <Text style={[styles.infoValue, { color: '#15803D' }]}>
-              {order.payment_mode === 'online' ? 'Online Payment' : 'Cash on Delivery'}
+              {order.payment_mode === 'online' ? t('checkout.online') : t('checkout.cod')}
             </Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>{t('vorder.payment_status')}</Text>
             <Text style={[styles.infoValue, { color: order.payment_status === 'paid' ? '#16A34A' : '#EA580C', fontWeight: '700' }]}>
-              {order.payment_status === 'paid' ? '✅ Paid' : order.payment_mode === 'cod' ? '⏳ Pending (COD)' : '⏳ Pending'}
+              {order.payment_status === 'paid' ? t('vorder.paid') : order.payment_mode === 'cod' ? t('vorder.pendingCod') : t('vorder.pending')}
             </Text>
           </View>
           {order.notes ? <><View style={styles.divider} /><View style={styles.infoRow}><Text style={styles.infoLabel}>{t('vorder.note')}</Text><Text style={[styles.infoValue, { color: '#EA580C' }]}>{order.notes}</Text></View></> : null}

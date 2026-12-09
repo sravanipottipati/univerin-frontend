@@ -92,7 +92,7 @@ export default function VendorMapPickerScreen({ navigation, route }) {
       <View style={styles.card}>
         {loading
           ? <ActivityIndicator size="small" color="#1669ef" style={{ marginBottom: 8 }} />
-          : <Text style={styles.addressText}>{address || 'Tap on map to select shop location'}</Text>
+          : <Text style={styles.addressText}>{address || t('vmap.tapToSelect')}</Text>
         }
         <Button onPress={handleConfirm} style={styles.confirmBtn}>{t('vmap.confirm_shop_location')}</Button>
       </View>

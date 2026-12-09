@@ -129,7 +129,7 @@ export default function VendorRegisterScreen({ navigation }) {
 
   const getCommission = () => COMMISSION_PERCENT;
   const getMOV = () => MOV_RUPEES;
-  const categoryLabel = (CATEGORIES.find(c => c.id === category) || {}).label || category;
+  const categoryLabel = CATEGORIES.some(c => c.id === category) ? t(`vreg.cat.${category}`) : category;
 
   // ── Draft: resume registration after closing the app. The bank account
   // number and the FSSAI photo are never stored on the phone, so a resumed
@@ -199,7 +199,7 @@ export default function VendorRegisterScreen({ navigation }) {
         setVendorLng(location.coords.longitude);
         Alert.alert(
           t('vreg.location_detected'),
-          `Town: ${detectedTown}\nState: ${detectedState}\nAddress: ${detectedAddress}`
+          t('vreg.detectedMsg', { town: detectedTown, state: detectedState, address: detectedAddress })
         );
       } else {
         Alert.alert(t('vreg.could_not_detect'), t('vreg.please_enter_your_address_manually'));
@@ -309,7 +309,7 @@ export default function VendorRegisterScreen({ navigation }) {
       setLoading(false);
       setShowOtpModal(true);
     } catch (e) {
-      const msg = e.response?.data?.error || 'Failed to send OTP. Please try again.';
+      const msg = e.response?.data?.error || t('auth.sendFailed');
       Alert.alert(t('vreg.error'), msg);
       setLoading(false);
     }
@@ -447,7 +447,7 @@ export default function VendorRegisterScreen({ navigation }) {
         error.response?.data?.shop_name?.[0] ||
         error.response?.data?.address?.[0] ||
         error.message ||
-        'Registration failed. Please try again.';
+        t('vreg.registerFailed');
 
       Alert.alert(t('vreg.registration_error'), String(msg));
     } finally {
@@ -561,7 +561,7 @@ export default function VendorRegisterScreen({ navigation }) {
           <TouchableOpacity onPress={pickFssaiCert}
             style={{ borderWidth: 1, borderColor: fssaiCert ? '#16a34a' : '#D1D5DB', borderRadius: radius.sm, padding: 12, alignItems: 'center', backgroundColor: fssaiCert ? '#f0fdf4' : '#fff' }}>
             <Text style={{ color: fssaiCert ? '#16a34a' : '#9CA3AF', fontWeight: '500' }}>
-              {fssaiCert ? '✅ Certificate selected' : '📎 Upload FSSAI Certificate'}
+              {fssaiCert ? t('vreg.certSelected') : t('vreg.uploadCert')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -592,7 +592,7 @@ export default function VendorRegisterScreen({ navigation }) {
               <MaterialCommunityIcons name={cat.icon} size={24} color={category === cat.id ? '#fff' : cat.color} />
             </View>
             <Text style={[styles.categoryLabel, category === cat.id && styles.categoryLabelActive]}>
-              {cat.label}
+              {t(`vreg.cat.${cat.id}`)}
             </Text>
           </TouchableOpacity>
         ))}
@@ -678,8 +678,8 @@ export default function VendorRegisterScreen({ navigation }) {
       <Progress />
 
       <View style={styles.row}>
-        <TimeField label="Opening Time" value={openTime} onChange={setOpenTime} />
-        <TimeField label="Closing Time" value={closeTime} onChange={setCloseTime} />
+        <TimeField label={t('vreg.openingTime')} value={openTime} onChange={setOpenTime} />
+        <TimeField label={t('vreg.closingTime')} value={closeTime} onChange={setCloseTime} />
       </View>
 
       <Text style={styles.label}>{t('vreg.weekly_off')}</Text>
@@ -729,37 +729,37 @@ export default function VendorRegisterScreen({ navigation }) {
       <Progress />
 
       <ReviewCard title={t('vreg.shop_owner_details')} editStep={1}>
-        <Row k="Shop Name" v={shopName} />
-        <Row k="Owner Name" v={ownerName} />
-        <Row k="Mobile" v={phone} />
-        <Row k="Location" v={`${town}, ${state}`} />
-        <Row k="GST" v={gstRegistered ? gstin.toUpperCase() : 'No'} />
-        <Row k="PAN" v={pan ? pan.toUpperCase() : '—'} />
+        <Row k={t('vreg.row.shopName')} v={shopName} />
+        <Row k={t('vreg.row.ownerName')} v={ownerName} />
+        <Row k={t('vreg.row.mobile')} v={phone} />
+        <Row k={t('vreg.row.location')} v={`${town}, ${state}`} />
+        <Row k={t('vreg.row.gst')} v={gstRegistered ? gstin.toUpperCase() : t('vreg.no')} />
+        <Row k={t('vreg.row.pan')} v={pan ? pan.toUpperCase() : '—'} />
       </ReviewCard>
 
       <ReviewCard title={t('vreg.business_details')} editStep={2}>
-        <Row k="Category" v={categoryLabel} />
-        <Row k="Commission" v={`${getCommission()}% per order`} />
-        <Row k="MOV (free delivery above)" v={`₹${getMOV()}`} />
-        <Row k="Delivery Time" v={`${deliveryTime} mins`} />
-        <Row k="Delivery Radius" v={`${deliveryRadius} km`} />
+        <Row k={t('vreg.row.category')} v={categoryLabel} />
+        <Row k={t('vreg.row.commission')} v={t('vreg.perOrder', { pct: getCommission() })} />
+        <Row k={t('vreg.row.mov')} v={`₹${getMOV()}`} />
+        <Row k={t('vreg.row.deliveryTime')} v={t('vreg.minsValue', { mins: deliveryTime })} />
+        <Row k={t('vreg.row.deliveryRadius')} v={`${deliveryRadius} ${t('common.km')}`} />
       </ReviewCard>
 
       <ReviewCard title={t('vreg.bank_details')} editStep={3}>
-        <Row k="Account Holder" v={accountName} />
-        <Row k="Bank" v={bankName} />
-        <Row k="Account Number" v={maskAccount(accountNo)} />
-        <Row k="IFSC" v={ifsc.toUpperCase()} />
+        <Row k={t('vreg.row.accountHolder')} v={accountName} />
+        <Row k={t('vreg.row.bank')} v={bankName} />
+        <Row k={t('vreg.row.accountNumber')} v={maskAccount(accountNo)} />
+        <Row k={t('vreg.row.ifsc')} v={ifsc.toUpperCase()} />
       </ReviewCard>
 
       <ReviewCard title={t('vreg.shop_timings')} editStep={4}>
-        <Row k="Hours" v={`${openTime} – ${closeTime}`} />
-        <Row k="Weekly Off" v={weeklyOff} />
+        <Row k={t('vreg.row.hours')} v={`${openTime} – ${closeTime}`} />
+        <Row k={t('vreg.row.weeklyOff')} v={weeklyOff} />
       </ReviewCard>
 
       <ReviewCard title={t('vreg.fssai_details')} editStep={1}>
-        <Row k="FSSAI Number" v={fssai} />
-        <Row k="Certificate" v={fssaiCert ? 'Uploaded ✓' : 'Not uploaded'} />
+        <Row k={t('vreg.row.fssai')} v={fssai} />
+        <Row k={t('vreg.row.certificate')} v={fssaiCert ? t('vreg.uploaded') : t('vreg.notUploaded')} />
       </ReviewCard>
       <View style={{ height: 20 + kb.bottomPad }} />
     </ScrollView>
@@ -887,7 +887,7 @@ export default function VendorRegisterScreen({ navigation }) {
                   height: 56,
                   opacity: 0.01,
                 }}
-                accessibilityLabel="Enter six digit verification code"
+                accessibilityLabel={t('vreg.otpA11y')}
               />
             </View>
             <TouchableOpacity

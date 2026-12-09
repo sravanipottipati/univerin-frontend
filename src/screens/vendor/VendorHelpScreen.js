@@ -5,42 +5,50 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useLanguage } from '../../i18n';
+import { useLanguage, translate } from '../../i18n';
 import { radius } from '../../theme';
 const QUICK_HELP = [
-  { icon: 'wallet-outline',        color: '#1669ef', label: 'Payment & Settlement', bg: '#eff6ff', msg: 'Hi, I have a query about my payment or settlement.' },
-  { icon: 'receipt-outline',       color: '#EA580C', label: 'Order Issues',         bg: '#FFF7ED', msg: 'Hi, I have an issue with an order.' },
-  { icon: 'cube-outline',          color: '#15803D', label: 'Product Issues',       bg: '#F0FDF4', msg: 'Hi, I have an issue with my product listing.' },
-  { icon: 'construct-outline',     color: '#8B5CF6', label: 'Technical Issues',     bg: '#F5F3FF', msg: 'Hi, I am facing a technical issue with the app.' },
-  { icon: 'person-circle-outline', color: '#DC2626', label: 'Account Issues',       bg: '#FEF2F2', msg: 'Hi, I have an issue with my vendor account.' },
+  { icon: 'wallet-outline',        color: '#1669ef', id: 'payment', label: 'Payment & Settlement', bg: '#eff6ff', msg: 'Hi, I have a query about my payment or settlement.' },
+  { icon: 'receipt-outline',       color: '#EA580C', id: 'order', label: 'Order Issues',         bg: '#FFF7ED', msg: 'Hi, I have an issue with an order.' },
+  { icon: 'cube-outline',          color: '#15803D', id: 'product', label: 'Product Issues',       bg: '#F0FDF4', msg: 'Hi, I have an issue with my product listing.' },
+  { icon: 'construct-outline',     color: '#8B5CF6', id: 'tech', label: 'Technical Issues',     bg: '#F5F3FF', msg: 'Hi, I am facing a technical issue with the app.' },
+  { icon: 'person-circle-outline', color: '#DC2626', id: 'account', label: 'Account Issues',       bg: '#FEF2F2', msg: 'Hi, I have an issue with my vendor account.' },
 ];
 
+// English text here; shown through vhelp.faq.<id> in en.js / te.js.
 const FAQS = [
   {
+    id: 'payments',
     q: 'How do I receive payments?',
     a: 'Payments are settled to your bank account every Monday. You can view your settlement history in the Earnings & Settlements section.',
   },
   {
+    id: 'accept',
     q: 'How do I accept or reject an order?',
     a: 'Go to Orders tab → tap the order → use Accept or Reject buttons at the bottom. You must respond within 30 minutes.',
   },
   {
+    id: 'products',
     q: 'How do I add or edit products?',
     a: 'Go to Products tab → tap "+ Add New Product" to add, or tap ✏️ on any product to edit it.',
   },
   {
+    id: 'openclose',
     q: 'How do I open or close my shop?',
     a: 'On the Dashboard, use the Shop Status toggle to open or close your shop instantly.',
   },
   {
+    id: 'fee',
     q: 'What is the platform fee?',
     a: 'Univerin charges commission per order: Vegetables 3%, Groceries 6%, Restaurant/Bakery/FastFood 20%. GST at 18% applies on commission.',
   },
   {
+    id: 'approval',
     q: 'When will my shop be approved?',
     a: 'Shop approval usually takes within 24 hours after registration. Contact support if it takes longer.',
   },
   {
+    id: 'tcs',
     q: 'What is TCS deduction?',
     a: 'TCS (Tax Collected at Source) at 1% is deducted as per Section 52 of CGST Act, 2017. TCS certificates are issued quarterly.',
   },
@@ -60,17 +68,17 @@ const openWhatsApp = (msg = 'Hi, I am a Univerin vendor and need support.') => {
         Linking.openURL(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`);
       }
     })
-    .catch(() => Alert.alert('Error', 'Could not open WhatsApp'));
+    .catch(() => Alert.alert(translate('common.error'), translate('vhelp.could_not_open_whatsapp')));
 };
 
 const openEmail = () => {
   Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=Vendor Support Request`)
-    .catch(() => Alert.alert('Error', 'Could not open email app'));
+    .catch(() => Alert.alert(translate('common.error'), translate('vhelp.could_not_open_email_app')));
 };
 
 const openCall = () => {
   Linking.openURL(`tel:${SUPPORT_PHONE}`)
-    .catch(() => Alert.alert('Error', 'Could not open phone app'));
+    .catch(() => Alert.alert(translate('common.error'), translate('vhelp.could_not_open_phone_app')));
 };
 
 export default function VendorHelpScreen({ navigation }) {
@@ -78,7 +86,8 @@ export default function VendorHelpScreen({ navigation }) {
   const [search, setSearch]           = useState('');
   const [expandedFaq, setExpandedFaq] = useState(null);
 
-  const filteredFaqs = FAQS.filter(f =>
+  const faqs = FAQS.map(f => ({ ...f, q: t(`vhelp.faq.${f.id}.q`), a: t(`vhelp.faq.${f.id}.a`) }));
+  const filteredFaqs = faqs.filter(f =>
     f.q.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -116,12 +125,12 @@ export default function VendorHelpScreen({ navigation }) {
             <TouchableOpacity
               key={index}
               style={[styles.quickItem, index < QUICK_HELP.length - 1 && styles.quickItemBorder]}
-              onPress={() => Alert.alert(t('vhelp.help'), item.msg || "Please contact us via email or call.")}
+              onPress={() => Alert.alert(t('vhelp.help'), t(`vhelp.topicMsg.${item.id}`))}
             >
               <View style={[styles.quickIconBox, { backgroundColor: item.bg }]}>
                 <Ionicons name={item.icon} size={22} color={item.color} />
               </View>
-              <Text style={styles.quickLabel}>{item.label}</Text>
+              <Text style={styles.quickLabel}>{t(`vhelp.topic.${item.id}`)}</Text>
               <Text style={styles.quickArrow}>›</Text>
             </TouchableOpacity>
           ))}

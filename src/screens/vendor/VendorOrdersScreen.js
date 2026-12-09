@@ -166,7 +166,7 @@ export default function VendorOrdersScreen({ navigation }) {
                   color={isActive ? '#fff' : '#555'}
                 />
                 <Text style={[styles.tabText, isActive && styles.tabTextActive]}>
-                  {tab.label}
+                  {tr(`vorders.tab.${tab.key}`)}
                 </Text>
                 {count > 0 && (
                   <View style={[styles.tabBadge, isActive && styles.tabBadgeActive]}>
@@ -201,7 +201,7 @@ export default function VendorOrdersScreen({ navigation }) {
                 <Ionicons name="receipt-outline" size={40} color="#9CA3AF" />
               </View>
               <Text style={styles.emptyTitle}>
-                {tr('vorders.no')}{' '}{TABS.find(t => t.key === activeTab)?.label}{' '}{tr('vorders.orders_2')}
+                {tr('vorders.no')}{' '}{tr(`vorders.tab.${activeTab}`)}{' '}{tr('vorders.orders_2')}
               </Text>
               <Text style={styles.emptySubtitle}>{tr('vorders.orders_will_appear_here')}</Text>
             </View>
