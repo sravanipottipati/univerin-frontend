@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 const TABS = [
   { key: 'all',        label: 'All',        icon: 'list-outline'           },
   { key: 'placed',     label: 'New',        icon: 'receipt-outline'        },
@@ -57,6 +58,7 @@ const getTimeAgo = (dateStr) => {
 };
 
 export default function VendorOrdersScreen({ navigation }) {
+  const { t: tr } = useLanguage();
   const insets = useSafeAreaInsets();
   const [orders, setOrders]         = useState([]);
   const [loading, setLoading]       = useState(true);
@@ -104,9 +106,9 @@ export default function VendorOrdersScreen({ navigation }) {
       {/* ── Header ── */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.headerTitle}>Orders</Text>
+          <Text style={styles.headerTitle}>{tr('vorders.orders')}</Text>
           <Text style={styles.headerSub}>
-            {todayOrders.length} orders today • ₹{todayRevenue.toFixed(0)} revenue
+            {todayOrders.length}{' '}{tr('vorders.orders_today')}{todayRevenue.toFixed(0)}{' '}{tr('vorders.revenue')}
           </Text>
         </View>
         <TouchableOpacity
@@ -123,8 +125,8 @@ export default function VendorOrdersScreen({ navigation }) {
         <View style={{ margin: 16, backgroundColor: '#FEF3C7', borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#FDE68A' }}>
           <Ionicons name="time-outline" size={22} color="#D97706" />
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 14, fontWeight: '700', color: '#92400E' }}>Shop Pending Approval</Text>
-            <Text style={{ fontSize: 12, color: '#92400E', marginTop: 2 }}>You cannot accept orders until your shop is approved by admin.</Text>
+            <Text style={{ fontSize: 14, fontWeight: '700', color: '#92400E' }}>{tr('vorders.shop_pending_approval')}</Text>
+            <Text style={{ fontSize: 12, color: '#92400E', marginTop: 2 }}>{tr('vorders.you_cannot_accept_orders_until')}</Text>
           </View>
         </View>
       )}
@@ -132,8 +134,8 @@ export default function VendorOrdersScreen({ navigation }) {
         <View style={{ margin: 16, backgroundColor: '#FEE2E2', borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#FECACA' }}>
           <Ionicons name="close-circle-outline" size={22} color="#DC2626" />
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 14, fontWeight: '700', color: '#991B1B' }}>Shop Rejected</Text>
-            <Text style={{ fontSize: 12, color: '#991B1B', marginTop: 2 }}>Your shop has been rejected. Please contact support.</Text>
+            <Text style={{ fontSize: 14, fontWeight: '700', color: '#991B1B' }}>{tr('vorders.shop_rejected')}</Text>
+            <Text style={{ fontSize: 12, color: '#991B1B', marginTop: 2 }}>{tr('vorders.your_shop_has_been_rejected')}</Text>
           </View>
         </View>
       )}
@@ -144,7 +146,7 @@ export default function VendorOrdersScreen({ navigation }) {
         >
           <View style={styles.newOrderAlertDot} />
           <Text style={styles.newOrderAlertText}>
-            <Text style={styles.newOrderAlertBold}>{pendingOrders.length} new order{pendingOrders.length > 1 ? 's' : ''}</Text> waiting for acceptance
+            <Text style={styles.newOrderAlertBold}>{pendingOrders.length}{' '}{tr('vorders.new_order')}{pendingOrders.length > 1 ? 's' : ''}</Text>{' '}{tr('vorders.waiting_for_acceptance')}
           </Text>
           <Ionicons name="chevron-forward" size={16} color="#EA580C" />
         </TouchableOpacity>
@@ -191,7 +193,7 @@ export default function VendorOrdersScreen({ navigation }) {
       {loading ? (
         <View style={styles.loadingBox}>
           <ActivityIndicator size="large" color="#1669ef" />
-          <Text style={styles.loadingText}>Loading orders...</Text>
+          <Text style={styles.loadingText}>{tr('vorders.loading_orders')}</Text>
         </View>
       ) : (
         <ScrollView
@@ -207,9 +209,9 @@ export default function VendorOrdersScreen({ navigation }) {
                 <Ionicons name="receipt-outline" size={40} color="#9CA3AF" />
               </View>
               <Text style={styles.emptyTitle}>
-                No {TABS.find(t => t.key === activeTab)?.label} orders
+                {tr('vorders.no')}{' '}{TABS.find(t => t.key === activeTab)?.label}{' '}{tr('vorders.orders_2')}
               </Text>
-              <Text style={styles.emptySubtitle}>Orders will appear here</Text>
+              <Text style={styles.emptySubtitle}>{tr('vorders.orders_will_appear_here')}</Text>
             </View>
           ) : (
             filteredOrders.map(order => {
@@ -242,7 +244,7 @@ export default function VendorOrdersScreen({ navigation }) {
                   {/* Middle row — items + time */}
                   <View style={styles.orderMidRow}>
                     <Text style={styles.orderMeta}>
-                      {itemCount} item{itemCount !== 1 ? 's' : ''}
+                      {itemCount}{' '}{tr('vorders.item')}{itemCount !== 1 ? 's' : ''}
                     </Text>
                     <Text style={styles.orderDot}>•</Text>
                     <Text style={styles.orderMeta}>{getTimeAgo(order.created_at)}</Text>
@@ -292,19 +294,19 @@ export default function VendorOrdersScreen({ navigation }) {
       <View style={[styles.bottomTab, { paddingBottom: Math.max(insets.bottom, 24) }]}>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorHome')}>
           <Ionicons name="grid-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Dashboard</Text>
+          <Text style={styles.tabLabel}>{tr('vorders.dashboard')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem}>
           <Ionicons name="receipt" size={22} color="#1669ef" />
-          <Text style={styles.tabLabelActive}>Orders</Text>
+          <Text style={styles.tabLabelActive}>{tr('vorders.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorProducts')}>
           <Ionicons name="cube-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Products</Text>
+          <Text style={styles.tabLabel}>{tr('vorders.products')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorProfile')}>
           <Ionicons name="person-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Profile</Text>
+          <Text style={styles.tabLabel}>{tr('vorders.profile')}</Text>
         </TouchableOpacity>
       </View>
 

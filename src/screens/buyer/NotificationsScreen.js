@@ -6,6 +6,7 @@ import {
 } from 'react-native';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 const TYPE_CONFIG = {
   order_placed:    { icon: '📋', bg: '#eff6ff' },
   order_accepted:  { icon: '✅', bg: '#DCFCE7' },
@@ -27,6 +28,7 @@ const getTimeAgo = (dateStr) => {
 };
 
 export default function NotificationsScreen({ navigation }) {
+  const { t } = useLanguage();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading]             = useState(true);
   const [refreshing, setRefreshing]       = useState(false);
@@ -83,9 +85,9 @@ export default function NotificationsScreen({ navigation }) {
           <Text style={styles.backText}>←</Text>
         </TouchableOpacity>
         <View>
-          <Text style={styles.headerTitle}>Notifications</Text>
+          <Text style={styles.headerTitle}>{t('notif.notifications')}</Text>
           {unreadCount > 0 && (
-            <Text style={styles.headerSub}>{unreadCount} unread</Text>
+            <Text style={styles.headerSub}>{unreadCount}{' '}{t('notif.unread')}</Text>
           )}
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -95,7 +97,7 @@ export default function NotificationsScreen({ navigation }) {
             </TouchableOpacity>
           )}
           <TouchableOpacity onPress={clearAll} style={[styles.markAllBtn, { backgroundColor: '#FEE2E2' }]}>
-            <Text style={{ color: '#EF4444', fontSize: 11, fontWeight: '700' }}>Clear</Text>
+            <Text style={{ color: '#EF4444', fontSize: 11, fontWeight: '700' }}>{t('notif.clear')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -110,9 +112,9 @@ export default function NotificationsScreen({ navigation }) {
           {notifications.length === 0 ? (
             <View style={styles.emptyState}>
               <Ionicons name="notifications-outline" size={60} color="#1669ef" />
-              <Text style={styles.emptyTitle}>No notifications yet</Text>
+              <Text style={styles.emptyTitle}>{t('notif.no_notifications_yet')}</Text>
               <Text style={styles.emptySubtitle}>
-                Order updates will appear here
+                {t('notif.order_updates_will_appear_here')}
               </Text>
             </View>
           ) : (
@@ -146,19 +148,19 @@ export default function NotificationsScreen({ navigation }) {
       <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Home</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('notif.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <Ionicons name="cart-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Cart</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('notif.cart')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
           <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Orders</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('notif.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
           <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Profile</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('notif.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>

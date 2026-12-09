@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 const STATUS_LABELS = {
   pending_kyc:          { label: 'Documents Pending',   color: '#92400E', bg: '#FFFBEB' },
   pending_verification: { label: 'Under Review',        color: '#92400E', bg: '#FFFBEB' },
@@ -16,6 +17,7 @@ const STATUS_LABELS = {
 };
 
 export default function DPProfileScreen({ navigation }) {
+  const { t } = useLanguage();
   const { user, logout } = useAuth();
   const [dpStatus, setDpStatus] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -42,12 +44,12 @@ export default function DPProfileScreen({ navigation }) {
 
   const handleDeleteAccount = () => {
     Alert.alert(
-      'Request Account Deletion',
-      'Are you sure you want to request deletion of your delivery partner account? Your request will be reviewed. Certain records may be retained where legally required.',
+      t('dpprof.request_account_deletion'),
+      t('dpprof.are_you_sure_you_want'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('dpprof.cancel'), style: 'cancel' },
         {
-          text: 'Request Deletion',
+          text: t('dpprof.request_deletion'),
           style: 'destructive',
           onPress: async () => {
             try {
@@ -55,19 +57,19 @@ export default function DPProfileScreen({ navigation }) {
 
               if (response.data?.created === false) {
                 Alert.alert(
-                  'Deletion Request Already Pending',
-                  'You already have an active account deletion request. You can continue using your account while it is pending.'
+                  t('dpprof.deletion_request_already_pending'),
+                  t('dpprof.you_already_have_an_active')
                 );
                 return;
               }
               Alert.alert(
-                'Request Submitted',
-                'Your account deletion request has been received. You can continue using your account while it is pending. Your request will be reviewed, and some records may need to be retained for legal or operational reasons.'
+                t('dpprof.request_submitted'),
+                t('dpprof.your_account_deletion_request_has')
               );
             } catch (error) {
               Alert.alert(
-                'Request Failed',
-                'Unable to submit your request. Please contact contact@univerin.in.'
+                t('dpprof.request_failed'),
+                t('dpprof.unable_to_submit_your_request')
               );
             }
           },
@@ -77,9 +79,9 @@ export default function DPProfileScreen({ navigation }) {
   };
 
   const handleLogout = () => {
-    Alert.alert('Logout', 'Are you sure you want to logout?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Logout', style: 'destructive', onPress: async () => {
+    Alert.alert(t('dpprof.logout'), t('dpprof.are_you_sure_you_want_2'), [
+      { text: t('dpprof.cancel'), style: 'cancel' },
+      { text: t('dpprof.logout'), style: 'destructive', onPress: async () => {
         navigation.reset({
           index: 0,
           routes: [{ name: 'Login' }],
@@ -95,7 +97,7 @@ export default function DPProfileScreen({ navigation }) {
     <ScrollView style={styles.container} contentContainerStyle={{ padding: 20 }}>
       <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
         <Ionicons name="chevron-back" size={22} color="#1669ef" />
-        <Text style={styles.backBtnText}>Back</Text>
+        <Text style={styles.backBtnText}>{t('dpprof.back')}</Text>
       </TouchableOpacity>
 
       <View style={styles.headerRow}>
@@ -109,13 +111,13 @@ export default function DPProfileScreen({ navigation }) {
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Vehicle & Documents</Text>
+        <Text style={styles.cardTitle}>{t('dpprof.vehicle_documents')}</Text>
         {loading ? (
           <ActivityIndicator style={{ marginVertical: 12 }} />
         ) : (
           <>
             <View style={styles.statusRow}>
-              <Text style={styles.statusLabel}>Verification Status</Text>
+              <Text style={styles.statusLabel}>{t('dpprof.verification_status')}</Text>
               {statusInfo && (
                 <View style={[styles.statusBadge, { backgroundColor: statusInfo.bg }]}>
                   <Text style={[styles.statusBadgeText, { color: statusInfo.color }]}>{statusInfo.label}</Text>
@@ -124,14 +126,14 @@ export default function DPProfileScreen({ navigation }) {
             </View>
             {dpStatus?.vehicle_type && (
               <View style={styles.statusRow}>
-                <Text style={styles.statusLabel}>Vehicle</Text>
+                <Text style={styles.statusLabel}>{t('dpprof.vehicle')}</Text>
                 <Text style={styles.statusValue}>
                   {dpStatus.vehicle_type.charAt(0).toUpperCase() + dpStatus.vehicle_type.slice(1)} — {dpStatus.vehicle_number}
                 </Text>
               </View>
             )}
             {dpStatus?.rejection_reason && (
-              <Text style={styles.rejectionText}>Reason: {dpStatus.rejection_reason}</Text>
+              <Text style={styles.rejectionText}>{t('dpprof.reason')}{' '}{dpStatus.rejection_reason}</Text>
             )}
           </>
         )}
@@ -140,38 +142,38 @@ export default function DPProfileScreen({ navigation }) {
       <View style={styles.menuCard}>
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('DPEarnings')}>
           <Ionicons name="wallet-outline" size={20} color="#6B7280" />
-          <Text style={styles.menuText}>Earnings</Text>
+          <Text style={styles.menuText}>{t('dpprof.earnings')}</Text>
           <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
         </TouchableOpacity>
         <View style={styles.menuDivider} />
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('DPHelp')}>
           <Ionicons name="help-circle-outline" size={20} color="#6B7280" />
-          <Text style={styles.menuText}>Help & Support</Text>
+          <Text style={styles.menuText}>{t('dpprof.help_support')}</Text>
           <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
         </TouchableOpacity>
         <View style={styles.menuDivider} />
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('PrivacyPolicy')}>
           <Ionicons name="shield-checkmark-outline" size={20} color="#6B7280" />
-          <Text style={styles.menuText}>Privacy Policy</Text>
+          <Text style={styles.menuText}>{t('dpprof.privacy_policy')}</Text>
           <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
         </TouchableOpacity>
         <View style={styles.menuDivider} />
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('TermsAndConditions')}>
           <Ionicons name="document-text-outline" size={20} color="#6B7280" />
-          <Text style={styles.menuText}>Terms & Conditions</Text>
+          <Text style={styles.menuText}>{t('dpprof.terms_conditions')}</Text>
           <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
         </TouchableOpacity>
       </View>
 
       <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-        <Text style={styles.logoutText}>Logout</Text>
+        <Text style={styles.logoutText}>{t('dpprof.logout')}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
         style={styles.deleteAccountBtn}
         onPress={handleDeleteAccount}
       >
-        <Text style={styles.deleteAccountText}>Delete Account</Text>
+        <Text style={styles.deleteAccountText}>{t('dpprof.delete_account')}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

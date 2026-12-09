@@ -7,7 +7,9 @@ import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 import { useCart } from '../../context/CartContext';
 
+import { useLanguage } from '../../i18n';
 export default function WishlistScreen({ navigation }) {
+  const { t } = useLanguage();
   const [wishlist, setWishlist]     = useState([]);
   const [loading, setLoading]       = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -30,10 +32,10 @@ export default function WishlistScreen({ navigation }) {
   const onRefresh = () => { setRefreshing(true); fetchWishlist(); };
 
   const handleRemove = async (productId, name) => {
-    Alert.alert('Remove', `Remove "${name}" from wishlist?`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('wish.remove'), `Remove "${name}" from wishlist?`, [
+      { text: t('wish.cancel'), style: 'cancel' },
       {
-        text: 'Remove', style: 'destructive',
+        text: t('wish.remove'), style: 'destructive',
         onPress: () => {
           // Remove from UI instantly
           setWishlist(prev => prev.filter(item => item.product_id !== productId));
@@ -48,7 +50,7 @@ export default function WishlistScreen({ navigation }) {
 
   const handleAddToCart = (item) => {
     if (!item.is_available) {
-      Alert.alert('Out of Stock', 'This item is currently not available');
+      Alert.alert(t('wish.out_of_stock'), t('wish.this_item_is_currently_not'));
       return;
     }
     const product = {
@@ -64,9 +66,9 @@ export default function WishlistScreen({ navigation }) {
       town:      item.town,
     };
     addToCart(product, shop);
-    Alert.alert('Added! 🛒', `${item.name} added to cart`, [
-      { text: 'View Cart', onPress: () => navigation.navigate('BuyerTabs', { screen: 'Cart' }) },
-      { text: 'OK', style: 'cancel' },
+    Alert.alert(t('wish.added'), `${item.name} added to cart`, [
+      { text: t('wish.view_cart'), onPress: () => navigation.navigate('BuyerTabs', { screen: 'Cart' }) },
+      { text: t('wish.ok'), style: 'cancel' },
     ]);
   };
 
@@ -76,7 +78,7 @@ export default function WishlistScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Wishlist</Text>
+        <Text style={styles.headerTitle}>{t('wish.my_wishlist')}</Text>
         <View style={{ width: 36 }} />
         <View style={styles.countBadge}>
           <Text style={styles.countText}>{wishlist.length}</Text>
@@ -94,12 +96,12 @@ export default function WishlistScreen({ navigation }) {
           {wishlist.length === 0 ? (
             <View style={styles.emptyState}>
               <Text style={styles.emptyEmoji}>❤️</Text>
-              <Text style={styles.emptyTitle}>Your wishlist is empty</Text>
+              <Text style={styles.emptyTitle}>{t('wish.your_wishlist_is_empty')}</Text>
               <Text style={styles.emptySubtitle}>
-                Save products you love by tapping ♡ on any product
+                {t('wish.save_products_you_love_by')}
               </Text>
               <TouchableOpacity style={styles.shopBtn} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
-                <Text style={styles.shopBtnText}>Browse Shops</Text>
+                <Text style={styles.shopBtnText}>{t('wish.browse_shops')}</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -183,19 +185,19 @@ export default function WishlistScreen({ navigation }) {
       <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Home</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('wish.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <Ionicons name="cart-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Cart</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('wish.cart')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
           <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Orders</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('wish.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
           <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Profile</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('wish.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>

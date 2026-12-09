@@ -13,6 +13,7 @@ import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
 import { categoriesFor, CUISINES, FOOD_TYPES, OTHER } from '../../constants/foodCategories';
 import CustomisationEditor, { customisationProblem, cleanCustomisations } from '../../components/CustomisationEditor';
 
+import { useLanguage } from '../../i18n';
 const BLUE = '#1669EF';
 const GST_RATES = ['0', '5', '12', '18'];
 
@@ -44,6 +45,7 @@ const toServerPrice = (row) => {
 
 // Dropdown with an "Other – type your own" option at the end.
 function Picker({ label, required, value, options, onChange, placeholder, disabled }) {
+  const { t: tr } = useLanguage();
   const [open, setOpen] = useState(false);
   // Typing mode: a name not in the list (seller's own), or no list at all
   // (subcategory of the seller's own main category). The parent remounts
@@ -80,7 +82,7 @@ function Picker({ label, required, value, options, onChange, placeholder, disabl
               ))}
               <TouchableOpacity style={s.option}
                 onPress={() => { setTyping(true); onChange(''); setOpen(false); }}>
-                <Text style={[s.optionText, { color: BLUE }]}>{OTHER} – type your own</Text>
+                <Text style={[s.optionText, { color: BLUE }]}>{OTHER}{' '}{tr('food.type_your_own')}</Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -91,6 +93,7 @@ function Picker({ label, required, value, options, onChange, placeholder, disabl
 }
 
 export default function FoodItemFormScreen({ navigation, route }) {
+  const { t: tr } = useLanguage();
   const { product, onGoBack, shopCategory } = route.params || {};
   const editing = !!product;
 
@@ -160,19 +163,19 @@ export default function FoodItemFormScreen({ navigation, route }) {
     try {
       if (source === 'camera') {
         const { status } = await ImagePicker.requestCameraPermissionsAsync();
-        if (status !== 'granted') return Alert.alert('Permission needed', 'Camera permission required');
+        if (status !== 'granted') return Alert.alert(tr('food.permission_needed'), tr('food.camera_permission_required'));
       }
       const opts = { allowsEditing: true, aspect: [1, 1], quality: 0.7 };
       const result = source === 'camera'
         ? await ImagePicker.launchCameraAsync(opts)
         : await ImagePicker.launchImageLibraryAsync({ ...opts, mediaTypes: ['images'] });
       if (!result.canceled) setImage(result.assets[0]);
-    } catch (e) { Alert.alert('Error', 'Could not pick image'); }
+    } catch (e) { Alert.alert(tr('food.error'), tr('food.could_not_pick_image')); }
   };
-  const choosePhoto = () => Alert.alert('Food Image', 'Choose image source', [
-    { text: 'Camera', onPress: () => pickImage('camera') },
-    { text: 'Gallery', onPress: () => pickImage('gallery') },
-    { text: 'Cancel', style: 'cancel' },
+  const choosePhoto = () => Alert.alert(tr('food.food_image'), tr('food.choose_image_source'), [
+    { text: tr('food.camera'), onPress: () => pickImage('camera') },
+    { text: tr('food.gallery'), onPress: () => pickImage('gallery') },
+    { text: tr('food.cancel'), style: 'cancel' },
   ]);
 
   // Returns an error message, or '' when the form is ready to save.
@@ -196,7 +199,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
 
   const save = async () => {
     const err = problem();
-    if (err) return Alert.alert('Please check', err);
+    if (err) return Alert.alert(tr('food.please_check'), err);
     setSaving(true);
     try {
       // One row without a name = a single price, no variants.
@@ -235,20 +238,20 @@ export default function FoodItemFormScreen({ navigation, route }) {
         }
       }
       Alert.alert(editing ? '✅ Product Updated' : '✅ Product Added', `"${name.trim()}" has been saved.`, [
-        { text: 'OK', onPress: () => { onGoBack && onGoBack(); navigation.goBack(); } },
+        { text: tr('food.ok'), onPress: () => { onGoBack && onGoBack(); navigation.goBack(); } },
       ]);
     } catch (e) {
       const data = e.response?.data;
       const msg = data?.error || data?.price?.[0] || data?.price || (data ? Object.values(data).flat().join('\n') : '') || 'Could not save the product. Please try again.';
-      Alert.alert('Error', String(msg));
+      Alert.alert(tr('food.error'), String(msg));
     } finally { setSaving(false); }
   };
 
-  const remove = () => Alert.alert('Delete Product', `Delete "${name}"?`, [
-    { text: 'Cancel', style: 'cancel' },
-    { text: 'Delete', style: 'destructive', onPress: async () => {
+  const remove = () => Alert.alert(tr('food.delete_product'), `Delete "${name}"?`, [
+    { text: tr('food.cancel'), style: 'cancel' },
+    { text: tr('food.delete'), style: 'destructive', onPress: async () => {
       try { await client.delete(`/vendors/products/${product.id}/`); onGoBack && onGoBack(); navigation.goBack(); }
-      catch (e) { Alert.alert('Error', 'Could not delete product'); }
+      catch (e) { Alert.alert(tr('food.error'), tr('food.could_not_delete_product')); }
     } },
   ]);
 
@@ -275,26 +278,26 @@ export default function FoodItemFormScreen({ navigation, route }) {
                 {photo ? <Image source={{ uri: photo }} style={s.uploadImg} /> : (
                   <>
                     <Ionicons name="image-outline" size={30} color={BLUE} />
-                    <Text style={s.uploadText}>Upload Food Image</Text>
-                    <Text style={s.uploadHint}>JPG, PNG</Text>
+                    <Text style={s.uploadText}>{tr('food.upload_food_image')}</Text>
+                    <Text style={s.uploadHint}>{tr('food.jpg_png')}</Text>
                   </>
                 )}
               </TouchableOpacity>
               <View style={{ flex: 1 }}>
-                <Text style={[s.label, { marginTop: 0 }]}>Product Name<Text style={s.req}> *</Text></Text>
+                <Text style={[s.label, { marginTop: 0 }]}>{tr('food.product_name')}<Text style={s.req}> *</Text></Text>
                 <TextInput style={s.input} value={name} onChangeText={setName}
-                  placeholder="e.g., Chicken Dum Biryani" placeholderTextColor="#6B7280" maxLength={200} />
+                  placeholder={tr('food.e_g_chicken_dum_biryani')} placeholderTextColor="#6B7280" maxLength={200} />
               </View>
             </View>
 
             <View style={s.row}>
               <Picker key={`main-${shopType}-${remoteMaster ? 'live' : 'local'}`} label="Main Category" required value={category} options={mainOptions}
-                placeholder="Select" onChange={(v) => { setCategory(v); setSubcat(''); }} />
+                placeholder={tr('food.select')} onChange={(v) => { setCategory(v); setSubcat(''); }} />
               <Picker key={`sub-${shopType}-${remoteMaster ? 'live' : 'local'}-${category in master ? category : 'own'}-${!category}`} label="Subcategory" required value={subcategory} options={subOptions}
-                placeholder="Select" onChange={setSubcat} disabled={!category} />
+                placeholder={tr('food.select')} onChange={setSubcat} disabled={!category} />
             </View>
 
-            <Text style={s.label}>Food Type<Text style={s.req}> *</Text></Text>
+            <Text style={s.label}>{tr('food.food_type')}<Text style={s.req}> *</Text></Text>
             <View style={s.row}>
               {FOOD_TYPES.map(t => {
                 const on = foodType === t.id;
@@ -311,18 +314,18 @@ export default function FoodItemFormScreen({ navigation, route }) {
             {needsCuisine && (
               <View style={s.row}>
                 <Picker label="Cuisine" required value={cuisine} options={CUISINES}
-                  placeholder="Select cuisine" onChange={setCuisine} />
+                  placeholder={tr('food.select_cuisine')} onChange={setCuisine} />
               </View>
             )}
 
             <View style={s.divider} />
-            <Text style={[s.label, { marginTop: 0 }]}>Variants (Size / Portion)<Text style={s.req}> *</Text></Text>
-            <Text style={s.hint}>Add size, portion or quantity with its price. <Text style={{ color: BLUE, fontWeight: '600' }}>Offer price is optional.</Text></Text>
+            <Text style={[s.label, { marginTop: 0 }]}>{tr('food.variants_size_portion')}<Text style={s.req}> *</Text></Text>
+            <Text style={s.hint}>{tr('food.add_size_portion_or_quantity')}{' '}<Text style={{ color: BLUE, fontWeight: '600' }}>{tr('food.offer_price_is_optional')}</Text></Text>
             <View style={s.tableHead}>
-              <Text style={[s.th, { flex: 1.3 }]}>Variant</Text>
-              <Text style={[s.th, { flex: 1 }]}>Regular ₹ *</Text>
-              <Text style={[s.th, { flex: 1 }]}>Offer ₹</Text>
-              <Text style={[s.th, { width: 92 }]}>Available</Text>
+              <Text style={[s.th, { flex: 1.3 }]}>{tr('food.variant')}</Text>
+              <Text style={[s.th, { flex: 1 }]}>{tr('food.regular')}</Text>
+              <Text style={[s.th, { flex: 1 }]}>{tr('food.offer')}</Text>
+              <Text style={[s.th, { width: 92 }]}>{tr('food.available')}</Text>
             </View>
             {rows.map((row, i) => {
               const off = discountPercent(row.regular, row.offer);
@@ -344,27 +347,27 @@ export default function FoodItemFormScreen({ navigation, route }) {
                       </TouchableOpacity>
                     </View>
                   </View>
-                  {off != null && <Text style={s.offBadge}>{off}% OFF · buyer pays ₹{num(row.offer)} (₹{num(row.regular)} shown crossed out)</Text>}
-                  {offerBad && <Text style={s.err}>Offer price must be lower than the regular price</Text>}
+                  {off != null && <Text style={s.offBadge}>{off}{tr('food.off_buyer_pays')}{num(row.offer)} (₹{num(row.regular)}{' '}{tr('food.shown_crossed_out')}</Text>}
+                  {offerBad && <Text style={s.err}>{tr('food.offer_price_must_be_lower')}</Text>}
                 </View>
               );
             })}
             <TouchableOpacity style={s.addVariant} onPress={addRow}>
               <Ionicons name="add" size={18} color={BLUE} />
-              <Text style={s.addVariantText}>Add Variant</Text>
+              <Text style={s.addVariantText}>{tr('food.add_variant')}</Text>
             </TouchableOpacity>
 
             <View style={s.divider} />
             <CustomisationEditor groups={customs} onChange={setCustoms} shopType={shopType} />
 
             <View style={s.divider} />
-            <Text style={[s.label, { marginTop: 0 }]}>Description</Text>
+            <Text style={[s.label, { marginTop: 0 }]}>{tr('food.description')}</Text>
             <TextInput style={[s.input, { minHeight: 70, textAlignVertical: 'top' }]} value={description} onChangeText={setDesc}
-              placeholder="e.g., Spicy Andhra-style chicken biryani" placeholderTextColor="#6B7280" multiline maxLength={500} />
+              placeholder={tr('food.e_g_spicy_andhra_style')} placeholderTextColor="#6B7280" multiline maxLength={500} />
 
             {gstRegistered && (
               <>
-                <Text style={s.label}>GST %</Text>
+                <Text style={s.label}>{tr('food.gst')}</Text>
                 <View style={s.row}>
                   {GST_RATES.map(r => (
                     <TouchableOpacity key={r} onPress={() => setGst(r)} style={[s.chip, gst === r && s.chipOn]}>
@@ -375,7 +378,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
               </>
             )}
 
-            <Text style={s.label}>Availability<Text style={s.req}> *</Text></Text>
+            <Text style={s.label}>{tr('food.availability')}<Text style={s.req}> *</Text></Text>
             <View style={s.row}>
               {[true, false].map(v => (
                 <TouchableOpacity key={String(v)} onPress={() => setAvailable(v)}

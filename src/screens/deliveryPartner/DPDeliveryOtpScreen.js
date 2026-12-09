@@ -7,7 +7,9 @@ import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 export default function DPDeliveryOtpScreen({ route, navigation }) {
+  const { t } = useLanguage();
   const { orderId } = route.params;
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
@@ -35,7 +37,7 @@ export default function DPDeliveryOtpScreen({ route, navigation }) {
 
   const handleVerify = async () => {
     const otpCode = otp.join('');
-    if (otpCode.length !== 6) return Alert.alert('Error', 'Please enter the complete 6-digit OTP');
+    if (otpCode.length !== 6) return Alert.alert(t('dpotp.error'), t('dpotp.please_enter_the_complete_6'));
     setLoading(true);
     try {
       const token = await AsyncStorage.getItem('access_token');
@@ -44,12 +46,12 @@ export default function DPDeliveryOtpScreen({ route, navigation }) {
         { otp: otpCode },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      Alert.alert('Delivered!', 'Order marked as delivered successfully', [
-        { text: 'OK', onPress: () => navigation.replace('DPHome') },
+      Alert.alert(t('dpotp.delivered'), t('dpotp.order_marked_as_delivered_successfully'), [
+        { text: t('dpotp.ok'), onPress: () => navigation.replace('DPHome') },
       ]);
     } catch (e) {
       const msg = e.response?.data?.error || 'Incorrect OTP. Please check with the customer.';
-      Alert.alert('Error', msg);
+      Alert.alert(t('dpotp.error'), msg);
     } finally {
       setLoading(false);
     }
@@ -59,8 +61,8 @@ export default function DPDeliveryOtpScreen({ route, navigation }) {
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={styles.inner}>
         <Ionicons name="checkmark-circle-outline" size={48} color="#1669ef" style={{ marginBottom: 16 }} />
-        <Text style={styles.title}>Confirm Delivery</Text>
-        <Text style={styles.subtitle}>Ask the customer for their 6-digit delivery OTP</Text>
+        <Text style={styles.title}>{t('dpotp.confirm_delivery')}</Text>
+        <Text style={styles.subtitle}>{t('dpotp.ask_the_customer_for_their')}</Text>
 
         <View style={styles.otpRow}>
           {otp.map((digit, index) => (
@@ -82,7 +84,7 @@ export default function DPDeliveryOtpScreen({ route, navigation }) {
           onPress={handleVerify}
           disabled={loading}
         >
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>Confirm Delivery</Text>}
+          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>{t('dpotp.confirm_delivery')}</Text>}
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>

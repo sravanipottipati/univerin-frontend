@@ -10,9 +10,11 @@ import { globalStore } from '../../utils/globalStore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 
+import { useLanguage } from '../../i18n';
 const GOOGLE_API_KEY = 'AIzaSyCS_YRu6O61LCZn_QlypzjcjSdeRqbQaDI';
 
 export default function MapPickerScreen({ navigation, route }) {
+  const { t } = useLanguage();
   const { onLocationSelected } = route.params || {};
   const mapRef = useRef(null);
 
@@ -72,7 +74,7 @@ export default function MapPickerScreen({ navigation, route }) {
       mapRef.current?.animateToRegion(newRegion, 500);
       await reverseGeocode(latitude, longitude);
     } catch (e) {
-      Alert.alert('Error', 'Could not get location');
+      Alert.alert(t('map.error'), t('map.could_not_get_location'));
     } finally { setLocating(false); }
   };
 
@@ -106,10 +108,10 @@ export default function MapPickerScreen({ navigation, route }) {
         mapRef.current?.animateToRegion(newRegion, 500);
         setAddress(data.results[0].formatted_address);
       } else {
-        Alert.alert('Not Found', 'Could not find that location. Try a different search.');
+        Alert.alert(t('map.not_found'), t('map.could_not_find_that_location'));
       }
     } catch (e) {
-      Alert.alert('Error', 'Search failed. Please try again.');
+      Alert.alert(t('map.error'), t('map.search_failed_please_try_again'));
     } finally { setSearching(false); }
   };
 
@@ -120,7 +122,7 @@ export default function MapPickerScreen({ navigation, route }) {
   };
 
   const handleConfirm = async () => {
-    if (!marker) { Alert.alert('Error', 'Please select a location on map first'); return; }
+    if (!marker) { Alert.alert(t('map.error'), t('map.please_select_a_location_on')); return; }
     const { isHomeScreen } = route.params || {};
     if (isHomeScreen) {
       const selectedLocation = {
@@ -165,7 +167,7 @@ export default function MapPickerScreen({ navigation, route }) {
       navigation.goBack();
       return;
     }
-    if (!houseNo.trim()) { Alert.alert('Error', 'Please enter house/flat number'); return; }
+    if (!houseNo.trim()) { Alert.alert(t('map.error'), t('map.please_enter_house_flat_number')); return; }
     const fullAddress = `${houseNo}${landmark ? ', ' + landmark : ''}, ${address}`;
     navigation.navigate('Address', {
       selectedLocation: {
@@ -185,7 +187,7 @@ export default function MapPickerScreen({ navigation, route }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Select Location</Text>
+        <Text style={styles.headerTitle}>{t('map.select_location')}</Text>
         <View style={{ width: 36 }} />
       </View>
 
@@ -208,7 +210,7 @@ export default function MapPickerScreen({ navigation, route }) {
         </TouchableOpacity>
         <TextInput
           style={styles.searchBarInput}
-          placeholder="Search for area, street name..."
+          placeholder={t('map.search_for_area_street_name')}
           placeholderTextColor="#9CA3AF"
           value={searchText}
           onChangeText={setSearchText}
@@ -242,14 +244,14 @@ export default function MapPickerScreen({ navigation, route }) {
           <>
             <TextInput
               style={styles.input}
-              placeholder="House / Flat / Floor No *"
+              placeholder={t('map.house_flat_floor_no')}
               placeholderTextColor="#9CA3AF"
               value={houseNo}
               onChangeText={setHouseNo}
             />
             <TextInput
               style={styles.input}
-              placeholder="Landmark (optional)"
+              placeholder={t('map.landmark_optional')}
               placeholderTextColor="#9CA3AF"
               value={landmark}
               onChangeText={setLandmark}

@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 const TYPE_ICONS = {
   new_order:          { icon: 'cube-outline',            color: '#1669ef' },
   order_cancelled:    { icon: 'close-circle-outline',     color: '#DC2626' },
@@ -16,6 +17,7 @@ const TYPE_ICONS = {
 };
 
 export default function DPNotificationsScreen({ navigation }) {
+  const { t } = useLanguage();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -70,10 +72,10 @@ export default function DPNotificationsScreen({ navigation }) {
     <View style={styles.container}>
       <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
         <Ionicons name="chevron-back" size={22} color="#1669ef" />
-        <Text style={styles.backBtnText}>Back</Text>
+        <Text style={styles.backBtnText}>{t('dpnotif.back')}</Text>
       </TouchableOpacity>
 
-      <Text style={styles.title}>Notifications</Text>
+      <Text style={styles.title}>{t('dpnotif.notifications')}</Text>
 
       <FlatList
         data={notifications}
@@ -83,7 +85,7 @@ export default function DPNotificationsScreen({ navigation }) {
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <Ionicons name="notifications-outline" size={48} color="#D1D5DB" />
-            <Text style={styles.emptyText}>No notifications yet</Text>
+            <Text style={styles.emptyText}>{t('dpnotif.no_notifications_yet')}</Text>
           </View>
         }
         renderItem={({ item }) => {

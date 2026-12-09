@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { useLanguage } from '../../i18n';
 const QUICK_HELP = [
   { icon: 'location-outline', label: 'Track Order', msg: 'Hi, I need help tracking my order.', useIonicon: true },
   { icon: 'refresh-outline', label: 'Return & Refund', msg: 'Hi, I want to request a return or refund.', useIonicon: true },
@@ -74,6 +75,7 @@ const openCall = () => {
 };
 
 export default function HelpSupportScreen({ navigation }) {
+  const { t } = useLanguage();
   const [search, setSearch]         = useState('');
   const [expandedFaq, setExpandedFaq] = useState(null);
 
@@ -89,7 +91,7 @@ export default function HelpSupportScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Help & Support</Text>
+        <Text style={styles.headerTitle}>{t('help.help_support')}</Text>
         <View style={{ width: 36 }} />
       </View>
 
@@ -102,7 +104,7 @@ export default function HelpSupportScreen({ navigation }) {
           <Text style={styles.searchIcon}>🔍</Text>
           <TextInput
             style={styles.searchInput}
-            placeholder="Search help topics"
+            placeholder={t('help.search_help_topics')}
             placeholderTextColor="#9CA3AF"
             value={search}
             onChangeText={setSearch}
@@ -110,7 +112,7 @@ export default function HelpSupportScreen({ navigation }) {
         </View>
 
         {/* Quick Help */}
-        <Text style={styles.sectionTitle}>Quick Help</Text>
+        <Text style={styles.sectionTitle}>{t('help.quick_help')}</Text>
         <View style={styles.quickGrid}>
           {QUICK_HELP.map((item, index) => (
             <TouchableOpacity
@@ -125,11 +127,11 @@ export default function HelpSupportScreen({ navigation }) {
         </View>
 
         {/* FAQs */}
-        <Text style={styles.sectionTitle}>Frequently Asked Questions</Text>
+        <Text style={styles.sectionTitle}>{t('help.frequently_asked_questions')}</Text>
         <View style={styles.faqCard}>
           {filteredFaqs.length === 0 ? (
             <View style={styles.noResult}>
-              <Text style={styles.noResultText}>No results found</Text>
+              <Text style={styles.noResultText}>{t('help.no_results_found')}</Text>
 
             </View>
           ) : (
@@ -157,7 +159,7 @@ export default function HelpSupportScreen({ navigation }) {
         </View>
 
         {/* Contact Support */}
-        <Text style={styles.sectionTitle}>Contact Us</Text>
+        <Text style={styles.sectionTitle}>{t('help.contact_us')}</Text>
         <View style={styles.contactCard}>
 
           {/* Email */}
@@ -166,7 +168,7 @@ export default function HelpSupportScreen({ navigation }) {
               <Text style={styles.contactIcon}>📧</Text>
             </View>
             <View style={styles.contactInfo}>
-              <Text style={styles.contactTitle}>Email</Text>
+              <Text style={styles.contactTitle}>{t('help.email')}</Text>
               <Text style={styles.contactSub}>{SUPPORT_EMAIL}</Text>
             </View>
             <Text style={styles.contactArrow}>›</Text>
@@ -180,8 +182,8 @@ export default function HelpSupportScreen({ navigation }) {
               <Text style={styles.contactIcon}>📞</Text>
             </View>
             <View style={styles.contactInfo}>
-              <Text style={styles.contactTitle}>Call Us</Text>
-              <Text style={styles.contactSub}>Mon–Sat, 9AM – 6PM</Text>
+              <Text style={styles.contactTitle}>{t('help.call_us')}</Text>
+              <Text style={styles.contactSub}>{t('help.mon_sat_9am_6pm')}</Text>
             </View>
             <Text style={styles.contactArrow}>›</Text>
           </TouchableOpacity>
@@ -190,12 +192,12 @@ export default function HelpSupportScreen({ navigation }) {
 
         {/* Address */}
         <View style={styles.addressCard}>
-          <Text style={styles.addressTitle}>📍 Registered Address</Text>
-          <Text style={styles.addressText}>Univerin Private Limited</Text>
-          <Text style={styles.addressText}>4/11, Sankarapuram, Govindampalli</Text>
-          <Text style={styles.addressText}>Obulavaripalle - 516105</Text>
-          <Text style={styles.addressText}>Andhra Pradesh, India</Text>
-          <Text style={styles.addressText}>GSTIN: 37AADCU8846J1ZP</Text>
+          <Text style={styles.addressTitle}>{t('help.registered_address')}</Text>
+          <Text style={styles.addressText}>{t('help.univerin_private_limited')}</Text>
+          <Text style={styles.addressText}>{t('help.4_11_sankarapuram_govindampalli')}</Text>
+          <Text style={styles.addressText}>{t('help.obulavaripalle_516105')}</Text>
+          <Text style={styles.addressText}>{t('help.andhra_pradesh_india')}</Text>
+          <Text style={styles.addressText}>{t('help.gstin_37aadcu8846j1zp')}</Text>
         </View>
 
         <View style={{ height: 80 }} />
@@ -204,19 +206,19 @@ export default function HelpSupportScreen({ navigation }) {
       <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Home</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('help.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <Ionicons name="cart-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Cart</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('help.cart')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
           <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Orders</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('help.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
           <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Profile</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('help.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>

@@ -4,7 +4,9 @@ import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 export default function DPEarningsScreen({ navigation }) {
+  const { t } = useLanguage();
   const [earnings, setEarnings] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -36,27 +38,27 @@ export default function DPEarningsScreen({ navigation }) {
     <View style={styles.container}>
       <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
         <Ionicons name="chevron-back" size={22} color="#1669ef" />
-        <Text style={styles.backBtnText}>Back</Text>
+        <Text style={styles.backBtnText}>{t('dpearn.back')}</Text>
       </TouchableOpacity>
 
-      <Text style={styles.title}>Earnings</Text>
+      <Text style={styles.title}>{t('dpearn.earnings')}</Text>
 
       <View style={styles.todayCard}>
-        <Text style={styles.todayLabel}>Today's Earnings</Text>
+        <Text style={styles.todayLabel}>{t('dpearn.today_s_earnings')}</Text>
         <Text style={styles.todayAmount}>₹{earnings?.today_earnings || '0'}</Text>
         <Text style={styles.todayDeliveries}>
-          {earnings?.today_deliveries || 0} {earnings?.today_deliveries === 1 ? 'delivery' : 'deliveries'} today
+          {earnings?.today_deliveries || 0} {earnings?.today_deliveries === 1 ? 'delivery' : 'deliveries'}{' '}{t('dpearn.today')}
         </Text>
       </View>
 
       <View style={styles.allTimeCard}>
         <View style={styles.allTimeRow}>
           <Ionicons name="wallet-outline" size={20} color="#6B7280" />
-          <Text style={styles.allTimeLabel}>All-Time Earnings</Text>
+          <Text style={styles.allTimeLabel}>{t('dpearn.all_time_earnings')}</Text>
         </View>
         <Text style={styles.allTimeAmount}>₹{earnings?.all_time_earnings || '0'}</Text>
         <Text style={styles.allTimeDeliveries}>
-          {earnings?.all_time_deliveries || 0} total deliveries completed
+          {earnings?.all_time_deliveries || 0}{' '}{t('dpearn.total_deliveries_completed')}
         </Text>
       </View>
     </View>

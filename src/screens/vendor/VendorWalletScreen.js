@@ -9,7 +9,9 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { useLanguage } from '../../i18n';
 export default function VendorWalletScreen({ navigation }) {
+  const { t } = useLanguage();
   const [wallet, setWallet]         = useState(null);
   const [transactions, setTrans]    = useState([]);
   const [loading, setLoading]       = useState(true);
@@ -39,7 +41,7 @@ export default function VendorWalletScreen({ navigation }) {
       // Check if response is error (small file = error JSON)
       const fileInfo = await FileSystem.getInfoAsync(downloadRes.uri);
       if (fileInfo.size < 1000) {
-        Alert.alert('Not Available', 'TCS Certificate is only available for GST registered sellers.');
+        Alert.alert(t('vwallet.not_available'), t('vwallet.tcs_certificate_is_only_available'));
         return;
       }
       if (await Sharing.isAvailableAsync()) {
@@ -50,7 +52,7 @@ export default function VendorWalletScreen({ navigation }) {
       }
     } catch (e) {
       console.log('TCS download error:', e.message);
-      Alert.alert('Error', 'Download failed. Please try again!');
+      Alert.alert(t('vwallet.error'), t('vwallet.download_failed_please_try_again'));
     } finally {
       setDownloading(false);
     }
@@ -73,7 +75,7 @@ export default function VendorWalletScreen({ navigation }) {
       }
     } catch (e) {
       console.log('Settlement PDF error:', e.message);
-      Alert.alert('Error', 'Download failed. Please try again!');
+      Alert.alert(t('vwallet.error'), t('vwallet.download_failed_please_try_again'));
     } finally {
       setDownloading(false);
     }
@@ -144,10 +146,10 @@ export default function VendorWalletScreen({ navigation }) {
   const hasBankDetails = shop?.bank_account_number && shop?.bank_ifsc_code;
 
   const saveBankDetails = async () => {
-    if (!bankAccountName.trim()) { Alert.alert('Error', 'Please enter account holder name'); return; }
-    if (!bankAccountNumber.trim()) { Alert.alert('Error', 'Please enter account number'); return; }
-    if (bankAccountNumber !== bankConfirmNumber) { Alert.alert('Error', 'Account numbers do not match'); return; }
-    if (!bankIFSC.trim()) { Alert.alert('Error', 'Please enter IFSC code'); return; }
+    if (!bankAccountName.trim()) { Alert.alert(t('vwallet.error'), t('vwallet.please_enter_account_holder_name')); return; }
+    if (!bankAccountNumber.trim()) { Alert.alert(t('vwallet.error'), t('vwallet.please_enter_account_number')); return; }
+    if (bankAccountNumber !== bankConfirmNumber) { Alert.alert(t('vwallet.error'), t('vwallet.account_numbers_do_not_match')); return; }
+    if (!bankIFSC.trim()) { Alert.alert(t('vwallet.error'), t('vwallet.please_enter_ifsc_code')); return; }
     setSavingBank(true);
     try {
       await client.patch('/vendors/myshop/', {
@@ -158,9 +160,9 @@ export default function VendorWalletScreen({ navigation }) {
       });
       setShowBankModal(false);
       fetchData();
-      Alert.alert('Success', 'Bank details saved successfully!');
+      Alert.alert(t('vwallet.success'), t('vwallet.bank_details_saved_successfully'));
     } catch (e) {
-      Alert.alert('Error', 'Could not save bank details');
+      Alert.alert(t('vwallet.error'), t('vwallet.could_not_save_bank_details'));
     } finally {
       setSavingBank(false);
     }
@@ -186,7 +188,7 @@ export default function VendorWalletScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>←</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Earnings</Text>
+        <Text style={styles.headerTitle}>{t('vwallet.earnings')}</Text>
         <TouchableOpacity
           style={styles.bellBtn}
           onPress={() => navigation.navigate('VendorNotifications')}
@@ -203,11 +205,11 @@ export default function VendorWalletScreen({ navigation }) {
         {/* Total Earnings Card */}
         <View style={styles.totalCard}>
           <View style={styles.totalCardLeft}>
-            <Text style={styles.totalLabel}>Total Earnings</Text>
+            <Text style={styles.totalLabel}>{t('vwallet.total_earnings')}</Text>
             <Text style={styles.totalValue}>
               ₹{wallet?.total_earnings?.toFixed(0) || wallet?.wallet_balance?.toFixed(2) || '0'}
             </Text>
-            <Text style={styles.lifetimeLabel}>Lifetime earnings</Text>
+            <Text style={styles.lifetimeLabel}>{t('vwallet.lifetime_earnings')}</Text>
           </View>
           <View style={styles.totalCardIcon}>
             <Text style={styles.totalCardIconText}>₹</Text>
@@ -224,18 +226,18 @@ export default function VendorWalletScreen({ navigation }) {
             const todayNet = todayTotal - todayCommission;
             return (
               <View style={{ marginHorizontal: 16, marginBottom: 12, backgroundColor: '#F0FDF4', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#BBF7D0' }}>
-                <Text style={{ fontSize: 13, fontWeight: '700', color: '#16A34A', marginBottom: 10 }}>Today's Earnings</Text>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: '#16A34A', marginBottom: 10 }}>{t('vwallet.today_s_earnings')}</Text>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <View style={{ alignItems: 'center' }}>
-                    <Text style={{ fontSize: 11, color: '#888' }}>Orders Total</Text>
+                    <Text style={{ fontSize: 11, color: '#888' }}>{t('vwallet.orders_total')}</Text>
                     <Text style={{ fontSize: 18, fontWeight: '800', color: '#111' }}>{String.fromCharCode(8377)}{todayTotal.toFixed(0)}</Text>
                   </View>
                   <View style={{ alignItems: 'center' }}>
-                    <Text style={{ fontSize: 11, color: '#888' }}>Platform Fee</Text>
+                    <Text style={{ fontSize: 11, color: '#888' }}>{t('vwallet.platform_fee')}</Text>
                     <Text style={{ fontSize: 18, fontWeight: '800', color: '#DC2626' }}>-{String.fromCharCode(8377)}{todayCommission.toFixed(0)}</Text>
                   </View>
                   <View style={{ alignItems: 'center' }}>
-                    <Text style={{ fontSize: 11, color: '#888' }}>Net Earnings</Text>
+                    <Text style={{ fontSize: 11, color: '#888' }}>{t('vwallet.net_earnings')}</Text>
                     <Text style={{ fontSize: 18, fontWeight: '800', color: '#16A34A' }}>{String.fromCharCode(8377)}{todayNet.toFixed(0)}</Text>
                   </View>
                 </View>
@@ -247,14 +249,14 @@ export default function VendorWalletScreen({ navigation }) {
         <View style={styles.statsRow}>
           <View style={[styles.statCard, { backgroundColor: '#FFF7ED' }]}>
             <Text style={styles.statIcon}>🕐</Text>
-            <Text style={styles.statLabel}>Pending Settlement</Text>
+            <Text style={styles.statLabel}>{t('vwallet.pending_settlement')}</Text>
             <Text style={[styles.statValue, { color: '#EA580C' }]}>
               ₹{wallet?.pending_settlement?.toFixed(0) || wallet?.wallet_balance?.toFixed(0) || '0'}
             </Text>
           </View>
           <View style={[styles.statCard, { backgroundColor: '#F0FDF4' }]}>
             <Text style={styles.statIcon}>✅</Text>
-            <Text style={styles.statLabel}>Settled Amount</Text>
+            <Text style={styles.statLabel}>{t('vwallet.settled_amount')}</Text>
             <Text style={[styles.statValue, { color: '#16A34A' }]}>
               ₹{wallet?.settled_amount?.toFixed(0) || '0'}
             </Text>
@@ -266,31 +268,31 @@ export default function VendorWalletScreen({ navigation }) {
           <TouchableOpacity style={styles.bankWarning} onPress={() => setShowBankModal(true)}>
             <Ionicons name="alert-circle" size={20} color="#DC2626" />
             <View style={{ flex: 1 }}>
-              <Text style={styles.bankWarningTitle}>⚠️ Bank Details Missing!</Text>
-              <Text style={styles.bankWarningText}>Add bank details to receive payments. Orders may be blocked without bank details.</Text>
+              <Text style={styles.bankWarningTitle}>{t('vwallet.bank_details_missing')}</Text>
+              <Text style={styles.bankWarningText}>{t('vwallet.add_bank_details_to_receive')}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color="#DC2626" />
           </TouchableOpacity>
         ) : (
           <View style={styles.bankCard}>
             <View style={styles.bankCardHeader}>
-              <Text style={styles.bankCardTitle}>🏦 Bank Details</Text>
+              <Text style={styles.bankCardTitle}>{t('vwallet.bank_details')}</Text>
               <TouchableOpacity onPress={() => setShowBankModal(true)}>
                 <Ionicons name="create-outline" size={18} color="#1669ef" />
               </TouchableOpacity>
             </View>
-            <View style={styles.bankRow}><Text style={styles.bankLabel}>Account Name</Text><Text style={styles.bankValue}>{shop?.bank_account_name}</Text></View>
-            <View style={styles.bankRow}><Text style={styles.bankLabel}>Account Number</Text><Text style={styles.bankValue}>{'*'.repeat((shop?.bank_account_number?.length || 4) - 4) + shop?.bank_account_number?.slice(-4)}</Text></View>
-            <View style={styles.bankRow}><Text style={styles.bankLabel}>IFSC Code</Text><Text style={styles.bankValue}>{shop?.bank_ifsc_code}</Text></View>
-            {shop?.bank_name && <View style={styles.bankRow}><Text style={styles.bankLabel}>Bank Name</Text><Text style={styles.bankValue}>{shop?.bank_name}</Text></View>}
+            <View style={styles.bankRow}><Text style={styles.bankLabel}>{t('vwallet.account_name')}</Text><Text style={styles.bankValue}>{shop?.bank_account_name}</Text></View>
+            <View style={styles.bankRow}><Text style={styles.bankLabel}>{t('vwallet.account_number')}</Text><Text style={styles.bankValue}>{'*'.repeat((shop?.bank_account_number?.length || 4) - 4) + shop?.bank_account_number?.slice(-4)}</Text></View>
+            <View style={styles.bankRow}><Text style={styles.bankLabel}>{t('vwallet.ifsc_code')}</Text><Text style={styles.bankValue}>{shop?.bank_ifsc_code}</Text></View>
+            {shop?.bank_name && <View style={styles.bankRow}><Text style={styles.bankLabel}>{t('vwallet.bank_name')}</Text><Text style={styles.bankValue}>{shop?.bank_name}</Text></View>}
           </View>
         )}
 
         {/* Download Report */}
         <View style={styles.downloadCard}>
           <View style={styles.downloadHeader}>
-            <Text style={styles.downloadTitle}>📊 Monthly Earnings Report</Text>
-            <Text style={styles.downloadSubtitle}>Download Excel for GST filing</Text>
+            <Text style={styles.downloadTitle}>{t('vwallet.monthly_earnings_report')}</Text>
+            <Text style={styles.downloadSubtitle}>{t('vwallet.download_excel_for_gst_filing')}</Text>
           </View>
           <View style={styles.monthSelector}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -315,7 +317,7 @@ export default function VendorWalletScreen({ navigation }) {
             {downloading ? (
               <ActivityIndicator color="#fff" size="small" />
             ) : (
-              <Text style={styles.downloadBtnText}>⬇ Download {months[selectedMonth-1]} {selectedYear} Report</Text>
+              <Text style={styles.downloadBtnText}>{t('vwallet.download')}{' '}{months[selectedMonth-1]} {selectedYear}{' '}{t('vwallet.report')}</Text>
             )}
           </TouchableOpacity>
           <TouchableOpacity
@@ -323,37 +325,37 @@ export default function VendorWalletScreen({ navigation }) {
             onPress={downloadTDS}
             disabled={downloading}
           >
-            <Text style={styles.downloadBtnText}>⬇ Download TCS Certificate (PDF)</Text>
+            <Text style={styles.downloadBtnText}>{t('vwallet.download_tcs_certificate_pdf')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.downloadBtn, { backgroundColor: '#16A34A', marginTop: 10 }, downloading && styles.downloadBtnDisabled]}
             onPress={downloadSettlementPDF}
             disabled={downloading}
           >
-            <Text style={styles.downloadBtnText}>⬇ Download Settlement Statement (PDF)</Text>
+            <Text style={styles.downloadBtnText}>{t('vwallet.download_settlement_statement_pdf')}</Text>
           </TouchableOpacity>
         </View>
 
         {/* Settlement History */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Settlement History</Text>
+          <Text style={styles.sectionTitle}>{t('vwallet.settlement_history')}</Text>
           <TouchableOpacity>
-            <Text style={styles.viewAll}>View All</Text>
+            <Text style={styles.viewAll}>{t('vwallet.view_all')}</Text>
           </TouchableOpacity>
         </View>
 
         {transactions.length === 0 ? (
           <View style={styles.emptyState}>
             <Text style={styles.emptyEmoji}>💸</Text>
-            <Text style={styles.emptyTitle}>No transactions yet</Text>
-            <Text style={styles.emptySubtitle}>Your settlements will appear here</Text>
+            <Text style={styles.emptyTitle}>{t('vwallet.no_transactions_yet')}</Text>
+            <Text style={styles.emptySubtitle}>{t('vwallet.your_settlements_will_appear_here')}</Text>
           </View>
         ) : (
           transactions.map((txn, index) => (
             <View key={index} style={styles.txnCard}>
               <View style={styles.txnLeft}>
                 <Text style={styles.txnId}>
-                  SETT#{txn.id?.toString().slice(-4).toUpperCase() || index + 1001}
+                  {t('vwallet.sett')}{txn.id?.toString().slice(-4).toUpperCase() || index + 1001}
                 </Text>
                 <Text style={styles.txnDate}>{formatDate(txn.created_at || txn.date)}</Text>
               </View>
@@ -378,12 +380,12 @@ export default function VendorWalletScreen({ navigation }) {
 
         {/* Order Transaction History */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Order History</Text>
+          <Text style={styles.sectionTitle}>{t('vwallet.order_history')}</Text>
         </View>
         {orders.filter(o => o.status === 'delivered').length === 0 ? (
           <View style={styles.emptyState}>
             <Text style={styles.emptyEmoji}>📦</Text>
-            <Text style={styles.emptyTitle}>No delivered orders yet</Text>
+            <Text style={styles.emptyTitle}>{t('vwallet.no_delivered_orders_yet')}</Text>
           </View>
         ) : (
           orders.filter(o => o.status === 'delivered').slice(0, 20).map((order, index) => {
@@ -393,16 +395,16 @@ export default function VendorWalletScreen({ navigation }) {
             return (
               <View key={index} style={[styles.txnCard, { marginBottom: 8 }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.txnId}>Order #{order.order_number || order.id?.slice(0, 8).toUpperCase()}</Text>
+                  <Text style={styles.txnId}>{t('vwallet.order')}{order.order_number || order.id?.slice(0, 8).toUpperCase()}</Text>
                   <Text style={styles.txnDate}>{new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</Text>
                   <View style={{ flexDirection: 'row', gap: 12, marginTop: 6 }}>
-                    <Text style={{ fontSize: 11, color: '#888' }}>Total: <Text style={{ color: '#111', fontWeight: '600' }}>{String.fromCharCode(8377)}{total.toFixed(0)}</Text></Text>
-                    <Text style={{ fontSize: 11, color: '#888' }}>Fee: <Text style={{ color: '#DC2626', fontWeight: '600' }}>-{String.fromCharCode(8377)}{platformFee.toFixed(0)}</Text></Text>
-                    <Text style={{ fontSize: 11, color: '#888' }}>Net: <Text style={{ color: '#16A34A', fontWeight: '600' }}>{String.fromCharCode(8377)}{net.toFixed(0)}</Text></Text>
+                    <Text style={{ fontSize: 11, color: '#888' }}>{t('vwallet.total')}{' '}<Text style={{ color: '#111', fontWeight: '600' }}>{String.fromCharCode(8377)}{total.toFixed(0)}</Text></Text>
+                    <Text style={{ fontSize: 11, color: '#888' }}>{t('vwallet.fee')}{' '}<Text style={{ color: '#DC2626', fontWeight: '600' }}>-{String.fromCharCode(8377)}{platformFee.toFixed(0)}</Text></Text>
+                    <Text style={{ fontSize: 11, color: '#888' }}>{t('vwallet.net')}{' '}<Text style={{ color: '#16A34A', fontWeight: '600' }}>{String.fromCharCode(8377)}{net.toFixed(0)}</Text></Text>
                   </View>
                 </View>
                 <View style={[styles.txnBadge, { backgroundColor: '#DCFCE7' }]}>
-                  <Text style={[styles.txnBadgeText, { color: '#16A34A' }]}>Delivered</Text>
+                  <Text style={[styles.txnBadgeText, { color: '#16A34A' }]}>{t('vwallet.delivered')}</Text>
                 </View>
               </View>
             );
@@ -417,24 +419,24 @@ export default function VendorWalletScreen({ navigation }) {
           <View style={styles.modalBox}>
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>🏦 Bank Details</Text>
+              <Text style={styles.modalTitle}>{t('vwallet.bank_details')}</Text>
               <TouchableOpacity onPress={() => setShowBankModal(false)}>
                 <Ionicons name="close" size={22} color="#888" />
               </TouchableOpacity>
             </View>
-            <Text style={styles.modalSub}>Required for receiving payments</Text>
-            <Text style={styles.fieldLabel}>Bank Name</Text>
-            <TextInput style={styles.input} placeholder="e.g. State Bank of India" placeholderTextColor="#9CA3AF" value={bankName} onChangeText={setBankName} />
-            <Text style={styles.fieldLabel}>Account Holder Name *</Text>
-            <TextInput style={styles.input} placeholder="As per bank records" placeholderTextColor="#9CA3AF" value={bankAccountName} onChangeText={setBankAccountName} />
-            <Text style={styles.fieldLabel}>Account Number *</Text>
-            <TextInput style={styles.input} placeholder="Enter account number" placeholderTextColor="#9CA3AF" value={bankAccountNumber} onChangeText={setBankAccountNumber} keyboardType="numeric" secureTextEntry />
-            <Text style={styles.fieldLabel}>Confirm Account Number *</Text>
-            <TextInput style={styles.input} placeholder="Re-enter account number" placeholderTextColor="#9CA3AF" value={bankConfirmNumber} onChangeText={setBankConfirmNumber} keyboardType="numeric" />
-            <Text style={styles.fieldLabel}>IFSC Code *</Text>
-            <TextInput style={styles.input} placeholder="e.g. SBIN0001234" placeholderTextColor="#9CA3AF" value={bankIFSC} onChangeText={setBankIFSC} autoCapitalize="characters" />
+            <Text style={styles.modalSub}>{t('vwallet.required_for_receiving_payments')}</Text>
+            <Text style={styles.fieldLabel}>{t('vwallet.bank_name')}</Text>
+            <TextInput style={styles.input} placeholder={t('vwallet.e_g_state_bank_of')} placeholderTextColor="#9CA3AF" value={bankName} onChangeText={setBankName} />
+            <Text style={styles.fieldLabel}>{t('vwallet.account_holder_name')}</Text>
+            <TextInput style={styles.input} placeholder={t('vwallet.as_per_bank_records')} placeholderTextColor="#9CA3AF" value={bankAccountName} onChangeText={setBankAccountName} />
+            <Text style={styles.fieldLabel}>{t('vwallet.account_number_2')}</Text>
+            <TextInput style={styles.input} placeholder={t('vwallet.enter_account_number')} placeholderTextColor="#9CA3AF" value={bankAccountNumber} onChangeText={setBankAccountNumber} keyboardType="numeric" secureTextEntry />
+            <Text style={styles.fieldLabel}>{t('vwallet.confirm_account_number')}</Text>
+            <TextInput style={styles.input} placeholder={t('vwallet.re_enter_account_number')} placeholderTextColor="#9CA3AF" value={bankConfirmNumber} onChangeText={setBankConfirmNumber} keyboardType="numeric" />
+            <Text style={styles.fieldLabel}>{t('vwallet.ifsc_code_2')}</Text>
+            <TextInput style={styles.input} placeholder={t('vwallet.e_g_sbin0001234')} placeholderTextColor="#9CA3AF" value={bankIFSC} onChangeText={setBankIFSC} autoCapitalize="characters" />
             <TouchableOpacity style={styles.saveBtn} onPress={saveBankDetails} disabled={savingBank}>
-              {savingBank ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveBtnText}>Save Bank Details</Text>}
+              {savingBank ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveBtnText}>{t('vwallet.save_bank_details')}</Text>}
             </TouchableOpacity>
             </ScrollView>
           </View>
@@ -446,19 +448,19 @@ export default function VendorWalletScreen({ navigation }) {
       <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorHome')}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Home</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vwallet.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorOrders')}>
           <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Orders</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vwallet.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorProducts')}>
           <Ionicons name="cube-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Products</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vwallet.products')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorProfile')}>
           <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Profile</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vwallet.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>

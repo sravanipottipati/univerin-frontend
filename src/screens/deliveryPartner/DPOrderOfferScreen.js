@@ -9,7 +9,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 export default function DPOrderOfferScreen({ navigation }) {
+  const { t } = useLanguage();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -77,7 +79,7 @@ export default function DPOrderOfferScreen({ navigation }) {
       : address?.trim();
 
     if (!destination) {
-      Alert.alert('Location Unavailable', 'No navigation location is available.');
+      Alert.alert(t('dpoffer.location_unavailable'), t('dpoffer.no_navigation_location_is_available'));
       return;
     }
 
@@ -86,7 +88,7 @@ export default function DPOrderOfferScreen({ navigation }) {
     try {
       await Linking.openURL(url);
     } catch (error) {
-      Alert.alert('Navigation Error', 'Unable to open Google Maps.');
+      Alert.alert(t('dpoffer.navigation_error'), t('dpoffer.unable_to_open_google_maps'));
     }
   };
 
@@ -102,7 +104,7 @@ export default function DPOrderOfferScreen({ navigation }) {
       navigation.replace('DPActiveOrder', { orderId });
     } catch (e) {
       const msg = e.response?.data?.error || 'Failed to accept order. It may have been taken already.';
-      Alert.alert('Error', msg);
+      Alert.alert(t('dpoffer.error'), msg);
       fetchOrders(); // refresh list since this one is likely gone now
     } finally {
       setAcceptingId(null);
@@ -144,8 +146,8 @@ export default function DPOrderOfferScreen({ navigation }) {
           <Ionicons name="arrow-back" size={23} color="#1669ef" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>Available Orders</Text>
-          <Text style={styles.subtitle}>Delivery opportunities near you</Text>
+          <Text style={styles.title}>{t('dpoffer.available_orders')}</Text>
+          <Text style={styles.subtitle}>{t('dpoffer.delivery_opportunities_near_you')}</Text>
         </View>
         <TouchableOpacity
           style={styles.refreshIcon}
@@ -166,9 +168,9 @@ export default function DPOrderOfferScreen({ navigation }) {
             <View style={styles.emptyIconCircle}>
               <Ionicons name="cube-outline" size={42} color="#1669ef" />
             </View>
-            <Text style={styles.emptyText}>No orders available yet</Text>
+            <Text style={styles.emptyText}>{t('dpoffer.no_orders_available_yet')}</Text>
             <Text style={styles.emptySubtext}>
-              New delivery requests will appear here when available.
+              {t('dpoffer.new_delivery_requests_will_appear')}
             </Text>
             <TouchableOpacity
               style={styles.refreshButton}
@@ -188,7 +190,7 @@ export default function DPOrderOfferScreen({ navigation }) {
               <Text style={styles.shopName}>{item.shop_name}</Text>
               <Text style={styles.orderAmount}>₹{item.delivery_fee}</Text>
             </View>
-            <Text style={styles.addressText}>Pickup: {item.shop_address}</Text>
+            <Text style={styles.addressText}>{t('dpoffer.pickup')}{' '}{item.shop_address}</Text>
             <TouchableOpacity
               style={styles.navigateButton}
               onPress={() => openNavigation(
@@ -196,10 +198,10 @@ export default function DPOrderOfferScreen({ navigation }) {
               )}
             >
               <Ionicons name="navigate-outline" size={16} color="#1669ef" />
-              <Text style={styles.navigateText}>Navigate to Shop</Text>
+              <Text style={styles.navigateText}>{t('dpoffer.navigate_to_shop')}</Text>
             </TouchableOpacity>
 
-            <Text style={styles.addressText}>Drop: {item.delivery_address}</Text>
+            <Text style={styles.addressText}>{t('dpoffer.drop')}{' '}{item.delivery_address}</Text>
             <TouchableOpacity
               style={styles.navigateButton}
               onPress={() => openNavigation(
@@ -207,11 +209,11 @@ export default function DPOrderOfferScreen({ navigation }) {
               )}
             >
               <Ionicons name="navigate-outline" size={16} color="#1669ef" />
-              <Text style={styles.navigateText}>Navigate to Buyer</Text>
+              <Text style={styles.navigateText}>{t('dpoffer.navigate_to_buyer')}</Text>
             </TouchableOpacity>
 
             <View style={styles.itemsSection}>
-              <Text style={styles.itemsTitle}>Order Items</Text>
+              <Text style={styles.itemsTitle}>{t('dpoffer.order_items')}</Text>
               {Array.isArray(item.items) && item.items.length > 0 ? (
                 item.items.map((product, index) => (
                   <View key={index} style={styles.itemRow}>
@@ -222,17 +224,17 @@ export default function DPOrderOfferScreen({ navigation }) {
                   </View>
                 ))
               ) : (
-                <Text style={styles.addressText}>Item details unavailable</Text>
+                <Text style={styles.addressText}>{t('dpoffer.item_details_unavailable')}</Text>
               )}
             </View>
 
             <View style={styles.orderFooter}>
               <Text style={styles.paymentBadge}>{item.payment_mode === 'cod' ? 'Cash on Delivery' : 'Prepaid'}</Text>
-              <Text style={styles.totalText}>Order value: ₹{item.total_amount}</Text>
+              <Text style={styles.totalText}>{t('dpoffer.order_value')}{item.total_amount}</Text>
             </View>
             <View style={styles.actionRow}>
               <TouchableOpacity style={styles.rejectBtn} onPress={() => handleReject(item.id)}>
-                <Text style={styles.rejectText}>Decline</Text>
+                <Text style={styles.rejectText}>{t('dpoffer.decline')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.acceptBtn}
@@ -241,7 +243,7 @@ export default function DPOrderOfferScreen({ navigation }) {
               >
                 {acceptingId === item.id
                   ? <ActivityIndicator color="#fff" size="small" />
-                  : <Text style={styles.acceptText}>Accept</Text>}
+                  : <Text style={styles.acceptText}>{t('dpoffer.accept')}</Text>}
               </TouchableOpacity>
             </View>
           </View>

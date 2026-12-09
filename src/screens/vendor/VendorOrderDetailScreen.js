@@ -14,6 +14,7 @@ import { API_BASE_URL } from '../../config';
 import CustomisationLines from '../../components/CustomisationLines';
 import { customisationRows } from '../../utils/customisation';
 
+import { useLanguage } from '../../i18n';
 const STATUS_INFO = {
   placed:     { label: 'New Order',        icon: 'receipt-outline',          color: '#EA580C', bg: '#FFF7ED' },
   accepted:   { label: 'Accepted',         icon: 'checkmark-circle-outline', color: '#16A34A', bg: '#F0FDF4' },
@@ -61,6 +62,7 @@ const NEXT_ACTION = {
 };
 
 export default function VendorOrderDetailScreen({ navigation, route }) {
+  const { t } = useLanguage();
   const { orderId }             = route.params;
   const [order, setOrder]       = useState(null);
   const [loading, setLoading]   = useState(true);
@@ -86,7 +88,7 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
         });
       }
     } catch (e) {
-      Alert.alert('Error', 'Could not download invoice');
+      Alert.alert(t('vorder.error'), t('vorder.could_not_download_invoice'));
     }
   };
 
@@ -141,16 +143,16 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
   );
 
   const handleUpdateStatus = async (newStatus) => {
-    Alert.alert('Confirm', `Mark order as "${STATUS_INFO[newStatus]?.label}"?`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Yes', onPress: async () => {
+    Alert.alert(t('vorder.confirm'), `Mark order as "${STATUS_INFO[newStatus]?.label}"?`, [
+      { text: t('vorder.cancel'), style: 'cancel' },
+      { text: t('vorder.yes'), onPress: async () => {
         setUpdating(true);
         try {
           await client.post(`/orders/${orderId}/status/`, { status: newStatus });
           await fetchOrder();
         } catch (e) {
           console.log('Status update error:', JSON.stringify(e.response?.data), e.message);
-          Alert.alert('Error', JSON.stringify(e.response?.data) || e.message || 'Could not update status');
+          Alert.alert(t('vorder.error'), JSON.stringify(e.response?.data) || e.message || 'Could not update status');
         } finally { setUpdating(false); }
       }}
     ]);
@@ -173,8 +175,8 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
 
       if (!canRequest) {
         Alert.alert(
-          'Delivery Status Updated',
-          'This order is no longer eligible for delivery assignment.'
+          t('vorder.delivery_status_updated'),
+          t('vorder.this_order_is_no_longer')
         );
         return;
       }
@@ -186,12 +188,12 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
       await fetchOrder();
 
       Alert.alert(
-        'Delivery Partner',
+        t('vorder.delivery_partner'),
         response.data?.message || 'Delivery request completed.'
       );
     } catch (error) {
       Alert.alert(
-        'Delivery Request Failed',
+        t('vorder.delivery_request_failed'),
         error.response?.data?.error ||
           'Unable to find a Delivery Partner. Please try again.'
       );
@@ -207,22 +209,22 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
       setShowReject(false);
       await fetchOrder();
     } catch (e) {
-      Alert.alert('Error', e.response?.data?.error || 'Could not reject order');
+      Alert.alert(t('vorder.error'), e.response?.data?.error || 'Could not reject order');
     } finally { setUpdating(false); }
   };
 
   const handleCallBuyer = () => {
     if (order?.buyer_phone) {
-      Linking.openURL(`tel:${order.buyer_phone}`).catch(() => Alert.alert('Error', 'Could not open phone'));
+      Linking.openURL(`tel:${order.buyer_phone}`).catch(() => Alert.alert(t('vorder.error'), t('vorder.could_not_open_phone')));
     } else {
-      Alert.alert('No phone number', 'Buyer phone number not available');
+      Alert.alert(t('vorder.no_phone_number'), t('vorder.buyer_phone_number_not_available'));
     }
   };
 
   const handleOpenMaps = () => {
     const address = encodeURIComponent(order.delivery_address);
     Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${address}`)
-      .catch(() => Alert.alert('Error', 'Could not open maps'));
+      .catch(() => Alert.alert(t('vorder.error'), t('vorder.could_not_open_maps')));
   };
 
   const handleShareOrder = async () => {
@@ -248,12 +250,12 @@ ${order.delivery_address}
     try {
       await Share.share({ message: text, title: `Order #${order.order_number}` });
     } catch (e) {
-      Alert.alert('Error', 'Could not share order details');
+      Alert.alert(t('vorder.error'), t('vorder.could_not_share_order_details'));
     }
   };
 
   if (loading) return <View style={styles.loadingContainer}><ActivityIndicator size="large" color="#1669ef" /></View>;
-  if (!order)  return <View style={styles.loadingContainer}><Text style={styles.errorText}>Order not found</Text></View>;
+  if (!order)  return <View style={styles.loadingContainer}><Text style={styles.errorText}>{t('vorder.order_not_found')}</Text></View>;
 
   const statusInfo  = STATUS_INFO[order.status] || STATUS_INFO.placed;
   const nextAction  = NEXT_ACTION[order.status];
@@ -300,21 +302,21 @@ ${order.delivery_address}
               {isNew ? 'Respond within 10 minutes' : isDelivered ? 'Order completed successfully' : isCancelled ? 'This order was cancelled' : 'Update status as you progress'}
             </Text>
           </View>
-          <Text style={styles.statusAmount}>Rs.{rawSubtotal.toFixed(0)}</Text>
+          <Text style={styles.statusAmount}>{t('vorder.rs')}{rawSubtotal.toFixed(0)}</Text>
         </View>
 
         {isNew && (
           <View style={styles.actionCard}>
-            <Text style={styles.actionTitle}>Action Required</Text>
-            <Text style={styles.actionSub}>Accept or reject this order within 10 minutes</Text>
+            <Text style={styles.actionTitle}>{t('vorder.action_required')}</Text>
+            <Text style={styles.actionSub}>{t('vorder.accept_or_reject_this_order')}</Text>
             <View style={styles.actionBtns}>
               <TouchableOpacity style={styles.rejectBtn} onPress={() => setShowReject(true)} disabled={updating}>
                 <Ionicons name="close-circle-outline" size={18} color="#DC2626" />
-                <Text style={styles.rejectBtnText}>Reject</Text>
+                <Text style={styles.rejectBtnText}>{t('vorder.reject')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.acceptBtn} onPress={() => handleUpdateStatus('accepted')} disabled={updating}>
                 {updating ? <ActivityIndicator color="#fff" size="small" /> : (
-                  <><Ionicons name="checkmark-circle" size={18} color="#fff" /><Text style={styles.acceptBtnText}>Accept Order</Text></>
+                  <><Ionicons name="checkmark-circle" size={18} color="#fff" /><Text style={styles.acceptBtnText}>{t('vorder.accept_order')}</Text></>
                 )}
               </TouchableOpacity>
             </View>
@@ -323,7 +325,7 @@ ${order.delivery_address}
 
         {!isNew && !isCancelled && !isDelivered && nextAction && (
           <View style={styles.progressCard}>
-            <Text style={styles.progressTitle}>Update Order Status</Text>
+            <Text style={styles.progressTitle}>{t('vorder.update_order_status')}</Text>
             <TouchableOpacity style={[styles.progressBtn, { backgroundColor: nextAction.color }]} onPress={() => handleUpdateStatus(nextAction.next)} disabled={updating}>
               {updating ? <ActivityIndicator color="#fff" /> : (
                 <><Ionicons name={nextAction.icon} size={20} color="#fff" /><Text style={styles.progressBtnText}>{nextAction.label}</Text></>
@@ -337,7 +339,7 @@ ${order.delivery_address}
           !order.delivery_partner_id &&
           ['unassigned', 'offered'].includes(order.dp_status) && (
           <View style={styles.progressCard}>
-            <Text style={styles.progressTitle}>Delivery Assignment</Text>
+            <Text style={styles.progressTitle}>{t('vorder.delivery_assignment')}</Text>
             <TouchableOpacity
               style={[styles.progressBtn, { backgroundColor: '#16A34A' }]}
               onPress={handleRequestDelivery}
@@ -348,7 +350,7 @@ ${order.delivery_address}
               ) : (
                 <>
                   <Ionicons name="bicycle-outline" size={20} color="#fff" />
-                  <Text style={styles.progressBtnText}>Find Delivery Partner</Text>
+                  <Text style={styles.progressBtnText}>{t('vorder.find_delivery_partner')}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -361,7 +363,7 @@ ${order.delivery_address}
           DP_PROGRESS_INFO[order.dp_status] && (
           <View style={styles.progressCard}>
             <Text style={styles.progressTitle}>
-              Delivery Partner Progress
+              {t('vorder.delivery_partner_progress')}
             </Text>
 
             <Text style={{
@@ -389,18 +391,18 @@ ${order.delivery_address}
             <View style={styles.deliveredRow}>
               <Ionicons name="checkmark-circle" size={28} color="#16A34A" />
               <View>
-                <Text style={[styles.progressTitle, { color: '#16A34A' }]}>Order Delivered!</Text>
-                <Text style={styles.progressSub}>Order items value: Rs.{subtotal.toFixed(2)}</Text>
+                <Text style={[styles.progressTitle, { color: '#16A34A' }]}>{t('vorder.order_delivered')}</Text>
+                <Text style={styles.progressSub}>{t('vorder.order_items_value_rs')}{subtotal.toFixed(2)}</Text>
               </View>
             </View>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
               <TouchableOpacity style={styles.invoiceBtn} onPress={() => downloadInvoice('doc2')}>
                 <Ionicons name="document-text-outline" size={16} color="#1669ef" />
-                <Text style={styles.invoiceBtnText}>Seller Invoice</Text>
+                <Text style={styles.invoiceBtnText}>{t('vorder.seller_invoice')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.invoiceBtn} onPress={() => downloadInvoice('doc4')}>
                 <Ionicons name="receipt-outline" size={16} color="#8B5CF6" />
-                <Text style={[styles.invoiceBtnText, { color: '#8B5CF6' }]}>Commission Invoice</Text>
+                <Text style={[styles.invoiceBtnText, { color: '#8B5CF6' }]}>{t('vorder.commission_invoice')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -408,33 +410,33 @@ ${order.delivery_address}
 
         {isDelivered && (
           <View style={[styles.card, { borderWidth: 1, borderColor: '#16A34A' }]}>
-            <Text style={[styles.cardTitle, { color: '#16A34A' }]}>₹ Settlement Breakdown</Text>
-            <View style={styles.billRow}><Text style={styles.billLabel}>{order.vendor_gstin?.trim() ? 'Items Total (incl. GST)' : 'Items Total'}</Text><Text style={styles.billValue}>Rs.{subtotal.toFixed(2)}</Text></View>
-            <View style={styles.billRow}><Text style={styles.billLabel}>Commission ({commissionRate}%)</Text><Text style={[styles.billValue, { color: '#DC2626' }]}>- Rs.{commissionAmt.toFixed(2)}</Text></View>
-            <View style={styles.billRow}><Text style={styles.billLabel}>GST TCS (0.5%)</Text><Text style={[styles.billValue, { color: '#DC2626' }]}>- Rs.{gstTcsAmt.toFixed(2)}</Text></View>
-            <View style={styles.billRow}><Text style={styles.billLabel}>TDS 194-O (1%)</Text><Text style={[styles.billValue, { color: '#DC2626' }]}>- Rs.{tdsAmt.toFixed(2)}</Text></View>
+            <Text style={[styles.cardTitle, { color: '#16A34A' }]}>{t('vorder.settlement_breakdown')}</Text>
+            <View style={styles.billRow}><Text style={styles.billLabel}>{order.vendor_gstin?.trim() ? 'Items Total (incl. GST)' : 'Items Total'}</Text><Text style={styles.billValue}>{t('vorder.rs')}{subtotal.toFixed(2)}</Text></View>
+            <View style={styles.billRow}><Text style={styles.billLabel}>{t('vorder.commission')}{commissionRate}%)</Text><Text style={[styles.billValue, { color: '#DC2626' }]}>{t('vorder.rs_2')}{commissionAmt.toFixed(2)}</Text></View>
+            <View style={styles.billRow}><Text style={styles.billLabel}>{t('vorder.gst_tcs_0_5')}</Text><Text style={[styles.billValue, { color: '#DC2626' }]}>{t('vorder.rs_2')}{gstTcsAmt.toFixed(2)}</Text></View>
+            <View style={styles.billRow}><Text style={styles.billLabel}>{t('vorder.tds_194_o_1')}</Text><Text style={[styles.billValue, { color: '#DC2626' }]}>{t('vorder.rs_2')}{tdsAmt.toFixed(2)}</Text></View>
             <View style={styles.divider} />
             <View style={styles.billRow}>
-              <Text style={styles.billTotalLabel}>Net Settlement</Text>
-              <Text style={[styles.billTotalValue, { color: '#16A34A' }]}>Rs.{netSettlement.toFixed(2)}</Text>
+              <Text style={styles.billTotalLabel}>{t('vorder.net_settlement')}</Text>
+              <Text style={[styles.billTotalValue, { color: '#16A34A' }]}>{t('vorder.rs')}{netSettlement.toFixed(2)}</Text>
             </View>
           </View>
         )}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Items ({order.items?.length || 0})</Text>
+          <Text style={styles.cardTitle}>{t('vorder.items')}{order.items?.length || 0})</Text>
           {order.items?.map((item, i) => (
             <View key={i} style={[styles.itemRow, i < order.items.length - 1 && styles.itemRowBorder]}>
               <View style={styles.itemQtyBox}><Text style={styles.itemQtyText}>{item.quantity}</Text></View>
               <View style={styles.itemInfo}>
                 <Text style={styles.itemName}>{item.product_name || item.name}</Text>
                 <CustomisationLines lines={item.customisation} highlight />
-                <Text style={styles.itemUnit}>Rs.{parseFloat(item.price).toFixed(0)} each</Text>
+                <Text style={styles.itemUnit}>{t('vorder.rs')}{parseFloat(item.price).toFixed(0)}{' '}{t('vorder.each')}</Text>
               </View>
-              <Text style={styles.itemPrice}>Rs.{(item.quantity * parseFloat(item.price)).toFixed(0)}</Text>
+              <Text style={styles.itemPrice}>{t('vorder.rs')}{(item.quantity * parseFloat(item.price)).toFixed(0)}</Text>
             </View>
           ))}
           <View style={styles.divider} />
-          <View style={styles.billRow}><Text style={styles.billTotalLabel}>{order.vendor_gstin?.trim() ? 'Items Total (incl. GST)' : 'Items Total'}</Text><Text style={styles.billTotalValue}>Rs.{subtotal.toFixed(2)}</Text></View>
+          <View style={styles.billRow}><Text style={styles.billTotalLabel}>{order.vendor_gstin?.trim() ? 'Items Total (incl. GST)' : 'Items Total'}</Text><Text style={styles.billTotalValue}>{t('vorder.rs')}{subtotal.toFixed(2)}</Text></View>
           <View style={styles.billRow}>
             <Text style={styles.billLabel}></Text>
           </View>
@@ -442,14 +444,14 @@ ${order.delivery_address}
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Delivery Address</Text>
+          <Text style={styles.cardTitle}>{t('vorder.delivery_address')}</Text>
           {order.buyer_name && <View style={styles.buyerRow}><Ionicons name="person-outline" size={16} color="#888" /><Text style={styles.buyerName}>{order.buyer_name}</Text></View>}
           <Text style={styles.addressText}>{order.delivery_address}</Text>
           {order.instructions ? (
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 12, backgroundColor: '#FFFBEB', padding: 10, borderRadius: 10, borderWidth: 1, borderColor: '#FDE68A' }}>
               <Ionicons name="chatbox-ellipses-outline" size={16} color="#D97706" />
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, fontWeight: '700', color: '#D97706', marginBottom: 2 }}>Special Instructions</Text>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: '#D97706', marginBottom: 2 }}>{t('vorder.special_instructions')}</Text>
                 <Text style={{ fontSize: 13, color: '#92400E' }}>{order.instructions}</Text>
               </View>
             </View>
@@ -457,39 +459,39 @@ ${order.delivery_address}
         </View>
 
         <View style={styles.card}>
-          <View style={styles.infoRow}><Text style={styles.infoLabel}>Order ID</Text><Text style={styles.infoValue}>#{order.order_number || order.id?.slice(0, 8).toUpperCase()}</Text></View>
+          <View style={styles.infoRow}><Text style={styles.infoLabel}>{t('vorder.order_id')}</Text><Text style={styles.infoValue}>#{order.order_number || order.id?.slice(0, 8).toUpperCase()}</Text></View>
           <View style={styles.divider} />
-          <View style={styles.infoRow}><Text style={styles.infoLabel}>Date & Time</Text><Text style={styles.infoValue}>{date}</Text></View>
+          <View style={styles.infoRow}><Text style={styles.infoLabel}>{t('vorder.date_time')}</Text><Text style={styles.infoValue}>{date}</Text></View>
           <View style={styles.divider} />
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Payment Mode</Text>
+            <Text style={styles.infoLabel}>{t('vorder.payment_mode')}</Text>
             <Text style={[styles.infoValue, { color: '#16A34A' }]}>
               {order.payment_mode === 'online' ? 'Online Payment' : 'Cash on Delivery'}
             </Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Payment Status</Text>
+            <Text style={styles.infoLabel}>{t('vorder.payment_status')}</Text>
             <Text style={[styles.infoValue, { color: order.payment_status === 'paid' ? '#16A34A' : '#EA580C', fontWeight: '700' }]}>
               {order.payment_status === 'paid' ? '✅ Paid' : order.payment_mode === 'cod' ? '⏳ Pending (COD)' : '⏳ Pending'}
             </Text>
           </View>
-          {order.notes ? <><View style={styles.divider} /><View style={styles.infoRow}><Text style={styles.infoLabel}>Note</Text><Text style={[styles.infoValue, { color: '#EA580C' }]}>{order.notes}</Text></View></> : null}
+          {order.notes ? <><View style={styles.divider} /><View style={styles.infoRow}><Text style={styles.infoLabel}>{t('vorder.note')}</Text><Text style={[styles.infoValue, { color: '#EA580C' }]}>{order.notes}</Text></View></> : null}
         </View>
       </ScrollView>
 
       <View style={styles.bottomTab}>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorHome')}>
-          <Ionicons name="grid-outline" size={22} color="#9CA3AF" /><Text style={styles.tabLabel}>Dashboard</Text>
+          <Ionicons name="grid-outline" size={22} color="#9CA3AF" /><Text style={styles.tabLabel}>{t('vorder.dashboard')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorOrders')}>
-          <Ionicons name="receipt" size={22} color="#1669ef" /><Text style={styles.tabLabelActive}>Orders</Text>
+          <Ionicons name="receipt" size={22} color="#1669ef" /><Text style={styles.tabLabelActive}>{t('vorder.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorProducts')}>
-          <Ionicons name="cube-outline" size={22} color="#9CA3AF" /><Text style={styles.tabLabel}>Products</Text>
+          <Ionicons name="cube-outline" size={22} color="#9CA3AF" /><Text style={styles.tabLabel}>{t('vorder.products')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorProfile')}>
-          <Ionicons name="person-outline" size={22} color="#9CA3AF" /><Text style={styles.tabLabel}>Profile</Text>
+          <Ionicons name="person-outline" size={22} color="#9CA3AF" /><Text style={styles.tabLabel}>{t('vorder.profile')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -497,8 +499,8 @@ ${order.delivery_address}
         <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setShowReject(false)} />
         <View style={styles.modalCard}>
           <View style={styles.modalHandle} />
-          <Text style={styles.modalTitle}>Reject Order?</Text>
-          <Text style={styles.modalSub}>Please give a reason (optional)</Text>
+          <Text style={styles.modalTitle}>{t('vorder.reject_order')}</Text>
+          <Text style={styles.modalSub}>{t('vorder.please_give_a_reason_optional')}</Text>
           <View style={styles.reasonBtns}>
             {['Item out of stock', 'Shop is closed', 'Cannot deliver to this area', 'Other'].map(reason => (
               <TouchableOpacity key={reason} style={[styles.reasonBtn, rejectReason === reason && styles.reasonBtnActive]} onPress={() => setRejectReason(reason)}>
@@ -506,12 +508,12 @@ ${order.delivery_address}
               </TouchableOpacity>
             ))}
           </View>
-          <TextInput style={styles.reasonInput} placeholder="Or type a reason..." placeholderTextColor="#9CA3AF" value={rejectReason} onChangeText={setRejectReason} />
+          <TextInput style={styles.reasonInput} placeholder={t('vorder.or_type_a_reason')} placeholderTextColor="#9CA3AF" value={rejectReason} onChangeText={setRejectReason} />
           <TouchableOpacity style={styles.confirmRejectBtn} onPress={handleReject} disabled={updating}>
-            {updating ? <ActivityIndicator color="#fff" /> : <Text style={styles.confirmRejectBtnText}>Confirm Reject</Text>}
+            {updating ? <ActivityIndicator color="#fff" /> : <Text style={styles.confirmRejectBtnText}>{t('vorder.confirm_reject')}</Text>}
           </TouchableOpacity>
           <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowReject(false)}>
-            <Text style={styles.cancelBtnText}>Cancel</Text>
+            <Text style={styles.cancelBtnText}>{t('vorder.cancel')}</Text>
           </TouchableOpacity>
         </View>
       </Modal>

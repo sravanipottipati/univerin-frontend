@@ -3,26 +3,27 @@ import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 
+import { useLanguage } from '../../i18n';
 export default function DPPendingVerificationScreen() {
+  const { t } = useLanguage();
   const { logout } = useAuth();
 
   const handleLogout = () => {
-    Alert.alert('Logout', 'Are you sure you want to logout?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Logout', style: 'destructive', onPress: async () => await logout() },
+    Alert.alert(t('dppend.logout'), t('dppend.are_you_sure_you_want'), [
+      { text: t('dppend.cancel'), style: 'cancel' },
+      { text: t('dppend.logout'), style: 'destructive', onPress: async () => await logout() },
     ]);
   };
 
   return (
     <View style={styles.container}>
       <Ionicons name="time-outline" size={56} color="#f59e0b" />
-      <Text style={styles.title}>Verification in Progress</Text>
+      <Text style={styles.title}>{t('dppend.verification_in_progress')}</Text>
       <Text style={styles.subtitle}>
-        Thanks for submitting your documents. Our team is reviewing them — this usually
-        takes 24-48 hours. We'll notify you once your account is approved.
+        {t('dppend.thanks_for_submitting_your_documents')}
       </Text>
       <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-        <Text style={styles.logoutText}>Logout</Text>
+        <Text style={styles.logoutText}>{t('dppend.logout')}</Text>
       </TouchableOpacity>
     </View>
   );

@@ -11,7 +11,9 @@ import { useAuth } from '../../context/AuthContext';
 import { globalStore } from '../../utils/globalStore';
 import { getDevicePosition, describePosition } from '../../utils/location';
 
+import { useLanguage } from '../../i18n';
 export default function TownSelectionScreen({ navigation }) {
+  const { t } = useLanguage();
   const [detecting, setDetecting]     = useState(false);
   const [detected, setDetected]       = useState(null);
   const [loading, setLoading]         = useState(false);
@@ -26,8 +28,8 @@ export default function TownSelectionScreen({ navigation }) {
 
       if (!enabled) {
         Alert.alert(
-          'Turn On Location',
-          'Please enable location services in your phone settings, then tap Re-detect My Location.'
+          t('town.turn_on_location'),
+          t('town.please_enable_location_services_in')
         );
         return;
       }
@@ -35,16 +37,16 @@ export default function TownSelectionScreen({ navigation }) {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
         Alert.alert(
-          'Location Permission Needed',
-          'Allow location so we can show shops near you, or pick your location on the map.'
+          t('town.location_permission_needed'),
+          t('town.allow_location_so_we_can')
         );
         return;
       }
       const coords = await getDevicePosition();
       if (!coords) {
         Alert.alert(
-          'Could Not Find Your Location',
-          'Please move near a window or turn on GPS, then tap Re-detect My Location. You can also pick it on the map.'
+          t('town.could_not_find_your_location'),
+          t('town.please_move_near_a_window')
         );
         return;
       }
@@ -88,7 +90,7 @@ export default function TownSelectionScreen({ navigation }) {
 
   const handleConfirm = async () => {
     if (!detected) {
-      Alert.alert('Location Required', 'Please allow location access or pick your location on the map.');
+      Alert.alert(t('town.location_required'), t('town.please_allow_location_access_or'));
       return;
     }
     setLoading(true);
@@ -149,9 +151,9 @@ export default function TownSelectionScreen({ navigation }) {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.headerEmoji}>📍</Text>
-        <Text style={styles.headerTitle}>Set Your Location</Text>
+        <Text style={styles.headerTitle}>{t('town.set_your_location')}</Text>
         <Text style={styles.headerSubtitle}>
-          We will find shops near your exact location for the most accurate delivery
+          {t('town.we_will_find_shops_near')}
         </Text>
       </View>
 
@@ -159,29 +161,29 @@ export default function TownSelectionScreen({ navigation }) {
         {detecting ? (
           <View style={styles.detectingBox}>
             <ActivityIndicator size="large" color="#1669ef" />
-            <Text style={styles.detectingText}>Detecting your location...</Text>
+            <Text style={styles.detectingText}>{t('town.detecting_your_location')}</Text>
           </View>
         ) : detected ? (
           <View style={styles.detectedBox}>
             <Ionicons name="location" size={32} color="#16A34A" />
-            <Text style={styles.detectedTitle}>Location Found</Text>
+            <Text style={styles.detectedTitle}>{t('town.location_found')}</Text>
             <Text style={styles.detectedAddress}>{detected.address}</Text>
           </View>
         ) : (
           <View style={styles.detectingBox}>
             <Ionicons name="location-outline" size={40} color="#9CA3AF" />
-            <Text style={styles.detectingText}>Location access needed</Text>
+            <Text style={styles.detectingText}>{t('town.location_access_needed')}</Text>
           </View>
         )}
 
         <TouchableOpacity style={styles.secondaryBtn} onPress={detectLocation} disabled={detecting}>
           <Ionicons name="refresh" size={16} color="#1669ef" />
-          <Text style={styles.secondaryBtnText}>Re-detect My Location</Text>
+          <Text style={styles.secondaryBtnText}>{t('town.re_detect_my_location')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.secondaryBtn} onPress={openMapPicker}>
           <Ionicons name="map-outline" size={16} color="#1669ef" />
-          <Text style={styles.secondaryBtnText}>Pick Exact Location on Map</Text>
+          <Text style={styles.secondaryBtnText}>{t('town.pick_exact_location_on_map')}</Text>
         </TouchableOpacity>
       </View>
 

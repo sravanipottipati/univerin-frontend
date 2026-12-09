@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 const VEHICLE_TYPES = [
   { id: 'bike',    label: 'Bike',    icon: 'bicycle' },
   { id: 'scooter', label: 'Scooter', icon: 'speedometer-outline' },
@@ -14,13 +15,14 @@ const VEHICLE_TYPES = [
 ];
 
 export default function DPVehicleDetailsScreen({ navigation }) {
+  const { t } = useLanguage();
   const [vehicleType, setVehicleType] = useState('bike');
   const [vehicleNumber, setVehicleNumber] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleContinue = async () => {
     if (!vehicleNumber.trim()) {
-      return Alert.alert('Error', 'Please enter your vehicle registration number');
+      return Alert.alert(t('dpveh.error'), t('dpveh.please_enter_your_vehicle_registration'));
     }
     setLoading(true);
     try {
@@ -33,7 +35,7 @@ export default function DPVehicleDetailsScreen({ navigation }) {
       navigation.navigate('DPDocumentUpload');
     } catch (e) {
       const msg = e.response?.data?.error || 'Failed to save vehicle details. Please try again.';
-      Alert.alert('Error', msg);
+      Alert.alert(t('dpveh.error'), msg);
     } finally {
       setLoading(false);
     }
@@ -42,10 +44,10 @@ export default function DPVehicleDetailsScreen({ navigation }) {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={styles.inner} showsVerticalScrollIndicator={false}>
-        <Text style={styles.title}>Vehicle Details</Text>
-        <Text style={styles.subtitle}>Tell us what you'll be delivering on</Text>
+        <Text style={styles.title}>{t('dpveh.vehicle_details')}</Text>
+        <Text style={styles.subtitle}>{t('dpveh.tell_us_what_you_ll')}</Text>
 
-        <Text style={styles.label}>Vehicle Type</Text>
+        <Text style={styles.label}>{t('dpveh.vehicle_type')}</Text>
         <View style={styles.typeRow}>
           {VEHICLE_TYPES.map((v) => (
             <TouchableOpacity
@@ -59,10 +61,10 @@ export default function DPVehicleDetailsScreen({ navigation }) {
           ))}
         </View>
 
-        <Text style={styles.label}>Vehicle Registration Number</Text>
+        <Text style={styles.label}>{t('dpveh.vehicle_registration_number')}</Text>
         <TextInput
           style={styles.input}
-          placeholder="e.g. TS09AB1234"
+          placeholder={t('dpveh.e_g_ts09ab1234')}
           value={vehicleNumber}
           onChangeText={setVehicleNumber}
           autoCapitalize="characters"
@@ -73,7 +75,7 @@ export default function DPVehicleDetailsScreen({ navigation }) {
           onPress={handleContinue}
           disabled={loading}
         >
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>Continue</Text>}
+          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>{t('dpveh.continue')}</Text>}
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>

@@ -6,6 +6,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 const TYPE_CONFIG = {
   new_order:        { icon: 'bag-handle',          color: '#1669ef', bg: '#eff6ff',  label: 'New Order'     },
   order_placed:     { icon: 'receipt',              color: '#1669ef', bg: '#eff6ff',  label: 'Order Placed'  },
@@ -35,6 +36,7 @@ const getDateGroup = (dateStr) => {
 };
 
 export default function VendorNotificationsScreen({ navigation }) {
+  const { t } = useLanguage();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading]             = useState(true);
   const [refreshing, setRefreshing]       = useState(false);
@@ -97,12 +99,12 @@ export default function VendorNotificationsScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Notifications</Text>
+        <Text style={styles.headerTitle}>{t('vnotif.notifications')}</Text>
         <TouchableOpacity onPress={() => {
-          Alert.alert('Notifications', 'What would you like to do?', [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Mark All Read', onPress: markAllRead },
-            { text: 'Clear All', style: 'destructive', onPress: clearAll },
+          Alert.alert(t('vnotif.notifications'), t('vnotif.what_would_you_like_to'), [
+            { text: t('vnotif.cancel'), style: 'cancel' },
+            { text: t('vnotif.mark_all_read'), onPress: markAllRead },
+            { text: t('vnotif.clear_all'), style: 'destructive', onPress: clearAll },
           ]);
         }} style={styles.markAllBtn}>
           <Ionicons name="ellipsis-vertical" size={20} color="#444" />
@@ -114,15 +116,15 @@ export default function VendorNotificationsScreen({ navigation }) {
         <View style={styles.summaryBar}>
           <Ionicons name="notifications" size={14} color="#1669ef" />
           <Text style={styles.summaryText}>
-            You have <Text style={styles.summaryBold}>{unreadCount} unread</Text> notification{unreadCount > 1 ? 's' : ''}
+            {t('vnotif.you_have')}{' '}<Text style={styles.summaryBold}>{unreadCount}{' '}{t('vnotif.unread')}</Text>{' '}{t('vnotif.notification')}{unreadCount > 1 ? 's' : ''}
           </Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <TouchableOpacity onPress={markAllRead}>
-              <Text style={styles.summaryMarkAll}>Mark all read</Text>
+              <Text style={styles.summaryMarkAll}>{t('vnotif.mark_all_read_2')}</Text>
             </TouchableOpacity>
             <Text style={{ color: '#ccc' }}>|</Text>
             <TouchableOpacity onPress={clearAll}>
-              <Text style={[styles.summaryMarkAll, { color: '#DC2626' }]}>Clear all</Text>
+              <Text style={[styles.summaryMarkAll, { color: '#DC2626' }]}>{t('vnotif.clear_all_2')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -131,7 +133,7 @@ export default function VendorNotificationsScreen({ navigation }) {
       {loading ? (
         <View style={styles.loadingBox}>
           <ActivityIndicator size="large" color="#1669ef" />
-          <Text style={styles.loadingText}>Loading notifications...</Text>
+          <Text style={styles.loadingText}>{t('vnotif.loading_notifications')}</Text>
         </View>
       ) : (
         <ScrollView
@@ -143,9 +145,9 @@ export default function VendorNotificationsScreen({ navigation }) {
               <View style={styles.emptyIconCircle}>
                 <Ionicons name="notifications-outline" size={48} color="#9CA3AF" />
               </View>
-              <Text style={styles.emptyTitle}>No notifications yet</Text>
+              <Text style={styles.emptyTitle}>{t('vnotif.no_notifications_yet')}</Text>
               <Text style={styles.emptySubtitle}>
-                New orders and updates will appear here
+                {t('vnotif.new_orders_and_updates_will')}
               </Text>
             </View>
           ) : (
@@ -184,7 +186,7 @@ export default function VendorNotificationsScreen({ navigation }) {
                         {item.order_id && (
                           <View style={styles.notifAction}>
                             <Ionicons name="receipt-outline" size={12} color="#1669ef" />
-                            <Text style={styles.notifActionText}>View Order</Text>
+                            <Text style={styles.notifActionText}>{t('vnotif.view_order')}</Text>
                             <Ionicons name="chevron-forward" size={12} color="#1669ef" />
                           </View>
                         )}

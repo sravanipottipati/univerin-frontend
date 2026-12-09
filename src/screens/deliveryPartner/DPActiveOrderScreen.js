@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 const STEPS = [
   { key: 'accepted',         label: 'Heading to Shop',   next: 'arrived_at_shop',  buttonLabel: 'Arrived at Shop' },
   { key: 'arrived_at_shop',  label: 'At the Shop',       next: 'picked_up',        buttonLabel: 'Order Picked Up' },
@@ -14,6 +15,7 @@ const STEPS = [
 ];
 
 export default function DPActiveOrderScreen({ route, navigation }) {
+  const { t } = useLanguage();
   const { orderId } = route.params;
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -31,7 +33,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
         navigation.replace('DPHome');
       }
     } catch (e) {
-      Alert.alert('Error', 'Failed to load order details');
+      Alert.alert(t('dpact.error'), t('dpact.failed_to_load_order_details'));
     } finally {
       setLoading(false);
     }
@@ -59,7 +61,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
       : address?.trim();
 
     if (!destination) {
-      Alert.alert('Location Unavailable', 'No navigation location is available.');
+      Alert.alert(t('dpact.location_unavailable'), t('dpact.no_navigation_location_is_available'));
       return;
     }
 
@@ -68,7 +70,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
     try {
       await Linking.openURL(url);
     } catch (error) {
-      Alert.alert('Navigation Error', 'Unable to open Google Maps.');
+      Alert.alert(t('dpact.navigation_error'), t('dpact.unable_to_open_google_maps'));
     }
   };
 
@@ -91,7 +93,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
       await fetchOrder();
     } catch (e) {
       const msg = e.response?.data?.error || 'Failed to update status';
-      Alert.alert('Error', msg);
+      Alert.alert(t('dpact.error'), msg);
     } finally {
       setUpdating(false);
     }
@@ -116,7 +118,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
         paddingTop: Platform.OS === 'ios' ? 70 : (StatusBar.currentHeight || 24) + 20,
       }}
     >
-      <Text style={styles.orderNumber}>Order #{order.order_number}</Text>
+      <Text style={styles.orderNumber}>{t('dpact.order')}{order.order_number}</Text>
 
       <View style={styles.infoCard}>
         <View style={styles.infoRow}>
@@ -131,12 +133,12 @@ export default function DPActiveOrderScreen({ route, navigation }) {
           )}
         >
           <Ionicons name="navigate-outline" size={17} color="#1669ef" />
-          <Text style={styles.navigateText}>Navigate to Shop</Text>
+          <Text style={styles.navigateText}>{t('dpact.navigate_to_shop')}</Text>
         </TouchableOpacity>
         <View style={styles.divider} />
         <View style={styles.infoRow}>
           <Ionicons name="location-outline" size={18} color="#6B7280" />
-          <Text style={styles.infoText}>Delivery Address</Text>
+          <Text style={styles.infoText}>{t('dpact.delivery_address')}</Text>
         </View>
         <Text style={styles.addressText}>{order.delivery_address}</Text>
         <TouchableOpacity
@@ -146,12 +148,12 @@ export default function DPActiveOrderScreen({ route, navigation }) {
           )}
         >
           <Ionicons name="navigate-outline" size={17} color="#1669ef" />
-          <Text style={styles.navigateText}>Navigate to Buyer</Text>
+          <Text style={styles.navigateText}>{t('dpact.navigate_to_buyer')}</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.itemsCard}>
-        <Text style={styles.itemsTitle}>Order Items</Text>
+        <Text style={styles.itemsTitle}>{t('dpact.order_items')}</Text>
         {Array.isArray(order.items) && order.items.length > 0 ? (
           order.items.map((item, index) => (
             <View key={index} style={styles.itemRow}>
@@ -162,7 +164,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
             </View>
           ))
         ) : (
-          <Text style={styles.addressText}>Item details unavailable</Text>
+          <Text style={styles.addressText}>{t('dpact.item_details_unavailable')}</Text>
         )}
       </View>
 

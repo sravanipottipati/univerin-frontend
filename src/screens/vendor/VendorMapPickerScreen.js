@@ -4,9 +4,11 @@ import MapView, { Marker } from 'react-native-maps';
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 
+import { useLanguage } from '../../i18n';
 const GOOGLE_API_KEY = 'AIzaSyCS_YRu6O61LCZn_QlypzjcjSdeRqbQaDI';
 
 export default function VendorMapPickerScreen({ navigation, route }) {
+  const { t } = useLanguage();
   const { initialLat, initialLng } = route.params || {};
   const mapRef = useRef(null);
 
@@ -60,7 +62,7 @@ export default function VendorMapPickerScreen({ navigation, route }) {
   };
 
   const handleConfirm = () => {
-    if (!marker) { Alert.alert('Error', 'Please select your shop location'); return; }
+    if (!marker) { Alert.alert(t('vmap.error'), t('vmap.please_select_your_shop_location')); return; }
     const returnScreen = route.params?.returnScreen || 'VendorEditShop';
     const extraParams = route.params?.extraParams || {};
     navigation.navigate(returnScreen, {
@@ -76,11 +78,11 @@ export default function VendorMapPickerScreen({ navigation, route }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Set Shop Location</Text>
+        <Text style={styles.headerTitle}>{t('vmap.set_shop_location')}</Text>
         <View style={{ width: 36 }} />
       </View>
       <MapView ref={mapRef} style={styles.map} region={region} onPress={handleMapPress} showsUserLocation showsMyLocationButton={false}>
-        {marker && <Marker coordinate={marker} title="Your Shop" />}
+        {marker && <Marker coordinate={marker} title={t('vmap.your_shop')} />}
       </MapView>
       <TouchableOpacity style={styles.locationBtn} onPress={getCurrentLocation} disabled={locating}>
         {locating ? <ActivityIndicator size="small" color="#1669ef" /> : <Ionicons name="locate" size={22} color="#1669ef" />}
@@ -91,7 +93,7 @@ export default function VendorMapPickerScreen({ navigation, route }) {
           : <Text style={styles.addressText}>{address || 'Tap on map to select shop location'}</Text>
         }
         <TouchableOpacity style={styles.confirmBtn} onPress={handleConfirm}>
-          <Text style={styles.confirmBtnText}>Confirm Shop Location</Text>
+          <Text style={styles.confirmBtnText}>{t('vmap.confirm_shop_location')}</Text>
         </TouchableOpacity>
       </View>
     </View>

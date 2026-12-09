@@ -4,6 +4,7 @@ import { View, Text, TextInput, TouchableOpacity, Switch, StyleSheet, Alert } fr
 import { Ionicons } from '@expo/vector-icons';
 import { CUSTOMISATION_TEMPLATES, TEMPLATE_LABEL } from '../utils/customisation';
 
+import { useLanguage } from '../i18n';
 const BLUE = '#1669EF';
 const TYPES = [
   { id: 'single',   label: 'Pick one' },
@@ -46,6 +47,7 @@ export const cleanCustomisations = (groups) => groups.map(g => {
 });
 
 export default function CustomisationEditor({ groups, onChange, shopType }) {
+  const { t: tr } = useLanguage();
   const template = CUSTOMISATION_TEMPLATES[shopType];
   const set = (i, patch) => onChange(groups.map((g, idx) => (idx === i ? { ...g, ...patch } : g)));
   const setOption = (i, j, patch) => set(i, { options: groups[i].options.map((o, k) => (k === j ? { ...o, ...patch } : o)) });
@@ -55,20 +57,20 @@ export default function CustomisationEditor({ groups, onChange, shopType }) {
     const add = copy(template).filter(g => !have.has(g.name.toLowerCase()));
     onChange([...groups, ...add]);
   };
-  const removeGroup = (i) => Alert.alert('Remove', `Remove "${groups[i].name || 'this customisation'}"?`, [
-    { text: 'Cancel', style: 'cancel' },
-    { text: 'Remove', style: 'destructive', onPress: () => onChange(groups.filter((_, idx) => idx !== i)) },
+  const removeGroup = (i) => Alert.alert(tr('cedit.remove'), `Remove "${groups[i].name || 'this customisation'}"?`, [
+    { text: tr('cedit.cancel'), style: 'cancel' },
+    { text: tr('cedit.remove'), style: 'destructive', onPress: () => onChange(groups.filter((_, idx) => idx !== i)) },
   ]);
 
   return (
     <View>
-      <Text style={s.title}>Customisation for buyers <Text style={s.optional}>(optional)</Text></Text>
-      <Text style={s.hint}>Choices the buyer makes when ordering, e.g. flavour, sugar level, toppings. Sizes and weights go in Variants above.</Text>
+      <Text style={s.title}>{tr('cedit.customisation_for_buyers')}{' '}<Text style={s.optional}>{tr('cedit.optional')}</Text></Text>
+      <Text style={s.hint}>{tr('cedit.choices_the_buyer_makes_when')}</Text>
 
       {template && (
         <TouchableOpacity style={s.template} onPress={useTemplate}>
           <Ionicons name="sparkles-outline" size={16} color="#1257C7" />
-          <Text style={s.templateText}>Add {TEMPLATE_LABEL[shopType]} options ({template.map(g => g.name).join(', ')})</Text>
+          <Text style={s.templateText}>{tr('cedit.add')}{' '}{TEMPLATE_LABEL[shopType]}{' '}{tr('cedit.options')}{template.map(g => g.name).join(', ')})</Text>
         </TouchableOpacity>
       )}
 
@@ -76,7 +78,7 @@ export default function CustomisationEditor({ groups, onChange, shopType }) {
         <View key={i} style={s.group}>
           <View style={s.row}>
             <TextInput style={[s.input, { flex: 1 }]} value={g.name} onChangeText={v => set(i, { name: v })}
-              placeholder="Name, e.g. Sugar level" placeholderTextColor="#6B7280" maxLength={40} />
+              placeholder={tr('cedit.name_e_g_sugar_level')} placeholderTextColor="#6B7280" maxLength={40} />
             <TouchableOpacity onPress={() => removeGroup(i)} style={{ padding: 6 }}>
               <Ionicons name="trash-outline" size={20} color="#DC2626" />
             </TouchableOpacity>
@@ -90,7 +92,7 @@ export default function CustomisationEditor({ groups, onChange, shopType }) {
             ))}
           </View>
           <View style={[s.row, { justifyContent: 'space-between', marginTop: 6 }]}>
-            <Text style={s.small}>Buyer must choose (required)</Text>
+            <Text style={s.small}>{tr('cedit.buyer_must_choose_required')}</Text>
             <Switch value={!!g.required} onValueChange={v => set(i, { required: v })}
               trackColor={{ true: '#93C5FD', false: '#D1D5DB' }} thumbColor={g.required ? BLUE : '#F9FAFB'} />
           </View>
@@ -98,14 +100,14 @@ export default function CustomisationEditor({ groups, onChange, shopType }) {
           {(g.type === 'single' || g.type === 'multi') && (
             <View style={{ marginTop: 4 }}>
               <View style={s.row}>
-                <Text style={[s.small, { flex: 1 }]}>Choice</Text>
-                <Text style={[s.small, { width: 92 }]}>Extra price ₹</Text>
+                <Text style={[s.small, { flex: 1 }]}>{tr('cedit.choice')}</Text>
+                <Text style={[s.small, { width: 92 }]}>{tr('cedit.extra_price')}</Text>
                 <View style={{ width: 30 }} />
               </View>
               {(g.options || []).map((o, j) => (
                 <View key={j} style={[s.row, { marginTop: 6 }]}>
                   <TextInput style={[s.input, { flex: 1 }]} value={o.name} onChangeText={v => setOption(i, j, { name: v })}
-                    placeholder="e.g. Less sugar" placeholderTextColor="#6B7280" maxLength={40} />
+                    placeholder={tr('cedit.e_g_less_sugar')} placeholderTextColor="#6B7280" maxLength={40} />
                   <TextInput style={[s.input, { width: 92 }]} value={String(o.price ?? '')} keyboardType="decimal-pad"
                     onChangeText={v => setOption(i, j, { price: v.replace(/[^0-9.]/g, '') })} placeholder="0" placeholderTextColor="#6B7280" />
                   <TouchableOpacity style={{ width: 30, alignItems: 'center' }}
@@ -115,24 +117,24 @@ export default function CustomisationEditor({ groups, onChange, shopType }) {
                 </View>
               ))}
               <TouchableOpacity onPress={() => set(i, { options: [...(g.options || []), { name: '', price: '0' }] })} style={{ marginTop: 8 }}>
-                <Text style={s.link}>+ Add choice</Text>
+                <Text style={s.link}>{tr('cedit.add_choice')}</Text>
               </TouchableOpacity>
             </View>
           )}
           {g.type === 'text' && (
             <View style={[s.row, { marginTop: 6 }]}>
-              <Text style={[s.small, { flex: 1 }]}>Most letters the buyer can type</Text>
+              <Text style={[s.small, { flex: 1 }]}>{tr('cedit.most_letters_the_buyer_can')}</Text>
               <TextInput style={[s.input, { width: 70 }]} value={String(g.max_length ?? 30)} keyboardType="number-pad"
                 onChangeText={v => set(i, { max_length: v.replace(/[^0-9]/g, '').slice(0, 3) })} />
             </View>
           )}
-          {g.type === 'schedule' && <Text style={[s.small, { marginTop: 6 }]}>Buyer picks a day (next 7 days) and a 2-hour time slot.</Text>}
+          {g.type === 'schedule' && <Text style={[s.small, { marginTop: 6 }]}>{tr('cedit.buyer_picks_a_day_next')}</Text>}
         </View>
       ))}
 
       <TouchableOpacity style={s.add} onPress={() => onChange([...groups, { name: '', type: 'single', required: false, options: [{ name: '', price: '0' }] }])}>
         <Ionicons name="add" size={18} color={BLUE} />
-        <Text style={s.addText}>Add customisation</Text>
+        <Text style={s.addText}>{tr('cedit.add_customisation')}</Text>
       </TouchableOpacity>
     </View>
   );

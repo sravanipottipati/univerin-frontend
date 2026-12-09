@@ -5,7 +5,9 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { useLanguage } from '../../i18n';
 export default function OrderSuccessScreen({ navigation, route }) {
+  const { t } = useLanguage();
   const { order, calculatedTotal } = route.params || {};
   const scaleAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim  = useRef(new Animated.Value(0)).current;
@@ -43,9 +45,9 @@ export default function OrderSuccessScreen({ navigation, route }) {
           </Animated.View>
 
           <Animated.View style={{ opacity: fadeAnim, alignItems: 'center' }}>
-            <Text style={styles.successTitle}>Order Placed! 🎉</Text>
+            <Text style={styles.successTitle}>{t('succ.order_placed')}</Text>
             <Text style={styles.successSubtitle}>
-              Your order has been placed successfully and the shop is preparing it now.
+              {t('succ.your_order_has_been_placed')}
             </Text>
           </Animated.View>
 
@@ -53,26 +55,26 @@ export default function OrderSuccessScreen({ navigation, route }) {
           <View style={styles.orderIdPill}>
             <Ionicons name="receipt-outline" size={14} color="#1669ef" />
             <Text style={styles.orderIdText}>
-              Order #{order?.order_number || order?.id?.slice(0, 8).toUpperCase() || '—'}
+              {t('succ.order')}{order?.order_number || order?.id?.slice(0, 8).toUpperCase() || '—'}
             </Text>
           </View>
           {/* Estimated Delivery Time */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, backgroundColor: '#EFF6FF', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 }}>
             <Ionicons name="time-outline" size={16} color="#1669ef" />
             <Text style={{ fontSize: 13, color: '#1669ef', fontWeight: '700' }}>
-              Estimated Delivery: {order?.estimated_delivery_time || 30}-{(order?.estimated_delivery_time || 30) + 15} mins
+              {t('succ.estimated_delivery')}{' '}{order?.estimated_delivery_time || 30}-{(order?.estimated_delivery_time || 30) + 15}{' '}{t('succ.mins')}
             </Text>
           </View>
         </View>
 
         {/* ── Order Details ── */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Order Details</Text>
+          <Text style={styles.cardTitle}>{t('succ.order_details')}</Text>
 
           <View style={styles.detailRow}>
             <View style={styles.detailLeft}>
               <Ionicons name="cash-outline" size={16} color="#888" />
-              <Text style={styles.detailLabel}>Total Amount</Text>
+              <Text style={styles.detailLabel}>{t('succ.total_amount')}</Text>
             </View>
             <Text style={[styles.detailValue, { color: '#1669ef', fontWeight: '800', fontSize: 16 }]}>
               ₹{calculatedTotal ? calculatedTotal.toFixed(1) : order?.total_amount || '0'}
@@ -83,16 +85,16 @@ export default function OrderSuccessScreen({ navigation, route }) {
           <View style={styles.detailRow}>
             <View style={styles.detailLeft}>
               <Ionicons name="wallet-outline" size={16} color="#888" />
-              <Text style={styles.detailLabel}>Payment</Text>
+              <Text style={styles.detailLabel}>{t('succ.payment')}</Text>
             </View>
-            <Text style={styles.detailValue}>Cash on Delivery</Text>
+            <Text style={styles.detailValue}>{t('succ.cash_on_delivery')}</Text>
           </View>
           <View style={styles.divider} />
 
           <View style={styles.detailRow}>
             <View style={styles.detailLeft}>
               <Ionicons name="time-outline" size={16} color="#888" />
-              <Text style={styles.detailLabel}>Order Time</Text>
+              <Text style={styles.detailLabel}>{t('succ.order_time')}</Text>
             </View>
             <Text style={styles.detailValue}>{date || '—'}</Text>
           </View>
@@ -101,10 +103,10 @@ export default function OrderSuccessScreen({ navigation, route }) {
           <View style={styles.detailRow}>
             <View style={styles.detailLeft}>
               <Ionicons name="bicycle-outline" size={16} color="#888" />
-              <Text style={styles.detailLabel}>Est. Delivery</Text>
+              <Text style={styles.detailLabel}>{t('succ.est_delivery')}</Text>
             </View>
             <Text style={[styles.detailValue, { color: '#16A34A', fontWeight: '700' }]}>
-              30 minutes
+              {t('succ.30_minutes')}
             </Text>
           </View>
         </View>
@@ -114,7 +116,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
         {/* ── Delivery Address ── */}
         {order?.delivery_address && (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Delivering To</Text>
+            <Text style={styles.cardTitle}>{t('succ.delivering_to')}</Text>
             <View style={styles.addressRow}>
               <Ionicons name="location-outline" size={18} color="#1669ef" />
               <Text style={styles.addressText}>{order.delivery_address}</Text>
@@ -124,7 +126,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
 
         {/* ── What Happens Next ── */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>What happens next?</Text>
+          <Text style={styles.cardTitle}>{t('succ.what_happens_next')}</Text>
           {[
             { icon: 'checkmark-circle', color: '#1669ef', text: 'Order placed successfully' },
             { icon: 'storefront-outline', color: '#F59E0B', text: 'Shop is preparing your order' },
@@ -146,7 +148,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
           onPress={() => navigation.navigate('OrderDetail', { orderId: order?.id })}
         >
           <Ionicons name="location-outline" size={18} color="#fff" />
-          <Text style={styles.trackBtnText}>Track Order</Text>
+          <Text style={styles.trackBtnText}>{t('succ.track_order')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -154,7 +156,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
           onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}
         >
           <Ionicons name="home-outline" size={18} color="#1669ef" />
-          <Text style={styles.homeBtnText}>Back to Home</Text>
+          <Text style={styles.homeBtnText}>{t('succ.back_to_home')}</Text>
         </TouchableOpacity>
 
         <View style={{ height: 100 }} />
@@ -163,19 +165,19 @@ export default function OrderSuccessScreen({ navigation, route }) {
       <View style={styles.bottomTab}>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Home</Text>
+          <Text style={styles.tabLabel}>{t('succ.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <Ionicons name="cart-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Cart</Text>
+          <Text style={styles.tabLabel}>{t('succ.cart')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
           <Ionicons name="receipt" size={22} color="#1669ef" />
-          <Text style={styles.tabLabelActive}>Orders</Text>
+          <Text style={styles.tabLabelActive}>{t('succ.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
           <Ionicons name="person-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Profile</Text>
+          <Text style={styles.tabLabel}>{t('succ.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>

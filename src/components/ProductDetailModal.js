@@ -3,9 +3,11 @@ import { View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView, Image, Act
 import { Ionicons } from '@expo/vector-icons';
 import client from '../api/client';
 import { useCart } from '../context/CartContext';
+import { useLanguage } from '../i18n';
 const TEAL = '#1669ef';
 const DEFAULT_PRODUCT_IMG = require('../../assets/default_product.png');
 export default function ProductDetailModal({ product, visible, onClose, navigation }) {
+  const { t } = useLanguage();
   const [moreProducts, setMoreProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const { carts, addToCart, removeFromCart } = useCart();
@@ -42,10 +44,10 @@ export default function ProductDetailModal({ product, visible, onClose, navigati
             </View>
             {product.description ? <Text style={styles.productDesc}>{product.description}</Text> : null}
             <View style={styles.priceRow}>
-              <Text style={styles.price}>Rs.{parseFloat(product.price).toFixed(0)}</Text>
+              <Text style={styles.price}>{t('pdm.rs')}{parseFloat(product.price).toFixed(0)}</Text>
               {product.mrp && parseFloat(product.mrp) > parseFloat(product.price) && (
                 <Text style={{ fontSize: 14, color: '#9CA3AF', textDecorationLine: 'line-through', marginLeft: 8 }}>
-                  Rs.{parseFloat(product.mrp).toFixed(0)}
+                  {t('pdm.rs')}{parseFloat(product.mrp).toFixed(0)}
                 </Text>
               )}
               <View style={styles.shopTag}>
@@ -56,53 +58,53 @@ export default function ProductDetailModal({ product, visible, onClose, navigati
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
               {product.gst_percentage > 0 && (
                 <View style={{ backgroundColor: '#EFF6FF', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
-                  <Text style={{ fontSize: 11, color: '#1669ef', fontWeight: '600' }}>GST {product.gst_percentage}%</Text>
+                  <Text style={{ fontSize: 11, color: '#1669ef', fontWeight: '600' }}>{t('pdm.gst')}{' '}{product.gst_percentage}%</Text>
                 </View>
               )}
             </View>
           </View>
             {(product.brand || product.manufacturer || product.ingredients || product.allergen_info || product.expiry_date || product.net_weight || product.nutritional_info) && (
               <View style={styles.detailsBox}>
-                <Text style={styles.detailsTitle}>Product Details</Text>
+                <Text style={styles.detailsTitle}>{t('pdm.product_details')}</Text>
                 {product.brand ? (
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Brand</Text>
+                    <Text style={styles.detailLabel}>{t('pdm.brand')}</Text>
                     <Text style={styles.detailValue}>{product.brand}</Text>
                   </View>
                 ) : null}
                 {product.manufacturer ? (
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Manufacturer</Text>
+                    <Text style={styles.detailLabel}>{t('pdm.manufacturer')}</Text>
                     <Text style={styles.detailValue}>{product.manufacturer}</Text>
                   </View>
                 ) : null}
                 {product.net_weight ? (
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Net Weight</Text>
+                    <Text style={styles.detailLabel}>{t('pdm.net_weight')}</Text>
                     <Text style={styles.detailValue}>{product.net_weight}</Text>
                   </View>
                 ) : null}
                 {product.expiry_date ? (
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Expiry Date</Text>
+                    <Text style={styles.detailLabel}>{t('pdm.expiry_date')}</Text>
                     <Text style={styles.detailValue}>{product.expiry_date}</Text>
                   </View>
                 ) : null}
                 {product.ingredients ? (
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Ingredients</Text>
+                    <Text style={styles.detailLabel}>{t('pdm.ingredients')}</Text>
                     <Text style={styles.detailValue}>{product.ingredients}</Text>
                   </View>
                 ) : null}
                 {product.allergen_info ? (
                   <View style={styles.detailRow}>
-                    <Text style={[styles.detailLabel, { color: '#DC2626' }]}>Allergen Info</Text>
+                    <Text style={[styles.detailLabel, { color: '#DC2626' }]}>{t('pdm.allergen_info')}</Text>
                     <Text style={[styles.detailValue, { color: '#DC2626' }]}>{product.allergen_info}</Text>
                   </View>
                 ) : null}
                 {product.nutritional_info ? (
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Nutritional Info</Text>
+                    <Text style={styles.detailLabel}>{t('pdm.nutritional_info')}</Text>
                     <Text style={styles.detailValue}>{product.nutritional_info}</Text>
                   </View>
                 ) : null}
@@ -112,7 +114,7 @@ export default function ProductDetailModal({ product, visible, onClose, navigati
             {qty === 0 ? (
               <TouchableOpacity style={styles.addBtn} onPress={() => addToCart({ id: product.id, name: product.name, price: product.price, image: getImg(product) }, shopData)}>
                 <Ionicons name="cart-outline" size={20} color="#fff" />
-                <Text style={styles.addBtnText}>Add to Cart</Text>
+                <Text style={styles.addBtnText}>{t('pdm.add_to_cart')}</Text>
               </TouchableOpacity>
             ) : (
               <View style={styles.qtyRow}>
@@ -125,9 +127,9 @@ export default function ProductDetailModal({ product, visible, onClose, navigati
           <View style={styles.divider} />
           <View style={styles.moreSection}>
             <View style={styles.moreHeader}>
-              <Text style={styles.moreTitle}>More from {product.shop_name}</Text>
+              <Text style={styles.moreTitle}>{t('pdm.more_from')}{' '}{product.shop_name}</Text>
               <TouchableOpacity onPress={() => { onClose(); navigation.navigate('ShopDetail', { vendorId: product.vendor_id || product.shop_id, shopName: product.shop_name }); }}>
-                <Text style={styles.viewShopText}>View Shop</Text>
+                <Text style={styles.viewShopText}>{t('pdm.view_shop')}</Text>
               </TouchableOpacity>
             </View>
             {loading ? <ActivityIndicator color={TEAL} style={{ marginTop: 16 }} /> : (
@@ -140,10 +142,10 @@ export default function ProductDetailModal({ product, visible, onClose, navigati
                         {getImg(p) ? <Image source={{ uri: getImg(p) }} style={styles.moreImg} resizeMode="contain" /> : <Image source={DEFAULT_PRODUCT_IMG} style={[styles.moreImg, { opacity: 0.65 }]} resizeMode="contain" />}
                       </View>
                       <Text style={styles.moreName} numberOfLines={2}>{p.name}</Text>
-                      <Text style={styles.morePrice}>Rs.{parseFloat(p.price).toFixed(0)}</Text>
+                      <Text style={styles.morePrice}>{t('pdm.rs')}{parseFloat(p.price).toFixed(0)}</Text>
                       {pQty === 0 ? (
                         <TouchableOpacity style={styles.moreAddBtn} onPress={() => addToCart({ id: p.id, name: p.name, price: p.price, image: getImg(p) }, shopData)}>
-                          <Text style={styles.moreAddBtnText}>ADD</Text>
+                          <Text style={styles.moreAddBtnText}>{t('pdm.add')}</Text>
                         </TouchableOpacity>
                       ) : (
                         <View style={styles.moreQtyControl}>
@@ -160,7 +162,7 @@ export default function ProductDetailModal({ product, visible, onClose, navigati
           </View>
           <TouchableOpacity style={styles.viewShopBtn} onPress={() => { onClose(); navigation.navigate('ShopDetail', { vendorId: product.vendor_id || product.shop_id, shopName: product.shop_name }); }}>
             <Ionicons name="storefront-outline" size={18} color={TEAL} />
-            <Text style={styles.viewShopBtnText}>View All Products from {product.shop_name}</Text>
+            <Text style={styles.viewShopBtnText}>{t('pdm.view_all_products_from')}{' '}{product.shop_name}</Text>
             <Ionicons name="chevron-forward" size={16} color={TEAL} />
           </TouchableOpacity>
           <View style={{ height: 30 }} />

@@ -9,7 +9,9 @@ import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 import { DP_LOCATION_TASK } from '../../tasks/locationTask';
 
+import { useLanguage } from '../../i18n';
 export default function DPHomeScreen({ navigation }) {
+  const { t } = useLanguage();
   const { logout } = useAuth();
   const [isOnline, setIsOnline] = useState(false);
   const [toggling, setToggling] = useState(false);
@@ -133,16 +135,16 @@ export default function DPHomeScreen({ navigation }) {
   const startLocationTracking = async () => {
     const consented = await new Promise((resolve) => {
       Alert.alert(
-        'Background Location Access',
-        'UNIVERIN collects location data when you are Online as a delivery partner, including when the app is closed or not in use. This helps match you with nearby delivery orders and supports delivery tracking. Location tracking is intended to stop when you go Offline or log out.',
+        t('dphome.background_location_access'),
+        t('dphome.univerin_collects_location_data_when'),
         [
           {
-            text: 'Not Now',
+            text: t('dphome.not_now'),
             style: 'cancel',
             onPress: () => resolve(false),
           },
           {
-            text: 'Continue',
+            text: t('dphome.continue'),
             onPress: () => resolve(true),
           },
         ],
@@ -156,14 +158,14 @@ export default function DPHomeScreen({ navigation }) {
 
     const fg = await Location.requestForegroundPermissionsAsync();
     if (fg.status !== 'granted') {
-      Alert.alert('Permission needed', 'Location access is required to go online');
+      Alert.alert(t('dphome.permission_needed'), t('dphome.location_access_is_required_to'));
       return false;
     }
     const bg = await Location.requestBackgroundPermissionsAsync();
     if (bg.status !== 'granted') {
       Alert.alert(
-        'Background location needed',
-        'Please allow "Always" location access in your device settings so we can match you with nearby orders even when the app is in the background.'
+        t('dphome.background_location_needed'),
+        t('dphome.please_allow_always_location_access')
       );
       return false;
     }
@@ -253,12 +255,12 @@ export default function DPHomeScreen({ navigation }) {
       });
       if (!value && trackingStoppedForOffline) {
         Alert.alert(
-          'GPS stopped, server update failed',
-          'Location tracking has stopped, but the server may still show you Online. Please retry switching Offline when connected.'
+          t('dphome.gps_stopped_server_update_failed'),
+          t('dphome.location_tracking_has_stopped_but')
         );
       } else {
         Alert.alert(
-          'Unable to go Online',
+          t('dphome.unable_to_go_online'),
           errorMessage + (statusCode ? ` (HTTP ${statusCode})` : '')
         );
       }
@@ -268,10 +270,10 @@ export default function DPHomeScreen({ navigation }) {
   };
 
   const handleLogout = () => {
-    Alert.alert('Logout', 'Are you sure you want to logout?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('dphome.logout'), t('dphome.are_you_sure_you_want'), [
+      { text: t('dphome.cancel'), style: 'cancel' },
       {
-        text: 'Logout',
+        text: t('dphome.logout'),
         style: 'destructive',
         onPress: async () => {
           try {
@@ -279,8 +281,8 @@ export default function DPHomeScreen({ navigation }) {
           } catch (error) {
             console.warn('Could not stop location tracking during logout:', error);
             Alert.alert(
-              'Unable to logout',
-              'Location tracking could not be stopped. Please try again.'
+              t('dphome.unable_to_logout'),
+              t('dphome.location_tracking_could_not_be')
             );
             return;
           }
@@ -293,7 +295,7 @@ export default function DPHomeScreen({ navigation }) {
             });
           } catch (error) {
             console.warn('Logout failed:', error);
-            Alert.alert('Error', 'Logout failed. Please try again.');
+            Alert.alert(t('dphome.error'), t('dphome.logout_failed_please_try_again'));
           }
         },
       },
@@ -303,7 +305,7 @@ export default function DPHomeScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <View style={styles.topBar}>
-        <Text style={styles.topBarTitle}>Univerin</Text>
+        <Text style={styles.topBarTitle}>{t('dphome.univerin')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           <TouchableOpacity onPress={() => navigation.navigate('DPNotifications')}>
             <Ionicons name="notifications-outline" size={26} color="#1669ef" />
@@ -338,8 +340,8 @@ export default function DPHomeScreen({ navigation }) {
         >
           <Ionicons name="time-outline" size={20} color="#92400E" />
           <View style={{ flex: 1 }}>
-            <Text style={styles.resumeTitle}>Order in progress</Text>
-            <Text style={styles.resumeSubtext}>Order #{activeOrder.order_number} — tap to resume</Text>
+            <Text style={styles.resumeTitle}>{t('dphome.order_in_progress')}</Text>
+            <Text style={styles.resumeSubtext}>{t('dphome.order')}{activeOrder.order_number}{' '}{t('dphome.tap_to_resume')}</Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color="#92400E" />
         </TouchableOpacity>

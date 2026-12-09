@@ -9,9 +9,11 @@ import client from '../../api/client';
 import * as Location from 'expo-location';
 import { getDevicePosition } from '../../utils/location';
 
+import { useLanguage } from '../../i18n';
 const LABELS = ['Home', 'Work', 'Other'];
 
 export default function AddressScreen({ navigation, route }) {
+  const { t } = useLanguage();
   const [addresses, setAddresses]   = useState([]);
   const [loading, setLoading]       = useState(true);
   const [modalVisible, setModal]    = useState(false);
@@ -30,7 +32,7 @@ export default function AddressScreen({ navigation, route }) {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        Alert.alert('Permission denied', 'Please allow location access');
+        Alert.alert(t('addr.permission_denied'), t('addr.please_allow_location_access'));
         return;
       }
       const position = await getDevicePosition({ precise: true });
@@ -45,7 +47,7 @@ export default function AddressScreen({ navigation, route }) {
         setPincode(g.postalCode || '');
       }
     } catch (e) {
-      Alert.alert('Error', 'Could not get location. Please enter manually.');
+      Alert.alert(t('addr.error'), t('addr.could_not_get_location_please'));
     } finally {
       setLocating(false);
     }
@@ -101,8 +103,8 @@ export default function AddressScreen({ navigation, route }) {
   };
 
   const handleSave = async () => {
-    if (!fullAddress.trim()) { Alert.alert('Error', 'Please enter address'); return; }
-    if (!town.trim())        { Alert.alert('Error', 'Please enter town'); return; }
+    if (!fullAddress.trim()) { Alert.alert(t('addr.error'), t('addr.please_enter_address')); return; }
+    if (!town.trim())        { Alert.alert(t('addr.error'), t('addr.please_enter_town')); return; }
     setSaving(true);
     try {
       if (editAddress) {
@@ -117,23 +119,23 @@ export default function AddressScreen({ navigation, route }) {
       setModal(false);
       fetchAddresses();
     } catch (e) {
-      Alert.alert('Error', 'Could not save address');
+      Alert.alert(t('addr.error'), t('addr.could_not_save_address'));
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = (addr) => {
-    Alert.alert('Delete Address', `Delete "${addr.label}" address?`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('addr.delete_address'), `Delete "${addr.label}" address?`, [
+      { text: t('addr.cancel'), style: 'cancel' },
       {
-        text: 'Delete', style: 'destructive',
+        text: t('addr.delete'), style: 'destructive',
         onPress: async () => {
           try {
             await client.delete(`/users/addresses/${addr.id}/`);
             fetchAddresses();
           } catch (e) {
-            Alert.alert('Error', 'Could not delete address');
+            Alert.alert(t('addr.error'), t('addr.could_not_delete_address'));
           }
         },
       },
@@ -145,7 +147,7 @@ export default function AddressScreen({ navigation, route }) {
       await client.post(`/users/addresses/${addr.id}/default/`);
       fetchAddresses();
     } catch (e) {
-      Alert.alert('Error', 'Could not set default');
+      Alert.alert(t('addr.error'), t('addr.could_not_set_default'));
     }
   };
 
@@ -159,9 +161,9 @@ export default function AddressScreen({ navigation, route }) {
         <TouchableOpacity onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Addresses</Text>
+        <Text style={styles.headerTitle}>{t('addr.my_addresses')}</Text>
         <TouchableOpacity style={styles.addBtn} onPress={openAdd}>
-          <Text style={styles.addBtnText}>+ Add</Text>
+          <Text style={styles.addBtnText}>{t('addr.add')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -173,10 +175,10 @@ export default function AddressScreen({ navigation, route }) {
           {addresses.length === 0 ? (
             <View style={styles.emptyState}>
               <Text style={styles.emptyEmoji}>📍</Text>
-              <Text style={styles.emptyTitle}>No addresses saved</Text>
-              <Text style={styles.emptySubtitle}>Add your delivery address</Text>
+              <Text style={styles.emptyTitle}>{t('addr.no_addresses_saved')}</Text>
+              <Text style={styles.emptySubtitle}>{t('addr.add_your_delivery_address')}</Text>
               <TouchableOpacity style={styles.addFirstBtn} onPress={openAdd}>
-                <Text style={styles.addFirstBtnText}>+ Add Address</Text>
+                <Text style={styles.addFirstBtnText}>{t('addr.add_address')}</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -188,7 +190,7 @@ export default function AddressScreen({ navigation, route }) {
                     <Text style={styles.labelText}>{addr.label}</Text>
                     {addr.is_default && (
                       <View style={styles.defaultBadge}>
-                        <Text style={styles.defaultBadgeText}>Default</Text>
+                        <Text style={styles.defaultBadgeText}>{t('addr.default')}</Text>
                       </View>
                     )}
                   </View>
@@ -208,7 +210,7 @@ export default function AddressScreen({ navigation, route }) {
                     style={styles.setDefaultBtn}
                     onPress={() => handleSetDefault(addr)}
                   >
-                    <Text style={styles.setDefaultText}>Set as Default</Text>
+                    <Text style={styles.setDefaultText}>{t('addr.set_as_default')}</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -233,7 +235,7 @@ export default function AddressScreen({ navigation, route }) {
             </View>
 
             {/* Label Selector */}
-            <Text style={styles.fieldLabel}>Label</Text>
+            <Text style={styles.fieldLabel}>{t('addr.label')}</Text>
             <View style={styles.labelSelector}>
               {LABELS.map(l => (
                 <TouchableOpacity
@@ -254,7 +256,7 @@ export default function AddressScreen({ navigation, route }) {
                 returnScreen: 'AddressScreen'
               })}>
                 <Ionicons name="map-outline" size={18} color="#1669ef" />
-                <Text style={styles.locationBtnText}>Pick from Map</Text>
+                <Text style={styles.locationBtnText}>{t('addr.pick_from_map')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.locationBtn} onPress={useCurrentLocation} disabled={locating}>
                 {locating
@@ -264,10 +266,10 @@ export default function AddressScreen({ navigation, route }) {
                 <Text style={styles.locationBtnText}>{locating ? 'Detecting...' : 'Current Location'}</Text>
               </TouchableOpacity>
             </View>
-            <Text style={styles.fieldLabel}>Full Address</Text>
+            <Text style={styles.fieldLabel}>{t('addr.full_address')}</Text>
             <TextInput
               style={[styles.input, styles.textArea]}
-              placeholder="House no, Street, Area"
+              placeholder={t('addr.house_no_street_area')}
               placeholderTextColor="#9CA3AF"
               value={fullAddress}
               onChangeText={setFullAddr}
@@ -277,17 +279,17 @@ export default function AddressScreen({ navigation, route }) {
 
             <View style={styles.rowFields}>
               <View style={styles.halfField}>
-                <Text style={styles.fieldLabel}>Town</Text>
+                <Text style={styles.fieldLabel}>{t('addr.town')}</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="Town"
+                  placeholder={t('addr.town')}
                   placeholderTextColor="#9CA3AF"
                   value={town}
                   onChangeText={setTown}
                 />
               </View>
               <View style={styles.halfField}>
-                <Text style={styles.fieldLabel}>Pincode</Text>
+                <Text style={styles.fieldLabel}>{t('addr.pincode')}</Text>
                 <TextInput
                   style={styles.input}
                   placeholder="524001"
@@ -300,10 +302,10 @@ export default function AddressScreen({ navigation, route }) {
               </View>
             </View>
             <View style={styles.halfField}>
-              <Text style={styles.fieldLabel}>State</Text>
+              <Text style={styles.fieldLabel}>{t('addr.state')}</Text>
               <TextInput
                 style={styles.input}
-                placeholder="e.g. Andhra Pradesh"
+                placeholder={t('addr.e_g_andhra_pradesh')}
                 placeholderTextColor="#9CA3AF"
                 value={state}
                 onChangeText={setState}

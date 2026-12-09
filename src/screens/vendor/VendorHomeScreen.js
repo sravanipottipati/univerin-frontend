@@ -12,6 +12,7 @@ import client from '../../api/client';
 import NetInfo from '@react-native-community/netinfo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { useLanguage } from '../../i18n';
 const STATUS_COLORS = {
   placed:     { bg: '#FFF7ED', text: '#EA580C' },
   accepted:   { bg: '#F0FDF4', text: '#16A34A' },
@@ -33,6 +34,7 @@ const STATUS_LABELS = {
 };
 
 export default function VendorHomeScreen({ navigation }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const { user, logout }        = useAuth();
   const [shop, setShop]         = useState(null);
@@ -202,7 +204,7 @@ export default function VendorHomeScreen({ navigation }) {
           <Ionicons name="search-outline" size={16} color="#9CA3AF" />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search orders by ID or buyer name"
+            placeholder={t('vhome.search_orders_by_id_or')}
             placeholderTextColor="#9CA3AF"
             value={search}
             onChangeText={setSearch}
@@ -213,7 +215,7 @@ export default function VendorHomeScreen({ navigation }) {
         {!isConnected && (
           <View style={{ marginHorizontal: 16, marginBottom: 12, backgroundColor: '#111', borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Ionicons name="wifi-outline" size={18} color="#fff" />
-            <Text style={{ color: '#fff', fontSize: 13, fontWeight: '600' }}>No internet connection</Text>
+            <Text style={{ color: '#fff', fontSize: 13, fontWeight: '600' }}>{t('vhome.no_internet_connection')}</Text>
           </View>
         )}
         {/* Pending Approval Banner */}
@@ -221,8 +223,8 @@ export default function VendorHomeScreen({ navigation }) {
           <View style={{ marginHorizontal: 16, marginBottom: 12, backgroundColor: '#FEF3C7', borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#FDE68A' }}>
             <Ionicons name="time-outline" size={22} color="#D97706" />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 14, fontWeight: '700', color: '#92400E' }}>Shop Pending Approval</Text>
-              <Text style={{ fontSize: 12, color: '#92400E', marginTop: 2 }}>Your shop is under review. You will be notified once approved.</Text>
+              <Text style={{ fontSize: 14, fontWeight: '700', color: '#92400E' }}>{t('vhome.shop_pending_approval')}</Text>
+              <Text style={{ fontSize: 12, color: '#92400E', marginTop: 2 }}>{t('vhome.your_shop_is_under_review')}</Text>
             </View>
           </View>
         )}
@@ -230,20 +232,20 @@ export default function VendorHomeScreen({ navigation }) {
           <View style={{ marginHorizontal: 16, marginBottom: 12, backgroundColor: '#FEE2E2', borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#FECACA' }}>
             <Ionicons name="close-circle-outline" size={22} color="#DC2626" />
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 14, fontWeight: '700', color: '#991B1B' }}>Shop Rejected</Text>
-              <Text style={{ fontSize: 12, color: '#991B1B', marginTop: 2 }}>Your shop registration was rejected. Please contact support.</Text>
+              <Text style={{ fontSize: 14, fontWeight: '700', color: '#991B1B' }}>{t('vhome.shop_rejected')}</Text>
+              <Text style={{ fontSize: 12, color: '#991B1B', marginTop: 2 }}>{t('vhome.your_shop_registration_was_rejected')}</Text>
             </View>
           </View>
         )}
         {/* Stats Cards */}
-        <Text style={{ fontSize: 13, fontWeight: '600', color: '#888', marginHorizontal: 16, marginBottom: 8 }}>Today's Summary</Text>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: '#888', marginHorizontal: 16, marginBottom: 8 }}>{t('vhome.today_s_summary')}</Text>
         <View style={styles.statsRow}>
           <TouchableOpacity
             style={[styles.statCard, { backgroundColor: '#FFF7ED' }]}
             onPress={() => navigation.navigate('VendorOrders')}
           >
             <Ionicons name="time-outline" size={24} color="#EA580C" style={{ marginBottom: 8 }} />
-            <Text style={styles.statCardLabel}>Pending</Text>
+            <Text style={styles.statCardLabel}>{t('vhome.pending')}</Text>
             <Text style={[styles.statCardValue, { color: '#EA580C' }]}>{pendingOrders.length}</Text>
           </TouchableOpacity>
 
@@ -252,7 +254,7 @@ export default function VendorHomeScreen({ navigation }) {
             onPress={() => navigation.navigate('VendorOrders')}
           >
             <Ionicons name="flash-outline" size={24} color="#1669ef" style={{ marginBottom: 8 }} />
-            <Text style={styles.statCardLabel}>Processing</Text>
+            <Text style={styles.statCardLabel}>{t('vhome.processing')}</Text>
             <Text style={[styles.statCardValue, { color: '#1669ef' }]}>{processingOrders.length}</Text>
           </TouchableOpacity>
 
@@ -261,7 +263,7 @@ export default function VendorHomeScreen({ navigation }) {
             onPress={() => navigation.navigate('VendorOrders')}
           >
             <Ionicons name="checkmark-circle-outline" size={24} color="#16A34A" style={{ marginBottom: 8 }} />
-            <Text style={styles.statCardLabel}>Delivered</Text>
+            <Text style={styles.statCardLabel}>{t('vhome.delivered')}</Text>
             <Text style={[styles.statCardValue, { color: '#16A34A' }]}>{todayDelivered.length}</Text>
           </TouchableOpacity>
         </View>
@@ -270,11 +272,11 @@ export default function VendorHomeScreen({ navigation }) {
         <View style={{ marginHorizontal: 16, marginBottom: 24, marginTop: 8, borderRadius: 14, overflow: 'hidden' }}>
           <View style={{ backgroundColor: '#1669ef', padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <View>
-              <Text style={{ color: '#fff', fontSize: 12, fontWeight: '600', opacity: 0.8 }}>Today's Earnings</Text>
+              <Text style={{ color: '#fff', fontSize: 12, fontWeight: '600', opacity: 0.8 }}>{t('vhome.today_s_earnings')}</Text>
               <Text style={{ color: '#fff', fontSize: 22, fontWeight: '800' }}>{String.fromCharCode(8377)}{todayEarnings.toFixed(0)}</Text>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <Text style={{ color: '#fff', fontSize: 12, fontWeight: '600', opacity: 0.8 }}>Total Earnings</Text>
+              <Text style={{ color: '#fff', fontSize: 12, fontWeight: '600', opacity: 0.8 }}>{t('vhome.total_earnings')}</Text>
               <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>{String.fromCharCode(8377)}{totalEarnings.toFixed(0)}</Text>
             </View>
           </View>
@@ -282,9 +284,9 @@ export default function VendorHomeScreen({ navigation }) {
 
         {/* Recent Orders */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Recent Orders</Text>
+          <Text style={styles.sectionTitle}>{t('vhome.recent_orders')}</Text>
           <TouchableOpacity onPress={() => navigation.navigate('VendorOrders')}>
-            <Text style={styles.viewAll}>View All →</Text>
+            <Text style={styles.viewAll}>{t('vhome.view_all')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -293,8 +295,8 @@ export default function VendorHomeScreen({ navigation }) {
             <View style={styles.emptyIconCircle}>
               <Ionicons name="receipt-outline" size={40} color="#9CA3AF" />
             </View>
-            <Text style={styles.emptyTitle}>No orders yet</Text>
-            <Text style={styles.emptySubtitle}>New orders will appear here</Text>
+            <Text style={styles.emptyTitle}>{t('vhome.no_orders_yet')}</Text>
+            <Text style={styles.emptySubtitle}>{t('vhome.new_orders_will_appear_here')}</Text>
           </View>
         ) : (
           filteredOrders.slice(0, 10).map(order => {
@@ -314,7 +316,7 @@ export default function VendorHomeScreen({ navigation }) {
                     #{order?.order_number || order?.id?.slice(0, 8).toUpperCase()}
                   </Text>
                   <Text style={styles.orderMeta}>
-                    {itemCount} item{itemCount !== 1 ? 's' : ''} • {getTimeAgo(order.created_at)}
+                    {itemCount}{' '}{t('vhome.item')}{itemCount !== 1 ? 's' : ''} • {getTimeAgo(order.created_at)}
                   </Text>
                   {order.buyer_name && (
                     <Text style={styles.buyerName}>
@@ -343,7 +345,7 @@ export default function VendorHomeScreen({ navigation }) {
       <View style={[styles.bottomTab, { paddingBottom: Math.max(insets.bottom, 24) }]}>
         <TouchableOpacity style={styles.tabItem}>
           <Ionicons name="grid" size={22} color="#1669ef" />
-          <Text style={styles.tabLabelActive}>Dashboard</Text>
+          <Text style={styles.tabLabelActive}>{t('vhome.dashboard')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorOrders')}>
           <View style={styles.tabIconWrap}>
@@ -354,15 +356,15 @@ export default function VendorHomeScreen({ navigation }) {
               </View>
             )}
           </View>
-          <Text style={styles.tabLabel}>Orders</Text>
+          <Text style={styles.tabLabel}>{t('vhome.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorProducts')}>
           <Ionicons name="cube-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Products</Text>
+          <Text style={styles.tabLabel}>{t('vhome.products')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorProfile')}>
           <Ionicons name="person-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Profile</Text>
+          <Text style={styles.tabLabel}>{t('vhome.profile')}</Text>
         </TouchableOpacity>
       </View>
 

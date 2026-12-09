@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView, Linking, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { useLanguage } from '../../i18n';
 const SUPPORT_EMAIL = 'contact@univerin.in';
 const SUPPORT_PHONE = '9000869619';
 
@@ -9,31 +10,32 @@ const openEmail = () => Linking.openURL('mailto:' + SUPPORT_EMAIL).catch(() => A
 const openCall = () => Linking.openURL('tel:' + SUPPORT_PHONE).catch(() => Alert.alert('Error', 'Could not open phone'));
 
 export default function ContactUsScreen({ navigation }) {
+  const { t } = useLanguage();
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Contact Us</Text>
+        <Text style={styles.headerTitle}>{t('contact.contact_us')}</Text>
         <View style={{ width: 36 }} />
       </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <View style={styles.banner}>
           <Text style={styles.bannerIcon}>📞</Text>
-          <Text style={styles.bannerTitle}>We are here to help!</Text>
-          <Text style={styles.bannerSub}>Reach us via email or call</Text>
+          <Text style={styles.bannerTitle}>{t('contact.we_are_here_to_help')}</Text>
+          <Text style={styles.bannerSub}>{t('contact.reach_us_via_email_or')}</Text>
         </View>
-        <Text style={styles.sectionTitle}>Get in Touch</Text>
+        <Text style={styles.sectionTitle}>{t('contact.get_in_touch')}</Text>
         <View style={styles.contactCard}>
           <TouchableOpacity style={styles.contactItem} onPress={openEmail}>
             <View style={[styles.contactIconBox, { backgroundColor: '#eff6ff' }]}>
               <Text style={styles.contactIcon}>📧</Text>
             </View>
             <View style={styles.contactInfo}>
-              <Text style={styles.contactTitle}>Email</Text>
+              <Text style={styles.contactTitle}>{t('contact.email')}</Text>
               <Text style={styles.contactSub}>{SUPPORT_EMAIL}</Text>
-              <Text style={styles.contactHint}>Response within 24 hours</Text>
+              <Text style={styles.contactHint}>{t('contact.response_within_24_hours')}</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
           </TouchableOpacity>
@@ -43,22 +45,22 @@ export default function ContactUsScreen({ navigation }) {
               <Text style={styles.contactIcon}>📞</Text>
             </View>
             <View style={styles.contactInfo}>
-              <Text style={styles.contactTitle}>Call Us</Text>
+              <Text style={styles.contactTitle}>{t('contact.call_us')}</Text>
               <Text style={styles.contactSub}>+91 {SUPPORT_PHONE}</Text>
-              <Text style={styles.contactHint}>Mon-Sat, 9AM - 6PM</Text>
+              <Text style={styles.contactHint}>{t('contact.mon_sat_9am_6pm')}</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
           </TouchableOpacity>
         </View>
-        <Text style={styles.sectionTitle}>Business Information</Text>
+        <Text style={styles.sectionTitle}>{t('contact.business_information')}</Text>
         <View style={styles.infoCard}>
-          <View style={styles.infoRow}><Text style={styles.infoLabel}>Company</Text><Text style={styles.infoValue}>Univerin Private Limited</Text></View>
+          <View style={styles.infoRow}><Text style={styles.infoLabel}>{t('contact.company')}</Text><Text style={styles.infoValue}>{t('contact.univerin_private_limited')}</Text></View>
           <View style={styles.divider} />
-          <View style={styles.infoRow}><Text style={styles.infoLabel}>GSTIN</Text><Text style={styles.infoValue}>37AADCU8846J1ZP</Text></View>
+          <View style={styles.infoRow}><Text style={styles.infoLabel}>{t('contact.gstin')}</Text><Text style={styles.infoValue}>{t('contact.37aadcu8846j1zp')}</Text></View>
           <View style={styles.divider} />
-          <View style={styles.infoRow}><Text style={styles.infoLabel}>Address</Text><Text style={styles.infoValue}>4/11, Sankarapuram, Govindampalli, Obulavaripalle - 516105, AP</Text></View>
+          <View style={styles.infoRow}><Text style={styles.infoLabel}>{t('contact.address')}</Text><Text style={styles.infoValue}>{t('contact.4_11_sankarapuram_govindampalli_obulavaripalle')}</Text></View>
           <View style={styles.divider} />
-          <View style={styles.infoRow}><Text style={styles.infoLabel}>Support Hours</Text><Text style={styles.infoValue}>Mon-Sat, 9AM - 6PM</Text></View>
+          <View style={styles.infoRow}><Text style={styles.infoLabel}>{t('contact.support_hours')}</Text><Text style={styles.infoValue}>{t('contact.mon_sat_9am_6pm')}</Text></View>
         </View>
         <View style={{ height: 40 }} />
       </ScrollView>

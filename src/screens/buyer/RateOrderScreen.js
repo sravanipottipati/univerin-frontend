@@ -3,22 +3,24 @@ import { View, Text, TouchableOpacity, StyleSheet, TextInput, Alert, ActivityInd
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 export default function RateOrderScreen({ navigation, route }) {
+  const { t: tr } = useLanguage();
   const { order } = route.params || {};
   const [rating, setRating]   = useState(0);
   const [comment, setComment] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
-    if (rating === 0) { Alert.alert('Error', 'Please select a rating'); return; }
+    if (rating === 0) { Alert.alert(tr('rate.error'), tr('rate.please_select_a_rating')); return; }
     setLoading(true);
     try {
       await client.post(`/orders/${order.id}/review/`, { rating, comment });
-      Alert.alert('🎉 Thank you!', 'Your review has been submitted!', [
-        { text: 'OK', onPress: () => navigation.goBack() }
+      Alert.alert(tr('rate.thank_you'), tr('rate.your_review_has_been_submitted'), [
+        { text: tr('rate.ok'), onPress: () => navigation.goBack() }
       ]);
     } catch (e) {
-      Alert.alert('Error', e.response?.data?.error || 'Could not submit review');
+      Alert.alert(tr('rate.error'), e.response?.data?.error || 'Could not submit review');
     } finally { setLoading(false); }
   };
 
@@ -31,16 +33,16 @@ export default function RateOrderScreen({ navigation, route }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Rate Your Order</Text>
+        <Text style={styles.headerTitle}>{tr('rate.rate_your_order')}</Text>
         <View style={{ width: 36 }} />
       </View>
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.card}>
           <Text style={styles.shopName}>{order?.shop_name}</Text>
-          <Text style={styles.orderNum}>Order #{order?.order_number}</Text>
+          <Text style={styles.orderNum}>{tr('rate.order')}{order?.order_number}</Text>
 
           {/* Star Rating */}
-          <Text style={styles.rateLabel}>How was your experience?</Text>
+          <Text style={styles.rateLabel}>{tr('rate.how_was_your_experience')}</Text>
           <View style={styles.starsRow}>
             {[1,2,3,4,5].map(star => (
               <TouchableOpacity key={star} onPress={() => setRating(star)}>
@@ -57,7 +59,7 @@ export default function RateOrderScreen({ navigation, route }) {
           </Text>
 
           {/* Tags */}
-          <Text style={styles.sectionLabel}>What did you like?</Text>
+          <Text style={styles.sectionLabel}>{tr('rate.what_did_you_like')}</Text>
           <View style={styles.tagsRow}>
             {TAGS.map(tag => (
               <TouchableOpacity
@@ -71,10 +73,10 @@ export default function RateOrderScreen({ navigation, route }) {
           </View>
 
           {/* Comment */}
-          <Text style={styles.sectionLabel}>Write a review (optional)</Text>
+          <Text style={styles.sectionLabel}>{tr('rate.write_a_review_optional')}</Text>
           <TextInput
             style={styles.commentInput}
-            placeholder="Tell us about your experience..."
+            placeholder={tr('rate.tell_us_about_your_experience')}
             placeholderTextColor="#9CA3AF"
             value={comment}
             onChangeText={setComment}
@@ -86,7 +88,7 @@ export default function RateOrderScreen({ navigation, route }) {
       </ScrollView>
       <View style={styles.footer}>
         <TouchableOpacity style={styles.submitBtn} onPress={handleSubmit} disabled={loading}>
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitBtnText}>Submit Review</Text>}
+          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitBtnText}>{tr('rate.submit_review')}</Text>}
         </TouchableOpacity>
       </View>
     </View>

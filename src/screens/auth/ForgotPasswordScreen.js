@@ -6,7 +6,9 @@ import {
 } from 'react-native';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 export default function ForgotPasswordScreen({ navigation }) {
+  const { t } = useLanguage();
   const [step, setStep]                       = useState(1);
   const [phone, setPhone]                     = useState('');
   const [otp, setOtp]                         = useState(['', '', '', '', '', '']);
@@ -97,7 +99,7 @@ export default function ForgotPasswordScreen({ navigation }) {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => step === 1 ? navigation.goBack() : setStep(step - 1)} style={styles.backBtn}>
-            <Text style={styles.backText}>← Back</Text>
+            <Text style={styles.backText}>{t('forgot.back')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -121,22 +123,22 @@ export default function ForgotPasswordScreen({ navigation }) {
           </View>
         </View>
         <View style={styles.stepLabels}>
-          <Text style={styles.stepLabel}>Phone</Text>
-          <Text style={styles.stepLabel}>OTP</Text>
-          <Text style={styles.stepLabel}>Password</Text>
+          <Text style={styles.stepLabel}>{t('forgot.phone')}</Text>
+          <Text style={styles.stepLabel}>{t('forgot.otp')}</Text>
+          <Text style={styles.stepLabel}>{t('forgot.password')}</Text>
         </View>
 
         {/* ── Step 1 — Phone Number ── */}
         {step === 1 && (
           <View style={styles.card}>
-            <Text style={styles.title}>Forgot Password?</Text>
-            <Text style={styles.subtitle}>Enter your registered phone number to receive an OTP.</Text>
-            <Text style={styles.label}>Phone Number</Text>
+            <Text style={styles.title}>{t('forgot.forgot_password')}</Text>
+            <Text style={styles.subtitle}>{t('forgot.enter_your_registered_phone_number')}</Text>
+            <Text style={styles.label}>{t('forgot.phone_number')}</Text>
             <View style={styles.inputWrapper}>
               <Text style={styles.inputPrefix}>+91</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Enter 10-digit phone number"
+                placeholder={t('forgot.enter_10_digit_phone_number')}
                 placeholderTextColor="#9CA3AF"
                 value={phone}
                 onChangeText={setPhone}
@@ -145,10 +147,10 @@ export default function ForgotPasswordScreen({ navigation }) {
               />
             </View>
             <TouchableOpacity style={[styles.button, loading && styles.buttonDisabled]} onPress={handleSendOTP} disabled={loading}>
-              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Send OTP</Text>}
+              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('forgot.send_otp')}</Text>}
             </TouchableOpacity>
             <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-              <Text style={styles.link}>Remember password? <Text style={styles.linkBold}>Login</Text></Text>
+              <Text style={styles.link}>{t('forgot.remember_password')}{' '}<Text style={styles.linkBold}>{t('forgot.login')}</Text></Text>
             </TouchableOpacity>
           </View>
         )}
@@ -156,8 +158,8 @@ export default function ForgotPasswordScreen({ navigation }) {
         {/* ── Step 2 — OTP Input ── */}
         {step === 2 && (
           <View style={styles.card}>
-            <Text style={styles.title}>Enter OTP</Text>
-            <Text style={styles.subtitle}>We sent a 6-digit OTP to{'\n'}+91 {phone}</Text>
+            <Text style={styles.title}>{t('forgot.enter_otp')}</Text>
+            <Text style={styles.subtitle}>{t('forgot.we_sent_a_6_digit')}{'\n'}+91 {phone}</Text>
 
             {/* Six visual OTP boxes backed by one autofill input */}
             <View style={styles.otpRow}>
@@ -216,23 +218,23 @@ export default function ForgotPasswordScreen({ navigation }) {
               }}
               disabled={loading || otp.join('').length !== 6}
             >
-              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Verify OTP</Text>}
+              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('forgot.verify_otp')}</Text>}
             </TouchableOpacity>
 
             {/* Resend Timer */}
             <View style={styles.resendRow}>
-              <Text style={styles.resendText}>Didn't receive OTP? </Text>
+              <Text style={styles.resendText}>{t('forgot.didn_t_receive_otp')}{' '}</Text>
               {canResend ? (
                 <TouchableOpacity onPress={handleResendOTP}>
-                  <Text style={styles.resendLink}>Resend OTP</Text>
+                  <Text style={styles.resendLink}>{t('forgot.resend_otp')}</Text>
                 </TouchableOpacity>
               ) : (
-                <Text style={styles.resendTimer}>Resend in {resendTimer}s</Text>
+                <Text style={styles.resendTimer}>{t('forgot.resend_in')}{' '}{resendTimer}s</Text>
               )}
             </View>
 
             <TouchableOpacity onPress={() => setStep(1)}>
-              <Text style={styles.link}>Wrong number? <Text style={styles.linkBold}>Go Back</Text></Text>
+              <Text style={styles.link}>{t('forgot.wrong_number')}{' '}<Text style={styles.linkBold}>{t('forgot.go_back')}</Text></Text>
             </TouchableOpacity>
           </View>
         )}
@@ -240,14 +242,14 @@ export default function ForgotPasswordScreen({ navigation }) {
         {/* ── Step 3 — New Password ── */}
         {step === 3 && (
           <View style={styles.card}>
-            <Text style={styles.title}>Set New Password</Text>
-            <Text style={styles.subtitle}>Create a strong password for your account.</Text>
+            <Text style={styles.title}>{t('forgot.set_new_password')}</Text>
+            <Text style={styles.subtitle}>{t('forgot.create_a_strong_password_for')}</Text>
 
-            <Text style={styles.label}>New Password</Text>
+            <Text style={styles.label}>{t('forgot.new_password')}</Text>
             <View style={styles.passwordWrapper}>
               <TextInput
                 style={styles.passwordInput}
-                placeholder="Min 6 characters"
+                placeholder={t('forgot.min_6_characters')}
                 placeholderTextColor="#9CA3AF"
                 value={newPassword}
                 onChangeText={setNewPassword}
@@ -258,11 +260,11 @@ export default function ForgotPasswordScreen({ navigation }) {
               </TouchableOpacity>
             </View>
 
-            <Text style={styles.label}>Confirm Password</Text>
+            <Text style={styles.label}>{t('forgot.confirm_password')}</Text>
             <View style={styles.passwordWrapper}>
               <TextInput
                 style={styles.passwordInput}
-                placeholder="Re-enter new password"
+                placeholder={t('forgot.re_enter_new_password')}
                 placeholderTextColor="#9CA3AF"
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
@@ -274,12 +276,12 @@ export default function ForgotPasswordScreen({ navigation }) {
             </View>
 
             <TouchableOpacity style={[styles.button, loading && styles.buttonDisabled]} onPress={handleResetPassword} disabled={loading}>
-              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Reset Password</Text>}
+              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('forgot.reset_password')}</Text>}
             </TouchableOpacity>
           </View>
         )}
 
-        <Text style={styles.footer}>Univerin — Your local shops, delivered 🛒</Text>
+        <Text style={styles.footer}>{t('forgot.univerin_your_local_shops_delivered')}</Text>
         <View style={{ height: 40 }} />
       </ScrollView>
     </KeyboardAvoidingView>

@@ -2,45 +2,47 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, Linking, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { useLanguage } from '../../i18n';
 export default function DPHelpScreen({ navigation }) {
+  const { t } = useLanguage();
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ padding: 20 }}>
       <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
         <Ionicons name="chevron-back" size={22} color="#1669ef" />
-        <Text style={styles.backBtnText}>Back</Text>
+        <Text style={styles.backBtnText}>{t('dphelp.back')}</Text>
       </TouchableOpacity>
 
-      <Text style={styles.title}>Help & Support</Text>
-      <Text style={styles.subtitle}>We're here to help with any issues during delivery</Text>
+      <Text style={styles.title}>{t('dphelp.help_support')}</Text>
+      <Text style={styles.subtitle}>{t('dphelp.we_re_here_to_help')}</Text>
 
       <TouchableOpacity style={styles.contactCard} onPress={() => Linking.openURL('tel:+919010056936')}>
         <Ionicons name="call-outline" size={22} color="#1669ef" />
         <View style={{ flex: 1 }}>
-          <Text style={styles.contactTitle}>Call Support</Text>
-          <Text style={styles.contactSubtext}>Available 9 AM – 9 PM</Text>
+          <Text style={styles.contactTitle}>{t('dphelp.call_support')}</Text>
+          <Text style={styles.contactSubtext}>{t('dphelp.available_9_am_9_pm')}</Text>
         </View>
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.contactCard} onPress={() => Linking.openURL('mailto:contact@univerin.in')}>
         <Ionicons name="mail-outline" size={22} color="#1669ef" />
         <View style={{ flex: 1 }}>
-          <Text style={styles.contactTitle}>Email Support</Text>
-          <Text style={styles.contactSubtext}>contact@univerin.in</Text>
+          <Text style={styles.contactTitle}>{t('dphelp.email_support')}</Text>
+          <Text style={styles.contactSubtext}>{t('dphelp.contact_univerin_in')}</Text>
         </View>
       </TouchableOpacity>
 
-      <Text style={styles.sectionTitle}>Common Questions</Text>
+      <Text style={styles.sectionTitle}>{t('dphelp.common_questions')}</Text>
       <View style={styles.faqItem}>
-        <Text style={styles.faqQ}>What if a customer isn't available at delivery?</Text>
-        <Text style={styles.faqA}>Contact support immediately using the number above — do not leave the order unattended.</Text>
+        <Text style={styles.faqQ}>{t('dphelp.what_if_a_customer_isn')}</Text>
+        <Text style={styles.faqA}>{t('dphelp.contact_support_immediately_using_the')}</Text>
       </View>
       <View style={styles.faqItem}>
-        <Text style={styles.faqQ}>What if the delivery OTP doesn't match?</Text>
-        <Text style={styles.faqA}>Double-check with the customer. If it still doesn't work, contact support before marking the order as delivered.</Text>
+        <Text style={styles.faqQ}>{t('dphelp.what_if_the_delivery_otp')}</Text>
+        <Text style={styles.faqA}>{t('dphelp.double_check_with_the_customer')}</Text>
       </View>
       <View style={styles.faqItem}>
-        <Text style={styles.faqQ}>When will my earnings be paid out?</Text>
-        <Text style={styles.faqA}>Settlement details will be shared once the earnings feature is live.</Text>
+        <Text style={styles.faqQ}>{t('dphelp.when_will_my_earnings_be')}</Text>
+        <Text style={styles.faqA}>{t('dphelp.settlement_details_will_be_shared')}</Text>
       </View>
     </ScrollView>
   );

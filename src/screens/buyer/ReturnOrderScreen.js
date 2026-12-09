@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 const REASONS = [
   'Wrong item delivered',
   'Damaged / Spoiled product',
@@ -14,6 +15,7 @@ const REASONS = [
 ];
 
 export default function ReturnOrderScreen({ navigation, route }) {
+  const { t } = useLanguage();
   const { order } = route.params || {};
   const [selectedReason, setSelectedReason] = useState('');
   const [comment, setComment]               = useState('');
@@ -27,13 +29,13 @@ export default function ReturnOrderScreen({ navigation, route }) {
 
   const takePhoto = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
-    if (status !== 'granted') { Alert.alert('Permission needed', 'Please allow camera access'); return; }
+    if (status !== 'granted') { Alert.alert(t('ret.permission_needed'), t('ret.please_allow_camera_access')); return; }
     const result = await ImagePicker.launchCameraAsync({ quality: 0.7 });
     if (!result.canceled) setPhoto(result.assets[0]);
   };
 
   const handleSubmit = async () => {
-    if (!selectedReason) { Alert.alert('Error', 'Please select a reason'); return; }
+    if (!selectedReason) { Alert.alert(t('ret.error'), t('ret.please_select_a_reason')); return; }
     setLoading(true);
     try {
       const formData = new FormData();
@@ -45,11 +47,11 @@ export default function ReturnOrderScreen({ navigation, route }) {
       await client.post(`/orders/${order.id}/refund/`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      Alert.alert('✅ Request Submitted!', 'Your return request has been submitted. Refund will be processed in 5-7 business days.', [
-        { text: 'OK', onPress: () => navigation.goBack() }
+      Alert.alert(t('ret.request_submitted'), t('ret.your_return_request_has_been'), [
+        { text: t('ret.ok'), onPress: () => navigation.goBack() }
       ]);
     } catch (e) {
-      Alert.alert('Error', e.response?.data?.error || 'Could not submit return request');
+      Alert.alert(t('ret.error'), e.response?.data?.error || 'Could not submit return request');
     } finally { setLoading(false); }
   };
 
@@ -59,22 +61,22 @@ export default function ReturnOrderScreen({ navigation, route }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Return & Refund</Text>
+        <Text style={styles.headerTitle}>{t('ret.return_refund')}</Text>
         <View style={{ width: 36 }} />
       </View>
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.card}>
           <Text style={styles.shopName}>{order?.shop_name}</Text>
-          <Text style={styles.orderNum}>Order #{order?.order_number}</Text>
+          <Text style={styles.orderNum}>{t('ret.order')}{order?.order_number}</Text>
 
           {/* Refund info */}
           <View style={styles.refundBanner}>
             <Ionicons name="information-circle-outline" size={18} color="#1669ef" />
-            <Text style={styles.refundText}>Refund will be processed in 5-7 business days</Text>
+            <Text style={styles.refundText}>{t('ret.refund_will_be_processed_in')}</Text>
           </View>
 
           {/* Reason Selection */}
-          <Text style={styles.sectionLabel}>Select reason for return</Text>
+          <Text style={styles.sectionLabel}>{t('ret.select_reason_for_return')}</Text>
           {REASONS.map(reason => (
             <TouchableOpacity
               key={reason}
@@ -89,15 +91,15 @@ export default function ReturnOrderScreen({ navigation, route }) {
           ))}
 
           {/* Photo Upload */}
-          <Text style={[styles.sectionLabel, { marginTop: 16 }]}>Add photo evidence (optional)</Text>
+          <Text style={[styles.sectionLabel, { marginTop: 16 }]}>{t('ret.add_photo_evidence_optional')}</Text>
           <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
             <TouchableOpacity style={styles.photoBtn} onPress={pickPhoto}>
               <Ionicons name="images-outline" size={18} color="#1669ef" />
-              <Text style={styles.photoBtnText}>Gallery</Text>
+              <Text style={styles.photoBtnText}>{t('ret.gallery')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.photoBtn} onPress={takePhoto}>
               <Ionicons name="camera-outline" size={18} color="#1669ef" />
-              <Text style={styles.photoBtnText}>Camera</Text>
+              <Text style={styles.photoBtnText}>{t('ret.camera')}</Text>
             </TouchableOpacity>
           </View>
           {photo && (
@@ -109,10 +111,10 @@ export default function ReturnOrderScreen({ navigation, route }) {
             </View>
           )}
           {/* Comment */}
-          <Text style={[styles.sectionLabel, { marginTop: 4 }]}>Additional details (optional)</Text>
+          <Text style={[styles.sectionLabel, { marginTop: 4 }]}>{t('ret.additional_details_optional')}</Text>
           <TextInput
             style={styles.commentInput}
-            placeholder="Describe your issue..."
+            placeholder={t('ret.describe_your_issue')}
             placeholderTextColor="#9CA3AF"
             value={comment}
             onChangeText={setComment}
@@ -124,7 +126,7 @@ export default function ReturnOrderScreen({ navigation, route }) {
       </ScrollView>
       <View style={styles.footer}>
         <TouchableOpacity style={styles.submitBtn} onPress={handleSubmit} disabled={loading}>
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitBtnText}>Submit Return Request</Text>}
+          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitBtnText}>{t('ret.submit_return_request')}</Text>}
         </TouchableOpacity>
       </View>
     </View>

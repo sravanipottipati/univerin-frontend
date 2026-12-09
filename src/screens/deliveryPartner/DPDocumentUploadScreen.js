@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 const DOC_TYPES = [
   { key: 'aadhaar_document',         label: 'Aadhaar Card',        required: true,  useCamera: false },
   { key: 'driving_licence_document', label: 'Driving Licence',     required: true,  useCamera: false },
@@ -16,6 +17,7 @@ const DOC_TYPES = [
 ];
 
 export default function DPDocumentUploadScreen({ navigation }) {
+  const { t } = useLanguage();
   const [images, setImages] = useState({});
   const [loading, setLoading] = useState(false);
 
@@ -24,7 +26,7 @@ export default function DPDocumentUploadScreen({ navigation }) {
       let result;
       if (useCamera) {
         const perm = await ImagePicker.requestCameraPermissionsAsync();
-        if (perm.status !== 'granted') return Alert.alert('Permission needed', 'Camera access is required for the selfie');
+        if (perm.status !== 'granted') return Alert.alert(t('dpdoc.permission_needed'), t('dpdoc.camera_access_is_required_for'));
         result = await ImagePicker.launchCameraAsync({ allowsEditing: true, quality: 0.8, cameraType: ImagePicker.CameraType.front });
       } else {
         result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: false, quality: 0.8 });
@@ -33,7 +35,7 @@ export default function DPDocumentUploadScreen({ navigation }) {
         setImages((prev) => ({ ...prev, [docKey]: result.assets[0] }));
       }
     } catch (e) {
-      Alert.alert('Error', 'Could not pick image');
+      Alert.alert(t('dpdoc.error'), t('dpdoc.could_not_pick_image'));
     }
   };
 
@@ -42,7 +44,7 @@ export default function DPDocumentUploadScreen({ navigation }) {
 
   const handleSubmit = async () => {
     if (!allRequiredPicked) {
-      return Alert.alert('Missing documents', 'Please upload Aadhaar, Driving Licence, and Selfie to continue');
+      return Alert.alert(t('dpdoc.missing_documents'), t('dpdoc.please_upload_aadhaar_driving_licence'));
     }
     setLoading(true);
     try {
@@ -67,7 +69,7 @@ export default function DPDocumentUploadScreen({ navigation }) {
       }
     } catch (e) {
       const msg = e.response?.data?.error || 'Failed to upload documents. Please try again.';
-      Alert.alert('Error', msg);
+      Alert.alert(t('dpdoc.error'), msg);
     } finally {
       setLoading(false);
     }
@@ -75,8 +77,8 @@ export default function DPDocumentUploadScreen({ navigation }) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.inner}>
-      <Text style={styles.title}>Upload Documents</Text>
-      <Text style={styles.subtitle}>We need these to verify your identity</Text>
+      <Text style={styles.title}>{t('dpdoc.upload_documents')}</Text>
+      <Text style={styles.subtitle}>{t('dpdoc.we_need_these_to_verify')}</Text>
 
       {DOC_TYPES.map((doc) => (
         <TouchableOpacity
@@ -106,7 +108,7 @@ export default function DPDocumentUploadScreen({ navigation }) {
         onPress={handleSubmit}
         disabled={loading || !allRequiredPicked}
       >
-        {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>Submit for Verification</Text>}
+        {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>{t('dpdoc.submit_for_verification')}</Text>}
       </TouchableOpacity>
     </ScrollView>
   );

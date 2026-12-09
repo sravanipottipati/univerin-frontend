@@ -8,7 +8,9 @@ import { useAuth } from '../../context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useLanguage } from '../../i18n';
 export default function DPRegisterScreen({ navigation }) {
+  const { t } = useLanguage();
   const [fullName, setFullName]           = useState('');
   const [phone, setPhone]                 = useState('');
   const [otp, setOtp]                     = useState(['', '', '', '', '', '']);
@@ -38,9 +40,9 @@ export default function DPRegisterScreen({ navigation }) {
   };
 
   const handleSendOTP = async () => {
-    if (!fullName.trim()) return Alert.alert('Error', 'Please enter your full name');
-    if (phone.length !== 10) return Alert.alert('Error', 'Enter a valid 10-digit number');
-    if (!agreedToTerms) return Alert.alert('Error', 'Please agree to Terms & Conditions');
+    if (!fullName.trim()) return Alert.alert(t('dpreg.error'), t('dpreg.please_enter_your_full_name'));
+    if (phone.length !== 10) return Alert.alert(t('dpreg.error'), t('dpreg.enter_a_valid_10_digit'));
+    if (!agreedToTerms) return Alert.alert(t('dpreg.error'), t('dpreg.please_agree_to_terms_conditions'));
     setLoading(true);
     try {
       await client.post('/users/send-register-otp/', {
@@ -53,7 +55,7 @@ export default function DPRegisterScreen({ navigation }) {
       setTimeout(() => otpInputRef.current?.focus(), 300);
     } catch (e) {
       const msg = e.response?.data?.error || 'Failed to send OTP. Please try again.';
-      Alert.alert('Error', msg);
+      Alert.alert(t('dpreg.error'), msg);
     } finally {
       setLoading(false);
     }
@@ -66,7 +68,7 @@ export default function DPRegisterScreen({ navigation }) {
 
   const handleVerifyAndRegister = async () => {
     const otpCode = otp.join('');
-    if (otpCode.length !== 6) return Alert.alert('Error', 'Please enter the complete OTP');
+    if (otpCode.length !== 6) return Alert.alert(t('dpreg.error'), t('dpreg.please_enter_the_complete_otp'));
     setLoading(true);
     try {
       const res = await client.post('/users/verify-register-otp/', {
@@ -79,7 +81,7 @@ export default function DPRegisterScreen({ navigation }) {
       navigation.replace('DPVehicleDetails');
     } catch (e) {
       const msg = e.response?.data?.error || 'Incorrect OTP. Please try again.';
-      Alert.alert('Error', msg);
+      Alert.alert(t('dpreg.error'), msg);
     } finally {
       setLoading(false);
     }
@@ -98,7 +100,7 @@ export default function DPRegisterScreen({ navigation }) {
       startTimer();
       setTimeout(() => otpInputRef.current?.focus(), 300);
     } catch (e) {
-      Alert.alert('Error', 'Failed to resend OTP. Please try again.');
+      Alert.alert(t('dpreg.error'), t('dpreg.failed_to_resend_otp_please'));
     } finally {
       setLoading(false);
     }
@@ -115,23 +117,23 @@ export default function DPRegisterScreen({ navigation }) {
         <View style={styles.card}>
           {step === 1 ? (
             <>
-              <Text style={styles.title}>Become a Delivery Partner</Text>
-              <Text style={styles.subtitle}>Deliver orders and earn with Univerin</Text>
+              <Text style={styles.title}>{t('dpreg.become_a_delivery_partner')}</Text>
+              <Text style={styles.subtitle}>{t('dpreg.deliver_orders_and_earn_with')}</Text>
 
-              <Text style={styles.label}>Full Name</Text>
+              <Text style={styles.label}>{t('dpreg.full_name')}</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Enter your full name"
+                placeholder={t('dpreg.enter_your_full_name')}
                 value={fullName}
                 onChangeText={setFullName}
               />
 
-              <Text style={styles.label}>Mobile Number</Text>
+              <Text style={styles.label}>{t('dpreg.mobile_number')}</Text>
               <View style={styles.phoneRow}>
                 <Text style={styles.phonePrefix}>+91</Text>
                 <TextInput
                   style={styles.phoneInput}
-                  placeholder="10-digit mobile number"
+                  placeholder={t('dpreg.10_digit_mobile_number')}
                   keyboardType="number-pad"
                   maxLength={10}
                   value={phone}
@@ -149,7 +151,7 @@ export default function DPRegisterScreen({ navigation }) {
                   color={agreedToTerms ? '#1669ef' : '#9CA3AF'}
                 />
                 <Text style={styles.checkboxText}>
-                  I agree to the Terms &amp; Conditions and Delivery Partner Agreement
+                  {t('dpreg.i_agree_to_the_terms')}
                 </Text>
               </TouchableOpacity>
 
@@ -158,17 +160,17 @@ export default function DPRegisterScreen({ navigation }) {
                 onPress={handleSendOTP}
                 disabled={!canSendOTP}
               >
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>Send OTP</Text>}
+                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>{t('dpreg.send_otp')}</Text>}
               </TouchableOpacity>
 
               <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-                <Text style={styles.loginLink}>Already have an account? Login</Text>
+                <Text style={styles.loginLink}>{t('dpreg.already_have_an_account_login')}</Text>
               </TouchableOpacity>
             </>
           ) : (
             <>
-              <Text style={styles.title}>Verify OTP</Text>
-              <Text style={styles.subtitle}>Enter the 6-digit code sent to +91 {phone}</Text>
+              <Text style={styles.title}>{t('dpreg.verify_otp')}</Text>
+              <Text style={styles.subtitle}>{t('dpreg.enter_the_6_digit_code')}{' '}{phone}</Text>
 
               <View style={styles.otpRow}>
                 {otp.map((digit, index) => (
@@ -206,7 +208,7 @@ export default function DPRegisterScreen({ navigation }) {
                 onPress={handleVerifyAndRegister}
                 disabled={loading}
               >
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>Verify &amp; Continue</Text>}
+                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>{t('dpreg.verify_continue')}</Text>}
               </TouchableOpacity>
 
               <TouchableOpacity onPress={handleResend} disabled={!canResend}>
@@ -216,7 +218,7 @@ export default function DPRegisterScreen({ navigation }) {
               </TouchableOpacity>
 
               <TouchableOpacity onPress={() => setStep(1)}>
-                <Text style={styles.backLink}>Wrong number? Go Back</Text>
+                <Text style={styles.backLink}>{t('dpreg.wrong_number_go_back')}</Text>
               </TouchableOpacity>
             </>
           )}

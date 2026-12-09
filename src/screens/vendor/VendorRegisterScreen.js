@@ -11,6 +11,7 @@ import client from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import * as ImagePicker from 'expo-image-picker';
 
+import { useLanguage } from '../../i18n';
 // Food business types (Dec 2026). Commission is 20% for every type; MOV is
 // the free-delivery threshold: orders below it pay the normal delivery fee.
 const COMMISSION_PERCENT = 20;
@@ -30,6 +31,7 @@ const maskAccount = (n) => (n && n.length > 4 ? 'XXXX' + n.slice(-4) : n);
 
 // Simple clock picker in plain app code (no native library needed).
 function TimeField({ label, value, onChange }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const m = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(value || '') || [null, '9', '00', 'AM'];
   const [h, setH] = useState(m[1]);
@@ -52,14 +54,14 @@ function TimeField({ label, value, onChange }) {
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
           <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 20 }}>
             <Text style={{ fontSize: 17, fontWeight: '700', color: '#111827', marginBottom: 12 }}>{label}</Text>
-            <Text style={styles.label}>Hour</Text>
+            <Text style={styles.label}>{t('vreg.hour')}</Text>
             <View style={styles.weeklyGrid}>{HOURS.map(x => chip(x, h === x, () => setH(x)))}</View>
-            <Text style={styles.label}>Minutes</Text>
+            <Text style={styles.label}>{t('vreg.minutes')}</Text>
             <View style={styles.weeklyGrid}>{MINUTES.map(x => chip(x, mi === x, () => setMi(x)))}</View>
             <View style={[styles.weeklyGrid, { marginTop: 8 }]}>{['AM','PM'].map(x => chip(x, ap === x, () => setAp(x)))}</View>
             <TouchableOpacity style={[styles.nextBtn, { marginTop: 16 }]}
               onPress={() => { onChange(`${h}:${mi} ${ap}`); setOpen(false); }}>
-              <Text style={styles.nextBtnText}>Set {h}:{mi} {ap}</Text>
+              <Text style={styles.nextBtnText}>{t('vreg.set')}{' '}{h}:{mi} {ap}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -74,6 +76,7 @@ const WEEKLY_OFF = ['None','Monday','Tuesday','Wednesday','Thursday','Friday','S
 const RADIUS_OPTIONS = ['1', '2', '3', '4', '5', '6', '10', '15', '20'];
 
 export default function VendorRegisterScreen({ navigation }) {
+  const { t } = useLanguage();
   const { login, loginWithTokens } = useAuth();
   const [step, setStep]             = useState(1);
   const [loading, setLoading]       = useState(false);
@@ -131,9 +134,9 @@ export default function VendorRegisterScreen({ navigation }) {
     AsyncStorage.getItem(DRAFT_KEY).then(raw => {
       if (!raw) return;
       let d; try { d = JSON.parse(raw); } catch (e) { return; }
-      Alert.alert('Continue registration?', 'You have a saved seller registration on this phone.', [
-        { text: 'Start over', style: 'destructive', onPress: () => AsyncStorage.removeItem(DRAFT_KEY) },
-        { text: 'Continue', onPress: () => {
+      Alert.alert(t('vreg.continue_registration'), t('vreg.you_have_a_saved_seller'), [
+        { text: t('vreg.start_over'), style: 'destructive', onPress: () => AsyncStorage.removeItem(DRAFT_KEY) },
+        { text: t('vreg.continue'), onPress: () => {
           setShopName(d.shopName || ''); setOwnerName(d.ownerName || ''); setPhone(d.phone || '');
           setTown(d.town || ''); setState(d.state || 'Andhra Pradesh'); setAddress(d.address || '');
           setGstRegistered(!!d.gstRegistered); setGstin(d.gstin || ''); setPan(d.pan || ''); setFssai(d.fssai || '');
@@ -144,7 +147,7 @@ export default function VendorRegisterScreen({ navigation }) {
           setOpenTime(d.openTime || '9:00 AM'); setCloseTime(d.closeTime || '9:00 PM'); setWeeklyOff(d.weeklyOff || 'None');
           // Step 1 needs the FSSAI photo again; later steps resume up to bank details.
           setStep(1);
-          Alert.alert('Draft restored', 'Please re-upload your FSSAI certificate and re-enter your bank account number for security.');
+          Alert.alert(t('vreg.draft_restored'), t('vreg.please_re_upload_your_fssai'));
         } },
       ]);
     }).catch(() => {});
@@ -165,7 +168,7 @@ export default function VendorRegisterScreen({ navigation }) {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        Alert.alert('Permission Denied', 'Please allow location access to auto-detect your town.');
+        Alert.alert(t('vreg.permission_denied'), t('vreg.please_allow_location_access_to'));
         return;
       }
       const location = await Location.getCurrentPositionAsync({
@@ -191,14 +194,14 @@ export default function VendorRegisterScreen({ navigation }) {
         setVendorLat(location.coords.latitude);
         setVendorLng(location.coords.longitude);
         Alert.alert(
-          '📍 Location Detected!',
+          t('vreg.location_detected'),
           `Town: ${detectedTown}\nState: ${detectedState}\nAddress: ${detectedAddress}`
         );
       } else {
-        Alert.alert('Could not detect', 'Please enter your address manually.');
+        Alert.alert(t('vreg.could_not_detect'), t('vreg.please_enter_your_address_manually'));
       }
     } catch (e) {
-      Alert.alert('Error', 'Could not detect location. Please enter manually.');
+      Alert.alert(t('vreg.error'), t('vreg.could_not_detect_location_please'));
     } finally {
       setGpsLoading(false);
     }
@@ -256,11 +259,11 @@ export default function VendorRegisterScreen({ navigation }) {
   const goNext = () => {
     if (!canGoNext) return;
     if (step === 1) {
-      if (!shopName.trim())  return Alert.alert('Error', 'Please enter shop name');
-      if (!ownerName.trim()) return Alert.alert('Error', 'Please enter owner name');
-      if (!phone.trim() || phone.length !== 10) return Alert.alert('Error', 'Enter valid 10-digit phone number');
-      if (!town.trim())      return Alert.alert('Error', 'Please enter your town');
-      if (!vendorLat || !vendorLng) return Alert.alert('📍 Location Required', 'Please set your shop location using the GPS button. This helps customers find your shop nearby.');
+      if (!shopName.trim())  return Alert.alert(t('vreg.error'), t('vreg.please_enter_shop_name'));
+      if (!ownerName.trim()) return Alert.alert(t('vreg.error'), t('vreg.please_enter_owner_name'));
+      if (!phone.trim() || phone.length !== 10) return Alert.alert(t('vreg.error'), t('vreg.enter_valid_10_digit_phone'));
+      if (!town.trim())      return Alert.alert(t('vreg.error'), t('vreg.please_enter_your_town'));
+      if (!vendorLat || !vendorLng) return Alert.alert(t('vreg.location_required'), t('vreg.please_set_your_shop_location'));
 
     }
     saveDraft(step + 1);
@@ -281,16 +284,16 @@ export default function VendorRegisterScreen({ navigation }) {
         quality: 0.8,
       });
       if (!result.canceled) setFssaiCert(result.assets[0]);
-    } catch (err) { Alert.alert('Error', 'Could not pick image'); }
+    } catch (err) { Alert.alert(t('vreg.error'), t('vreg.could_not_pick_image')); }
   };
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
-    if (!shopName.trim()) return Alert.alert('Error', 'Shop name is required');
-    if (!town.trim())     return Alert.alert('Error', 'Town is required');
-    if (!fssai.trim())    return Alert.alert('FSSAI Number Required', 'Please enter your FSSAI license number to register your shop. This is mandatory for selling food/grocery items.');
-    if (!fssaiCert)       return Alert.alert('FSSAI Certificate Required', 'Please upload a photo of your FSSAI certificate to register your shop. This is mandatory for selling food/grocery items.');
-    if (!agreedToTerms)   return Alert.alert('Agreement Required', 'Please read and agree to the Seller Agreement before registering.');
+    if (!shopName.trim()) return Alert.alert(t('vreg.error'), t('vreg.shop_name_is_required'));
+    if (!town.trim())     return Alert.alert(t('vreg.error'), t('vreg.town_is_required'));
+    if (!fssai.trim())    return Alert.alert(t('vreg.fssai_number_required'), t('vreg.please_enter_your_fssai_license'));
+    if (!fssaiCert)       return Alert.alert(t('vreg.fssai_certificate_required'), t('vreg.please_upload_a_photo_of'));
+    if (!agreedToTerms)   return Alert.alert(t('vreg.agreement_required'), t('vreg.please_read_and_agree_to'));
 
     setLoading(true);
     try {
@@ -303,7 +306,7 @@ export default function VendorRegisterScreen({ navigation }) {
       setShowOtpModal(true);
     } catch (e) {
       const msg = e.response?.data?.error || 'Failed to send OTP. Please try again.';
-      Alert.alert('Error', msg);
+      Alert.alert(t('vreg.error'), msg);
       setLoading(false);
     }
   };
@@ -313,7 +316,7 @@ export default function VendorRegisterScreen({ navigation }) {
 
     const otpCode = vendorOtp.join('');
     if (!otpVerified.current && otpCode.length !== 6) {
-      return Alert.alert('Error', 'Please enter complete OTP');
+      return Alert.alert(t('vreg.error'), t('vreg.please_enter_complete_otp'));
     }
 
     registrationBusy.current = true;
@@ -351,16 +354,16 @@ export default function VendorRegisterScreen({ navigation }) {
       const existing = await checkExistingShop();
 
       if (existing === 'unknown') {
-        Alert.alert('Connection Error', 'Unable to check your shop status. Please try again.');
+        Alert.alert(t('vreg.connection_error'), t('vreg.unable_to_check_your_shop'));
         return;
       }
 
       if (existing === 'exists') {
         setShowOtpModal(false);
         Alert.alert(
-          'Shop Already Registered',
-          'Your shop is already registered. You can continue to your seller dashboard.',
-          [{ text: 'Continue', onPress: () => navigation.replace('VendorHome') }]
+          t('vreg.shop_already_registered'),
+          t('vreg.your_shop_is_already_registered'),
+          [{ text: t('vreg.continue'), onPress: () => navigation.replace('VendorHome') }]
         );
         return;
       }
@@ -403,17 +406,17 @@ export default function VendorRegisterScreen({ navigation }) {
         if (shopStatus === 'exists') {
           setShowOtpModal(false);
           Alert.alert(
-            'Shop Registered',
-            'Your shop has been registered. You can continue to your seller dashboard.',
-            [{ text: 'Continue', onPress: () => navigation.replace('VendorHome') }]
+            t('vreg.shop_registered'),
+            t('vreg.your_shop_has_been_registered'),
+            [{ text: t('vreg.continue'), onPress: () => navigation.replace('VendorHome') }]
           );
           return;
         }
 
         if (shopStatus === 'unknown') {
           Alert.alert(
-            'Registration Status Unclear',
-            'We could not confirm whether your shop was created. Please check your connection and try again.'
+            t('vreg.registration_status_unclear'),
+            t('vreg.we_could_not_confirm_whether')
           );
           return;
         }
@@ -426,9 +429,9 @@ export default function VendorRegisterScreen({ navigation }) {
       setShowOtpModal(false);
 
       Alert.alert(
-        'Registration Submitted',
-        'Your shop registration was successful. Please check your seller dashboard for its approval status.',
-        [{ text: 'Continue', onPress: () => navigation.replace('VendorHome') }]
+        t('vreg.registration_submitted'),
+        t('vreg.your_shop_registration_was_successful'),
+        [{ text: t('vreg.continue'), onPress: () => navigation.replace('VendorHome') }]
       );
     } catch (error) {
       console.log('Vendor registration error:', error.response?.data || error.message);
@@ -442,7 +445,7 @@ export default function VendorRegisterScreen({ navigation }) {
         error.message ||
         'Registration failed. Please try again.';
 
-      Alert.alert('Registration Error', String(msg));
+      Alert.alert(t('vreg.registration_error'), String(msg));
     } finally {
       registrationBusy.current = false;
       setLoading(false);
@@ -467,30 +470,30 @@ export default function VendorRegisterScreen({ navigation }) {
   // ── Step 1 — Basic Info ──
   const renderStep1 = () => (
     <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-      <Text style={styles.stepTitle}>Basic Information</Text>
-      <Text style={styles.stepSubtitle}>Step 1 of 5 — Shop & Owner Details</Text>
+      <Text style={styles.stepTitle}>{t('vreg.basic_information')}</Text>
+      <Text style={styles.stepSubtitle}>{t('vreg.step_1_of_5_shop')}</Text>
       <Progress />
 
-      <Text style={styles.label}>Shop Name *</Text>
-      <TextInput style={styles.input} placeholder="Business Name"
+      <Text style={styles.label}>{t('vreg.shop_name')}</Text>
+      <TextInput style={styles.input} placeholder={t('vreg.business_name')}
         placeholderTextColor="#9CA3AF" value={shopName} onChangeText={setShopName} />
 
-      <Text style={styles.label}>Owner Name *</Text>
-      <TextInput style={styles.input} placeholder="Your full name"
+      <Text style={styles.label}>{t('vreg.owner_name')}</Text>
+      <TextInput style={styles.input} placeholder={t('vreg.your_full_name')}
         placeholderTextColor="#9CA3AF" value={ownerName} onChangeText={setOwnerName} />
 
       <TouchableOpacity style={styles.gpsBtn} onPress={handleDetectLocation} disabled={gpsLoading}>
         {gpsLoading
           ? <ActivityIndicator color="#1669ef" size="small" />
-          : <Text style={styles.gpsBtnText}>📍 Auto-detect my location</Text>
+          : <Text style={styles.gpsBtnText}>{t('vreg.auto_detect_my_location')}</Text>
         }
       </TouchableOpacity>
       <View style={styles.row}>
         <View style={styles.halfField}>
-          <Text style={styles.label}>Town/City *</Text>
+          <Text style={styles.label}>{t('vreg.town_city')}</Text>
           <TextInput
             style={[styles.input, town ? styles.inputFilled : null]}
-            placeholder="Your town"
+            placeholder={t('vreg.your_town')}
             placeholderTextColor="#9CA3AF"
             value={town}
             onChangeText={text => {
@@ -500,32 +503,32 @@ export default function VendorRegisterScreen({ navigation }) {
           />
         </View>
         <View style={styles.halfField}>
-          <Text style={styles.label}>State *</Text>
-          <TextInput style={styles.input} placeholder="e.g. Andhra Pradesh"
+          <Text style={styles.label}>{t('vreg.state')}</Text>
+          <TextInput style={styles.input} placeholder={t('vreg.e_g_andhra_pradesh')}
             placeholderTextColor="#9CA3AF" value={state} onChangeText={setState} />
         </View>
       </View>
 
-      <Text style={styles.label}>Mobile *</Text>
-      <TextInput style={styles.input} placeholder="10-digit"
+      <Text style={styles.label}>{t('vreg.mobile')}</Text>
+      <TextInput style={styles.input} placeholder={t('vreg.10_digit')}
         placeholderTextColor="#9CA3AF" value={phone} onChangeText={setPhone}
         keyboardType="phone-pad" maxLength={10} />
 
       <View style={styles.fieldRow}>
         <View style={styles.halfField}>
-          <Text style={styles.label}>GST Registered?</Text>
+          <Text style={styles.label}>{t('vreg.gst_registered')}</Text>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
             <TouchableOpacity onPress={() => setGstRegistered(true)}
               style={{ flex:1, padding:10, borderRadius:8, borderWidth:1, borderColor: gstRegistered ? '#1669ef':'#D1D5DB', backgroundColor: gstRegistered ? '#eff6ff':'#fff', alignItems:'center' }}>
-              <Text style={{ color: gstRegistered ? '#1669ef':'#555', fontWeight:'600' }}>Yes</Text>
+              <Text style={{ color: gstRegistered ? '#1669ef':'#555', fontWeight:'600' }}>{t('vreg.yes')}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => { setGstRegistered(false); setGstin(''); }}
               style={{ flex:1, padding:10, borderRadius:8, borderWidth:1, borderColor: !gstRegistered ? '#1669ef':'#D1D5DB', backgroundColor: !gstRegistered ? '#eff6ff':'#fff', alignItems:'center' }}>
-              <Text style={{ color: !gstRegistered ? '#1669ef':'#555', fontWeight:'600' }}>No</Text>
+              <Text style={{ color: !gstRegistered ? '#1669ef':'#555', fontWeight:'600' }}>{t('vreg.no')}</Text>
             </TouchableOpacity>
           </View>
           {gstRegistered && (
-            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder="15-digit GSTIN"
+            <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={t('vreg.15_digit_gstin')}
               placeholderTextColor="#9CA3AF" value={gstin} onChangeText={setGstin}
               autoCapitalize="characters" maxLength={15} />
           )}
@@ -533,21 +536,21 @@ export default function VendorRegisterScreen({ navigation }) {
       </View>
       <View style={styles.fieldRow}>
         <View style={styles.halfField}>
-          <Text style={styles.label}>PAN (optional)</Text>
-          <TextInput style={styles.input} placeholder="10-digit PAN"
+          <Text style={styles.label}>{t('vreg.pan_optional')}</Text>
+          <TextInput style={styles.input} placeholder={t('vreg.10_digit_pan')}
             placeholderTextColor="#9CA3AF" value={pan} onChangeText={setPan}
             autoCapitalize="characters" maxLength={10} />
         </View>
         <View style={styles.halfField}>
-          <Text style={styles.label}>FSSAI Number *</Text>
-          <TextInput style={styles.input} placeholder="14-digit FSSAI (required)"
+          <Text style={styles.label}>{t('vreg.fssai_number')}</Text>
+          <TextInput style={styles.input} placeholder={t('vreg.14_digit_fssai_required')}
             placeholderTextColor="#9CA3AF" value={fssai} onChangeText={setFssai}
             keyboardType="numeric" maxLength={14} />
         </View>
       </View>
       <View style={styles.fieldRow}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.label}>FSSAI Certificate *</Text>
+          <Text style={styles.label}>{t('vreg.fssai_certificate')}</Text>
           <TouchableOpacity onPress={pickFssaiCert}
             style={{ borderWidth: 1, borderColor: fssaiCert ? '#16a34a' : '#D1D5DB', borderRadius: 8, padding: 12, alignItems: 'center', backgroundColor: fssaiCert ? '#f0fdf4' : '#fff' }}>
             <Text style={{ color: fssaiCert ? '#16a34a' : '#9CA3AF', fontWeight: '500' }}>
@@ -565,11 +568,11 @@ export default function VendorRegisterScreen({ navigation }) {
   // ── Step 2 — Shop Details + Delivery Radius ──
   const renderStep2 = () => (
     <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-      <Text style={styles.stepTitle}>Business Details</Text>
-      <Text style={styles.stepSubtitle}>Step 2 of 5 — Category & Delivery</Text>
+      <Text style={styles.stepTitle}>{t('vreg.business_details')}</Text>
+      <Text style={styles.stepSubtitle}>{t('vreg.step_2_of_5_category')}</Text>
       <Progress />
 
-      <Text style={styles.label}>Business Category *</Text>
+      <Text style={styles.label}>{t('vreg.business_category')}</Text>
       <View style={styles.categoryGrid}>
         {CATEGORIES.map(cat => (
           <TouchableOpacity key={cat.id}
@@ -590,11 +593,11 @@ export default function VendorRegisterScreen({ navigation }) {
 
       <View style={styles.feeInfo}>
         <Text style={styles.feeInfoText}>
-          Commission: <Text style={{ fontWeight: 'bold' }}>{getCommission()}% per order</Text>
+          {t('vreg.commission')}{' '}<Text style={{ fontWeight: 'bold' }}>{getCommission()}{t('vreg.per_order')}</Text>
         </Text>
       </View>
 
-      <Text style={styles.label}>Delivery Time (mins) *</Text>
+      <Text style={styles.label}>{t('vreg.delivery_time_mins')}</Text>
           <TextInput style={[styles.input, { color: '#1669ef', fontWeight: 'bold' }]} placeholder="30" placeholderTextColor="#9CA3AF"
             value={deliveryTime}
             onChangeText={(value) => setDeliveryTime(value.replace(/[^0-9]/g, ''))}
@@ -603,10 +606,10 @@ export default function VendorRegisterScreen({ navigation }) {
 
 
       {/* ── Delivery Radius ── */}
-      <Text style={styles.label}>Delivery Radius</Text>
+      <Text style={styles.label}>{t('vreg.delivery_radius')}</Text>
       <View style={styles.radiusInfo}>
         <Text style={styles.radiusInfoText}>
-          📡 Platform default delivery radius is <Text style={{ fontWeight: 'bold', color: '#1669ef' }}>6 km</Text>. Buyers within this range will see your shop.
+          {t('vreg.platform_default_delivery_radius_is')}{' '}<Text style={{ fontWeight: 'bold', color: '#1669ef' }}>{t('vreg.6_km')}</Text>{t('vreg.buyers_within_this_range_will')}
         </Text>
       </View>
 
@@ -617,43 +620,43 @@ export default function VendorRegisterScreen({ navigation }) {
   // ── Step 3 — Bank Details ──
   const renderStep3 = () => (
     <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-      <Text style={styles.stepTitle}>Bank Details</Text>
-      <Text style={styles.stepSubtitle}>Step 3 of 5 — For weekly settlement</Text>
+      <Text style={styles.stepTitle}>{t('vreg.bank_details')}</Text>
+      <Text style={styles.stepSubtitle}>{t('vreg.step_3_of_5_for')}</Text>
       <Progress />
 
       <View style={styles.feeInfo}>
-        <Text style={styles.feeInfoText}>Add your bank account to receive weekly earnings from Univerin.</Text>
+        <Text style={styles.feeInfoText}>{t('vreg.add_your_bank_account_to')}</Text>
       </View>
 
-      <Text style={styles.label}>Account Holder Name *</Text>
-      <TextInput style={styles.input} placeholder="Name as per bank"
+      <Text style={styles.label}>{t('vreg.account_holder_name')}</Text>
+      <TextInput style={styles.input} placeholder={t('vreg.name_as_per_bank')}
         placeholderTextColor="#9CA3AF" value={accountName} onChangeText={setAccountName} />
 
-      <Text style={styles.label}>Bank Name *</Text>
-      <TextInput style={styles.input} placeholder="e.g. SBI, HDFC"
+      <Text style={styles.label}>{t('vreg.bank_name')}</Text>
+      <TextInput style={styles.input} placeholder={t('vreg.e_g_sbi_hdfc')}
         placeholderTextColor="#9CA3AF" value={bankName} onChangeText={setBankName} />
 
-      <Text style={styles.label}>Account Number *</Text>
-      <TextInput style={styles.input} placeholder="Enter account number"
+      <Text style={styles.label}>{t('vreg.account_number')}</Text>
+      <TextInput style={styles.input} placeholder={t('vreg.enter_account_number')}
         placeholderTextColor="#6B7280" value={accountNo}
         onChangeText={(v) => setAccountNo(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={18} />
 
-      <Text style={styles.label}>Confirm Account Number *</Text>
-      <TextInput style={styles.input} placeholder="Re-enter account number"
+      <Text style={styles.label}>{t('vreg.confirm_account_number')}</Text>
+      <TextInput style={styles.input} placeholder={t('vreg.re_enter_account_number')}
         placeholderTextColor="#6B7280" value={accountNoConfirm}
         onChangeText={(v) => setAccountNoConfirm(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={18} />
       {accountNoConfirm.length > 0 && accountNoConfirm !== accountNo && (
-        <Text style={{ color: '#B91C1C', fontSize: 12, marginTop: 4 }}>Account numbers do not match</Text>
+        <Text style={{ color: '#B91C1C', fontSize: 12, marginTop: 4 }}>{t('vreg.account_numbers_do_not_match')}</Text>
       )}
 
-      <Text style={styles.label}>IFSC Code *</Text>
-      <TextInput style={styles.input} placeholder="e.g. SBIN0001234"
+      <Text style={styles.label}>{t('vreg.ifsc_code')}</Text>
+      <TextInput style={styles.input} placeholder={t('vreg.e_g_sbin0001234')}
         placeholderTextColor="#9CA3AF" value={ifsc}
         onChangeText={(v) => setIfsc(v.toUpperCase())} autoCapitalize="characters" maxLength={11} />
 
       <View style={styles.optionalNote}>
         <Text style={styles.optionalNoteText}>
-          🔒 Your bank details are secure and used only for weekly settlements.
+          {t('vreg.your_bank_details_are_secure')}
         </Text>
       </View>
       <View style={{ height: 20 + kb.bottomPad }} />
@@ -663,8 +666,8 @@ export default function VendorRegisterScreen({ navigation }) {
   // ── Step 4 — Timings ──
   const renderStep4 = () => (
     <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-      <Text style={styles.stepTitle}>Shop Timings</Text>
-      <Text style={styles.stepSubtitle}>Step 4 of 5 — When are you open?</Text>
+      <Text style={styles.stepTitle}>{t('vreg.shop_timings')}</Text>
+      <Text style={styles.stepSubtitle}>{t('vreg.step_4_of_5_when')}</Text>
       <Progress />
 
       <View style={styles.row}>
@@ -672,7 +675,7 @@ export default function VendorRegisterScreen({ navigation }) {
         <TimeField label="Closing Time" value={closeTime} onChange={setCloseTime} />
       </View>
 
-      <Text style={styles.label}>Weekly Off *</Text>
+      <Text style={styles.label}>{t('vreg.weekly_off')}</Text>
       <View style={styles.weeklyGrid}>
         {WEEKLY_OFF.map(day => (
           <TouchableOpacity key={day}
@@ -686,7 +689,7 @@ export default function VendorRegisterScreen({ navigation }) {
       </View>
       <View style={styles.optionalNote}>
         <Text style={styles.optionalNoteText}>
-          Tip: set your regular working hours. You can change them later from your seller dashboard.
+          {t('vreg.tip_set_your_regular_working')}
         </Text>
       </View>
       <View style={{ height: 20 + kb.bottomPad }} />
@@ -694,28 +697,31 @@ export default function VendorRegisterScreen({ navigation }) {
   );
 
   // ── Step 5 — Review ──
-  const ReviewCard = ({ title, editStep, children }) => (
+  const ReviewCard = ({ title, editStep, children }) => {
+  const { t } = useLanguage();
+  return (
     <View style={styles.reviewCard}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={styles.reviewSection}>{title}</Text>
         <TouchableOpacity onPress={() => setStep(editStep)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Text style={{ color: '#1257C7', fontWeight: '600', fontSize: 13 }}>Edit</Text>
+          <Text style={{ color: '#1257C7', fontWeight: '600', fontSize: 13 }}>{t('vreg.edit')}</Text>
         </TouchableOpacity>
       </View>
       {children}
     </View>
   );
+};
   const Row = ({ k, v }) => (
     <Text style={styles.reviewRow}><Text style={styles.reviewKey}>{k}: </Text>{v}</Text>
   );
 
   const renderStep5 = () => (
     <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} style={styles.stepContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-      <Text style={styles.stepTitle}>Review & Join</Text>
-      <Text style={styles.stepSubtitle}>Step 5 of 5 — Confirm & Start Selling</Text>
+      <Text style={styles.stepTitle}>{t('vreg.review_join')}</Text>
+      <Text style={styles.stepSubtitle}>{t('vreg.step_5_of_5_confirm')}</Text>
       <Progress />
 
-      <ReviewCard title="Shop & Owner Details" editStep={1}>
+      <ReviewCard title={t('vreg.shop_owner_details')} editStep={1}>
         <Row k="Shop Name" v={shopName} />
         <Row k="Owner Name" v={ownerName} />
         <Row k="Mobile" v={phone} />
@@ -724,7 +730,7 @@ export default function VendorRegisterScreen({ navigation }) {
         <Row k="PAN" v={pan ? pan.toUpperCase() : '—'} />
       </ReviewCard>
 
-      <ReviewCard title="Business Details" editStep={2}>
+      <ReviewCard title={t('vreg.business_details')} editStep={2}>
         <Row k="Category" v={categoryLabel} />
         <Row k="Commission" v={`${getCommission()}% per order`} />
         <Row k="MOV (free delivery above)" v={`₹${getMOV()}`} />
@@ -732,19 +738,19 @@ export default function VendorRegisterScreen({ navigation }) {
         <Row k="Delivery Radius" v={`${deliveryRadius} km`} />
       </ReviewCard>
 
-      <ReviewCard title="Bank Details" editStep={3}>
+      <ReviewCard title={t('vreg.bank_details')} editStep={3}>
         <Row k="Account Holder" v={accountName} />
         <Row k="Bank" v={bankName} />
         <Row k="Account Number" v={maskAccount(accountNo)} />
         <Row k="IFSC" v={ifsc.toUpperCase()} />
       </ReviewCard>
 
-      <ReviewCard title="Shop Timings" editStep={4}>
+      <ReviewCard title={t('vreg.shop_timings')} editStep={4}>
         <Row k="Hours" v={`${openTime} – ${closeTime}`} />
         <Row k="Weekly Off" v={weeklyOff} />
       </ReviewCard>
 
-      <ReviewCard title="FSSAI Details" editStep={1}>
+      <ReviewCard title={t('vreg.fssai_details')} editStep={1}>
         <Row k="FSSAI Number" v={fssai} />
         <Row k="Certificate" v={fssaiCert ? 'Uploaded ✓' : 'Not uploaded'} />
       </ReviewCard>
@@ -757,7 +763,7 @@ export default function VendorRegisterScreen({ navigation }) {
 
       <View style={styles.header}>
         <TouchableOpacity onPress={goBack} style={styles.backBtn}>
-          <Text style={styles.backText}>← Back</Text>
+          <Text style={styles.backText}>{t('vreg.back')}</Text>
         </TouchableOpacity>
         <Image
             source={require('../../../assets/app-logo-full.png')}
@@ -769,10 +775,10 @@ export default function VendorRegisterScreen({ navigation }) {
 
       <View style={styles.tabRow}>
         <TouchableOpacity style={styles.tabInactive} onPress={() => navigation.navigate('Register')}>
-          <View style={{flexDirection:'row',alignItems:'center',gap:6}}><Ionicons name="cart-outline" size={16} color="#888" /><Text style={styles.tabInactiveText}>Buyer</Text></View>
+          <View style={{flexDirection:'row',alignItems:'center',gap:6}}><Ionicons name="cart-outline" size={16} color="#888" /><Text style={styles.tabInactiveText}>{t('vreg.buyer')}</Text></View>
         </TouchableOpacity>
         <View style={styles.tabActive}>
-          <View style={{flexDirection:'row',alignItems:'center',gap:6}}><Ionicons name="storefront" size={16} color="#1669ef" /><Text style={styles.tabActiveText}>Seller</Text></View>
+          <View style={{flexDirection:'row',alignItems:'center',gap:6}}><Ionicons name="storefront" size={16} color="#1669ef" /><Text style={styles.tabActiveText}>{t('vreg.seller')}</Text></View>
         </View>
       </View>
 
@@ -790,7 +796,7 @@ export default function VendorRegisterScreen({ navigation }) {
               onPress={goNext}
               disabled={!canGoNext}
             >
-              <Text style={styles.nextBtnText}>Next →</Text>
+              <Text style={styles.nextBtnText}>{t('vreg.next')}</Text>
             </TouchableOpacity>
 
           </View>
@@ -802,9 +808,9 @@ export default function VendorRegisterScreen({ navigation }) {
               {agreedToTerms && <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>✓</Text>}
             </TouchableOpacity>
             <Text style={{ flex: 1, fontSize: 12, color: '#444', lineHeight: 18 }}>
-              I have read and agree to the{' '}
-              <Text style={{ color: '#1669ef', fontWeight: '600' }} onPress={() => Linking.openURL('https://www.univerin.in/seller-agreement')}>Seller Agreement</Text>
-              {' '}including FSSAI compliance obligations, listing accuracy requirements, and joint liability acknowledgment.
+              {t('vreg.i_have_read_and_agree')}{' '}
+              <Text style={{ color: '#1669ef', fontWeight: '600' }} onPress={() => Linking.openURL('https://www.univerin.in/seller-agreement')}>{t('vreg.seller_agreement')}</Text>
+              {' '}{t('vreg.including_fssai_compliance_obligations_listing')}
             </Text>
           </View>
           <TouchableOpacity
@@ -812,7 +818,7 @@ export default function VendorRegisterScreen({ navigation }) {
             onPress={handleSubmit} disabled={!canSubmit}>
             {loading
               ? <ActivityIndicator color="#fff" />
-              : <Text style={styles.nextBtnText}>Join as Seller 🎉</Text>
+              : <Text style={styles.nextBtnText}>{t('vreg.join_as_seller')}</Text>
             }
           </TouchableOpacity>
           </>
@@ -836,8 +842,8 @@ export default function VendorRegisterScreen({ navigation }) {
             justifyContent: 'flex-end'
           }}>
           <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 }}>
-            <Text style={{ fontSize: 18, fontWeight: '700', color: '#111', marginBottom: 6 }}>Verify Phone Number</Text>
-            <Text style={{ fontSize: 13, color: '#888', marginBottom: 20 }}>Enter the 6-digit OTP sent to +91 {phone}</Text>
+            <Text style={{ fontSize: 18, fontWeight: '700', color: '#111', marginBottom: 6 }}>{t('vreg.verify_phone_number')}</Text>
+            <Text style={{ fontSize: 13, color: '#888', marginBottom: 20 }}>{t('vreg.enter_the_6_digit_otp')}{' '}{phone}</Text>
             <View style={{ marginBottom: 24 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                 {vendorOtp.map((digit, index) => (
@@ -888,10 +894,10 @@ export default function VendorRegisterScreen({ navigation }) {
               onPress={handleVerifyAndRegisterShop}
               disabled={loading}
             >
-              {loading ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>Verify & Register Shop</Text>}
+              {loading ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{t('vreg.verify_register_shop')}</Text>}
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setShowOtpModal(false)}>
-              <Text style={{ textAlign: 'center', color: '#888', fontSize: 14 }}>Cancel</Text>
+              <Text style={{ textAlign: 'center', color: '#888', fontSize: 14 }}>{t('vreg.cancel')}</Text>
             </TouchableOpacity>
           </View>
           </View>

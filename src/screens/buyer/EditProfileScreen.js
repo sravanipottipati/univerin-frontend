@@ -8,7 +8,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 export default function EditProfileScreen({ navigation }) {
+  const { t } = useLanguage();
   const { user, setUser } = useAuth();
   const [fullName, setFullName] = useState(user?.full_name || '');
   const [email, setEmail]       = useState(user?.email || '');
@@ -20,7 +22,7 @@ export default function EditProfileScreen({ navigation }) {
 
   const handleSave = async () => {
     if (!fullName.trim()) {
-      Alert.alert('Error', 'Please enter your full name');
+      Alert.alert(t('editp.error'), t('editp.please_enter_your_full_name'));
       return;
     }
     setLoading(true);
@@ -29,12 +31,12 @@ export default function EditProfileScreen({ navigation }) {
       const updatedUser = { ...user, full_name: fullName, email };
       await AsyncStorage.setItem('user', JSON.stringify(updatedUser));
       setUser(updatedUser);
-      Alert.alert('Success', 'Profile updated successfully!', [
-        { text: 'OK', onPress: () => navigation.goBack() },
+      Alert.alert(t('editp.success'), t('editp.profile_updated_successfully'), [
+        { text: t('editp.ok'), onPress: () => navigation.goBack() },
       ]);
     } catch (e) {
       console.log('EDIT PROFILE ERROR:', e.message, 'STATUS:', e.response?.status, 'DATA:', JSON.stringify(e.response?.data));
-      Alert.alert('Error', 'Failed to update profile. Please try again.');
+      Alert.alert(t('editp.error'), t('editp.failed_to_update_profile_please'));
     } finally {
       setLoading(false);
     }
@@ -48,7 +50,7 @@ export default function EditProfileScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>←</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Edit Profile</Text>
+        <Text style={styles.headerTitle}>{t('editp.edit_profile')}</Text>
         <View style={{ width: 36 }} />
       </View>
 
@@ -64,26 +66,26 @@ export default function EditProfileScreen({ navigation }) {
 
         {/* Form */}
         <View style={styles.formCard}>
-          <Text style={styles.fieldLabel}>Full Name *</Text>
+          <Text style={styles.fieldLabel}>{t('editp.full_name')}</Text>
           <TextInput
             style={styles.input}
-            placeholder="Enter your full name"
+            placeholder={t('editp.enter_your_full_name')}
             placeholderTextColor="#9CA3AF"
             value={fullName}
             onChangeText={setFullName}
           />
 
-          <Text style={styles.fieldLabel}>Phone Number</Text>
+          <Text style={styles.fieldLabel}>{t('editp.phone_number')}</Text>
           <View style={styles.inputDisabled}>
             <Text style={styles.inputDisabledText}>+91 {user?.phone_number}</Text>
             <Text style={styles.lockedIcon}>🔒</Text>
           </View>
-          <Text style={styles.fieldHint}>Phone number cannot be changed</Text>
+          <Text style={styles.fieldHint}>{t('editp.phone_number_cannot_be_changed')}</Text>
 
-          <Text style={styles.fieldLabel}>Email Address</Text>
+          <Text style={styles.fieldLabel}>{t('editp.email_address')}</Text>
           <TextInput
             style={styles.input}
-            placeholder="Enter your email (optional)"
+            placeholder={t('editp.enter_your_email_optional')}
             placeholderTextColor="#9CA3AF"
             value={email}
             onChangeText={setEmail}
@@ -91,7 +93,7 @@ export default function EditProfileScreen({ navigation }) {
             autoCapitalize="none"
           />
 
-          <Text style={styles.fieldLabel}>Town</Text>
+          <Text style={styles.fieldLabel}>{t('editp.town')}</Text>
           <TouchableOpacity
             style={styles.townBtn}
             onPress={() => navigation.navigate('TownSelection')}
@@ -111,7 +113,7 @@ export default function EditProfileScreen({ navigation }) {
         >
           {loading
             ? <ActivityIndicator color="#fff" />
-            : <Text style={styles.saveBtnText}>Save Changes</Text>
+            : <Text style={styles.saveBtnText}>{t('editp.save_changes')}</Text>
           }
         </TouchableOpacity>
 
@@ -121,19 +123,19 @@ export default function EditProfileScreen({ navigation }) {
       <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Home</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('editp.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <Ionicons name="cart-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Cart</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('editp.cart')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
           <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Orders</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('editp.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
           <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Profile</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('editp.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>

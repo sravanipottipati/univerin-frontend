@@ -11,6 +11,7 @@ import {
 import client from '../../api/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { useLanguage } from '../../i18n';
 const BLUE = '#1669EF';
 const FOOD_DOT = {
   veg:     { color: '#16A34A', label: 'Veg' },
@@ -37,6 +38,7 @@ const foodTypeOf = (p) => p.food_type || (p.is_veg === false ? 'non_veg' : 'veg'
 const sectionOf = (p) => (p.category && !/^[a-z_]+$/.test(p.category) ? p.category : 'Other');
 
 export default function VendorProductsScreen({ navigation }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [products, setProducts]     = useState([]);
   const [search, setSearch]         = useState('');
@@ -69,10 +71,10 @@ export default function VendorProductsScreen({ navigation }) {
   const handlePublish = async (productId, productName) => {
     try {
       await client.patch(`/vendors/products/${productId}/`, { is_draft: false });
-      Alert.alert('Published! ✅', `"${productName}" is now live for buyers.`);
+      Alert.alert(t('vprod.published'), `"${productName}" is now live for buyers.`);
       fetchProducts();
     } catch (e) {
-      Alert.alert('Error', 'Failed to publish product. Please try again.');
+      Alert.alert(t('vprod.error'), t('vprod.failed_to_publish_product_please'));
     }
   };
 
@@ -82,16 +84,16 @@ export default function VendorProductsScreen({ navigation }) {
       await client.patch(`/vendors/products/${product.id}/`, { is_available: !product.is_available });
     } catch (e) {
       setProducts(prev => prev.map(p => (p.id === product.id ? { ...p, is_available: product.is_available } : p)));
-      Alert.alert('Error', 'Could not update product status');
+      Alert.alert(t('vprod.error'), t('vprod.could_not_update_product_status'));
     }
   };
 
   const handleDelete = (productId, productName) => {
-    Alert.alert('Delete Product', `Delete "${productName}"?`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: async () => {
+    Alert.alert(t('vprod.delete_product'), `Delete "${productName}"?`, [
+      { text: t('vprod.cancel'), style: 'cancel' },
+      { text: t('vprod.delete'), style: 'destructive', onPress: async () => {
         try { await client.delete(`/vendors/products/${productId}/`); fetchProducts(); }
-        catch (e) { Alert.alert('Error', 'Could not delete product'); }
+        catch (e) { Alert.alert(t('vprod.error'), t('vprod.could_not_delete_product')); }
       } },
     ]);
   };
@@ -119,6 +121,7 @@ export default function VendorProductsScreen({ navigation }) {
   });
 
   const Card = ({ product }) => {
+  const { t } = useLanguage();
     const ft = FOOD_DOT[foodTypeOf(product)] || FOOD_DOT.veg;
     const price = priceOf(product);
     const off = price.mrp > price.price ? Math.round((1 - price.price / price.mrp) * 100) : 0;
@@ -133,7 +136,7 @@ export default function VendorProductsScreen({ navigation }) {
             {product.image_url
               ? <Image source={{ uri: product.image_url }} style={st.thumbImg} resizeMode="cover" />
               : <Text style={{ fontSize: 34 }}>{TYPE_EMOJI[shop?.category] || '🍽️'}</Text>}
-            {dim && <View style={st.soldOut}><Text style={st.soldOutText}>Out of stock</Text></View>}
+            {dim && <View style={st.soldOut}><Text style={st.soldOutText}>{t('vprod.out_of_stock')}</Text></View>}
           </View>
           <View style={{ flex: 1 }}>
             <View style={st.nameRow}>
@@ -144,7 +147,7 @@ export default function VendorProductsScreen({ navigation }) {
             <View style={st.priceRow}>
               <Text style={st.price}>{price.from ? 'from ' : ''}{rupees(price.price)}</Text>
               {off > 0 && <Text style={st.mrp}>{rupees(price.mrp)}</Text>}
-              {off > 0 && <Text style={st.off}>{off}% OFF</Text>}
+              {off > 0 && <Text style={st.off}>{off}{t('vprod.off')}</Text>}
             </View>
             <View style={st.badges}>
               {variants.length > 0 && (
@@ -152,9 +155,9 @@ export default function VendorProductsScreen({ navigation }) {
                   {variants.length} {variants.length === 1 ? 'size' : 'sizes'}: {variants.map(v => v.name).join(' · ')}
                 </Text>
               )}
-              {custom > 0 && <Text style={[st.badge, st.badgeCustom]}>Customisable</Text>}
+              {custom > 0 && <Text style={[st.badge, st.badgeCustom]}>{t('vprod.customisable')}</Text>}
               {!!product.cuisine && <Text style={st.badge}>{product.cuisine}</Text>}
-              {product.is_draft && <Text style={[st.badge, st.badgeDraft]}>Draft</Text>}
+              {product.is_draft && <Text style={[st.badge, st.badgeDraft]}>{t('vprod.draft')}</Text>}
             </View>
           </View>
         </TouchableOpacity>
@@ -169,12 +172,12 @@ export default function VendorProductsScreen({ navigation }) {
           </View>
           {product.is_draft && (
             <TouchableOpacity style={st.publishBtn} onPress={() => handlePublish(product.id, product.name)}>
-              <Text style={st.publishText}>Publish</Text>
+              <Text style={st.publishText}>{t('vprod.publish')}</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity style={st.actionBtn} onPress={() => openEdit(product)}>
             <Ionicons name="create-outline" size={19} color={BLUE} />
-            <Text style={st.actionText}>Edit</Text>
+            <Text style={st.actionText}>{t('vprod.edit')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[st.actionBtn, st.deleteBtn]} onPress={() => handleDelete(product.id, product.name)}>
             <Ionicons name="trash-outline" size={18} color="#DC2626" />
@@ -194,8 +197,8 @@ export default function VendorProductsScreen({ navigation }) {
     <View style={st.container}>
       <View style={st.header}>
         <View>
-          <Text style={st.headerTitle}>My Menu</Text>
-          <Text style={st.headerSub}>{counts.all} items · {counts.available} available</Text>
+          <Text style={st.headerTitle}>{t('vprod.my_menu')}</Text>
+          <Text style={st.headerSub}>{counts.all}{' '}{t('vprod.items')}{' '}{counts.available}{' '}{t('vprod.available')}</Text>
         </View>
         <TouchableOpacity style={st.bellBtn} onPress={() => navigation.navigate('VendorNotifications')}>
           <Ionicons name="notifications-outline" size={23} color="#374151" />
@@ -205,7 +208,7 @@ export default function VendorProductsScreen({ navigation }) {
       <View style={st.toolbar}>
         <View style={st.searchBox}>
           <Ionicons name="search-outline" size={18} color="#6B7280" />
-          <TextInput style={st.searchInput} placeholder="Search your items..." placeholderTextColor="#6B7280"
+          <TextInput style={st.searchInput} placeholder={t('vprod.search_your_items')} placeholderTextColor="#6B7280"
             value={search} onChangeText={setSearch} />
           {!!search && (
             <TouchableOpacity onPress={() => setSearch('')}><Ionicons name="close-circle" size={18} color="#9CA3AF" /></TouchableOpacity>
@@ -236,16 +239,16 @@ export default function VendorProductsScreen({ navigation }) {
           {products.length === 0 ? (
             <View style={st.empty}>
               <Text style={{ fontSize: 48 }}>{TYPE_EMOJI[shop?.category] || '🍽️'}</Text>
-              <Text style={st.emptyTitle}>Your menu is empty</Text>
-              <Text style={st.emptySub}>Add your first item so buyers can order from you.</Text>
-              <TouchableOpacity style={st.emptyBtn} onPress={openAdd}><Text style={st.emptyBtnText}>+ Add First Item</Text></TouchableOpacity>
+              <Text style={st.emptyTitle}>{t('vprod.your_menu_is_empty')}</Text>
+              <Text style={st.emptySub}>{t('vprod.add_your_first_item_so')}</Text>
+              <TouchableOpacity style={st.emptyBtn} onPress={openAdd}><Text style={st.emptyBtnText}>{t('vprod.add_first_item')}</Text></TouchableOpacity>
             </View>
           ) : shown.length === 0 ? (
             <View style={st.empty}>
               <Ionicons name="search-outline" size={40} color="#9CA3AF" />
-              <Text style={st.emptyTitle}>No items match</Text>
+              <Text style={st.emptyTitle}>{t('vprod.no_items_match')}</Text>
               <TouchableOpacity onPress={() => { setSearch(''); setStockFilter('all'); setSection('All'); }}>
-                <Text style={[st.actionText, { marginTop: 8 }]}>Clear filters</Text>
+                <Text style={[st.actionText, { marginTop: 8 }]}>{t('vprod.clear_filters')}</Text>
               </TouchableOpacity>
             </View>
           ) : shown.map(p => <Card key={p.id} product={p} />)}
@@ -255,26 +258,26 @@ export default function VendorProductsScreen({ navigation }) {
       {products.length > 0 && (
         <TouchableOpacity style={[st.fab, { bottom: 86 + Math.max(insets.bottom, 24) - 24 }]} onPress={openAdd} activeOpacity={0.9}>
           <Ionicons name="add" size={22} color="#fff" />
-          <Text style={st.fabText}>Add Item</Text>
+          <Text style={st.fabText}>{t('vprod.add_item')}</Text>
         </TouchableOpacity>
       )}
 
       <View style={[st.bottomTab, { paddingBottom: Math.max(insets.bottom, 24) }]}>
         <TouchableOpacity style={st.tabItem} onPress={() => navigation.navigate('VendorHome')}>
           <Ionicons name="grid-outline" size={22} color="#9CA3AF" />
-          <Text style={st.tabLabel}>Dashboard</Text>
+          <Text style={st.tabLabel}>{t('vprod.dashboard')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={st.tabItem} onPress={() => navigation.navigate('VendorOrders')}>
           <Ionicons name="receipt-outline" size={22} color="#9CA3AF" />
-          <Text style={st.tabLabel}>Orders</Text>
+          <Text style={st.tabLabel}>{t('vprod.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={st.tabItem}>
           <Ionicons name="cube" size={22} color={BLUE} />
-          <Text style={st.tabLabelActive}>Products</Text>
+          <Text style={st.tabLabelActive}>{t('vprod.products')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={st.tabItem} onPress={() => navigation.navigate('VendorProfile')}>
           <Ionicons name="person-outline" size={22} color="#9CA3AF" />
-          <Text style={st.tabLabel}>Profile</Text>
+          <Text style={st.tabLabel}>{t('vprod.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>

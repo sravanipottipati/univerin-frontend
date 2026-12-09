@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+import { useLanguage } from '../../i18n';
 const QUICK_HELP = [
   { icon: 'wallet-outline',        color: '#1669ef', label: 'Payment & Settlement', bg: '#eff6ff', msg: 'Hi, I have a query about my payment or settlement.' },
   { icon: 'receipt-outline',       color: '#EA580C', label: 'Order Issues',         bg: '#FFF7ED', msg: 'Hi, I have an issue with an order.' },
@@ -72,6 +73,7 @@ const openCall = () => {
 };
 
 export default function VendorHelpScreen({ navigation }) {
+  const { t } = useLanguage();
   const [search, setSearch]           = useState('');
   const [expandedFaq, setExpandedFaq] = useState(null);
 
@@ -86,7 +88,7 @@ export default function VendorHelpScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Help & Support</Text>
+        <Text style={styles.headerTitle}>{t('vhelp.help_support')}</Text>
         <View style={{ width: 36 }} />
       </View>
 
@@ -99,7 +101,7 @@ export default function VendorHelpScreen({ navigation }) {
           <Text style={styles.searchIcon}>🔍</Text>
           <TextInput
             style={styles.searchInput}
-            placeholder="Search help topics"
+            placeholder={t('vhelp.search_help_topics')}
             placeholderTextColor="#9CA3AF"
             value={search}
             onChangeText={setSearch}
@@ -107,13 +109,13 @@ export default function VendorHelpScreen({ navigation }) {
         </View>
 
         {/* Quick Help */}
-        <Text style={styles.sectionTitle}>Quick Help</Text>
+        <Text style={styles.sectionTitle}>{t('vhelp.quick_help')}</Text>
         <View style={styles.quickList}>
           {QUICK_HELP.map((item, index) => (
             <TouchableOpacity
               key={index}
               style={[styles.quickItem, index < QUICK_HELP.length - 1 && styles.quickItemBorder]}
-              onPress={() => Alert.alert("Help", item.msg || "Please contact us via email or call.")}
+              onPress={() => Alert.alert(t('vhelp.help'), item.msg || "Please contact us via email or call.")}
             >
               <View style={[styles.quickIconBox, { backgroundColor: item.bg }]}>
                 <Ionicons name={item.icon} size={22} color={item.color} />
@@ -125,11 +127,11 @@ export default function VendorHelpScreen({ navigation }) {
         </View>
 
         {/* FAQs */}
-        <Text style={styles.sectionTitle}>Frequently Asked Questions</Text>
+        <Text style={styles.sectionTitle}>{t('vhelp.frequently_asked_questions')}</Text>
         <View style={styles.faqCard}>
           {filteredFaqs.length === 0 ? (
             <View style={styles.noResult}>
-              <Text style={styles.noResultText}>No results found</Text>
+              <Text style={styles.noResultText}>{t('vhelp.no_results_found')}</Text>
 
             </View>
           ) : (
@@ -157,7 +159,7 @@ export default function VendorHelpScreen({ navigation }) {
         </View>
 
         {/* Contact Support */}
-        <Text style={styles.sectionTitle}>Contact Us</Text>
+        <Text style={styles.sectionTitle}>{t('vhelp.contact_us')}</Text>
         <View style={styles.contactCard}>
 
 
@@ -167,7 +169,7 @@ export default function VendorHelpScreen({ navigation }) {
               <Text style={styles.contactIcon}>📧</Text>
             </View>
             <View style={styles.contactInfo}>
-              <Text style={styles.contactTitle}>Email</Text>
+              <Text style={styles.contactTitle}>{t('vhelp.email')}</Text>
               <Text style={styles.contactSub}>{SUPPORT_EMAIL}</Text>
             </View>
             <Text style={styles.contactArrow}>›</Text>
@@ -179,8 +181,8 @@ export default function VendorHelpScreen({ navigation }) {
               <Text style={styles.contactIcon}>📞</Text>
             </View>
             <View style={styles.contactInfo}>
-              <Text style={styles.contactTitle}>Call Us</Text>
-              <Text style={styles.contactSub}>Mon–Sat, 9AM – 6PM</Text>
+              <Text style={styles.contactTitle}>{t('vhelp.call_us')}</Text>
+              <Text style={styles.contactSub}>{t('vhelp.mon_sat_9am_6pm')}</Text>
             </View>
             <Text style={styles.contactArrow}>›</Text>
           </TouchableOpacity>
@@ -189,12 +191,12 @@ export default function VendorHelpScreen({ navigation }) {
 
         {/* Address */}
         <View style={styles.addressCard}>
-          <Text style={styles.addressTitle}>📍 Registered Address</Text>
-          <Text style={styles.addressText}>Univerin Private Limited</Text>
-          <Text style={styles.addressText}>4/11, Sankarapuram, Govindampalli</Text>
-          <Text style={styles.addressText}>Obulavaripalle - 516105</Text>
-          <Text style={styles.addressText}>Andhra Pradesh, India</Text>
-          <Text style={styles.addressText}>GSTIN: 37AADCU8846J1ZP</Text>
+          <Text style={styles.addressTitle}>{t('vhelp.registered_address')}</Text>
+          <Text style={styles.addressText}>{t('vhelp.univerin_private_limited')}</Text>
+          <Text style={styles.addressText}>{t('vhelp.4_11_sankarapuram_govindampalli')}</Text>
+          <Text style={styles.addressText}>{t('vhelp.obulavaripalle_516105')}</Text>
+          <Text style={styles.addressText}>{t('vhelp.andhra_pradesh_india')}</Text>
+          <Text style={styles.addressText}>{t('vhelp.gstin_37aadcu8846j1zp')}</Text>
         </View>
 
         <View style={{ height: 80 }} />
@@ -203,19 +205,19 @@ export default function VendorHelpScreen({ navigation }) {
       <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorHome')}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Home</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vhelp.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorOrders')}>
           <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Orders</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vhelp.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorProducts')}>
           <Ionicons name="cube-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Products</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vhelp.products')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorProfile')}>
           <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>Profile</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vhelp.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>

@@ -6,6 +6,7 @@ import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 const CATEGORIES = [
   { key: 'restaurant', label: 'Restaurant', emoji: '🍽' },
   { key: 'supermarket', label: 'Supermarket', emoji: '🏪' },
@@ -25,6 +26,7 @@ const DELIVERY_TIMES = ['15 mins', '30 mins', '45 mins', '60 mins', '90 mins', '
 const WEEKLY_OFFS = ['None', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 export default function VendorEditShopScreen({ navigation, route }) {
+  const { t: tr } = useLanguage();
   const { shop } = route.params || {};
   const [shopName, setShopName]         = useState(shop?.shop_name || '');
   const [ownerName, setOwnerName]       = useState(shop?.owner_name || '');
@@ -74,18 +76,18 @@ export default function VendorEditShopScreen({ navigation, route }) {
     setLocLoading(true);
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') { Alert.alert('Permission Denied', 'Please allow location access'); return; }
+      if (status !== 'granted') { Alert.alert(tr('vshop.permission_denied'), tr('vshop.please_allow_location_access')); return; }
       const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
       setLatitude(loc.coords.latitude);
       setLongitude(loc.coords.longitude);
-      Alert.alert('✅ Location Set!', `Lat: ${loc.coords.latitude.toFixed(4)}, Lng: ${loc.coords.longitude.toFixed(4)}`);
+      Alert.alert(tr('vshop.location_set'), `Lat: ${loc.coords.latitude.toFixed(4)}, Lng: ${loc.coords.longitude.toFixed(4)}`);
     } catch (e) {
-      Alert.alert('Error', 'Could not get location. Try again.');
+      Alert.alert(tr('vshop.error'), tr('vshop.could_not_get_location_try'));
     } finally { setLocLoading(false); }
   };
 
   const handleSave = async () => {
-    if (!shopName.trim()) { Alert.alert('Error', 'Shop name is required'); return; }
+    if (!shopName.trim()) { Alert.alert(tr('vshop.error'), tr('vshop.shop_name_is_required')); return; }
     setLoading(true);
     try {
       const token = await AsyncStorage.getItem('access_token');
@@ -129,12 +131,12 @@ export default function VendorEditShopScreen({ navigation, route }) {
           ...(longitude && { longitude: parseFloat(longitude) }),
         }, { headers: { Authorization: `Bearer ${token}` } });
       }
-      Alert.alert('✅ Updated!', 'Shop details updated successfully!', [
-        { text: 'OK', onPress: () => navigation.goBack() }
+      Alert.alert(tr('vshop.updated'), tr('vshop.shop_details_updated_successfully'), [
+        { text: tr('vshop.ok'), onPress: () => navigation.goBack() }
       ]);
     } catch (e) {
       console.log('Edit shop error:', JSON.stringify(e.response?.data), e.message);
-      Alert.alert('Error', JSON.stringify(e.response?.data) || e.message || 'Failed to update shop');
+      Alert.alert(tr('vshop.error'), JSON.stringify(e.response?.data) || e.message || 'Failed to update shop');
     } finally { setLoading(false); }
   };
 
@@ -146,14 +148,14 @@ export default function VendorEditShopScreen({ navigation, route }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Edit Shop Details</Text>
+        <Text style={styles.headerTitle}>{tr('vshop.edit_shop_details')}</Text>
         <View style={{ width: 36 }} />
       </View>
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Basic Info */}
         <View style={styles.card}>
           {/* Shop Banner */}
-          <Text style={styles.sectionTitle}>Shop Photo/Banner</Text>
+          <Text style={styles.sectionTitle}>{tr('vshop.shop_photo_banner')}</Text>
           <TouchableOpacity onPress={pickBannerImage} style={{ marginBottom: 16, borderRadius: 12, overflow: 'hidden', borderWidth: 1.5, borderColor: bannerImage ? '#16a34a' : '#E5E7EB', borderStyle: 'dashed' }}>
             {bannerImage ? (
               <Image source={{ uri: bannerImage.uri }} style={{ width: '100%', height: 160, resizeMode: 'cover' }} />
@@ -162,67 +164,67 @@ export default function VendorEditShopScreen({ navigation, route }) {
             ) : (
               <View style={{ height: 120, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F9FAFB' }}>
                 <Ionicons name="image-outline" size={36} color="#9CA3AF" />
-                <Text style={{ color: '#9CA3AF', marginTop: 8, fontSize: 13 }}>Tap to upload shop photo</Text>
+                <Text style={{ color: '#9CA3AF', marginTop: 8, fontSize: 13 }}>{tr('vshop.tap_to_upload_shop_photo')}</Text>
               </View>
             )}
           </TouchableOpacity>
 
-          <Text style={styles.sectionTitle}>Basic Information</Text>
+          <Text style={styles.sectionTitle}>{tr('vshop.basic_information')}</Text>
 
-          <Text style={styles.label}>Shop Name *</Text>
-          <TextInput style={styles.input} value={shopName} onChangeText={setShopName} placeholder="Enter shop name" placeholderTextColor="#9CA3AF" />
+          <Text style={styles.label}>{tr('vshop.shop_name')}</Text>
+          <TextInput style={styles.input} value={shopName} onChangeText={setShopName} placeholder={tr('vshop.enter_shop_name')} placeholderTextColor="#9CA3AF" />
 
-          <Text style={styles.label}>Phone Number</Text>
-          <TextInput style={styles.input} value={phone} onChangeText={setPhone} placeholder="Enter phone number" keyboardType="phone-pad" placeholderTextColor="#9CA3AF" />
+          <Text style={styles.label}>{tr('vshop.phone_number')}</Text>
+          <TextInput style={styles.input} value={phone} onChangeText={setPhone} placeholder={tr('vshop.enter_phone_number')} keyboardType="phone-pad" placeholderTextColor="#9CA3AF" />
 
-          <Text style={styles.label}>Description</Text>
-          <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={description} onChangeText={setDescription} placeholder="Describe your shop..." placeholderTextColor="#9CA3AF" multiline />
+          <Text style={styles.label}>{tr('vshop.description')}</Text>
+          <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={description} onChangeText={setDescription} placeholder={tr('vshop.describe_your_shop')} placeholderTextColor="#9CA3AF" multiline />
 
-          <Text style={styles.label}>Address</Text>
-          <TextInput style={styles.input} value={address} onChangeText={setAddress} placeholder="Enter address" placeholderTextColor="#9CA3AF" />
+          <Text style={styles.label}>{tr('vshop.address')}</Text>
+          <TextInput style={styles.input} value={address} onChangeText={setAddress} placeholder={tr('vshop.enter_address')} placeholderTextColor="#9CA3AF" />
 
-          <Text style={styles.label}>Town</Text>
-          <TextInput style={styles.input} value={town} onChangeText={setTown} placeholder="Enter town" placeholderTextColor="#9CA3AF" />
-        <Text style={styles.label}>State</Text>
-          <TextInput style={styles.input} value={state} onChangeText={setState} placeholder="e.g. Andhra Pradesh" placeholderTextColor="#9CA3AF" />
-        <Text style={styles.label}>GSTIN (optional)</Text>
-          <TextInput style={styles.input} value={gstin} onChangeText={setGstin} placeholder="15-digit GSTIN" placeholderTextColor="#9CA3AF" autoCapitalize="characters" maxLength={15} />
-        <Text style={styles.label}>PAN (optional)</Text>
-          <TextInput style={styles.input} value={pan} onChangeText={setPan} placeholder="10-digit PAN" placeholderTextColor="#9CA3AF" autoCapitalize="characters" maxLength={10} />
-        <Text style={styles.label}>FSSAI Number (optional)</Text>
-          <TextInput style={styles.input} value={fssai} onChangeText={setFssai} placeholder="14-digit FSSAI" placeholderTextColor="#9CA3AF" keyboardType="numeric" maxLength={14} />
+          <Text style={styles.label}>{tr('vshop.town')}</Text>
+          <TextInput style={styles.input} value={town} onChangeText={setTown} placeholder={tr('vshop.enter_town')} placeholderTextColor="#9CA3AF" />
+        <Text style={styles.label}>{tr('vshop.state')}</Text>
+          <TextInput style={styles.input} value={state} onChangeText={setState} placeholder={tr('vshop.e_g_andhra_pradesh')} placeholderTextColor="#9CA3AF" />
+        <Text style={styles.label}>{tr('vshop.gstin_optional')}</Text>
+          <TextInput style={styles.input} value={gstin} onChangeText={setGstin} placeholder={tr('vshop.15_digit_gstin')} placeholderTextColor="#9CA3AF" autoCapitalize="characters" maxLength={15} />
+        <Text style={styles.label}>{tr('vshop.pan_optional')}</Text>
+          <TextInput style={styles.input} value={pan} onChangeText={setPan} placeholder={tr('vshop.10_digit_pan')} placeholderTextColor="#9CA3AF" autoCapitalize="characters" maxLength={10} />
+        <Text style={styles.label}>{tr('vshop.fssai_number_optional')}</Text>
+          <TextInput style={styles.input} value={fssai} onChangeText={setFssai} placeholder={tr('vshop.14_digit_fssai')} placeholderTextColor="#9CA3AF" keyboardType="numeric" maxLength={14} />
         </View>
 
         {/* Category — read only */}
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Shop Category</Text>
+          <Text style={styles.sectionTitle}>{tr('vshop.shop_category')}</Text>
           <View style={[styles.dropdown, { backgroundColor: '#F0FDF4' }]}>
             <Text style={[styles.dropdownText, { color: '#16a34a', fontWeight: '600' }]}>
               {selectedCat ? `${selectedCat.emoji} ${selectedCat.label}` : category}
             </Text>
             <Ionicons name="lock-closed-outline" size={16} color="#16a34a" />
           </View>
-          <Text style={{ fontSize: 11, color: '#9CA3AF', marginTop: 4 }}>Category cannot be changed after registration.</Text>
+          <Text style={{ fontSize: 11, color: '#9CA3AF', marginTop: 4 }}>{tr('vshop.category_cannot_be_changed_after')}</Text>
         </View>
 
         {/* Delivery Settings */}
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Delivery Settings</Text>
+          <Text style={styles.sectionTitle}>{tr('vshop.delivery_settings')}</Text>
 
-          <Text style={styles.label}>Delivery Radius (km)</Text>
+          <Text style={styles.label}>{tr('vshop.delivery_radius_km')}</Text>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
             {['1', '2', '3', '5', '10', '15', '20'].map(r => (
               <TouchableOpacity key={r}
                 style={[styles.radiusBtn, deliveryRadius === r && styles.radiusBtnActive]}
                 onPress={() => setDeliveryRadius(r)}>
-                <Text style={[styles.radiusBtnText, deliveryRadius === r && { color: '#fff' }]}>{r} km</Text>
+                <Text style={[styles.radiusBtnText, deliveryRadius === r && { color: '#fff' }]}>{r}{' '}{tr('vshop.km')}</Text>
               </TouchableOpacity>
             ))}
           </View>
           <TextInput style={styles.input} value={deliveryRadius} onChangeText={setDeliveryRadius}
-            placeholder="Custom radius in km" keyboardType="numeric" placeholderTextColor="#9CA3AF" />
+            placeholder={tr('vshop.custom_radius_in_km')} keyboardType="numeric" placeholderTextColor="#9CA3AF" />
 
-          <Text style={styles.label}>Estimated Delivery Time</Text>
+          <Text style={styles.label}>{tr('vshop.estimated_delivery_time')}</Text>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
             {['15 mins', '30 mins', '45 mins', '60 mins', '90 mins', '120 mins'].map(t => (
               <TouchableOpacity key={t}
@@ -232,15 +234,15 @@ export default function VendorEditShopScreen({ navigation, route }) {
               </TouchableOpacity>
             ))}
           </View>
-          <Text style={styles.label}>Minimum Order (₹)</Text>
+          <Text style={styles.label}>{tr('vshop.minimum_order')}</Text>
           <View style={[styles.input, { justifyContent: 'center', backgroundColor: '#F3F4F6' }]}>
-            <Text style={{ color: '#555', fontSize: 15 }}>₹{minOrder} <Text style={{ fontSize: 12, color: '#9CA3AF' }}>(Contact support to change)</Text></Text>
+            <Text style={{ color: '#555', fontSize: 15 }}>₹{minOrder} <Text style={{ fontSize: 12, color: '#9CA3AF' }}>{tr('vshop.contact_support_to_change')}</Text></Text>
           </View>
         </View>
 
         {/* Location */}
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Shop Location (GPS)</Text>
+          <Text style={styles.sectionTitle}>{tr('vshop.shop_location_gps')}</Text>
           <TouchableOpacity style={styles.gpsBtn} onPress={handleGetLocation} disabled={locLoading}>
             <Ionicons name="location-sharp" size={18} color="#fff" />
             <Text style={styles.gpsBtnText}>
@@ -254,12 +256,12 @@ export default function VendorEditShopScreen({ navigation, route }) {
             extraParams: { shop },
           })}>
             <Ionicons name="map-outline" size={18} color="#fff" />
-            <Text style={styles.gpsBtnText}>📍 Pick on Map</Text>
+            <Text style={styles.gpsBtnText}>{tr('vshop.pick_on_map')}</Text>
           </TouchableOpacity>
           {latitude ? (
             <Text style={styles.gpsCoords}>📍 {parseFloat(latitude).toFixed(4)}, {parseFloat(longitude).toFixed(4)}</Text>
           ) : (
-            <Text style={styles.gpsHint}>Set your shop GPS so customers can find you nearby</Text>
+            <Text style={styles.gpsHint}>{tr('vshop.set_your_shop_gps_so')}</Text>
           )}
         </View>
 
@@ -267,7 +269,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
       </ScrollView>
       <View style={styles.footer}>
         <TouchableOpacity style={styles.saveBtn} onPress={handleSave} disabled={loading}>
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveBtnText}>Save Changes</Text>}
+          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveBtnText}>{tr('vshop.save_changes')}</Text>}
         </TouchableOpacity>
       </View>
     </View>

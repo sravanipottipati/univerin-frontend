@@ -8,7 +8,9 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 
+import { useLanguage } from '../../i18n';
 export default function VendorProfileScreen({ navigation }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
   const [shop, setShop]   = useState(null);
@@ -32,12 +34,12 @@ export default function VendorProfileScreen({ navigation }) {
 
   const handleDeleteAccount = () => {
     Alert.alert(
-      'Delete Account',
-      'Are you sure you want to request deletion of your seller account? Your request will be reviewed. Certain records may be retained where legally required.',
+      t('vprof.delete_account'),
+      t('vprof.are_you_sure_you_want'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('vprof.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('vprof.delete'),
           style: 'destructive',
           onPress: async () => {
             try {
@@ -45,14 +47,14 @@ export default function VendorProfileScreen({ navigation }) {
 
               if (response.data?.created === false) {
                 Alert.alert(
-                  'Deletion Request Already Pending',
-                  'You already have an active account deletion request. You can continue using your account while it is pending.'
+                  t('vprof.deletion_request_already_pending'),
+                  t('vprof.you_already_have_an_active')
                 );
                 return;
               }
-              Alert.alert('Request Submitted', 'Your account deletion request has been received. You can continue using your account while it is pending. Your request will be reviewed, and some records may need to be retained for legal or operational reasons.');
+              Alert.alert(t('vprof.request_submitted'), t('vprof.your_account_deletion_request_has'));
             } catch (e) {
-              Alert.alert('Error', 'Failed to submit request. Please email contact@univerin.in');
+              Alert.alert(t('vprof.error'), t('vprof.failed_to_submit_request_please'));
             }
           }
         }
@@ -62,12 +64,12 @@ export default function VendorProfileScreen({ navigation }) {
 
   const handleLogout = () => {
     Alert.alert(
-      'Logout',
-      'Are you sure you want to logout from Univerin?',
+      t('vprof.logout'),
+      t('vprof.are_you_sure_you_want_2'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('vprof.cancel'), style: 'cancel' },
         {
-          text: 'Logout',
+          text: t('vprof.logout'),
           style: 'destructive',
           onPress: async () => {
             await logout();
@@ -96,7 +98,7 @@ export default function VendorProfileScreen({ navigation }) {
 
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Profile</Text>
+        <Text style={styles.headerTitle}>{t('vprof.profile')}</Text>
         <TouchableOpacity
           style={styles.bellBtn}
           onPress={() => navigation.navigate('VendorNotifications')}
@@ -132,11 +134,11 @@ export default function VendorProfileScreen({ navigation }) {
           onPress={() => navigation.navigate('VendorWallet')}
         >
           <View>
-            <Text style={styles.earningsLabel}>Total Earnings</Text>
+            <Text style={styles.earningsLabel}>{t('vprof.total_earnings')}</Text>
             <Text style={styles.earningsValue}>
               ₹{wallet?.total_earnings?.toFixed(0) || wallet?.wallet_balance?.toFixed(0) || '0'}
             </Text>
-            <Text style={styles.viewEarnings}>View Earnings {'>'}</Text>
+            <Text style={styles.viewEarnings}>{t('vprof.view_earnings')}{' '}{'>'}</Text>
           </View>
           <View style={styles.earningsIconBox}>
             <Text style={styles.earningsIcon}>₹</Text>
@@ -151,14 +153,14 @@ export default function VendorProfileScreen({ navigation }) {
           >
             <Ionicons name="location-outline" size={20} color="#92400e" />
             <View style={{ flex: 1 }}>
-              <Text style={styles.gpsWarningTitle}>📍 Set Shop Location</Text>
-              <Text style={styles.gpsWarningText}>Customers can't find your shop without GPS. Tap to set location.</Text>
+              <Text style={styles.gpsWarningTitle}>{t('vprof.set_shop_location')}</Text>
+              <Text style={styles.gpsWarningText}>{t('vprof.customers_can_t_find_your')}</Text>
             </View>
             <Text style={styles.menuArrow}>›</Text>
           </TouchableOpacity>
         )}
         {/* Account Menu */}
-        <Text style={styles.sectionTitle}>Account</Text>
+        <Text style={styles.sectionTitle}>{t('vprof.account')}</Text>
         <View style={styles.menuCard}>
 
           <TouchableOpacity
@@ -169,7 +171,7 @@ export default function VendorProfileScreen({ navigation }) {
               <View style={[styles.menuIconBox, { backgroundColor: '#eff6ff' }]}>
                 <Text style={styles.menuIcon}>👤</Text>
               </View>
-              <Text style={styles.menuLabel}>Edit Profile</Text>
+              <Text style={styles.menuLabel}>{t('vprof.edit_profile')}</Text>
             </View>
             <Text style={styles.menuArrow}>›</Text>
           </TouchableOpacity>
@@ -182,7 +184,7 @@ export default function VendorProfileScreen({ navigation }) {
               <View style={[styles.menuIconBox, { backgroundColor: '#FFF7ED' }]}>
                 <Ionicons name="cube-outline" size={20} color="#EA580C" />
               </View>
-              <Text style={styles.menuLabel}>My Products</Text>
+              <Text style={styles.menuLabel}>{t('vprof.my_products')}</Text>
             </View>
             <Text style={styles.menuArrow}>›</Text>
           </TouchableOpacity>
@@ -194,7 +196,7 @@ export default function VendorProfileScreen({ navigation }) {
               <View style={[styles.menuIconBox, { backgroundColor: '#DCFCE7' }]}>
                 <Ionicons name="wallet-outline" size={20} color="#16A34A" />
               </View>
-              <Text style={styles.menuLabel}>Earnings & Settlements</Text>
+              <Text style={styles.menuLabel}>{t('vprof.earnings_settlements')}</Text>
             </View>
             <Text style={styles.menuArrow}>›</Text>
           </TouchableOpacity>
@@ -207,7 +209,7 @@ export default function VendorProfileScreen({ navigation }) {
               <View style={[styles.menuIconBox, { backgroundColor: '#FFF7ED' }]}>
                 <Ionicons name="help-circle-outline" size={20} color="#EA580C" />
               </View>
-              <Text style={styles.menuLabel}>Help & Support</Text>
+              <Text style={styles.menuLabel}>{t('vprof.help_support')}</Text>
             </View>
             <Text style={styles.menuArrow}>›</Text>
           </TouchableOpacity>
@@ -217,7 +219,7 @@ export default function VendorProfileScreen({ navigation }) {
               <View style={[styles.menuIconBox, { backgroundColor: '#F3F4F6' }]}>
                 <Ionicons name="document-text-outline" size={20} color="#6B7280" />
               </View>
-              <Text style={styles.menuLabel}>Privacy Policy</Text>
+              <Text style={styles.menuLabel}>{t('vprof.privacy_policy')}</Text>
             </View>
             <Text style={styles.menuArrow}>›</Text>
           </TouchableOpacity>
@@ -226,7 +228,7 @@ export default function VendorProfileScreen({ navigation }) {
               <View style={[styles.menuIconBox, { backgroundColor: '#F3F4F6' }]}>
                 <Ionicons name="shield-checkmark-outline" size={20} color="#6B7280" />
               </View>
-              <Text style={styles.menuLabel}>Terms & Conditions</Text>
+              <Text style={styles.menuLabel}>{t('vprof.terms_conditions')}</Text>
             </View>
             <Text style={styles.menuArrow}>›</Text>
           </TouchableOpacity>
@@ -234,28 +236,28 @@ export default function VendorProfileScreen({ navigation }) {
         </View>
 
         {/* Shop Details */}
-        <Text style={styles.sectionTitle}>Shop Details</Text>
+        <Text style={styles.sectionTitle}>{t('vprof.shop_details')}</Text>
         <View style={styles.menuCard}>
           <View style={[styles.infoRow, styles.menuItemBorder]}>
-            <Text style={styles.infoLabel}>Shop Name</Text>
+            <Text style={styles.infoLabel}>{t('vprof.shop_name')}</Text>
             <Text style={styles.infoValue}>{shop?.shop_name || '—'}</Text>
           </View>
           <View style={[styles.infoRow, styles.menuItemBorder]}>
-            <Text style={styles.infoLabel}>Category</Text>
+            <Text style={styles.infoLabel}>{t('vprof.category')}</Text>
             <Text style={styles.infoValue}>{shop?.category || '—'}</Text>
           </View>
           <View style={[styles.infoRow, styles.menuItemBorder]}>
-            <Text style={styles.infoLabel}>Delivery Type</Text>
+            <Text style={styles.infoLabel}>{t('vprof.delivery_type')}</Text>
             <Text style={styles.infoValue}>{shop?.delivery_type || '—'}</Text>
           </View>
           <View style={[styles.infoRow, styles.menuItemBorder]}>
-            <Text style={styles.infoLabel}>Est. Delivery Time</Text>
-            <Text style={styles.infoValue}>{shop?.estimated_delivery_time || 30} mins</Text>
+            <Text style={styles.infoLabel}>{t('vprof.est_delivery_time')}</Text>
+            <Text style={styles.infoValue}>{shop?.estimated_delivery_time || 30}{' '}{t('vprof.mins')}</Text>
           </View>
           <View style={styles.infoRow}>
             <View>
-              <Text style={styles.infoLabel}>Minimum Order Value</Text>
-              <Text style={[styles.infoLabel, { fontSize: 11, color: '#1669ef' }]}>Set by Platform</Text>
+              <Text style={styles.infoLabel}>{t('vprof.minimum_order_value')}</Text>
+              <Text style={[styles.infoLabel, { fontSize: 11, color: '#1669ef' }]}>{t('vprof.set_by_platform')}</Text>
             </View>
             <Text style={[styles.infoValue, { color: '#16A34A', fontWeight: '700' }]}>₹{minOrderValue}</Text>
           </View>
@@ -264,14 +266,14 @@ export default function VendorProfileScreen({ navigation }) {
         {/* Logout */}
         <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
           <Ionicons name="log-out-outline" size={20} color="#1669ef" />
-          <Text style={styles.logoutText}>Logout</Text>
+          <Text style={styles.logoutText}>{t('vprof.logout')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={[styles.logoutBtn, { borderColor: '#ef4444', marginTop: 8 }]} onPress={handleDeleteAccount}>
           <Ionicons name="trash-outline" size={20} color="#ef4444" />
-          <Text style={[styles.logoutText, { color: '#ef4444' }]}>Delete Account</Text>
+          <Text style={[styles.logoutText, { color: '#ef4444' }]}>{t('vprof.delete_account')}</Text>
         </TouchableOpacity>
-        <Text style={styles.version}>Univerin Seller v1.0.0</Text>
+        <Text style={styles.version}>{t('vprof.univerin_seller_v1_0_0')}</Text>
 
         <View style={{ height: 100 }} />
       </ScrollView>
@@ -280,19 +282,19 @@ export default function VendorProfileScreen({ navigation }) {
       <View style={[styles.bottomTab, { paddingBottom: Math.max(insets.bottom, 24) }]}>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorHome')}>
           <Ionicons name="grid-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Dashboard</Text>
+          <Text style={styles.tabLabel}>{t('vprof.dashboard')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorOrders')}>
           <Ionicons name="receipt-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Orders</Text>
+          <Text style={styles.tabLabel}>{t('vprof.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorProducts')}>
           <Ionicons name="cube-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Products</Text>
+          <Text style={styles.tabLabel}>{t('vprof.products')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem}>
           <Ionicons name="person" size={22} color="#1669ef" />
-          <Text style={styles.tabLabelActive}>Profile</Text>
+          <Text style={styles.tabLabelActive}>{t('vprof.profile')}</Text>
         </TouchableOpacity>
       </View>
 
