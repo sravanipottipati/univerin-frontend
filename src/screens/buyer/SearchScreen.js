@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import * as Location from 'expo-location';
 import { getDevicePosition } from '../../utils/location';
 import { useCart } from '../../context/CartContext';
+import { useLanguage } from '../../i18n';
 
 const TEAL = '#1669ef';
 const GRAY = '#9CA3AF';
@@ -22,24 +23,27 @@ const SORT_OPTIONS = [
   { id: 'name',       label: 'Name A-Z',    icon: 'text-outline'          },
 ];
 
+// Food searches (Dec 2026: Univerin is food & beverage now). `label` is the
+// search sent to the server; `key` is the text shown in the chosen language.
 const QUICK_SEARCHES = [
-  { label: 'Tomatoes',   emoji: '🍅' },
-  { label: 'Bread',      emoji: '🍞' },
-  { label: 'Rice',       emoji: '🌾' },
-  { label: 'Milk',       emoji: '🥛' },
-  { label: 'Vegetables', emoji: '🥦' },
-  { label: 'Bakery',     emoji: '🥐' },
-  { label: 'Dal',        emoji: '🫘' },
-  { label: 'Oil',        emoji: '🫙' },
-  { label: 'Eggs',       emoji: '🥚' },
-  { label: 'Fruits',     emoji: '🍎' },
-  { label: 'Snacks',     emoji: '🍿' },
-  { label: 'Paneer',     emoji: '🧀' },
+  { label: 'Biryani',   key: 'q.biryani',   emoji: '🍗' },
+  { label: 'Meals',     key: 'q.meals',     emoji: '🍱' },
+  { label: 'Dosa',      key: 'q.dosa',      emoji: '🥞' },
+  { label: 'Pizza',     key: 'q.pizza',     emoji: '🍕' },
+  { label: 'Burger',    key: 'q.burger',    emoji: '🍔' },
+  { label: 'Noodles',   key: 'q.noodles',   emoji: '🍜' },
+  { label: 'Cake',      key: 'q.cake',      emoji: '🎂' },
+  { label: 'Puff',      key: 'q.puff',      emoji: '🥐' },
+  { label: 'Coffee',    key: 'q.coffee',    emoji: '☕' },
+  { label: 'Juice',     key: 'q.juice',     emoji: '🧃' },
+  { label: 'Milkshake', key: 'q.milkshake', emoji: '🥤' },
+  { label: 'Ice Cream', key: 'q.icecream',  emoji: '🍨' },
 ];
 
 export default function SearchScreen({ navigation, route }) {
   // Home "Explore by Category" opens search with a ready query.
   const startQuery = route?.params?.query || '';
+  const { t } = useLanguage();
   const [query, setQuery]           = useState('');
   const [results, setResults]       = useState(null);
   const [loading, setLoading]       = useState(false);
@@ -190,7 +194,7 @@ export default function SearchScreen({ navigation, route }) {
           <TextInput
             ref={inputRef}
             style={styles.searchInput}
-            placeholder="Search Univerin..."
+            placeholder={t('search.placeholder')}
             placeholderTextColor={GRAY}
             value={query}
             onChangeText={handleSearch}
@@ -242,16 +246,16 @@ export default function SearchScreen({ navigation, route }) {
           )}
           {appliedFilters.minPrice !== '' && (
             <View style={styles.activeFilterChip}>
-              <Text style={styles.activeFilterText}>Min ₹{appliedFilters.minPrice}</Text>
+              <Text style={styles.activeFilterText}>{t('search.min', { amount: appliedFilters.minPrice })}</Text>
             </View>
           )}
           {appliedFilters.maxPrice !== '' && (
             <View style={styles.activeFilterChip}>
-              <Text style={styles.activeFilterText}>Max ₹{appliedFilters.maxPrice}</Text>
+              <Text style={styles.activeFilterText}>{t('search.max', { amount: appliedFilters.maxPrice })}</Text>
             </View>
           )}
           <TouchableOpacity style={styles.clearFiltersChip} onPress={resetFilters}>
-            <Text style={styles.clearFiltersText}>✕ Clear</Text>
+            <Text style={styles.clearFiltersText}>{t('search.clear')}</Text>
           </TouchableOpacity>
         </ScrollView>
       )}
@@ -265,7 +269,7 @@ export default function SearchScreen({ navigation, route }) {
           >
             <Ionicons name="cube-outline" size={14} color={activeTab === 'products' ? '#fff' : '#555'} />
             <Text style={[styles.tabText, activeTab === 'products' && styles.tabTextActive]}>
-              Products ({results.products?.length || 0})
+              {t('search.products', { count: results.products?.length || 0 })}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -274,7 +278,7 @@ export default function SearchScreen({ navigation, route }) {
           >
             <Ionicons name="storefront-outline" size={14} color={activeTab === 'shops' ? '#fff' : '#555'} />
             <Text style={[styles.tabText, activeTab === 'shops' && styles.tabTextActive]}>
-              Shops ({results.shops?.length || 0})
+              {t('search.shops', { count: results.shops?.length || 0 })}
             </Text>
           </TouchableOpacity>
         </View>
@@ -284,7 +288,7 @@ export default function SearchScreen({ navigation, route }) {
       {results && totalResults > 0 && (
         <View style={styles.resultsCountBar}>
           <Text style={styles.resultsCountText}>
-            <Text style={styles.resultsCountBold}>{totalResults}</Text> results for "{query}"
+            {t('search.results', { count: totalResults, query })}
           </Text>
         </View>
       )}
@@ -292,7 +296,7 @@ export default function SearchScreen({ navigation, route }) {
       {loading ? (
         <View style={styles.loadingBox}>
           <ActivityIndicator size="large" color={TEAL} />
-          <Text style={styles.loadingText}>Searching...</Text>
+          <Text style={styles.loadingText}>{t('search.searching')}</Text>
         </View>
 
       ) : !query ? (
@@ -303,9 +307,9 @@ export default function SearchScreen({ navigation, route }) {
             {recentSearches.length > 0 && (
               <View style={styles.recentSection}>
                 <View style={styles.recentHeader}>
-                  <Text style={styles.recentTitle}>🕐 Recent Searches</Text>
+                  <Text style={styles.recentTitle}>{t('search.recent')}</Text>
                   <TouchableOpacity onPress={clearAllRecent}>
-                    <Text style={styles.clearAllText}>Clear all</Text>
+                    <Text style={styles.clearAllText}>{t('search.clearAll')}</Text>
                   </TouchableOpacity>
                 </View>
                 {recentSearches.map((s, i) => (
@@ -323,7 +327,7 @@ export default function SearchScreen({ navigation, route }) {
             )}
 
             {/* Popular Searches */}
-            <Text style={styles.quickSectionTitle}>🔥 Popular Searches</Text>
+            <Text style={styles.quickSectionTitle}>{t('search.popular')}</Text>
             <View style={styles.quickGrid}>
               {QUICK_SEARCHES.map(s => (
                 <TouchableOpacity
@@ -333,7 +337,7 @@ export default function SearchScreen({ navigation, route }) {
                   activeOpacity={0.75}
                 >
                   <Text style={styles.quickChipEmoji}>{s.emoji}</Text>
-                  <Text style={styles.quickChipLabel}>{s.label}</Text>
+                  <Text style={styles.quickChipLabel}>{t(s.key)}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -345,10 +349,10 @@ export default function SearchScreen({ navigation, route }) {
           <View style={styles.emptyIconBox}>
             <Ionicons name="wifi-outline" size={40} color={GRAY} />
           </View>
-          <Text style={styles.emptyTitle}>No Internet Connection</Text>
-          <Text style={styles.emptySubtitle}>Please check your WiFi or mobile data and try again</Text>
+          <Text style={styles.emptyTitle}>{t('home.noInternet')}</Text>
+          <Text style={styles.emptySubtitle}>{t('home.noInternetSub')}</Text>
           <TouchableOpacity style={styles.clearFiltersBtn} onPress={() => doSearch(query)}>
-            <Text style={styles.clearFiltersBtnText}>Try Again</Text>
+            <Text style={styles.clearFiltersBtnText}>{t('common.tryAgain')}</Text>
           </TouchableOpacity>
         </View>
       ) : results && totalResults === 0 ? (
@@ -356,13 +360,13 @@ export default function SearchScreen({ navigation, route }) {
           <View style={styles.emptyIconBox}>
             <Ionicons name="sad-outline" size={40} color={GRAY} />
           </View>
-          <Text style={styles.emptyTitle}>No results for "{query}"</Text>
+          <Text style={styles.emptyTitle}>{t('search.noResults', { query })}</Text>
           <Text style={styles.emptySubtitle}>
-            {town ? `No results in ${town}. Try a different term.` : 'Try a different search term'}
+            {town ? t('search.noResultsIn', { town }) : t('search.tryDifferent')}
           </Text>
           {activeFilterCount > 0 && (
             <TouchableOpacity style={styles.clearFiltersBtn} onPress={resetFilters}>
-              <Text style={styles.clearFiltersBtnText}>Clear Filters</Text>
+              <Text style={styles.clearFiltersBtnText}>{t('search.clearFilters')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -374,7 +378,7 @@ export default function SearchScreen({ navigation, route }) {
           {activeTab === 'products' && (
             results.products?.length === 0 ? (
               <View style={styles.tabEmpty}>
-                <Text style={styles.tabEmptyText}>No products found</Text>
+                <Text style={styles.tabEmptyText}>{t('search.noProducts')}</Text>
               </View>
             ) : (
               results.products.map((product) => {
@@ -417,14 +421,14 @@ export default function SearchScreen({ navigation, route }) {
                     <View style={styles.productInfo}>
                       {discountPct ? (
                         <View style={styles.priceRow}>
-                          <Text style={styles.priceNow}>Now </Text>
+                          <Text style={styles.priceNow}>{t('search.now')}</Text>
                           <Text style={styles.priceCurrent}>₹{product.price}</Text>
                           <Text style={styles.priceMrp}>  ₹{mrp}</Text>
                         </View>
                       ) : (
                         <Text style={styles.priceSingle}>₹{product.price}</Text>
                       )}
-                      {discountPct && <Text style={styles.discountLine}>{discountPct}% OFF</Text>}
+                      {discountPct && <Text style={styles.discountLine}>{t('shop.off', { pct: discountPct })}</Text>}
                       <Text style={styles.productName} numberOfLines={2}>{product.name}</Text>
                       <Text style={styles.productShop} numberOfLines={1}>{product.shop_name}</Text>
                       {product.rating > 0 && (
@@ -449,7 +453,7 @@ export default function SearchScreen({ navigation, route }) {
                           activeOpacity={0.85}
                           onPress={(e) => { e.stopPropagation && e.stopPropagation(); handleAddToCart(product); }}
                         >
-                          <Text style={styles.addToCartText}>Add to cart</Text>
+                          <Text style={styles.addToCartText}>{t('search.addToCart')}</Text>
                         </TouchableOpacity>
                       ) : (
                         <View style={[styles.qtyControl, { backgroundColor: TEAL }]}>
@@ -474,7 +478,7 @@ export default function SearchScreen({ navigation, route }) {
             <View style={{ padding: 16 }}>
               {results.shops?.length === 0 ? (
                 <View style={styles.tabEmpty}>
-                  <Text style={styles.tabEmptyText}>No shops found</Text>
+                  <Text style={styles.tabEmptyText}>{t('search.noShops')}</Text>
                 </View>
               ) : (
                 results.shops.map(shop => (
@@ -525,7 +529,7 @@ export default function SearchScreen({ navigation, route }) {
             <View style={styles.cartBadge}>
               <Text style={styles.cartBadgeText}>{cartCount}</Text>
             </View>
-            <Text style={styles.cartBarItems}>{cartCount} item{cartCount > 1 ? 's' : ''} added</Text>
+            <Text style={styles.cartBarItems}>{cartCount > 1 ? t('search.itemsAdded', { count: cartCount }) : t('search.itemAdded')}</Text>
           </View>
           <View style={styles.cartBarRight}>
             <Text style={styles.cartBarShop}>{cartShop?.shop_name || cartShop?.name}</Text>
@@ -540,13 +544,13 @@ export default function SearchScreen({ navigation, route }) {
         <View style={styles.filterModal}>
           <View style={styles.filterModalHandle} />
           <View style={styles.filterModalHeader}>
-            <Text style={styles.filterModalTitle}>Filter & Sort</Text>
+            <Text style={styles.filterModalTitle}>{t('search.filterTitle')}</Text>
             <TouchableOpacity onPress={resetFilters}>
-              <Text style={styles.resetText}>Reset All</Text>
+              <Text style={styles.resetText}>{t('search.reset')}</Text>
             </TouchableOpacity>
           </View>
           <ScrollView showsVerticalScrollIndicator={false}>
-            <Text style={styles.filterSectionTitle}>Sort By</Text>
+            <Text style={styles.filterSectionTitle}>{t('search.sortBy')}</Text>
             <View style={styles.sortOptions}>
               {SORT_OPTIONS.map(opt => (
                 <TouchableOpacity
@@ -556,15 +560,15 @@ export default function SearchScreen({ navigation, route }) {
                 >
                   <Ionicons name={opt.icon} size={14} color={sortBy === opt.id ? '#fff' : '#555'} />
                   <Text style={[styles.sortChipText, sortBy === opt.id && styles.sortChipTextActive]}>
-                    {opt.label}
+                    {t(`sort.${opt.id}`)}
                   </Text>
                 </TouchableOpacity>
               ))}
             </View>
-            <Text style={styles.filterSectionTitle}>Price Range (₹)</Text>
+            <Text style={styles.filterSectionTitle}>{t('search.priceRange')}</Text>
             <View style={styles.priceRow}>
               <View style={styles.priceInput}>
-                <Text style={styles.priceLabel}>Min Price</Text>
+                <Text style={styles.priceLabel}>{t('search.minPrice')}</Text>
                 <TextInput
                   style={styles.priceTextInput} placeholder="0"
                   placeholderTextColor={GRAY} keyboardType="numeric"
@@ -575,7 +579,7 @@ export default function SearchScreen({ navigation, route }) {
               </View>
               <Text style={styles.priceDash}>—</Text>
               <View style={styles.priceInput}>
-                <Text style={styles.priceLabel}>Max Price</Text>
+                <Text style={styles.priceLabel}>{t('search.maxPrice')}</Text>
                 <TextInput
                   style={styles.priceTextInput} placeholder="1000"
                   placeholderTextColor={GRAY} keyboardType="numeric"
@@ -605,7 +609,7 @@ export default function SearchScreen({ navigation, route }) {
             </View>
           </ScrollView>
           <TouchableOpacity style={styles.applyBtn} onPress={applyFilters}>
-            <Text style={styles.applyBtnText}>Apply Filters</Text>
+            <Text style={styles.applyBtnText}>{t('search.apply')}</Text>
           </TouchableOpacity>
         </View>
       </Modal>

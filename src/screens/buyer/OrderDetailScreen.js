@@ -11,6 +11,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 import { API_BASE_URL } from '../../config';
+import { useLanguage } from '../../i18n';
 import CustomisationLines from '../../components/CustomisationLines';
 
 const STATUS_INFO = {
@@ -39,6 +40,7 @@ const TRACKING_STAGES = [
 ];
 
 function BuyerLiveTrackingMap({ orderId }) {
+  const { t } = useLanguage();
   const [location, setLocation] = useState(null);
   const [message, setMessage] = useState('Finding your delivery partner...');
   const [updatedAt, setUpdatedAt] = useState(null);
@@ -126,7 +128,7 @@ function BuyerLiveTrackingMap({ orderId }) {
             </Marker>
           </MapView>
           <Text style={{ color: '#64748B', fontSize: 12, marginTop: 10 }}>
-            Latest GPS update: {updatedAt ? new Date(updatedAt).toLocaleTimeString() : 'Unavailable'}
+            {t('order.liveGps', { time: updatedAt ? new Date(updatedAt).toLocaleTimeString() : t('order.unavailable') })}
           </Text>
         </>
       ) : (
@@ -149,6 +151,7 @@ function BuyerLiveTrackingMap({ orderId }) {
 }
 
 export default function OrderDetailScreen({ navigation, route }) {
+  const { t } = useLanguage();
   const { orderId }         = route.params;
   const [order, setOrder]   = useState(null);
   const [loading, setLoading] = useState(true);
@@ -191,18 +194,18 @@ export default function OrderDetailScreen({ navigation, route }) {
   );
 
   const handleCancelOrder = () => {
-    Alert.alert('Cancel Order', 'Are you sure you want to cancel this order?', [
-      { text: 'No', style: 'cancel' },
+    Alert.alert(t('order.cancelTitle'), t('order.cancelConfirm'), [
+      { text: t('order.no'), style: 'cancel' },
       {
-        text: 'Yes, Cancel', style: 'destructive',
+        text: t('order.yesCancel'), style: 'destructive',
         onPress: async () => {
           setCancelling(true);
           try {
             await client.post(`/orders/${orderId}/status/`, { status: 'cancelled' });
             await fetchOrder();
-            Alert.alert('Cancelled', 'Your order has been cancelled.');
+            Alert.alert(t('order.cancelled'), t('order.cancelledMsg'));
           } catch (e) {
-            Alert.alert('Error', e.response?.data?.error || 'Could not cancel order');
+            Alert.alert(t('common.error'), e.response?.data?.error || t('order.cancelFailed'));
           } finally {
             setCancelling(false);
           }
@@ -216,7 +219,7 @@ export default function OrderDetailScreen({ navigation, route }) {
   );
 
   if (!order) return (
-    <View style={styles.center}><Text style={styles.errorText}>Order not found</Text></View>
+    <View style={styles.center}><Text style={styles.errorText}>{t('order.notFound')}</Text></View>
   );
 
   const statusInfo    = STATUS_INFO[order.status] || STATUS_INFO.placed;
@@ -238,7 +241,7 @@ export default function OrderDetailScreen({ navigation, route }) {
         });
       }
     } catch (e) {
-      Alert.alert('Error', 'Could not download invoice');
+      Alert.alert(t('common.error'), t('order.invoiceFailed'));
     }
   };
   const hasReview     = order.has_review || false;
@@ -281,15 +284,15 @@ export default function OrderDetailScreen({ navigation, route }) {
             <Ionicons name={statusInfo.icon} size={24} color="#fff" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.statusLabel, { color: statusInfo.color }]}>{statusInfo.label}</Text>
-            <Text style={styles.statusDesc}>{statusInfo.desc}</Text>
+            <Text style={[styles.statusLabel, { color: statusInfo.color }]}>{STATUS_INFO[order.status] ? t(`status.${order.status}`) : statusInfo.label}</Text>
+            <Text style={styles.statusDesc}>{STATUS_INFO[order.status] ? t(`statusDesc.${order.status}`) : statusInfo.desc}</Text>
           </View>
           <Text style={styles.statusAmount}>₹{total % 1 === 0 ? total.toFixed(0) : total.toFixed(1)}</Text>
         </View>
         {order.delivery_otp && ['picked_up', 'arrived_at_buyer'].includes(order.dp_status) && (
           <View style={styles.deliveryOtpCard}>
             <Ionicons name="shield-checkmark-outline" size={28} color="#1669ef" />
-            <Text style={styles.deliveryOtpTitle}>Your Delivery OTP</Text>
+            <Text style={styles.deliveryOtpTitle}>{t('order.deliveryOtp')}</Text>
             <Text style={styles.deliveryOtpCode}>{order.delivery_otp}</Text>
             <Text style={styles.deliveryOtpHint}>
               Share this 6-digit code with your delivery partner only when receiving your order.
@@ -299,13 +302,13 @@ export default function OrderDetailScreen({ navigation, route }) {
 
         {isDelivered && (
           <View style={{ paddingHorizontal: 16, paddingVertical: 8, alignItems: 'center' }}>
-            <Text style={{ fontSize: 13, color: '#16A34A', fontWeight: '600' }}>🎉 Thank you for shopping with Univerin!</Text>
+            <Text style={{ fontSize: 13, color: '#16A34A', fontWeight: '600' }}>{t('order.thanks')}</Text>
           </View>
         )}
 
         {!isCancelled && (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Order Progress</Text>
+            <Text style={styles.cardTitle}>{t('order.progress')}</Text>
             <View style={styles.stepperContainer}>
               <View style={styles.stepperLine} />
               <View style={[styles.stepperLineFill, { width: `${Math.min((currentIndex / (STEPS.length - 1)) * 100, 100)}%` }]} />
@@ -332,7 +335,7 @@ export default function OrderDetailScreen({ navigation, route }) {
                         styles.stepLabel,
                         isDone ? { color: '#1669ef', fontWeight: '700' } : { color: '#9CA3AF' },
                       ]}>
-                        {step.label}
+                        {t(`step.${step.key}`)}
                       </Text>
                     </View>
                   );
@@ -349,7 +352,7 @@ export default function OrderDetailScreen({ navigation, route }) {
           )}
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Items ({order.items?.length || 0})</Text>
+          <Text style={styles.cardTitle}>{t('order.items', { count: order.items?.length || 0 })}</Text>
           {order.items?.map((item, i) => (
             <View key={i} style={[styles.itemRow, i < order.items.length - 1 && styles.itemRowBorder]}>
               <View style={styles.itemQtyBox}>
@@ -358,40 +361,40 @@ export default function OrderDetailScreen({ navigation, route }) {
               <View style={{ flex: 1 }}>
                 <Text style={styles.itemName}>{item.product_name || item.name}{item.variant_name ? ` (${item.variant_name})` : ''}</Text>
                 <CustomisationLines lines={item.customisation} />
-                <Text style={styles.itemUnit}>₹{parseFloat(item.price).toFixed(0)} each</Text>
+                <Text style={styles.itemUnit}>{t('order.each', { price: parseFloat(item.price).toFixed(0) })}</Text>
               </View>
               <Text style={styles.itemPrice}>₹{(item.quantity * parseFloat(item.price)).toFixed(0)}</Text>
             </View>
           ))}
           <View style={styles.divider} />
           <View style={styles.billRow}>
-            <Text style={styles.billLabel}>Items Total{shopHasGST ? ' (incl. GST)' : ''}</Text>
+            <Text style={styles.billLabel}>{t('checkout.itemsTotal')}{shopHasGST ? t('checkout.inclGst') : ''}</Text>
             <Text style={styles.billValue}>₹{subtotal % 1 === 0 ? subtotal.toFixed(0) : subtotal.toFixed(1)}</Text>
           </View>
           <View style={styles.billRow}>
-            <Text style={styles.billLabel}>Delivery Fee (incl. 18% GST)</Text>
+            <Text style={styles.billLabel}>{t('checkout.deliveryFee')}</Text>
             {deliveryFee === 0
-              ? <Text style={[styles.billValue, { color: '#16A34A' }]}>FREE</Text>
+              ? <Text style={[styles.billValue, { color: '#16A34A' }]}>{t('checkout.free')}</Text>
               : <Text style={styles.billValue}>₹{deliveryFee % 1 === 0 ? deliveryFee.toFixed(0) : deliveryFee.toFixed(1)}</Text>
             }
           </View>
           <View style={styles.billRow}>
-            <Text style={styles.billLabel}>Platform Fee (incl. 18% GST)</Text>
+            <Text style={styles.billLabel}>{t('checkout.platformFee')}</Text>
             <Text style={styles.billValue}>₹{platformFee % 1 === 0 ? platformFee.toFixed(0) : platformFee.toFixed(1)}</Text>
           </View>
           <View style={[styles.billRow, styles.billTotal]}>
-            <Text style={styles.billTotalLabel}>Total Amount</Text>
+            <Text style={styles.billTotalLabel}>{t('checkout.totalAmount')}</Text>
             <Text style={styles.billTotalValue}>₹{total % 1 === 0 ? total.toFixed(0) : total.toFixed(1)}</Text>
           </View>
           {totalSavings > 0 && (
             <View style={{ backgroundColor: '#F0FDF4', borderRadius: 8, padding: 10, marginTop: 8, alignItems: 'center' }}>
-              <Text style={{ color: '#16A34A', fontWeight: '700', fontSize: 13 }}>🎉 You saved ₹{Math.round(totalSavings)} on this order!</Text>
+              <Text style={{ color: '#16A34A', fontWeight: '700', fontSize: 13 }}>{t('checkout.saved', { amount: Math.round(totalSavings) })}</Text>
             </View>
           )}
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Delivering To</Text>
+          <Text style={styles.cardTitle}>{t('order.deliveringTo')}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
             <Ionicons name="location-outline" size={18} color="#1669ef" />
             <Text style={styles.addressText}>{order.delivery_address}</Text>
@@ -408,24 +411,24 @@ export default function OrderDetailScreen({ navigation, route }) {
 
         <View style={styles.card}>
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Order ID</Text>
+            <Text style={styles.infoLabel}>{t('order.id')}</Text>
             <Text style={styles.infoValue}>#{order.order_number}</Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Date & Time</Text>
+            <Text style={styles.infoLabel}>{t('order.dateTime')}</Text>
             <Text style={styles.infoValue}>{date}</Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Payment</Text>
+            <Text style={styles.infoLabel}>{t('order.payment')}</Text>
             <Text style={[styles.infoValue, { color: '#16A34A' }]}>
-              {order.payment_mode === 'online' ? '💳 Online Payment' : '💵 Cash on Delivery'}
+              {order.payment_mode === 'online' ? t('order.online') : t('order.cod')}
             </Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Shop</Text>
+            <Text style={styles.infoLabel}>{t('order.shop')}</Text>
             <Text style={styles.infoValue}>{order.vendor_name || order.shop_name || 'Shop'}</Text>
           </View>
         </View>
@@ -436,7 +439,7 @@ export default function OrderDetailScreen({ navigation, route }) {
               ? <ActivityIndicator color="#DC2626" />
               : <>
                   <Ionicons name="close-circle-outline" size={18} color="#DC2626" />
-                  <Text style={styles.cancelBtnText}>Cancel Order</Text>
+                  <Text style={styles.cancelBtnText}>{t('order.cancelBtn')}</Text>
                 </>
             }
           </TouchableOpacity>
@@ -448,18 +451,18 @@ export default function OrderDetailScreen({ navigation, route }) {
           {isDelivered && (
             <TouchableOpacity style={styles.invoiceBtn} onPress={generateInvoice}>
               <Ionicons name="document-text-outline" size={18} color="#fff" />
-              <Text style={styles.invoiceBtnText}>Download Invoice</Text>
+              <Text style={styles.invoiceBtnText}>{t('order.invoice')}</Text>
             </TouchableOpacity>
           )}
 
           {isDelivered && !hasReview && (
             <TouchableOpacity style={styles.rateBtnFull} onPress={() => navigation.navigate('RateOrder', { order })}>
-              <Text style={styles.rateBtnFullText}>Rate this Order</Text>
+              <Text style={styles.rateBtnFullText}>{t('order.rate')}</Text>
             </TouchableOpacity>
           )}
           {isDelivered && !hasReturn && (
             <TouchableOpacity style={styles.returnBtnFull} onPress={() => navigation.navigate('ReturnOrder', { order })}>
-              <Text style={styles.returnBtnFullText}>Return & Refund</Text>
+              <Text style={styles.returnBtnFullText}>{t('order.return')}</Text>
             </TouchableOpacity>
           )}
         </View>

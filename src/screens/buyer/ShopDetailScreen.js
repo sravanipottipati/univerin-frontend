@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
+import { useLanguage } from '../../i18n';
 import { useCart } from '../../context/CartContext';
 import ProductDetailModal from '../../components/ProductDetailModal';
 const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
@@ -160,6 +161,7 @@ const formatPrice = (price) => {
 
 // ─── GRID PRODUCT CARD ────────────────────────────────────────────────────────
 const ProductCard = ({ product, cart, onAdd, onRemove, shopColor, wishlistedIds, handleWishlist, onViewDetail }) => {
+  const { t } = useLanguage();
   const [showVariants, setShowVariants] = useState(false);
   const hasVariants = product.variants && product.variants.length > 0;
   const lowestVariant = hasVariants
@@ -212,13 +214,13 @@ const ProductCard = ({ product, cart, onAdd, onRemove, shopColor, wishlistedIds,
         {/* Discount badge — top left */}
         {!isOutOfStock && discount && (
           <View style={styles.gridDiscountBadge}>
-            <Text style={styles.gridDiscountText}>{discount}% OFF</Text>
+            <Text style={styles.gridDiscountText}>{t('shop.off', { pct: discount })}</Text>
           </View>
         )}
         {/* OOS overlay */}
         {isOutOfStock && (
           <View style={styles.gridOOSOverlay}>
-            <Text style={styles.gridOOSOverlayText}>Out of{'\n'}Stock</Text>
+            <Text style={styles.gridOOSOverlayText}>{t('shop.outOfStock')}</Text>
           </View>
         )}
         {/* Veg/Non-veg dot — top left */}
@@ -289,18 +291,18 @@ const ProductCard = ({ product, cart, onAdd, onRemove, shopColor, wishlistedIds,
           )}
         </View>
         {!isOutOfStock && discount && (
-          <Text style={styles.gridOffText}>{discount}% OFF on MRP</Text>
+          <Text style={styles.gridOffText}>{t('shop.offMrp', { pct: discount })}</Text>
         )}
 
         {/* Button */}
         {isOutOfStock ? (
           <View style={styles.gridOOSBtn}>
-            <Text style={styles.gridOOSBtnText}>Out of Stock</Text>
+            <Text style={styles.gridOOSBtnText}>{t('shop.outOfStock')}</Text>
           </View>
         ) : variantQty === 0 ? (
           <TouchableOpacity style={[styles.gridAddBtn, { backgroundColor: shopColor }]} onPress={handleAddPress}>
             <Text style={styles.gridAddBtnText}>
-              {hasVariants && !selectedVariant ? 'ADD  ▾' : 'ADD'}
+              {hasVariants && !selectedVariant ? `${t('shop.add')}  ▾` : t('shop.add')}
             </Text>
           </TouchableOpacity>
         ) : (
@@ -326,7 +328,7 @@ const ProductCard = ({ product, cart, onAdd, onRemove, shopColor, wishlistedIds,
               <Text style={styles.variantModalClose}>✕</Text>
             </TouchableOpacity>
           </View>
-          <Text style={styles.variantModalSub}>Select size / weight</Text>
+          <Text style={styles.variantModalSub}>{t('shop.selectSize')}</Text>
           {product.variants.map(v => {
             const vDiscount = getDiscount(v.price, v.mrp);
             const isVarOOS  = v.stock_quantity === 0;
@@ -338,12 +340,12 @@ const ProductCard = ({ product, cart, onAdd, onRemove, shopColor, wishlistedIds,
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <Text style={[styles.variantOptionName, isVarOOS && { color: '#9CA3AF' }]}>{v.name}</Text>
                     {isVarOOS ? (
-                      <View style={styles.modalOOSBadge}><Text style={styles.modalOOSText}>Out of stock</Text></View>
+                      <View style={styles.modalOOSBadge}><Text style={styles.modalOOSText}>{t('shop.outOfStockLower')}</Text></View>
                     ) : vDiscount ? (
-                      <View style={styles.modalDiscountBadge}><Text style={styles.modalDiscountText}>{vDiscount}% OFF</Text></View>
+                      <View style={styles.modalDiscountBadge}><Text style={styles.modalDiscountText}>{t('shop.off', { pct: vDiscount })}</Text></View>
                     ) : null}
                   </View>
-                  {!isVarOOS && v.stock_quantity > 0 && <Text style={styles.variantOptionDesc}>In stock</Text>}
+                  {!isVarOOS && v.stock_quantity > 0 && <Text style={styles.variantOptionDesc}>{t('shop.inStock')}</Text>}
                 </View>
                 <View style={styles.variantOptionRight}>
                   <Text style={[styles.variantOptionPrice, { color: isVarOOS ? '#9CA3AF' : shopColor }]}>{formatPrice(v.price)}</Text>
@@ -364,6 +366,7 @@ const ProductCard = ({ product, cart, onAdd, onRemove, shopColor, wishlistedIds,
 
 // ─── MAIN SCREEN ──────────────────────────────────────────────────────────────
 export default function ShopDetailScreen({ navigation, route }) {
+  const { t } = useLanguage();
   const { vendorId, shopName, distance } = route.params;
   const [shop, setShop]                     = useState(null);
   const [products, setProducts]             = useState([]);
@@ -438,7 +441,7 @@ export default function ShopDetailScreen({ navigation, route }) {
 
   const handleAddToCart = (product, variant = null) => {
     if (shop?.is_open === false) {
-      Alert.alert('Shop Closed', 'This shop is currently closed and not accepting orders. Please check back later.');
+      Alert.alert(t('shop.closedTitle'), t('shop.closedMsg'));
       return;
     }
     const productToAdd = variant
@@ -524,14 +527,14 @@ export default function ShopDetailScreen({ navigation, route }) {
           ) : (
             <View style={styles.ratingBox}>
               <Text style={styles.ratingStars}>★</Text>
-              <Text style={styles.ratingNew}>New</Text>
+              <Text style={styles.ratingNew}>{t('home.new')}</Text>
             </View>
           )}
           <Text style={styles.metaDot}>•</Text>
-          <Text style={styles.shopMetaText}>⏱ {shop?.estimated_delivery_time || 30} mins</Text>
+          <Text style={styles.shopMetaText}>⏱ {shop?.estimated_delivery_time || 30} {t('common.mins')}</Text>
           <Text style={styles.metaDot}>•</Text>
           {(distance !== null && distance !== undefined) && (
-            <Text style={styles.shopDistance}>📍 {distance === 0 ? '0.1' : distance} km</Text>
+            <Text style={styles.shopDistance}>📍 {distance === 0 ? '0.1' : distance} {t('common.km')}</Text>
           )}
         </View>
       </View>
@@ -563,7 +566,7 @@ export default function ShopDetailScreen({ navigation, route }) {
           <TouchableOpacity
             style={[styles.subcatChip, activeSubcategory === 'all' && { backgroundColor: shopColor, borderColor: shopColor }]}
             onPress={() => setActiveSubcategory('all')}>
-            <Text style={[styles.subcatChipText, activeSubcategory === 'all' && { color: '#fff' }]}>All</Text>
+            <Text style={[styles.subcatChipText, activeSubcategory === 'all' && { color: '#fff' }]}>{t('shop.all')}</Text>
           </TouchableOpacity>
           {subcategories.map(sub => (
             <TouchableOpacity key={sub}
@@ -588,8 +591,8 @@ export default function ShopDetailScreen({ navigation, route }) {
             <View style={styles.emptyIconBox}>
               <Ionicons name="cube-outline" size={40} color="#9CA3AF" />
             </View>
-            <Text style={styles.emptyTitle}>No products available</Text>
-            <Text style={styles.emptySubtitle}>This shop has not added products yet</Text>
+            <Text style={styles.emptyTitle}>{t('shop.noProducts')}</Text>
+            <Text style={styles.emptySubtitle}>{t('shop.noProductsSub')}</Text>
           </View>
         ) : (
           gridRows.map((row, rowIdx) => (
@@ -618,9 +621,9 @@ export default function ShopDetailScreen({ navigation, route }) {
             <View style={styles.cartCountBadge}>
               <Text style={styles.cartCountText}>{shopCartCount}</Text>
             </View>
-            <Text style={styles.cartFooterLabel}>{shopCartCount} item{shopCartCount > 1 ? 's' : ''}</Text>
+            <Text style={styles.cartFooterLabel}>{shopCartCount > 1 ? t('common.items', { count: shopCartCount }) : t('common.item')}</Text>
           </View>
-          <Text style={styles.cartFooterShop}>View Cart</Text>
+          <Text style={styles.cartFooterShop}>{t('shop.viewCart')}</Text>
           <Text style={styles.cartFooterTotal}>
             ₹{(carts[vendorId]?.products || []).reduce((sum, p) => sum + (cart[p.id] || 0) * parseFloat(p.price), 0).toFixed(0)} →
           </Text>
@@ -631,7 +634,7 @@ export default function ShopDetailScreen({ navigation, route }) {
       <View style={styles.bottomTab}>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Home</Text>
+          <Text style={styles.tabLabel}>{t('tabs.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <View style={{ position: 'relative' }}>
@@ -642,15 +645,15 @@ export default function ShopDetailScreen({ navigation, route }) {
               </View>
             )}
           </View>
-          <Text style={[styles.tabLabel, cartCount > 0 && { color: '#1669ef' }]}>Cart</Text>
+          <Text style={[styles.tabLabel, cartCount > 0 && { color: '#1669ef' }]}>{t('tabs.cart')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
           <Ionicons name="receipt-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Orders</Text>
+          <Text style={styles.tabLabel}>{t('tabs.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
           <Ionicons name="person-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>Profile</Text>
+          <Text style={styles.tabLabel}>{t('tabs.profile')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -660,7 +663,7 @@ export default function ShopDetailScreen({ navigation, route }) {
           <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '75%', paddingTop: 16 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' }}>
               <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#111' }}>
-                Reviews {shop?.total_reviews > 0 ? `(${shop.total_reviews})` : ''}
+                {t('shop.reviews')} {shop?.total_reviews > 0 ? `(${shop.total_reviews})` : ''}
               </Text>
               <TouchableOpacity onPress={() => setShowReviews(false)}>
                 <Ionicons name="close" size={26} color="#111" />
@@ -673,7 +676,7 @@ export default function ShopDetailScreen({ navigation, route }) {
             ) : reviews.length === 0 ? (
               <View style={{ padding: 40, alignItems: 'center' }}>
                 <Ionicons name="chatbubble-ellipses-outline" size={40} color="#D1D5DB" />
-                <Text style={{ marginTop: 12, color: '#888', fontSize: 14 }}>No reviews yet</Text>
+                <Text style={{ marginTop: 12, color: '#888', fontSize: 14 }}>{t('shop.noReviews')}</Text>
               </View>
             ) : (
               <ScrollView style={{ paddingHorizontal: 20 }}>

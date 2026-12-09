@@ -6,8 +6,11 @@ import {
 import client from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../i18n';
+import LanguageToggle from '../../components/LanguageToggle';
 
 export default function RegisterScreen({ navigation }) {
+  const { t } = useLanguage();
   const [fullName, setFullName]           = useState('');
   const [phone, setPhone]                 = useState('');
   const [otp, setOtp]                     = useState(['', '', '', '', '', '']);
@@ -31,9 +34,9 @@ export default function RegisterScreen({ navigation }) {
   };
 
   const handleSendOTP = async () => {
-    if (!fullName.trim()) return Alert.alert('Error', 'Please enter your full name');
-    if (phone.length !== 10) return Alert.alert('Error', 'Enter a valid 10-digit number');
-    if (!agreedToTerms) return Alert.alert('Error', 'Please agree to Terms & Conditions');
+    if (!fullName.trim()) return Alert.alert(t('common.error'), t('auth.enterName'));
+    if (phone.length !== 10) return Alert.alert(t('common.error'), t('auth.invalidPhone'));
+    if (!agreedToTerms) return Alert.alert(t('common.error'), t('auth.agreeTerms'));
     setLoading(true);
     try {
       await client.post('/users/send-register-otp/', {
@@ -45,8 +48,8 @@ export default function RegisterScreen({ navigation }) {
       startTimer();
       setTimeout(() => otpInputRef.current?.focus(), 300);
     } catch (e) {
-      const msg = e.response?.data?.error || 'Failed to send OTP. Please try again.';
-      Alert.alert('Error', msg);
+      const msg = e.response?.data?.error || t('auth.sendFailed');
+      Alert.alert(t('common.error'), msg);
     } finally {
       setLoading(false);
     }
@@ -59,7 +62,7 @@ export default function RegisterScreen({ navigation }) {
 
   const handleVerifyAndRegister = async () => {
     const otpCode = otp.join('');
-    if (otpCode.length !== 6) return Alert.alert('Error', 'Please enter the complete OTP');
+    if (otpCode.length !== 6) return Alert.alert(t('common.error'), t('auth.incompleteOtp'));
     setLoading(true);
     try {
       const res = await client.post('/users/verify-register-otp/', {
@@ -71,8 +74,8 @@ export default function RegisterScreen({ navigation }) {
       await loginWithTokens(res.data.tokens, res.data.user);
       navigation.replace('TownSelection');
     } catch (e) {
-      const msg = e.response?.data?.error || 'Incorrect OTP. Please try again.';
-      Alert.alert('Error', msg);
+      const msg = e.response?.data?.error || t('auth.wrongOtp');
+      Alert.alert(t('common.error'), msg);
     } finally {
       setLoading(false);
     }
@@ -87,7 +90,7 @@ export default function RegisterScreen({ navigation }) {
       startTimer();
       setTimeout(() => otpInputRef.current?.focus(), 300);
     } catch (e) {
-      Alert.alert('Error', 'Failed to resend OTP. Please try again.');
+      Alert.alert(t('common.error'), t('auth.resendFailed'));
     } finally {
       setLoading(false);
     }
@@ -100,17 +103,18 @@ export default function RegisterScreen({ navigation }) {
           <Image source={require('../../../assets/app-logo-full.png')} style={styles.logoImage} resizeMode="contain" />
         </View>
 
+        <LanguageToggle style={{ marginBottom: 14 }} />
         <View style={styles.toggleContainer}>
           <TouchableOpacity style={[styles.toggleBtn, styles.toggleBtnActiveBuyer]}>
             <View style={{flexDirection:'row',alignItems:'center',gap:6}}>
               <Ionicons name="cart-outline" size={16} color="#1669ef" />
-              <Text style={[styles.toggleText, styles.toggleTextActiveBuyer]}>Buyer</Text>
+              <Text style={[styles.toggleText, styles.toggleTextActiveBuyer]}>{t('auth.buyer')}</Text>
             </View>
           </TouchableOpacity>
           <TouchableOpacity style={styles.toggleBtn} onPress={() => navigation.navigate('VendorRegister')}>
             <View style={{flexDirection:'row',alignItems:'center',gap:6}}>
               <Ionicons name="storefront-outline" size={16} color="#6B7280" />
-              <Text style={styles.toggleText}>Seller</Text>
+              <Text style={styles.toggleText}>{t('auth.seller')}</Text>
             </View>
           </TouchableOpacity>
         </View>
@@ -118,24 +122,24 @@ export default function RegisterScreen({ navigation }) {
         <View style={styles.card}>
           {step === 1 ? (
             <>
-              <Text style={styles.title}>Create Buyer Account</Text>
-              <Text style={styles.subtitle}>Order from local shops near you</Text>
+              <Text style={styles.title}>{t('auth.createBuyer')}</Text>
+              <Text style={styles.subtitle}>{t('auth.buyerSub')}</Text>
 
-              <Text style={styles.label}>Full Name</Text>
+              <Text style={styles.label}>{t('auth.fullName')}</Text>
               <TextInput
                 style={styles.inputFull}
-                placeholder="Enter your full name"
+                placeholder={t('auth.fullNamePlaceholder')}
                 placeholderTextColor="#9CA3AF"
                 value={fullName}
                 onChangeText={setFullName}
               />
 
-              <Text style={styles.label}>Phone Number</Text>
+              <Text style={styles.label}>{t('auth.phone')}</Text>
               <View style={styles.inputWrapper}>
                 <Text style={styles.inputPrefix}>+91</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="10-digit number"
+                  placeholder={t('auth.phoneShort')}
                   placeholderTextColor="#9CA3AF"
                   value={phone}
                   onChangeText={setPhone}
@@ -149,7 +153,7 @@ export default function RegisterScreen({ navigation }) {
                   {agreedToTerms && <Text style={styles.checkmark}>✓</Text>}
                 </View>
                 <Text style={styles.checkboxText}>
-                  I agree to Univerin's <Text style={styles.checkboxLink} onPress={() => navigation.navigate('TermsAndConditions')}>Terms & Conditions</Text> and <Text style={styles.checkboxLink} onPress={() => navigation.navigate('PrivacyPolicy')}>Privacy Policy</Text>
+                  {t('auth.agreePrefix')}<Text style={styles.checkboxLink} onPress={() => navigation.navigate('TermsAndConditions')}>{t('auth.terms')}</Text>{t('auth.and')}<Text style={styles.checkboxLink} onPress={() => navigation.navigate('PrivacyPolicy')}>{t('auth.privacy')}</Text>{t('auth.agreeSuffix')}
                 </Text>
               </TouchableOpacity>
 
@@ -158,21 +162,21 @@ export default function RegisterScreen({ navigation }) {
                 onPress={handleSendOTP}
                 disabled={loading || !agreedToTerms}
               >
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Send OTP</Text>}
+                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('auth.sendOtp')}</Text>}
               </TouchableOpacity>
 
               <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-                <Text style={styles.link}>Already have an account? <Text style={styles.linkBold}>Login</Text></Text>
+                <Text style={styles.link}>{t('auth.haveAccount')} <Text style={styles.linkBold}>{t('auth.login')}</Text></Text>
               </TouchableOpacity>
 
               <TouchableOpacity onPress={() => navigation.navigate('DPRegister')} style={{ marginTop: 10 }}>
-                <Text style={styles.link}>Want to deliver with Univerin? <Text style={styles.linkBold}>Register as a Delivery Partner</Text></Text>
+                <Text style={styles.link}>{t('auth.deliver')} <Text style={styles.linkBold}>{t('auth.registerDp')}</Text></Text>
               </TouchableOpacity>
             </>
           ) : (
             <>
-              <Text style={styles.title}>Verify Phone</Text>
-              <Text style={styles.subtitle}>We sent a 6-digit OTP to{String.fromCharCode(10)}+91 {phone}</Text>
+              <Text style={styles.title}>{t('auth.verifyPhone')}</Text>
+              <Text style={styles.subtitle}>{t('auth.otpSent')}{String.fromCharCode(10)}+91 {phone}</Text>
 
               <View style={styles.otpRow}>
                 {otp.map((digit, index) => (
@@ -208,22 +212,22 @@ export default function RegisterScreen({ navigation }) {
                 onPress={handleVerifyAndRegister}
                 disabled={loading || otp.join('').length !== 6}
               >
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Verify & Create Account</Text>}
+                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('auth.verifyCreate')}</Text>}
               </TouchableOpacity>
 
               <View style={styles.resendRow}>
-                <Text style={styles.resendText}>Didn't receive OTP? </Text>
+                <Text style={styles.resendText}>{t('auth.noOtp')} </Text>
                 {canResend ? (
                   <TouchableOpacity onPress={handleResend}>
-                    <Text style={styles.resendLink}>Resend OTP</Text>
+                    <Text style={styles.resendLink}>{t('auth.resendOtp')}</Text>
                   </TouchableOpacity>
                 ) : (
-                  <Text style={styles.resendTimer}>Resend in {resendTimer}s</Text>
+                  <Text style={styles.resendTimer}>{t('auth.resendIn', { seconds: resendTimer })}</Text>
                 )}
               </View>
 
               <TouchableOpacity onPress={() => { setStep(1); setOtp(['','','','','','']); }}>
-                <Text style={styles.link}>Wrong number? <Text style={styles.linkBold}>Go Back</Text></Text>
+                <Text style={styles.link}>{t('auth.wrongNumber')} <Text style={styles.linkBold}>{t('auth.goBack')}</Text></Text>
               </TouchableOpacity>
             </>
           )}

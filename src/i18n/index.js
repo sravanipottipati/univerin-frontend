@@ -13,7 +13,7 @@ import te from './te';
 const STORE_KEY = 'app_language';
 // Telugu is shown to admin accounts first so the founder can check the
 // wording; set this to true to give every user the language switch.
-export const TELUGU_FOR_EVERYONE = false;
+export const TELUGU_FOR_EVERYONE = true; // founder approved, 8 Dec 2026
 export const canChooseLanguage = (user) => TELUGU_FOR_EVERYONE || !!(user && (
   user.user_type === 'admin' || user.is_staff || user.is_admin));
 export const LANGUAGES = [

@@ -14,6 +14,7 @@ import { globalStore } from '../../utils/globalStore';
 import * as Location from 'expo-location';
 import { getDevicePosition } from '../../utils/location';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../i18n';
 import {
   prepareCodCheckout,
   checkCodCheckoutStatus,
@@ -48,6 +49,7 @@ const getDeliveryInfo = (distanceKm, subtotal, mov) => {
 };
 
 export default function CheckoutScreen({ navigation, route }) {
+  const { t } = useLanguage();
   const { cart, products, shop, distance } = route.params;
   const { clearShopCart } = useCart();
   const { user } = useAuth();
@@ -492,7 +494,7 @@ export default function CheckoutScreen({ navigation, route }) {
           setCalcDistance(dist);
         }
       }
-    } catch (e) { Alert.alert('Error', 'Could not get location'); }
+    } catch (e) { Alert.alert(t('common.error'), t('checkout.noLocation')); }
     finally { setLocatingCurrent(false); }
   };
 
@@ -549,7 +551,7 @@ export default function CheckoutScreen({ navigation, route }) {
     }
 
     if (deliveryInfo.outOfRange) {
-      Alert.alert('Outside Delivery Area', 'Sorry, this shop does not deliver to your location. Maximum delivery range is 6 km.');
+      Alert.alert(t('checkout.outsideTitle'), t('checkout.outsideMsg'));
       return;
     }
     if (deliveryInfo.distanceUnknown) {
@@ -557,7 +559,7 @@ export default function CheckoutScreen({ navigation, route }) {
       return;
     }
     if (!address.trim()) {
-      Alert.alert('Error', 'Please enter delivery address');
+      Alert.alert(t('common.error'), t('checkout.enterAddress'));
       return;
     }
     const lat = Number(deliveryCoords?.lat);
@@ -906,7 +908,7 @@ export default function CheckoutScreen({ navigation, route }) {
           }} style={styles.backBtn}>
             <Ionicons name="arrow-back" size={22} color="#111" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Pay Rs.{total.toFixed(0)}</Text>
+          <Text style={styles.headerTitle}>{t('checkout.pay', { amount: total.toFixed(0) })}</Text>
           <View style={{ width: 36 }} />
         </View>
         <WebView
@@ -938,7 +940,7 @@ export default function CheckoutScreen({ navigation, route }) {
           renderLoading={() => (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
               <ActivityIndicator size="large" color="#1669ef" />
-              <Text style={{ marginTop: 12, color: '#888' }}>Loading payment...</Text>
+              <Text style={{ marginTop: 12, color: '#888' }}>{t('checkout.loadingPayment')}</Text>
             </View>
           )}
         />
@@ -1007,16 +1009,16 @@ export default function CheckoutScreen({ navigation, route }) {
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
             <Ionicons name="arrow-back" size={22} color="#111" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Checkout</Text>
+          <Text style={styles.headerTitle}>{t('checkout.title')}</Text>
           <View style={{ width: 36 }} />
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false}>
           <View style={styles.card}>
             <View style={styles.cardHeader}>
-              <Text style={styles.cardTitle}>Deliver To</Text>
+              <Text style={styles.cardTitle}>{t('checkout.deliverTo')}</Text>
               <TouchableOpacity onPress={() => navigation.navigate('Address')}>
-                <Text style={styles.changeBtn}>+ Add Address</Text>
+                <Text style={styles.changeBtn}>{t('checkout.addAddress')}</Text>
               </TouchableOpacity>
             </View>
             {addresses.length > 0 && (
@@ -1047,16 +1049,16 @@ export default function CheckoutScreen({ navigation, route }) {
                   ? <ActivityIndicator size="small" color="#1669ef" />
                   : <Ionicons name="locate-outline" size={16} color="#1669ef" />
                 }
-                <Text style={styles.locationQuickText}>{locatingCurrent ? 'Locating...' : 'Current Location'}</Text>
+                <Text style={styles.locationQuickText}>{locatingCurrent ? t('checkout.locating') : t('checkout.currentLocation')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.locationQuickBtn} onPress={() => navigation.navigate('MapPicker', { isCheckout: true, onLocationSelected: null })}>
                 <Ionicons name="map-outline" size={16} color="#1669ef" />
-                <Text style={styles.locationQuickText}>Pick on Map</Text>
+                <Text style={styles.locationQuickText}>{t('checkout.pickOnMap')}</Text>
               </TouchableOpacity>
             </View>
             <TextInput
               style={styles.addressInput}
-              placeholder="Enter your full delivery address"
+              placeholder={t('checkout.addressPlaceholder')}
               placeholderTextColor="#9CA3AF"
               value={address}
               onChangeText={(text) => {
@@ -1084,14 +1086,14 @@ export default function CheckoutScreen({ navigation, route }) {
                   style={{ marginTop: 8, alignSelf: 'flex-start' }}
                   onPress={() => navigation.navigate('MapPicker', { isCheckout: true, onLocationSelected: null })}
                 >
-                  <Text style={{ color: '#1669ef', fontWeight: '700', fontSize: 13 }}>Change Delivery Location →</Text>
+                  <Text style={{ color: '#1669ef', fontWeight: '700', fontSize: 13 }}>{t('checkout.changeLocation')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
           )}
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Order Summary</Text>
+            <Text style={styles.cardTitle}>{t('checkout.summary')}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 }}>
               <Ionicons name="storefront-outline" size={16} color="#111" />
               <Text style={styles.shopName}>{shop?.shop_name}</Text>
@@ -1117,51 +1119,51 @@ export default function CheckoutScreen({ navigation, route }) {
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Bill Details</Text>
+            <Text style={styles.cardTitle}>{t('checkout.bill')}</Text>
             {shopHasGST && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
                 <Ionicons name="checkmark-circle" size={14} color="#16A34A" />
-                <Text style={{ fontSize: 12, color: '#16A34A', fontWeight: '600' }}>GST Registered Shop · GSTIN: {shop.gstin}</Text>
+                <Text style={{ fontSize: 12, color: '#16A34A', fontWeight: '600' }}>{t('checkout.gstShop', { gstin: shop.gstin })}</Text>
               </View>
             )}
             <View style={styles.billRow}>
-              <Text style={styles.billLabel}>Items Total{shopHasGST ? ' (incl. GST)' : ''}</Text>
+              <Text style={styles.billLabel}>{t('checkout.itemsTotal')}{shopHasGST ? t('checkout.inclGst') : ''}</Text>
               <Text style={styles.billValue}>Rs.{subtotal % 1 === 0 ? subtotal.toFixed(0) : subtotal.toFixed(1)}</Text>
             </View>
             <View style={styles.billRow}>
               <View>
-                <Text style={styles.billLabel}>Delivery Fee (incl. 18% GST)</Text>
-                <Text style={styles.billLabelSub}>{calcDistance ? `📍 ${calcDistance} km away` : (distance ? `📍 ${distance} km away` : '')}</Text>
+                <Text style={styles.billLabel}>{t('checkout.deliveryFee')}</Text>
+                <Text style={styles.billLabelSub}>{calcDistance ? t('checkout.kmAway', { km: calcDistance }) : (distance ? t('checkout.kmAway', { km: distance }) : '')}</Text>
               </View>
               {deliveryInfo.isFree
-                ? <Text style={styles.billValueFree}>FREE</Text>
+                ? <Text style={styles.billValueFree}>{t('checkout.free')}</Text>
                 : <Text style={styles.billValue}>Rs.{deliveryFeeGST}</Text>
               }
             </View>
             <View style={styles.billRow}>
-              <Text style={styles.billLabel}>Platform Fee (incl. 18% GST)</Text>
+              <Text style={styles.billLabel}>{t('checkout.platformFee')}</Text>
               <Text style={styles.billValue}>Rs.{platformFeeGST}</Text>
             </View>
             <View style={styles.divider} />
             {totalSavings > 0 && (
               <View style={styles.savingsBanner}>
-                <Text style={styles.savingsText}>🎉 You saved Rs.{totalSavings} on this order!</Text>
+                <Text style={styles.savingsText}>{t('checkout.saved', { amount: totalSavings })}</Text>
               </View>
             )}
             <View style={styles.billRow}>
-              <Text style={styles.billTotalLabel}>Total Amount</Text>
+              <Text style={styles.billTotalLabel}>{t('checkout.totalAmount')}</Text>
               <Text style={styles.billTotalValue}>Rs.{total % 1 === 0 ? total.toFixed(0) : total.toFixed(1)}</Text>
             </View>
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Payment Method</Text>
+            <Text style={styles.cardTitle}>{t('checkout.paymentMethod')}</Text>
             <TouchableOpacity style={[styles.paymentOption, payment === 'cod' && styles.paymentOptionActive]} onPress={() => setPayment('cod')}>
               <View style={styles.paymentLeft}>
                 <Text style={styles.paymentEmoji}>💵</Text>
                 <View>
-                  <Text style={styles.paymentName}>Cash on Delivery</Text>
-                  <Text style={styles.paymentDesc}>Pay when you receive</Text>
+                  <Text style={styles.paymentName}>{t('checkout.cod')}</Text>
+                  <Text style={styles.paymentDesc}>{t('checkout.codSub')}</Text>
                 </View>
               </View>
               <View style={[styles.radio, payment === 'cod' && styles.radioActive]}>
@@ -1173,8 +1175,8 @@ export default function CheckoutScreen({ navigation, route }) {
               <View style={styles.paymentLeft}>
                 <Text style={styles.paymentEmoji}>💳</Text>
                 <View>
-                  <Text style={styles.paymentName}>Online Payment</Text>
-                  <Text style={styles.paymentDesc}>UPI, Cards, Net Banking</Text>
+                  <Text style={styles.paymentName}>{t('checkout.online')}</Text>
+                  <Text style={styles.paymentDesc}>{t('checkout.onlineSub')}</Text>
                 </View>
               </View>
               <View style={[styles.radio, payment === 'online' && styles.radioActiveOnline]}>
@@ -1183,14 +1185,14 @@ export default function CheckoutScreen({ navigation, route }) {
             </TouchableOpacity>
             {payment === 'online' && (
               <View style={styles.onlineBadge}>
-                <Text style={styles.onlineBadgeText}>Powered by Razorpay - Safe & Secure</Text>
+                <Text style={styles.onlineBadgeText}>{t('checkout.razorpay')}</Text>
               </View>
             )}
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Special Instructions <Text style={styles.optional}>(optional)</Text></Text>
-            <TextInput style={styles.noteInput} placeholder="e.g. Please pack carefully" placeholderTextColor="#9CA3AF" value={note} onChangeText={setNote} multiline numberOfLines={2} />
+            <Text style={styles.cardTitle}>{t('checkout.instructions')} <Text style={styles.optional}>{t('checkout.optional')}</Text></Text>
+            <TextInput style={styles.noteInput} placeholder={t('checkout.instructionsPlaceholder')} placeholderTextColor="#9CA3AF" value={note} onChangeText={setNote} multiline numberOfLines={2} />
           </View>
 
           <View style={{ height: 100 }} />
@@ -1199,7 +1201,7 @@ export default function CheckoutScreen({ navigation, route }) {
         <View style={styles.footer}>
           <View style={styles.footerTop}>
             <Text style={styles.footerTotal}>Rs.{total.toFixed(0)}</Text>
-            <Text style={styles.footerTotalLabel}>Total</Text>
+            <Text style={styles.footerTotalLabel}>{t('checkout.total')}</Text>
           </View>
           <TouchableOpacity
             style={styles.placeOrderBtn}
@@ -1208,7 +1210,7 @@ export default function CheckoutScreen({ navigation, route }) {
           >
             {loading
               ? <ActivityIndicator color="#fff" />
-              : <Text style={styles.placeOrderText}>{payment === 'online' ? '💳 Pay Rs.' : 'Place Order • Rs.'}{total.toFixed(0)}</Text>
+              : <Text style={styles.placeOrderText}>{payment === 'online' ? t('checkout.payBtn', { amount: total.toFixed(0) }) : t('checkout.placeBtn', { amount: total.toFixed(0) })}</Text>
             }
           </TouchableOpacity>
         </View>

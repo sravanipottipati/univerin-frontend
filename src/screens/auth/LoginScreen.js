@@ -4,6 +4,8 @@ import {
   Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Image,
 } from 'react-native';
 import client from '../../api/client';
+import { useLanguage } from '../../i18n';
+import LanguageToggle from '../../components/LanguageToggle';
 import { useAuth } from '../../context/AuthContext';
 
 // Convert API failures into useful, user-friendly messages.
@@ -35,6 +37,7 @@ function getOtpErrorMessage(error, fallback) {
 }
 
 export default function LoginScreen({ navigation }) {
+  const { t } = useLanguage();
   const [phone, setPhone]         = useState('');
   const [otp, setOtp]             = useState(['', '', '', '', '', '']);
   const [step, setStep]           = useState(1);
@@ -58,7 +61,7 @@ export default function LoginScreen({ navigation }) {
 
   const handleSendOTP = async () => {
     const cleanPhone = phone.replace(/^\+91/, '').replace(/\s/g, '');
-    if (cleanPhone.length !== 10) return Alert.alert('Error', 'Enter a valid 10-digit number');
+    if (cleanPhone.length !== 10) return Alert.alert(t('common.error'), t('auth.invalidPhone'));
     setLoading(true);
     try {
       await client.post('/users/send-login-otp/', { phone_number: cleanPhone });
@@ -68,8 +71,8 @@ export default function LoginScreen({ navigation }) {
     } catch (e) {
       console.warn('[OTP] Send failed:', e.response?.status ?? e.code ?? 'network');
       Alert.alert(
-        'Error',
-        getOtpErrorMessage(e, 'Failed to send OTP. Please try again.')
+        t('common.error'),
+        getOtpErrorMessage(e, t('auth.sendFailed'))
       );
     } finally {
       setLoading(false);
@@ -83,7 +86,7 @@ export default function LoginScreen({ navigation }) {
 
   const handleVerifyOTP = async () => {
     const otpCode = otp.join('');
-    if (otpCode.length !== 6) return Alert.alert('Error', 'Please enter the complete OTP');
+    if (otpCode.length !== 6) return Alert.alert(t('common.error'), t('auth.incompleteOtp'));
     setLoading(true);
     try {
       const cleanPhone = phone.replace(/^\+91/, '').replace(/\s/g, '');
@@ -118,8 +121,8 @@ export default function LoginScreen({ navigation }) {
     } catch (e) {
       console.warn('[OTP] Verification failed:', e.response?.status ?? e.code ?? 'network');
       Alert.alert(
-        'Error',
-        getOtpErrorMessage(e, 'Incorrect OTP. Please try again.')
+        t('common.error'),
+        getOtpErrorMessage(e, t('auth.wrongOtp'))
       );
     } finally {
       setLoading(false);
@@ -138,8 +141,8 @@ export default function LoginScreen({ navigation }) {
     } catch (e) {
       console.warn('[OTP] Resend failed:', e.response?.status ?? e.code ?? 'network');
       Alert.alert(
-        'Error',
-        getOtpErrorMessage(e, 'Failed to resend OTP. Please try again.')
+        t('common.error'),
+        getOtpErrorMessage(e, t('auth.resendFailed'))
       );
     } finally {
       setLoading(false);
@@ -152,17 +155,18 @@ export default function LoginScreen({ navigation }) {
         <View style={styles.logoSection}>
           <Image source={require('../../../assets/app-logo-full.png')} style={styles.logoImage} resizeMode="contain" />
         </View>
+        <LanguageToggle style={{ marginBottom: 16 }} />
         <View style={styles.card}>
           {step === 1 ? (
             <>
-              <Text style={styles.title}>Welcome Back 👋</Text>
-              <Text style={styles.subtitle}>Login with your phone number</Text>
-              <Text style={styles.label}>Phone Number</Text>
+              <Text style={styles.title}>{t('auth.welcomeBack')}</Text>
+              <Text style={styles.subtitle}>{t('auth.loginSub')}</Text>
+              <Text style={styles.label}>{t('auth.phone')}</Text>
               <View style={styles.inputWrapper}>
                 <Text style={styles.inputPrefix}>+91</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="Enter 10-digit phone number"
+                  placeholder={t('auth.phonePlaceholder')}
                   placeholderTextColor="#9CA3AF"
                   value={phone}
                   onChangeText={(value) => setPhone(value.replace(/[^0-9]/g, ''))}
@@ -175,16 +179,16 @@ export default function LoginScreen({ navigation }) {
                 onPress={handleSendOTP}
                 disabled={!canSendOTP}
               >
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Send OTP</Text>}
+                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('auth.sendOtp')}</Text>}
               </TouchableOpacity>
               <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-                <Text style={styles.link}>New to Univerin? <Text style={styles.linkBold}>Create Account</Text></Text>
+                <Text style={styles.link}>{t('auth.newHere')} <Text style={styles.linkBold}>{t('auth.createAccount')}</Text></Text>
               </TouchableOpacity>
             </>
           ) : (
             <>
-              <Text style={styles.title}>Enter OTP</Text>
-              <Text style={styles.subtitle}>We sent a 6-digit OTP to{'\n'}+91 {phone}</Text>
+              <Text style={styles.title}>{t('auth.enterOtp')}</Text>
+              <Text style={styles.subtitle}>{t('auth.otpSent')}{'\n'}+91 {phone}</Text>
               <View style={styles.otpRow}>
                 {otp.map((digit, index) => (
                   <View
@@ -214,20 +218,20 @@ export default function LoginScreen({ navigation }) {
                 onPress={handleVerifyOTP}
                 disabled={loading || otp.join('').length !== 6}
               >
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Verify OTP</Text>}
+                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('auth.verifyOtp')}</Text>}
               </TouchableOpacity>
               <View style={styles.resendRow}>
-                <Text style={styles.resendText}>Didn't receive OTP? </Text>
+                <Text style={styles.resendText}>{t('auth.noOtp')} </Text>
                 {canResend ? (
                   <TouchableOpacity onPress={handleResend}>
-                    <Text style={styles.resendLink}>Resend OTP</Text>
+                    <Text style={styles.resendLink}>{t('auth.resendOtp')}</Text>
                   </TouchableOpacity>
                 ) : (
-                  <Text style={styles.resendTimer}>Resend in {resendTimer}s</Text>
+                  <Text style={styles.resendTimer}>{t('auth.resendIn', { seconds: resendTimer })}</Text>
                 )}
               </View>
               <TouchableOpacity onPress={() => { setStep(1); setOtp(['','','','','','']); }}>
-                <Text style={styles.link}>Wrong number? <Text style={styles.linkBold}>Go Back</Text></Text>
+                <Text style={styles.link}>{t('auth.wrongNumber')} <Text style={styles.linkBold}>{t('auth.goBack')}</Text></Text>
               </TouchableOpacity>
             </>
           )}

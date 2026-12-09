@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import client from '../../api/client';
 import { useCart } from '../../context/CartContext';
+import { useLanguage } from '../../i18n';
 import { selectionFromLines } from '../../utils/customisation';
 
 const STATUS_COLORS = {
@@ -41,6 +42,7 @@ const STATUS_EMOJI = {
 };
 
 export default function MyOrdersScreen({ navigation }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const [orders, setOrders]         = useState([]);
@@ -83,12 +85,12 @@ export default function MyOrdersScreen({ navigation }) {
       // Check if cart has items from different shop
       if (cartShop && cartShop.id !== order.vendor_id && Object.keys(cart).length > 0) {
         Alert.alert(
-          'Clear Cart?',
-          `Your cart has items from "${cartShop.shop_name}". Reordering will clear it.`,
+          t('orders.clearCartTitle'),
+          t('orders.clearCartMsg', { shop: cartShop.shop_name }),
           [
-            { text: 'Cancel', style: 'cancel' },
+            { text: t('common.cancel'), style: 'cancel' },
             {
-              text: 'Reorder',
+              text: t('orders.reorder'),
               style: 'destructive',
               onPress: () => doReorder(order),
             },
@@ -98,7 +100,7 @@ export default function MyOrdersScreen({ navigation }) {
       }
       doReorder(order);
     } catch (e) {
-      Alert.alert('Error', 'Could not reorder. Please try again.');
+      Alert.alert(t('common.error'), t('orders.reorderFailed'));
     }
   };
 
@@ -123,21 +125,21 @@ export default function MyOrdersScreen({ navigation }) {
       await addToCart(product, shopData);
     }
     Alert.alert(
-      'Cart Ready! 🛒',
-      `${order.items?.length} items added from ${order.shop_name || order.vendor_name}`,
+      t('orders.cartReady'),
+      t('orders.cartReadyMsg', { count: order.items?.length, shop: order.shop_name || order.vendor_name }),
       [
         {
-          text: 'View Cart',
+          text: t('orders.viewCart'),
           onPress: () => setTimeout(() => navigation.navigate('Cart'), 1500),
         },
-        { text: 'OK', style: 'cancel' },
+        { text: t('common.ok'), style: 'cancel' },
       ]
     );
   };
 
   const OrderCard = ({ order }) => {
     const statusColor = STATUS_COLORS[order.status] || STATUS_COLORS.placed;
-    const statusLabel = STATUS_LABELS[order.status] || order.status;
+    const statusLabel = STATUS_LABELS[order.status] ? t(`status.${order.status}`) : order.status;
     const statusEmoji = STATUS_EMOJI[order.status] || '📋';
     const isPast      = pastStatuses.includes(order.status);
     const date        = new Date(order.created_at).toLocaleDateString('en-IN', {
@@ -181,14 +183,14 @@ export default function MyOrdersScreen({ navigation }) {
           </View>
         ))}
         {order.items?.length > 3 && (
-          <Text style={styles.moreItems}>+{order.items.length - 3} more items</Text>
+          <Text style={styles.moreItems}>{t('orders.moreItems', { count: order.items.length - 3 })}</Text>
         )}
 
         {/* Bottom row */}
         <View style={styles.orderBottom}>
           <View>
             <Text style={styles.totalText}>₹{order.total_amount}</Text>
-            <Text style={styles.itemCount}>{order.items?.length} item{order.items?.length !== 1 ? 's' : ''}</Text>
+            <Text style={styles.itemCount}>{order.items?.length === 1 ? t('common.item') : t('common.items', { count: order.items?.length })}</Text>
           </View>
           <View style={styles.actionBtns}>
 
@@ -197,7 +199,7 @@ export default function MyOrdersScreen({ navigation }) {
               style={styles.detailBtn}
               onPress={() => navigation.navigate('OrderDetail', { orderId: order.id })}
             >
-              <Text style={styles.detailBtnText}>Details ›</Text>
+              <Text style={styles.detailBtnText}>{t('orders.details')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -213,7 +215,7 @@ export default function MyOrdersScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Orders</Text>
+        <Text style={styles.headerTitle}>{t('orders.title')}</Text>
         <View style={{ width: 36 }} />
       </View>
 
@@ -224,7 +226,7 @@ export default function MyOrdersScreen({ navigation }) {
           onPress={() => setTab('active')}
         >
           <Text style={[styles.tabText, tab === 'active' && styles.tabTextActive]}>
-            Active {activeOrders.length > 0 && `(${activeOrders.length})`}
+            {t('orders.active')} {activeOrders.length > 0 && `(${activeOrders.length})`}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -232,7 +234,7 @@ export default function MyOrdersScreen({ navigation }) {
           onPress={() => setTab('past')}
         >
           <Text style={[styles.tabText, tab === 'past' && styles.tabTextActive]}>
-            Past Orders {pastOrders.length > 0 && `(${pastOrders.length})`}
+            {t('orders.past')} {pastOrders.length > 0 && `(${pastOrders.length})`}
           </Text>
         </TouchableOpacity>
       </View>
@@ -251,12 +253,12 @@ export default function MyOrdersScreen({ navigation }) {
                 {tab === 'active' ? '🛵' : '📦'}
               </Text>
               <Text style={styles.emptyTitle}>
-                {tab === 'active' ? 'No active orders' : 'No past orders'}
+                {tab === 'active' ? t('orders.noActive') : t('orders.noPast')}
               </Text>
               <Text style={styles.emptySubtitle}>
                 {tab === 'active'
-                  ? 'Place an order from any local shop!'
-                  : 'Your completed orders will appear here'
+                  ? t('orders.noActiveSub')
+                  : t('orders.noPastSub')
                 }
               </Text>
               {tab === 'active' && (
@@ -264,7 +266,7 @@ export default function MyOrdersScreen({ navigation }) {
                   style={styles.shopNowBtn}
                   onPress={() => navigation.navigate('Cart')}
                 >
-                  <Text style={styles.shopNowText}>Browse Shops</Text>
+                  <Text style={styles.shopNowText}>{t('cart.browse')}</Text>
                 </TouchableOpacity>
               )}
             </View>

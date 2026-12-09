@@ -1,0 +1,27 @@
+// Small "English | తెలుగు" switch for screens shown before login.
+import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { useLanguage, LANGUAGES } from '../i18n';
+
+export default function LanguageToggle({ style }) {
+  const { lang, setLang, canChoose } = useLanguage();
+  if (!canChoose) return null;
+  return (
+    <View style={[st.wrap, style]}>
+      {LANGUAGES.map(l => (
+        <TouchableOpacity key={l.id} onPress={() => setLang(l.id)} style={[st.btn, lang === l.id && st.on]}
+          accessibilityRole="button" accessibilityState={{ selected: lang === l.id }}>
+          <Text style={[st.text, lang === l.id && st.textOn]}>{l.native}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+}
+
+const st = StyleSheet.create({
+  wrap:   { flexDirection: 'row', alignSelf: 'center', backgroundColor: '#EEF2F7', borderRadius: 20, padding: 3 },
+  btn:    { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 17 },
+  on:     { backgroundColor: '#1669EF' },
+  text:   { fontSize: 14, fontWeight: '600', color: '#374151' },
+  textOn: { color: '#fff' },
+});
