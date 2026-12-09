@@ -1149,4 +1149,6 @@ export default {
   "vreg.enter_the_6_digit_otp": "పంపిన 6 అంకెల OTP ఇవ్వండి: +91",
   "vreg.verify_register_shop": "వెరిఫై చేసి షాప్ రిజిస్టర్ చేయండి",
   "vreg.cancel": "రద్దు",
+
+  "shop.allItems": "అన్ని ఐటమ్స్",
 };

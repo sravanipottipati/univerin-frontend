@@ -6,6 +6,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';
+import { foodName, categoryEmoji } from '../../i18n/foodNames';
 import { useCart } from '../../context/CartContext';
 import ProductDetailModal from '../../components/ProductDetailModal';
 const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
@@ -140,9 +141,14 @@ const CATEGORY_LABELS = {
   other:            { label: 'Other',                 emoji: '📦' },
 };
 
-const getCatLabel = (cat) => {
+// Menu section tab: food categories (saved by name, e.g. "Biryani & Rice")
+// get their Telugu name and food icon; older key-style categories keep
+// their label; anything else shows as typed with a plate icon.
+const getCatLabel = (cat, lang, t) => {
+  if (cat === 'all') return { label: t('shop.allItems'), emoji: '🍽️' };
+  if (/[A-Z ]|&/.test(cat)) return { label: foodName(cat, lang), emoji: categoryEmoji(cat) };
   const info = CATEGORY_LABELS[cat];
-  if (!info) return { label: cat.charAt(0).toUpperCase() + cat.slice(1).replace('_', ' '), emoji: '📦' };
+  if (!info) return { label: cat.charAt(0).toUpperCase() + cat.slice(1).replace(/_/g, ' '), emoji: '🍽️' };
   return info;
 };
 
@@ -366,7 +372,7 @@ const ProductCard = ({ product, cart, onAdd, onRemove, shopColor, wishlistedIds,
 
 // ─── MAIN SCREEN ──────────────────────────────────────────────────────────────
 export default function ShopDetailScreen({ navigation, route }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { vendorId, shopName, distance } = route.params;
   const [shop, setShop]                     = useState(null);
   const [products, setProducts]             = useState([]);
@@ -545,7 +551,7 @@ export default function ShopDetailScreen({ navigation, route }) {
           <ScrollView horizontal showsHorizontalScrollIndicator={false}
             style={styles.categoryTabs} contentContainerStyle={{ paddingHorizontal: 16 }}>
             {productCategories.map(cat => {
-              const { label, emoji } = getCatLabel(cat);
+              const { label, emoji } = getCatLabel(cat, lang, t);
               const isActive = activeCategory === cat;
               return (
                 <TouchableOpacity key={cat}
@@ -573,7 +579,7 @@ export default function ShopDetailScreen({ navigation, route }) {
               style={[styles.subcatChip, activeSubcategory === sub && { backgroundColor: shopColor, borderColor: shopColor }]}
               onPress={() => setActiveSubcategory(sub)}>
               <Text style={[styles.subcatChipText, activeSubcategory === sub && { color: '#fff' }]}>
-                {sub.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                {/[A-Z ]/.test(sub) ? foodName(sub, lang) : sub.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
               </Text>
             </TouchableOpacity>
           ))}
@@ -584,7 +590,7 @@ export default function ShopDetailScreen({ navigation, route }) {
       <ScrollView style={styles.productsList} showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8 }}>
         <Text style={styles.itemsCount}>
-          {filteredProducts.length} item{filteredProducts.length !== 1 ? 's' : ''}
+          {filteredProducts.length === 1 ? t('common.item') : t('common.items', { count: filteredProducts.length })}
         </Text>
         {filteredProducts.length === 0 ? (
           <View style={styles.emptyState}>

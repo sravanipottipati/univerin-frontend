@@ -1147,4 +1147,6 @@ export default {
   "vreg.enter_the_6_digit_otp": "Enter the 6-digit OTP sent to +91",
   "vreg.verify_register_shop": "Verify & Register Shop",
   "vreg.cancel": "Cancel",
+
+  "shop.allItems": "All Items",
 };

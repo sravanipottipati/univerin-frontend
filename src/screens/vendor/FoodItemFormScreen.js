@@ -14,6 +14,7 @@ import { categoriesFor, CUISINES, FOOD_TYPES, OTHER } from '../../constants/food
 import CustomisationEditor, { customisationProblem, cleanCustomisations } from '../../components/CustomisationEditor';
 
 import { useLanguage } from '../../i18n';
+import { foodName } from '../../i18n/foodNames';
 const BLUE = '#1669EF';
 const GST_RATES = ['0', '5', '12', '18'];
 
@@ -45,7 +46,7 @@ const toServerPrice = (row) => {
 
 // Dropdown with an "Other – type your own" option at the end.
 function Picker({ label, required, value, options, onChange, placeholder, disabled }) {
-  const { t: tr } = useLanguage();
+  const { t: tr, lang } = useLanguage();
   const [open, setOpen] = useState(false);
   // Typing mode: a name not in the list (seller's own), or no list at all
   // (subcategory of the seller's own main category). The parent remounts
@@ -57,7 +58,7 @@ function Picker({ label, required, value, options, onChange, placeholder, disabl
       <TouchableOpacity style={[s.input, s.select, disabled && { opacity: 0.5 }]} disabled={disabled}
         onPress={() => setOpen(true)}>
         <Text style={[s.selectText, !value && !typing && { color: '#6B7280' }]} numberOfLines={1}>
-          {typing ? OTHER : (value || placeholder)}
+          {typing ? OTHER : (value ? foodName(value, lang) : placeholder)}
         </Text>
         <Ionicons name="chevron-down" size={16} color="#4B5563" />
       </TouchableOpacity>
@@ -76,7 +77,7 @@ function Picker({ label, required, value, options, onChange, placeholder, disabl
               {options.map(opt => (
                 <TouchableOpacity key={opt} style={s.option}
                   onPress={() => { setTyping(false); onChange(opt); setOpen(false); }}>
-                  <Text style={[s.optionText, value === opt && !typing && { color: BLUE, fontWeight: '700' }]}>{opt}</Text>
+                  <Text style={[s.optionText, value === opt && !typing && { color: BLUE, fontWeight: '700' }]}>{foodName(opt, lang)}</Text>
                   {value === opt && !typing && <Ionicons name="checkmark-circle" size={18} color={BLUE} />}
                 </TouchableOpacity>
               ))}

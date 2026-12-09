@@ -12,6 +12,7 @@ import client from '../../api/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { useLanguage } from '../../i18n';
+import { foodName } from '../../i18n/foodNames';
 const BLUE = '#1669EF';
 const FOOD_DOT = {
   veg:     { color: '#16A34A', label: 'Veg' },
@@ -38,7 +39,7 @@ const foodTypeOf = (p) => p.food_type || (p.is_veg === false ? 'non_veg' : 'veg'
 const sectionOf = (p) => (p.category && !/^[a-z_]+$/.test(p.category) ? p.category : 'Other');
 
 export default function VendorProductsScreen({ navigation }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const insets = useSafeAreaInsets();
   const [products, setProducts]     = useState([]);
   const [search, setSearch]         = useState('');
@@ -121,13 +122,13 @@ export default function VendorProductsScreen({ navigation }) {
   });
 
   const Card = ({ product }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
     const ft = FOOD_DOT[foodTypeOf(product)] || FOOD_DOT.veg;
     const price = priceOf(product);
     const off = price.mrp > price.price ? Math.round((1 - price.price / price.mrp) * 100) : 0;
     const variants = product.variants || [];
     const custom = (product.customisations || []).length;
-    const where = [sectionOf(product) !== 'Other' ? product.category : null, product.subcategory].filter(Boolean).join(' › ');
+    const where = [sectionOf(product) !== 'Other' ? product.category : null, product.subcategory].filter(Boolean).map(x => foodName(x, lang)).join(' › ');
     const dim = !product.is_available;
     return (
       <View style={[st.card, dim && { opacity: 0.75 }]}>
@@ -223,7 +224,7 @@ export default function VendorProductsScreen({ navigation }) {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 8 }}>
             {sections.map(s => (
               <TouchableOpacity key={s} onPress={() => setSection(s)} style={[st.section, section === s && st.sectionOn]}>
-                <Text style={[st.sectionText, section === s && { color: '#fff' }]}>{s}</Text>
+                <Text style={[st.sectionText, section === s && { color: '#fff' }]}>{s === 'All' ? t('shop.all') : foodName(s, lang)}</Text>
               </TouchableOpacity>
             ))}
           </ScrollView>

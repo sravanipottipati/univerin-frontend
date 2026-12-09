@@ -16,6 +16,7 @@ import client from '../../api/client';
 import { globalStore } from '../../utils/globalStore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLanguage } from '../../i18n';
+import { foodName } from '../../i18n/foodNames';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
@@ -179,7 +180,7 @@ const isCoordInIndia = (lat, lng) =>
   lat >= 6.0 && lat <= 37.0 && lng >= 68.0 && lng <= 97.0;
 
 export default function HomeScreen({ navigation, route }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const [shops, setShops]             = useState([]);
@@ -618,7 +619,7 @@ export default function HomeScreen({ navigation, route }) {
         </View>
         <View style={hs.shopBody}>
           <Text style={hs.shopName} numberOfLines={2}>{shop.shop_name}</Text>
-          <Text style={hs.shopTags} numberOfLines={1}>{tags.join('  •  ')}</Text>
+          <Text style={hs.shopTags} numberOfLines={1}>{tags.map(x => foodName(x, lang)).join('  •  ')}</Text>
           <View style={hs.metaRow}>
             <Ionicons name="star" size={13} color="#F59E0B" />
             <Text style={hs.metaText}>
