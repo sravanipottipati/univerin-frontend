@@ -22,33 +22,14 @@ import {
 } from '../../utils/codCheckout';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
-
-const calculateDistance = (lat1, lon1, lat2, lon2) => {
-  if (!lat1 || !lon1 || !lat2 || !lon2) return null;
-  const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat/2)**2 + Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) * Math.sin(dLon/2)**2;
-  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)) * 10) / 10;
-};
-
-const getDeliveryInfo = (distanceKm, subtotal, mov) => {
-  const distanceUnknown = distanceKm === null || distanceKm === undefined || isNaN(parseFloat(distanceKm));
-  const dist = parseFloat(distanceKm) || 0;
-  const minOrderValue = parseFloat(mov) || 0;
-  let fee = 0, slab = '', outOfRange = false;
-  if (distanceUnknown) {
-    // Don't assume safe distance when we genuinely don't know it yet
-    slab = 'calculating'; outOfRange = false;
-  } else if (dist <= 2)      { fee = 25; slab = '0-2 km'; }
-  else if (dist <= 4) { fee = 35; slab = '2-4 km'; }
-  else if (dist <= 6) { fee = 45; slab = '4-6 km'; }
-  else                { fee = 0; slab = '>6 km'; outOfRange = true; }
-  const isFree = !outOfRange && minOrderValue > 0 && subtotal >= minOrderValue;
-  if (isFree) fee = 0;
-  const amountLeft = minOrderValue > 0 ? Math.max(0, minOrderValue - subtotal) : 0;
-  return { fee, slab, outOfRange, distanceUnknown, deliveryFee: fee, isFree, amountLeft, mov: minOrderValue };
-};
+import { styles } from './checkout/styles';
+import { calculateDistance, getDeliveryInfo } from './checkout/delivery';
+import { buildRazorpayHtml } from './checkout/razorpayHtml';
+import PendingPaymentBanner from './checkout/PendingPaymentBanner';
+import DeliveryAddressCard from './checkout/DeliveryAddressCard';
+import OrderSummaryCard from './checkout/OrderSummaryCard';
+import BillCard from './checkout/BillCard';
+import PaymentMethodCard from './checkout/PaymentMethodCard';
 
 export default function CheckoutScreen({ navigation, route }) {
   const { t } = useLanguage();
@@ -830,72 +811,7 @@ export default function CheckoutScreen({ navigation, route }) {
     }
   };
 
-  const getRazorpayHTML = () => {
-    if (!razorpayData) return '';
-    return `<!DOCTYPE html>
-<html>
-<head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #f8f9fa; font-family: sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; flex-direction: column; }
-    .loader { text-align: center; padding: 20px; }
-    .loader p { color: #666; font-size: 16px; margin-top: 10px; }
-    .spinner { width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #1669ef; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto; }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-  </style>
-</head>
-<body>
-  <div class="loader">
-    <div class="spinner"></div>
-    <p>Opening payment...</p>
-  </div>
-  <script>
-    function loadRazorpay() {
-      var script = document.createElement('script');
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      script.onload = function() {
-        var options = {
-          key: '${razorpayData.key_id}',
-          amount: ${razorpayData.amount},
-          currency: '${razorpayData.currency}',
-          name: 'Univerin',
-          description: 'Order from ${razorpayData.shop_name}',
-          order_id: '${razorpayData.razorpay_order_id}',
-          theme: { color: '#1669ef' },
-          prefill: {
-            contact: '${razorpayData.prefill_contact || ""}',
-            name: '${razorpayData.prefill_name || ""}',
-          },
-          handler: function(response) {
-            window.ReactNativeWebView.postMessage(JSON.stringify({
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_signature: response.razorpay_signature,
-            }));
-          },
-          modal: {
-            ondismiss: function() {
-              window.ReactNativeWebView.postMessage(JSON.stringify({ cancelled: true }));
-            }
-          }
-        };
-        var rzp = new Razorpay(options);
-        rzp.on('payment.failed', function(response) {
-          window.ReactNativeWebView.postMessage(JSON.stringify({ failed: true, error: response.error.description }));
-        });
-        rzp.open();
-      };
-      script.onerror = function() {
-        window.ReactNativeWebView.postMessage(JSON.stringify({ error: 'Failed to load Razorpay' }));
-      };
-      document.head.appendChild(script);
-    }
-    window.onload = loadRazorpay;
-  </script>
-</body>
-</html>`;
-  };
+
 
   if (showRazorpay && razorpayData) {
     return (
@@ -914,7 +830,7 @@ export default function CheckoutScreen({ navigation, route }) {
           <View style={{ width: 36 }} />
         </View>
         <WebView
-          source={{ html: getRazorpayHTML() }}
+          source={{ html: buildRazorpayHtml(razorpayData) }}
           onMessage={(event) => {
             try {
               const data = JSON.parse(event.nativeEvent.data);
@@ -950,61 +866,31 @@ export default function CheckoutScreen({ navigation, route }) {
     );
   }
 
+  const pickSavedAddress = (addr) => {
+    setDeliveryLocation(addr.full_address);
+    setSelectedAddr(addr);
+    geocodeAndSetDistance(addr.full_address);
+  };
+
+  const onChangeAddress = (text) => {
+    setDeliveryLocation(text);
+    if (text.trim()) {
+      geocodeTimer.current = setTimeout(() => {
+        geocodeTimer.current = null;
+        geocodeAndSetDistance(text);
+      }, 700);
+    }
+  };
+
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       {pendingPayment && (
-        <View style={{
-          padding: 16,
-          margin: 12,
-          backgroundColor: '#FFF4D6',
-          borderRadius: radius.md,
-        }}>
-          <Text style={{
-            fontSize: 15,
-            fontWeight: '700',
-            color: '#754C00',
-            marginBottom: 8,
-          }}>
-            Payment Confirmation Pending
-          </Text>
-          <Text style={{
-            fontSize: 13,
-            color: '#754C00',
-            marginBottom: 12,
-          }}>
-            Your payment may have succeeded. Please confirm your existing payment instead of paying again.
-          </Text>
-          <TouchableOpacity
-            onPress={() => {
-              if (
-                pendingPayment?.razorpay_payment_id &&
-                pendingPayment?.razorpay_signature &&
-                pendingPayment?.order_data
-              ) {
-                confirmPendingPayment(pendingPayment);
-              } else {
-                recoverPendingPayment(pendingPayment);
-              }
-            }}
-            disabled={loading}
-            style={{
-              backgroundColor: '#1669ef',
-              padding: 13,
-              borderRadius: radius.md,
-              alignItems: 'center',
-            }}
-          >
-            <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>
-              {loading
-                ? 'Checking Previous Payment...'
-                : pendingPayment?.razorpay_payment_id &&
-                  pendingPayment?.razorpay_signature &&
-                  pendingPayment?.order_data
-                  ? 'Retry Order Confirmation'
-                  : 'Check Payment / Recover Order'}
-            </Text>
-          </TouchableOpacity>
-        </View>
+        <PendingPaymentBanner
+          pendingPayment={pendingPayment}
+          loading={loading}
+          onConfirm={confirmPendingPayment}
+          onRecover={recoverPendingPayment}
+        />
       )}
       <View style={[styles.container, { flex: 1 }]}>
         <View style={styles.header}>
@@ -1016,66 +902,16 @@ export default function CheckoutScreen({ navigation, route }) {
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false}>
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <Text style={styles.cardTitle}>{t('checkout.deliverTo')}</Text>
-              <TouchableOpacity onPress={() => navigation.navigate('Address')}>
-                <Text style={styles.changeBtn}>{t('checkout.addAddress')}</Text>
-              </TouchableOpacity>
-            </View>
-            {addresses.length > 0 && (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.addrRow}>
-                {addresses.map(addr => (
-                  <TouchableOpacity
-                    key={addr.id}
-                    style={[styles.addrChip, selectedAddr?.id === addr.id && styles.addrChipActive]}
-                    onPress={() => {
-                      setDeliveryLocation(addr.full_address);
-                      setSelectedAddr(addr);
-                      geocodeAndSetDistance(addr.full_address);
-                    }}
-                  >
-                    <Text style={styles.addrChipIcon}>
-                      {addr.label === 'Home' ? '🏠' : addr.label === 'Work' ? '💼' : '📍'}
-                    </Text>
-                    <Text style={[styles.addrChipText, selectedAddr?.id === addr.id && styles.addrChipTextActive]}>
-                      {addr.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            )}
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
-              <TouchableOpacity style={styles.locationQuickBtn} onPress={useCurrentLocation} disabled={locatingCurrent}>
-                {locatingCurrent
-                  ? <ActivityIndicator size="small" color="#1669ef" />
-                  : <Ionicons name="locate-outline" size={16} color="#1669ef" />
-                }
-                <Text style={styles.locationQuickText}>{locatingCurrent ? t('checkout.locating') : t('checkout.currentLocation')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.locationQuickBtn} onPress={() => navigation.navigate('MapPicker', { isCheckout: true, onLocationSelected: null })}>
-                <Ionicons name="map-outline" size={16} color="#1669ef" />
-                <Text style={styles.locationQuickText}>{t('checkout.pickOnMap')}</Text>
-              </TouchableOpacity>
-            </View>
-            <TextInput
-              style={styles.addressInput}
-              placeholder={t('checkout.addressPlaceholder')}
-              placeholderTextColor="#6B7280"
-              value={address}
-              onChangeText={(text) => {
-                setDeliveryLocation(text);
-                if (text.trim()) {
-                  geocodeTimer.current = setTimeout(() => {
-                    geocodeTimer.current = null;
-                    geocodeAndSetDistance(text);
-                  }, 700);
-                }
-              }}
-              multiline
-              numberOfLines={3}
-            />
-          </View>
+          <DeliveryAddressCard
+            navigation={navigation}
+            addresses={addresses}
+            selectedAddr={selectedAddr}
+            address={address}
+            locatingCurrent={locatingCurrent}
+            onPickAddress={pickSavedAddress}
+            onUseCurrentLocation={useCurrentLocation}
+            onChangeAddress={onChangeAddress}
+          />
 
           {deliveryInfo.outOfRange && (
             <View style={styles.outOfRangeBanner}>
@@ -1094,103 +930,22 @@ export default function CheckoutScreen({ navigation, route }) {
             </View>
           )}
 
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t('checkout.summary')}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-              <Ionicons name="storefront-outline" size={16} color="#111" />
-              <Text style={styles.shopName}>{shop?.shop_name}</Text>
-            </View>
-            <View style={styles.divider} />
-            {cartItems.map(item => (
-              <View key={item.id} style={styles.orderItem}>
-                <View style={styles.orderItemLeft}>
-                  <View style={styles.qtyBadge}>
-                    <Text style={styles.qtyBadgeText}>{item.qty}</Text>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.orderItemName}>{item.name}</Text>
-                    <CustomisationLines lines={item.customisation} />
-                    {item.mrp && parseFloat(item.mrp) > parseFloat(item.price) && (
-                      <Text style={styles.orderItemMrp}>MRP: <Text style={{ textDecorationLine: 'line-through' }}>Rs.{parseFloat(item.mrp).toFixed(0)}</Text> • <Text style={{ color: '#15803D' }}>{Math.round((1 - parseFloat(item.price) / parseFloat(item.mrp)) * 100)}% OFF</Text></Text>
-                    )}
-                  </View>
-                </View>
-                <Text style={styles.orderItemPrice}>Rs.{(parseFloat(item.price) * item.qty).toFixed(0)}</Text>
-              </View>
-            ))}
-          </View>
+          <OrderSummaryCard shop={shop} cartItems={cartItems} />
 
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t('checkout.bill')}</Text>
-            {shopHasGST && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-                <Ionicons name="checkmark-circle" size={14} color="#16A34A" />
-                <Text style={{ fontSize: 12, color: '#15803D', fontWeight: '600' }}>{t('checkout.gstShop', { gstin: shop.gstin })}</Text>
-              </View>
-            )}
-            <View style={styles.billRow}>
-              <Text style={styles.billLabel}>{t('checkout.itemsTotal')}{shopHasGST ? t('checkout.inclGst') : ''}</Text>
-              <Text style={styles.billValue}>Rs.{subtotal % 1 === 0 ? subtotal.toFixed(0) : subtotal.toFixed(1)}</Text>
-            </View>
-            <View style={styles.billRow}>
-              <View>
-                <Text style={styles.billLabel}>{t('checkout.deliveryFee')}</Text>
-                <Text style={styles.billLabelSub}>{calcDistance ? t('checkout.kmAway', { km: calcDistance }) : (distance ? t('checkout.kmAway', { km: distance }) : '')}</Text>
-              </View>
-              {deliveryInfo.isFree
-                ? <Text style={styles.billValueFree}>{t('checkout.free')}</Text>
-                : <Text style={styles.billValue}>Rs.{deliveryFeeGST}</Text>
-              }
-            </View>
-            <View style={styles.billRow}>
-              <Text style={styles.billLabel}>{t('checkout.platformFee')}</Text>
-              <Text style={styles.billValue}>Rs.{platformFeeGST}</Text>
-            </View>
-            <View style={styles.divider} />
-            {totalSavings > 0 && (
-              <View style={styles.savingsBanner}>
-                <Text style={styles.savingsText}>{t('checkout.saved', { amount: totalSavings })}</Text>
-              </View>
-            )}
-            <View style={styles.billRow}>
-              <Text style={styles.billTotalLabel}>{t('checkout.totalAmount')}</Text>
-              <Text style={styles.billTotalValue}>Rs.{total % 1 === 0 ? total.toFixed(0) : total.toFixed(1)}</Text>
-            </View>
-          </View>
+          <BillCard
+            shop={shop}
+            shopHasGST={shopHasGST}
+            subtotal={subtotal}
+            calcDistance={calcDistance}
+            distance={distance}
+            deliveryInfo={deliveryInfo}
+            deliveryFeeGST={deliveryFeeGST}
+            platformFeeGST={platformFeeGST}
+            totalSavings={totalSavings}
+            total={total}
+          />
 
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t('checkout.paymentMethod')}</Text>
-            <TouchableOpacity style={[styles.paymentOption, payment === 'cod' && styles.paymentOptionActive]} onPress={() => setPayment('cod')}>
-              <View style={styles.paymentLeft}>
-                <Text style={styles.paymentEmoji}>💵</Text>
-                <View>
-                  <Text style={styles.paymentName}>{t('checkout.cod')}</Text>
-                  <Text style={styles.paymentDesc}>{t('checkout.codSub')}</Text>
-                </View>
-              </View>
-              <View style={[styles.radio, payment === 'cod' && styles.radioActive]}>
-                {payment === 'cod' && <View style={styles.radioDot} />}
-              </View>
-            </TouchableOpacity>
-            <View style={{ height: 10 }} />
-            <TouchableOpacity style={[styles.paymentOption, payment === 'online' && styles.paymentOptionOnline]} onPress={() => setPayment('online')}>
-              <View style={styles.paymentLeft}>
-                <Text style={styles.paymentEmoji}>💳</Text>
-                <View>
-                  <Text style={styles.paymentName}>{t('checkout.online')}</Text>
-                  <Text style={styles.paymentDesc}>{t('checkout.onlineSub')}</Text>
-                </View>
-              </View>
-              <View style={[styles.radio, payment === 'online' && styles.radioActiveOnline]}>
-                {payment === 'online' && <View style={styles.radioDotOnline} />}
-              </View>
-            </TouchableOpacity>
-            {payment === 'online' && (
-              <View style={styles.onlineBadge}>
-                <Text style={styles.onlineBadgeText}>{t('checkout.razorpay')}</Text>
-              </View>
-            )}
-          </View>
+          <PaymentMethodCard payment={payment} setPayment={setPayment} />
 
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{t('checkout.instructions')} <Text style={styles.optional}>{t('checkout.optional')}</Text></Text>
@@ -1218,64 +973,3 @@ export default function CheckoutScreen({ navigation, route }) {
     </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
-  backBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  card: { backgroundColor: '#fff', borderRadius: radius.lg, margin: 16, marginBottom: 0, padding: 16 },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  cardTitle: { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 12 },
-  changeBtn: { fontSize: 13, color: '#1669ef', fontWeight: '600' },
-  addrRow: { marginBottom: 12 },
-  addrChip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8, marginRight: 8, backgroundColor: '#F9FAFB' },
-  addrChipActive: { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
-  addrChipIcon: { fontSize: 14 },
-  addrChipText: { fontSize: 13, color: '#4B5563', fontWeight: '500' },
-  addrChipTextActive: { color: '#1669ef', fontWeight: 'bold' },
-  locationQuickBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 10, borderRadius: radius.md, borderWidth: 1, borderColor: '#1669ef', backgroundColor: '#EFF6FF' },
-  locationQuickText: { fontSize: 12, fontWeight: '600', color: '#1669ef' },
-  addressInput: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', minHeight: 80, textAlignVertical: 'top', backgroundColor: '#F9FAFB' },
-  outOfRangeBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fef2f2', marginHorizontal: 16, marginTop: 16, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: '#fecaca' },
-  outOfRangeText: { fontSize: 13, color: '#dc2626', fontWeight: '600', flex: 1 },
-  shopName: { fontSize: 14, fontWeight: '600', color: '#4B5563' },
-  divider: { height: 1, backgroundColor: '#F0F0F0', marginVertical: 12 },
-  orderItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, paddingHorizontal: 4 },
-  orderItemLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, marginRight: 8 },
-  qtyBadge: { width: 24, height: 24, borderRadius: radius.sm, backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center' },
-  qtyBadgeText: { fontSize: 12, fontWeight: 'bold', color: '#1669ef' },
-  orderItemMrp: { fontSize: 12, color: '#6B7280', marginTop: 2 },
-  orderItemName: { fontSize: 14, color: '#4B5563', flex: 1 },
-  orderItemPrice: { fontSize: 14, fontWeight: '600', color: '#111' },
-  billRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 },
-  billLabel: { fontSize: 14, color: '#6B7280' },
-  billLabelSub: { fontSize: 12, color: '#6B7280', marginTop: 2 },
-  billValue: { fontSize: 14, color: '#111' },
-  billValueFree: { fontSize: 14, color: '#15803D', fontWeight: '700' },
-  billTotalLabel: { fontSize: 15, fontWeight: 'bold', color: '#111' },
-  billTotalValue: { fontSize: 15, fontWeight: 'bold', color: '#1669ef' },
-  savingsBanner: { backgroundColor: '#f0fdf4', borderRadius: radius.sm, padding: 8, marginBottom: 8 },
-  savingsText: { fontSize: 13, color: '#16a34a', fontWeight: '600', textAlign: 'center' },
-  paymentOption: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 14 },
-  paymentOptionActive: { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
-  paymentOptionOnline: { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
-  paymentLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  paymentEmoji: { fontSize: 24 },
-  paymentName: { fontSize: 14, fontWeight: '600', color: '#111' },
-  paymentDesc: { fontSize: 12, color: '#6B7280' },
-  radio: { width: 20, height: 20, borderRadius: radius.md, borderWidth: 2, borderColor: '#D1D5DB', justifyContent: 'center', alignItems: 'center' },
-  radioActive: { borderColor: '#1669ef' },
-  radioDot: { width: 10, height: 10, borderRadius: radius.sm, backgroundColor: '#1669ef' },
-  radioActiveOnline: { borderColor: '#1669ef' },
-  radioDotOnline: { width: 10, height: 10, borderRadius: radius.sm, backgroundColor: '#1669ef' },
-  onlineBadge: { backgroundColor: '#f5f3ff', borderRadius: radius.sm, padding: 10, marginTop: 10, alignItems: 'center' },
-  onlineBadgeText: { fontSize: 12, color: '#1669ef', fontWeight: '600' },
-  optional: { fontSize: 12, color: '#6B7280', fontWeight: 'normal' },
-  noteInput: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', minHeight: 60, textAlignVertical: 'top', backgroundColor: '#F9FAFB' },
-  footer: { padding: 16, paddingBottom: 30, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0' },
-  footerTop: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
-  footerTotal: { fontSize: 20, fontWeight: 'bold', color: '#111' },
-  footerTotalLabel: { fontSize: 12, color: '#6B7280' },
-  placeOrderBtn: { },
-});
