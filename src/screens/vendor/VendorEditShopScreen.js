@@ -249,7 +249,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
               {locLoading ? 'Getting Location...' : latitude ? '📍 Location Set — Tap to Update' : 'Use My Current Location'}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.gpsBtn, { backgroundColor: '#0891b2', marginTop: 8 }]} onPress={() => navigation.navigate('VendorMapPicker', {
+          <TouchableOpacity style={[styles.gpsBtn, { backgroundColor: '#1669EF', marginTop: 8 }]} onPress={() => navigation.navigate('VendorMapPicker', {
             initialLat: latitude,
             initialLng: longitude,
             returnScreen: 'VendorEditShop',
@@ -277,7 +277,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container:      { flex: 1, backgroundColor: '#F8F9FA' },
+  container:      { flex: 1, backgroundColor: '#F6F7F9' },
   header:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
   backBtn:        { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },

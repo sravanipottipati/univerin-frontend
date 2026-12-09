@@ -427,7 +427,8 @@ export default function ShopDetailScreen({ navigation, route }) {
 
   const cart          = carts[vendorId]?.items || {};
   const shopCartCount = Object.values(cart).reduce((a, b) => a + b, 0);
-  const shopColor     = SHOP_COLORS[Math.abs((vendorId?.charCodeAt(0) || 65) - 65) % SHOP_COLORS.length] || '#1669ef';
+  // Design system: every shop page uses UNIVERIN blue.
+  const shopColor     = '#1669EF';
 
   const fetchShopData = async () => {
     try {
@@ -719,7 +720,7 @@ export default function ShopDetailScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container:        { flex: 1, backgroundColor: '#F8F9FA' },
+  container:        { flex: 1, backgroundColor: '#F6F7F9' },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   shopBanner:       { height: 160, justifyContent: 'center', alignItems: 'center', position: 'relative' },
   backBtn:  { position: 'absolute', top: 52, left: 16, width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(0,0,0,0.25)', justifyContent: 'center', alignItems: 'center' },

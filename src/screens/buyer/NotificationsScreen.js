@@ -168,7 +168,7 @@ export default function NotificationsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
+  container: { flex: 1, backgroundColor: '#F6F7F9' },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

@@ -20,13 +20,13 @@ const TABS = [
 ];
 
 const STATUS_COLORS = {
-  placed:     { bg: '#FFF7ED', text: '#EA580C', border: '#FED7AA' },
-  accepted:   { bg: '#F0FDF4', text: '#16A34A', border: '#BBF7D0' },
-  preparing:  { bg: '#eff6ff', text: '#1669ef', border: '#bfdbfe' },
-  dispatched: { bg: '#F5F3FF', text: '#8B5CF6', border: '#DDD6FE' },
-  delivered:  { bg: '#DCFCE7', text: '#16A34A', border: '#BBF7D0' },
-  cancelled:  { bg: '#FEF2F2', text: '#DC2626', border: '#FECACA' },
-  rejected:   { bg: '#FEF2F2', text: '#DC2626', border: '#FECACA' },
+  placed:     { bg: '#FFF7ED', text: '#B45309', border: '#FFF7ED' },
+  accepted:   { bg: '#EFF6FF', text: '#1257C7', border: '#EFF6FF' },
+  preparing:  { bg: '#FFF7ED', text: '#B45309', border: '#FFF7ED' },
+  dispatched: { bg: '#EFF6FF', text: '#1257C7', border: '#EFF6FF' },
+  delivered:  { bg: '#F0FDF4', text: '#15803D', border: '#F0FDF4' },
+  cancelled:  { bg: '#FEF2F2', text: '#DC2626', border: '#FEF2F2' },
+  rejected:   { bg: '#FEF2F2', text: '#DC2626', border: '#FEF2F2' },
 };
 
 const STATUS_LABELS = {
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
 
   itemsPreview: {
     fontSize: 12, color: '#4B5563', marginBottom: 10,
-    backgroundColor: '#F8F9FA', borderRadius: 8,
+    backgroundColor: '#F6F7F9', borderRadius: 8,
     paddingHorizontal: 10, paddingVertical: 6,
   },
 

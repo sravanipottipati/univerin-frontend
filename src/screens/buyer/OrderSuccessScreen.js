@@ -185,7 +185,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
+  container: { flex: 1, backgroundColor: '#F6F7F9' },
 
   successTop: {
     alignItems: 'center', paddingTop: 60,
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05, shadowRadius: 6, elevation: 2,
   },
   cardTitle: { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 14 },
-  divider:   { height: 1, backgroundColor: '#F5F5F5', marginVertical: 4 },
+  divider:   { height: 1, backgroundColor: '#F6F7F9', marginVertical: 4 },
 
   detailRow: {
     flexDirection: 'row', justifyContent: 'space-between',

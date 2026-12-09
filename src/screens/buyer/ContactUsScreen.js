@@ -69,7 +69,7 @@ export default function ContactUsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
+  container: { flex: 1, backgroundColor: '#F6F7F9' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
   backBtn: { width: 36, height: 36, justifyContent: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   contactTitle: { fontSize: 14, fontWeight: '600', color: '#111', marginBottom: 2 },
   contactSub: { fontSize: 13, color: '#4B5563', marginBottom: 2 },
   contactHint: { fontSize: 12, color: '#6B7280' },
-  divider: { height: 1, backgroundColor: '#F5F5F5', marginHorizontal: 16 },
+  divider: { height: 1, backgroundColor: '#F6F7F9', marginHorizontal: 16 },
   infoCard: { backgroundColor: '#fff', borderRadius: 16, marginBottom: 16, overflow: 'hidden' },
   infoRow: { flexDirection: 'row', padding: 16, gap: 12 },
   infoLabel: { fontSize: 13, color: '#6B7280', width: 100, flexShrink: 0 },

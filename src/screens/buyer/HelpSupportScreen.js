@@ -226,7 +226,7 @@ export default function HelpSupportScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
+  container: { flex: 1, backgroundColor: '#F6F7F9' },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16, marginBottom: 16, overflow: 'hidden',
   },
   contactItem:    { flexDirection: 'row', alignItems: 'center', padding: 16 },
-  contactDivider: { height: 1, backgroundColor: '#F5F5F5', marginHorizontal: 16 },
+  contactDivider: { height: 1, backgroundColor: '#F6F7F9', marginHorizontal: 16 },
   contactIconBox: {
     width: 44, height: 44, borderRadius: 22,
     justifyContent: 'center', alignItems: 'center', marginRight: 12,

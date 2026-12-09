@@ -15,11 +15,11 @@ import { useLanguage } from '../../i18n';
 import CustomisationLines from '../../components/CustomisationLines';
 
 const STATUS_INFO = {
-  placed:     { label: 'Order Placed',      icon: 'receipt-outline',          color: '#EA580C', bg: '#FFF7ED', desc: 'Your order has been placed successfully!' },
-  accepted:   { label: 'Order Accepted',    icon: 'checkmark-circle-outline', color: '#15803D', bg: '#F0FDF4', desc: 'Shop has accepted your order!' },
-  preparing:  { label: 'Preparing',         icon: 'restaurant-outline',       color: '#1669ef', bg: '#eff6ff', desc: 'Shop is preparing your order' },
-  dispatched: { label: 'Out for Delivery',  icon: 'bicycle-outline',          color: '#8B5CF6', bg: '#F5F3FF', desc: 'Your order is on the way!' },
-  delivered:  { label: 'Delivered',         icon: 'home-outline',             color: '#15803D', bg: '#DCFCE7', desc: 'Order delivered successfully!' },
+  placed:     { label: 'Order Placed',      icon: 'receipt-outline',          color: '#B45309', bg: '#FFF7ED', desc: 'Your order has been placed successfully!' },
+  accepted:   { label: 'Order Accepted',    icon: 'checkmark-circle-outline', color: '#1257C7', bg: '#EFF6FF', desc: 'Shop has accepted your order!' },
+  preparing:  { label: 'Preparing',         icon: 'restaurant-outline',       color: '#B45309', bg: '#FFF7ED', desc: 'Shop is preparing your order' },
+  dispatched: { label: 'Out for Delivery',  icon: 'bicycle-outline',          color: '#1257C7', bg: '#EFF6FF', desc: 'Your order is on the way!' },
+  delivered:  { label: 'Delivered',         icon: 'home-outline',             color: '#15803D', bg: '#F0FDF4', desc: 'Order delivered successfully!' },
   cancelled:  { label: 'Cancelled',         icon: 'close-circle-outline',     color: '#DC2626', bg: '#FEF2F2', desc: 'This order was cancelled' },
   rejected:   { label: 'Rejected by Shop',  icon: 'close-circle-outline',     color: '#DC2626', bg: '#FEF2F2', desc: 'Shop rejected this order' },
 };
@@ -473,7 +473,7 @@ export default function OrderDetailScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
+  container: { flex: 1, backgroundColor: '#F6F7F9' },
   center:    { flex: 1, justifyContent: 'center', alignItems: 'center' },
   errorText: { fontSize: 16, color: '#6B7280' },
   header: {
@@ -523,7 +523,7 @@ const styles = StyleSheet.create({
   statusAmount:  { fontSize: 18, fontWeight: '900', color: '#111' },
   card:      { backgroundColor: '#fff', borderRadius: 16, marginHorizontal: 16, marginBottom: 12, padding: 16 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: '#111', marginBottom: 16 },
-  divider:   { height: 1, backgroundColor: '#F5F5F5', marginVertical: 8 },
+  divider:   { height: 1, backgroundColor: '#F6F7F9', marginVertical: 8 },
   stepperContainer: { position: 'relative', paddingVertical: 4 },
   stepperLine:      { position: 'absolute', top: 20, left: '10%', right: '10%', height: 3, backgroundColor: '#E5E7EB', borderRadius: 2 },
   stepperLineFill:  { position: 'absolute', top: 20, left: '10%', height: 3, backgroundColor: '#1669ef', borderRadius: 2, maxWidth: '80%' },

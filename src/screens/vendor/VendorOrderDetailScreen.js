@@ -16,11 +16,11 @@ import { customisationRows } from '../../utils/customisation';
 
 import { useLanguage } from '../../i18n';
 const STATUS_INFO = {
-  placed:     { label: 'New Order',        icon: 'receipt-outline',          color: '#EA580C', bg: '#FFF7ED' },
-  accepted:   { label: 'Accepted',         icon: 'checkmark-circle-outline', color: '#15803D', bg: '#F0FDF4' },
-  preparing:  { label: 'Preparing',        icon: 'restaurant-outline',       color: '#1669ef', bg: '#eff6ff' },
-  dispatched: { label: 'Out for Delivery', icon: 'bicycle-outline',          color: '#8B5CF6', bg: '#F5F3FF' },
-  delivered:  { label: 'Delivered',        icon: 'home-outline',             color: '#15803D', bg: '#DCFCE7' },
+  placed:     { label: 'New Order',        icon: 'receipt-outline',          color: '#B45309', bg: '#FFF7ED' },
+  accepted:   { label: 'Accepted',         icon: 'checkmark-circle-outline', color: '#1257C7', bg: '#EFF6FF' },
+  preparing:  { label: 'Preparing',        icon: 'restaurant-outline',       color: '#B45309', bg: '#FFF7ED' },
+  dispatched: { label: 'Out for Delivery', icon: 'bicycle-outline',          color: '#1257C7', bg: '#EFF6FF' },
+  delivered:  { label: 'Delivered',        icon: 'home-outline',             color: '#15803D', bg: '#F0FDF4' },
   cancelled:  { label: 'Cancelled',        icon: 'close-circle-outline',     color: '#DC2626', bg: '#FEF2F2' },
   rejected:   { label: 'Rejected',         icon: 'close-circle-outline',     color: '#DC2626', bg: '#FEF2F2' },
 };
@@ -552,7 +552,7 @@ const styles = StyleSheet.create({
   deliveredRow:    { flexDirection: 'row', alignItems: 'center', gap: 12 },
   card:      { backgroundColor: '#fff', borderRadius: 16, marginHorizontal: 16, marginBottom: 12, padding: 16 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: '#111', marginBottom: 12 },
-  divider:   { height: 1, backgroundColor: '#F5F5F5', marginVertical: 8 },
+  divider:   { height: 1, backgroundColor: '#F6F7F9', marginVertical: 8 },
   itemRow:       { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, gap: 12 },
   itemRowBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   itemQtyBox:    { width: 40, height: 40, borderRadius: 10, backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center' },

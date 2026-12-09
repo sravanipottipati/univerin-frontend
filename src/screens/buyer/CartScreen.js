@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
   shopName:        { fontSize: 15, fontWeight: '800', color: '#111' },
   shopMeta:        { fontSize: 12, color: '#6B7280', marginTop: 2 },
   itemCountBadge:  { backgroundColor: '#FFF0EB', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
-  itemCountText:   { color: '#FF6B35', fontSize: 12, fontWeight: '800' },
+  itemCountText:   { color: '#1669EF', fontSize: 12, fontWeight: '800' },
 
   // Item rows
   itemRow: {
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   itemRowBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   itemImg: {
     width: 72, height: 72, borderRadius: 14,
-    backgroundColor: '#F5F5F5', justifyContent: 'center',
+    backgroundColor: '#F6F7F9', justifyContent: 'center',
     alignItems: 'center', borderWidth: 1, borderColor: '#E8E8E8',
     flexShrink: 0,
   },

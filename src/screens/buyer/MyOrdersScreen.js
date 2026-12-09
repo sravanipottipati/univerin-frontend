@@ -12,13 +12,13 @@ import { useLanguage } from '../../i18n';
 import { selectionFromLines } from '../../utils/customisation';
 
 const STATUS_COLORS = {
-  placed:     { bg: '#1669ef', text: '#fff', border: '#1350c9' },
-  accepted:   { bg: '#16A34A', text: '#fff', border: '#15803d' },
-  preparing:  { bg: '#D97706', text: '#fff', border: '#b45309' },
-  dispatched: { bg: '#0891b2', text: '#fff', border: '#0e7490' },
-  delivered:  { bg: '#16A34A', text: '#fff', border: '#15803d' },
-  cancelled:  { bg: '#DC2626', text: '#fff', border: '#b91c1c' },
-  rejected:   { bg: '#DC2626', text: '#fff', border: '#b91c1c' },
+  placed:     { bg: '#FFF7ED', text: '#B45309', border: '#FFF7ED' },
+  accepted:   { bg: '#EFF6FF', text: '#1257C7', border: '#EFF6FF' },
+  preparing:  { bg: '#FFF7ED', text: '#B45309', border: '#FFF7ED' },
+  dispatched: { bg: '#EFF6FF', text: '#1257C7', border: '#EFF6FF' },
+  delivered:  { bg: '#F0FDF4', text: '#15803D', border: '#F0FDF4' },
+  cancelled:  { bg: '#FEF2F2', text: '#DC2626', border: '#FEF2F2' },
+  rejected:   { bg: '#FEF2F2', text: '#DC2626', border: '#FEF2F2' },
 };
 
 const STATUS_LABELS = {
@@ -287,7 +287,7 @@ export default function MyOrdersScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
+  container: { flex: 1, backgroundColor: '#F6F7F9' },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   statusBadge:  { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
   statusText:   { fontSize: 12, fontWeight: '600' },
 
-  divider: { height: 1, backgroundColor: '#F5F5F5', marginBottom: 10 },
+  divider: { height: 1, backgroundColor: '#F6F7F9', marginBottom: 10 },
 
   itemRow: {
     flexDirection: 'row', alignItems: 'center',

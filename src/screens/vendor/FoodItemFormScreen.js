@@ -401,7 +401,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
 }
 
 const s = StyleSheet.create({
-  container:   { flex: 1, backgroundColor: '#F8F9FA' },
+  container:   { flex: 1, backgroundColor: '#F6F7F9' },
   header:      { flexDirection: 'row', alignItems: 'center', paddingTop: 52, paddingHorizontal: 12, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
   iconBtn:     { width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
   headerTitle: { flex: 1, textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#111827' },

@@ -842,7 +842,7 @@ const hs = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
+  container: { flex: 1, backgroundColor: '#F6F7F9' },
 
   offlineBanner: {
     backgroundColor: '#EF4444', paddingVertical: 8,
@@ -868,7 +868,7 @@ const styles = StyleSheet.create({
   },
   iconBtn: { position: 'relative',
     width: 32, height: 32, borderRadius: 16,
-    backgroundColor: '#F8F9FA', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#F6F7F9', justifyContent: 'center', alignItems: 'center',
     borderWidth: 1, borderColor: '#EFEFEF',
   },
 
@@ -1041,7 +1041,7 @@ const styles = StyleSheet.create({
   popularCard: { width: 140, backgroundColor: '#fff', borderRadius: 14, padding: 10, borderWidth: 1, borderColor: '#E5E7EB', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 2 },
   trendingBadge: { backgroundColor: '#ff6b35', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3, alignSelf: 'flex-start', marginBottom: 6 },
   trendingBadgeText: { fontSize: 11, color: '#fff', fontWeight: '700' },
-  popularImgBox: { width: '100%', height: 90, justifyContent: 'center', alignItems: 'center', marginBottom: 8, backgroundColor: '#F8F9FA', borderRadius: 10, overflow: 'hidden' },
+  popularImgBox: { width: '100%', height: 90, justifyContent: 'center', alignItems: 'center', marginBottom: 8, backgroundColor: '#F6F7F9', borderRadius: 10, overflow: 'hidden' },
   popularImg: { width: '100%', height: '100%' },
   popularName: { fontSize: 12, fontWeight: '600', color: '#111', marginBottom: 3, lineHeight: 16 },
   popularShop: { fontSize: 12, color: '#6B7280', marginBottom: 6 },

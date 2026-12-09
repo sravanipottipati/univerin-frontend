@@ -14,11 +14,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { useLanguage } from '../../i18n';
 const STATUS_COLORS = {
-  placed:     { bg: '#FFF7ED', text: '#EA580C' },
-  accepted:   { bg: '#F0FDF4', text: '#16A34A' },
-  preparing:  { bg: '#eff6ff', text: '#1669ef' },
-  dispatched: { bg: '#F5F3FF', text: '#8B5CF6', border: '#DDD6FE' },
-  delivered:  { bg: '#DCFCE7', text: '#16A34A' },
+  placed:     { bg: '#FFF7ED', text: '#B45309' },
+  accepted:   { bg: '#EFF6FF', text: '#1257C7' },
+  preparing:  { bg: '#FFF7ED', text: '#B45309' },
+  dispatched: { bg: '#EFF6FF', text: '#1257C7', border: '#EFF6FF' },
+  delivered:  { bg: '#F0FDF4', text: '#15803D' },
   cancelled:  { bg: '#FEF2F2', text: '#DC2626' },
   rejected:   { bg: '#FEF2F2', text: '#DC2626' },
 };
@@ -373,7 +373,7 @@ export default function VendorHomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container:        { flex: 1, backgroundColor: '#F8F9FA' },
+  container:        { flex: 1, backgroundColor: '#F6F7F9' },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
 
   header: {
