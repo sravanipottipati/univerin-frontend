@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
   },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  headerSub:   { fontSize: 12, color: '#888', marginTop: 2 },
+  headerSub:   { fontSize: 12, color: '#6B7280', marginTop: 2 },
   bellBtn:     { width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
 
   newOrderAlert: {
@@ -347,18 +347,18 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'transparent',
   },
   tabActive:     { backgroundColor: '#1669ef', borderColor: '#1669ef' },
-  tabText:       { fontSize: 13, color: '#555', fontWeight: '500' },
+  tabText:       { fontSize: 13, color: '#4B5563', fontWeight: '500' },
   tabTextActive: { color: '#fff', fontWeight: '700' },
   tabBadge: {
     backgroundColor: '#E5E7EB', borderRadius: 10,
     paddingHorizontal: 6, paddingVertical: 1, minWidth: 18, alignItems: 'center',
   },
   tabBadgeActive:     { backgroundColor: 'rgba(255,255,255,0.3)' },
-  tabBadgeText:       { fontSize: 10, color: '#555', fontWeight: '700' },
+  tabBadgeText:       { fontSize: 11, color: '#4B5563', fontWeight: '700' },
   tabBadgeTextActive: { color: '#fff' },
 
   loadingBox:  { alignItems: 'center', marginTop: 60, gap: 12 },
-  loadingText: { fontSize: 14, color: '#888' },
+  loadingText: { fontSize: 14, color: '#6B7280' },
 
   // Order Card
   orderCard: {
@@ -381,11 +381,11 @@ const styles = StyleSheet.create({
   orderMidRow: {
     flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 8,
   },
-  orderMeta: { fontSize: 12, color: '#888' },
-  orderDot:  { fontSize: 10, color: '#D1D5DB' },
+  orderMeta: { fontSize: 12, color: '#6B7280' },
+  orderDot:  { fontSize: 11, color: '#D1D5DB' },
 
   itemsPreview: {
-    fontSize: 12, color: '#555', marginBottom: 10,
+    fontSize: 12, color: '#4B5563', marginBottom: 10,
     backgroundColor: '#F8F9FA', borderRadius: 8,
     paddingHorizontal: 10, paddingVertical: 6,
   },
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     borderWidth: 2, borderColor: '#E5E7EB',
   },
   emptyTitle:    { fontSize: 17, fontWeight: 'bold', color: '#111', marginBottom: 6 },
-  emptySubtitle: { fontSize: 13, color: '#888' },
+  emptySubtitle: { fontSize: 13, color: '#6B7280' },
 
   bottomTab: {
     flexDirection: 'row', backgroundColor: '#fff',
@@ -419,6 +419,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05, shadowRadius: 8, elevation: 10,
   },
   tabItem:        { flex: 1, alignItems: 'center', gap: 3 },
-  tabLabel:       { fontSize: 11, color: '#9CA3AF' },
-  tabLabelActive: { fontSize: 11, color: '#1669ef', fontWeight: 'bold' },
+  tabLabel:       { fontSize: 12, color: '#6B7280' },
+  tabLabelActive: { fontSize: 12, color: '#1669ef', fontWeight: 'bold' },
 });

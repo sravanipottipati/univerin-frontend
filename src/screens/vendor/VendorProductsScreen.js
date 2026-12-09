@@ -15,7 +15,7 @@ import { useLanguage } from '../../i18n';
 import { foodName } from '../../i18n/foodNames';
 const BLUE = '#1669EF';
 const FOOD_DOT = {
-  veg:     { color: '#16A34A', label: 'Veg' },
+  veg:     { color: '#15803D', label: 'Veg' },
   vegan:   { color: '#15803D', label: 'Vegan' },
   egg:     { color: '#D97706', label: 'Egg' },
   non_veg: { color: '#DC2626', label: 'Non-Veg' },
@@ -308,7 +308,7 @@ const st = StyleSheet.create({
   thumb:       { width: 92, height: 92, borderRadius: 12, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbImg:    { width: '100%', height: '100%' },
   soldOut:     { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(17,24,39,0.72)', paddingVertical: 3 },
-  soldOutText: { color: '#fff', fontSize: 10.5, fontWeight: '700', textAlign: 'center' },
+  soldOutText: { color: '#fff', fontSize: 12.5, fontWeight: '700', textAlign: 'center' },
   nameRow:     { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   dotBox:      { width: 14, height: 14, borderWidth: 1.5, borderRadius: 3, alignItems: 'center', justifyContent: 'center', marginTop: 3 },
   dot:         { width: 6, height: 6, borderRadius: 3 },
@@ -317,7 +317,7 @@ const st = StyleSheet.create({
   priceRow:    { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
   price:       { fontSize: 16, fontWeight: '800', color: '#111827' },
   mrp:         { fontSize: 13, color: '#6B7280', textDecorationLine: 'line-through' },
-  off:         { fontSize: 11.5, fontWeight: '700', color: '#15803D', backgroundColor: '#DCFCE7', borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1 },
+  off:         { fontSize: 12.5, fontWeight: '700', color: '#15803D', backgroundColor: '#DCFCE7', borderRadius: 5, paddingHorizontal: 5, paddingVertical: 1 },
   badges:      { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 7 },
   badge:       { fontSize: 11.5, color: '#1257C7', backgroundColor: '#EFF6FF', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, maxWidth: '100%' },
   badgeCustom: { color: '#92400E', backgroundColor: '#FFFBEB' },
@@ -339,6 +339,6 @@ const st = StyleSheet.create({
   fabText:     { color: '#fff', fontWeight: '700', fontSize: 15 },
   bottomTab:   { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 },
   tabItem:     { flex: 1, alignItems: 'center' },
-  tabLabel:    { fontSize: 11, color: '#9CA3AF' },
-  tabLabelActive: { fontSize: 11, color: BLUE, fontWeight: 'bold' },
+  tabLabel:    { fontSize: 12, color: '#6B7280' },
+  tabLabelActive: { fontSize: 12, color: BLUE, fontWeight: 'bold' },
 });

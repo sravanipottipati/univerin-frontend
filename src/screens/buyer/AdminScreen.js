@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F3F4F6', marginRight: 8,
   },
   monthBtnActive:     { backgroundColor: '#1669ef' },
-  monthBtnText:       { fontSize: 13, color: '#555', fontWeight: '500' },
+  monthBtnText:       { fontSize: 13, color: '#4B5563', fontWeight: '500' },
   monthBtnTextActive: { color: '#fff' },
   yearRow:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 24 },
   yearBtn:   { width: 36, height: 36, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F3F4F6', borderRadius: 18 },
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
   },
   statIcon:  { fontSize: 24, marginBottom: 8 },
   statValue: { fontSize: 20, fontWeight: 'bold', marginBottom: 4 },
-  statLabel: { fontSize: 12, color: '#888', textAlign: 'center' },
+  statLabel: { fontSize: 12, color: '#6B7280', textAlign: 'center' },
 
   earningsCard: {
     backgroundColor: '#fff', marginHorizontal: 16,
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
     borderRadius: 16, padding: 16, marginBottom: 16,
   },
   downloadTitle:    { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 4 },
-  downloadSubtitle: { fontSize: 12, color: '#888', marginBottom: 16 },
+  downloadSubtitle: { fontSize: 12, color: '#6B7280', marginBottom: 16 },
   downloadBtn: {
     backgroundColor: '#1669ef', borderRadius: 12, padding: 14,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
@@ -359,6 +359,6 @@ const styles = StyleSheet.create({
   downloadBtnText:     { color: '#fff', fontWeight: 'bold', fontSize: 14 },
 
   errorState: { alignItems: 'center', marginTop: 60 },
-  errorText:  { fontSize: 16, color: '#888', marginBottom: 8 },
+  errorText:  { fontSize: 16, color: '#6B7280', marginBottom: 8 },
   retryText:  { fontSize: 14, color: '#1669ef', fontWeight: '600' },
 });

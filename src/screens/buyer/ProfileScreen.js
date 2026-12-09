@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center', marginLeft: 36 },
   bellBtn:     { width: 30, height: 30, justifyContent: 'center', alignItems: 'center', position: 'relative' },
   notifBadge:     { position: 'absolute', top: -4, right: -4, backgroundColor: '#EF4444', borderRadius: 9, minWidth: 16, height: 16, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3, borderWidth: 1.5, borderColor: '#fff' },
-  notifBadgeText: { color: '#fff', fontSize: 9, fontWeight: '800' },
+  notifBadgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
   bellIcon:    { fontSize: 22 },
 
   profileCard: {
@@ -405,10 +405,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#F3F4F6', justifyContent: 'center', alignItems: 'center',
   },
   editIcon:     { fontSize: 14 },
-  tapPhotoHint: { fontSize: 11, color: '#9CA3AF', marginBottom: 8, textAlign: 'center' },
+  tapPhotoHint: { fontSize: 12, color: '#6B7280', marginBottom: 8, textAlign: 'center' },
   userName:     { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 4, textAlign: 'center' },
-  userPhone:    { fontSize: 14, color: '#888', marginBottom: 2, textAlign: 'center' },
-  userEmail:    { fontSize: 13, color: '#888', marginBottom: 6, textAlign: 'center' },
+  userPhone:    { fontSize: 14, color: '#6B7280', marginBottom: 2, textAlign: 'center' },
+  userEmail:    { fontSize: 13, color: '#6B7280', marginBottom: 6, textAlign: 'center' },
   townBadge: {
     backgroundColor: '#eff6ff', borderRadius: 20,
     paddingHorizontal: 12, paddingVertical: 4, marginTop: 4,
@@ -431,7 +431,7 @@ const styles = StyleSheet.create({
   },
   menuIcon:  { fontSize: 18 },
   menuLabel: { fontSize: 14, color: '#111', fontWeight: '500' },
-  menuArrow: { fontSize: 20, color: '#9CA3AF' },
+  menuArrow: { fontSize: 20, color: '#6B7280' },
 
   logoutBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5, borderColor: '#1669ef',
   },
   logoutText: { fontSize: 15, color: '#1669ef', fontWeight: '700' },
-  version:    { textAlign: 'center', fontSize: 12, color: '#9CA3AF', marginBottom: 8 },
+  version:    { textAlign: 'center', fontSize: 12, color: '#6B7280', marginBottom: 8 },
 
   bottomTab: {
     flexDirection: 'row', backgroundColor: '#fff',
@@ -449,7 +449,7 @@ const styles = StyleSheet.create({
     position: 'absolute', bottom: 0, left: 0, right: 0,
   },
   tabItem:        { flex: 1, alignItems: 'center' },
-  tabIcon:        { fontSize: 22, marginBottom: 2, color: '#9CA3AF' },
-  tabLabel:       { fontSize: 11, color: '#9CA3AF' },
-  tabLabelActive: { fontSize: 11, color: '#1669ef', fontWeight: 'bold' },
+  tabIcon:        { fontSize: 22, marginBottom: 2, color: '#6B7280' },
+  tabLabel:       { fontSize: 12, color: '#6B7280' },
+  tabLabelActive: { fontSize: 12, color: '#1669ef', fontWeight: 'bold' },
 });

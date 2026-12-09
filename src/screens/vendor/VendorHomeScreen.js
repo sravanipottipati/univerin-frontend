@@ -205,7 +205,7 @@ export default function VendorHomeScreen({ navigation }) {
           <TextInput
             style={styles.searchInput}
             placeholder={t('vhome.search_orders_by_id_or')}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#6B7280"
             value={search}
             onChangeText={setSearch}
           />
@@ -238,7 +238,7 @@ export default function VendorHomeScreen({ navigation }) {
           </View>
         )}
         {/* Stats Cards */}
-        <Text style={{ fontSize: 13, fontWeight: '600', color: '#888', marginHorizontal: 16, marginBottom: 8 }}>{t('vhome.today_s_summary')}</Text>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: '#6B7280', marginHorizontal: 16, marginBottom: 8 }}>{t('vhome.today_s_summary')}</Text>
         <View style={styles.statsRow}>
           <TouchableOpacity
             style={[styles.statCard, { backgroundColor: '#FFF7ED' }]}
@@ -264,7 +264,7 @@ export default function VendorHomeScreen({ navigation }) {
           >
             <Ionicons name="checkmark-circle-outline" size={24} color="#16A34A" style={{ marginBottom: 8 }} />
             <Text style={styles.statCardLabel}>{t('vhome.delivered')}</Text>
-            <Text style={[styles.statCardValue, { color: '#16A34A' }]}>{todayDelivered.length}</Text>
+            <Text style={[styles.statCardValue, { color: '#15803D' }]}>{todayDelivered.length}</Text>
           </TouchableOpacity>
         </View>
 
@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
   },
   shopName:     { fontSize: 20, fontWeight: 'bold', color: '#111' },
-  shopLocation: { fontSize: 13, color: '#888', marginTop: 2 },
+  shopLocation: { fontSize: 13, color: '#6B7280', marginTop: 2 },
 
   bellBtn: { position: 'relative', width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
   bellBadge: {
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', paddingHorizontal: 4,
     borderWidth: 2, borderColor: '#fff',
   },
-  bellBadgeText: { color: '#fff', fontSize: 10, fontWeight: 'bold' },
+  bellBadgeText: { color: '#fff', fontSize: 11, fontWeight: 'bold' },
 
   // New order alert bar
   newOrderAlert: {
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   toggleLeft:  { flexDirection: 'row', alignItems: 'center', gap: 10 },
   statusDot:   { width: 10, height: 10, borderRadius: 5 },
   toggleLabel: { fontSize: 15, fontWeight: '600', color: '#111' },
-  toggleSub:   { fontSize: 12, color: '#888', marginTop: 2 },
+  toggleSub:   { fontSize: 12, color: '#6B7280', marginTop: 2 },
 
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1, borderRadius: 16, padding: 14, alignItems: 'center',
   },
-  statCardLabel: { fontSize: 11, color: '#888', marginBottom: 4, textAlign: 'center' },
+  statCardLabel: { fontSize: 12, color: '#6B7280', marginBottom: 4, textAlign: 'center' },
   statCardValue: { fontSize: 26, fontWeight: 'bold' },
 
   sectionHeader: {
@@ -458,8 +458,8 @@ const styles = StyleSheet.create({
   },
   orderLeft:   { flex: 1 },
   orderId:     { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 3 },
-  orderMeta:   { fontSize: 12, color: '#888', marginBottom: 2 },
-  buyerName:   { fontSize: 11, color: '#888' },
+  orderMeta:   { fontSize: 12, color: '#6B7280', marginBottom: 2 },
+  buyerName:   { fontSize: 12, color: '#6B7280' },
   orderRight:  { alignItems: 'flex-end', marginRight: 8 },
   orderAmount: { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 4 },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 20 },
@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', marginBottom: 16,
   },
   emptyTitle:    { fontSize: 16, fontWeight: 'bold', color: '#111', marginBottom: 6 },
-  emptySubtitle: { fontSize: 13, color: '#888' },
+  emptySubtitle: { fontSize: 13, color: '#6B7280' },
 
   bottomTab: {
     flexDirection: 'row', backgroundColor: '#fff',
@@ -482,8 +482,8 @@ const styles = StyleSheet.create({
   },
   tabItem:        { flex: 1, alignItems: 'center', gap: 3 },
   tabIconWrap:    { position: 'relative' },
-  tabLabel:       { fontSize: 11, color: '#9CA3AF' },
-  tabLabelActive: { fontSize: 11, color: '#1669ef', fontWeight: 'bold' },
+  tabLabel:       { fontSize: 12, color: '#6B7280' },
+  tabLabelActive: { fontSize: 12, color: '#1669ef', fontWeight: 'bold' },
   tabBadge: {
     position: 'absolute', top: -4, right: -8,
     backgroundColor: '#EF4444', borderRadius: 8,
@@ -491,5 +491,5 @@ const styles = StyleSheet.create({
     alignItems: 'center', paddingHorizontal: 3,
     borderWidth: 1.5, borderColor: '#fff',
   },
-  tabBadgeText: { color: '#fff', fontSize: 9, fontWeight: '800' },
+  tabBadgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
 });

@@ -270,7 +270,7 @@ export default function AddressScreen({ navigation, route }) {
             <TextInput
               style={[styles.input, styles.textArea]}
               placeholder={t('addr.house_no_street_area')}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#6B7280"
               value={fullAddress}
               onChangeText={setFullAddr}
               multiline
@@ -283,7 +283,7 @@ export default function AddressScreen({ navigation, route }) {
                 <TextInput
                   style={styles.input}
                   placeholder={t('addr.town')}
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#6B7280"
                   value={town}
                   onChangeText={setTown}
                 />
@@ -293,7 +293,7 @@ export default function AddressScreen({ navigation, route }) {
                 <TextInput
                   style={styles.input}
                   placeholder="524001"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#6B7280"
                   value={pincode}
                   onChangeText={setPincode}
                   keyboardType="numeric"
@@ -306,7 +306,7 @@ export default function AddressScreen({ navigation, route }) {
               <TextInput
                 style={styles.input}
                 placeholder={t('addr.e_g_andhra_pradesh')}
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor="#6B7280"
                 value={state}
                 onChangeText={setState}
               />
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
   emptyState: { alignItems: 'center', marginTop: 60 },
   emptyEmoji: { fontSize: 52, marginBottom: 12 },
   emptyTitle: { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 6 },
-  emptySubtitle: { fontSize: 14, color: '#888', marginBottom: 24 },
+  emptySubtitle: { fontSize: 14, color: '#6B7280', marginBottom: 24 },
   addFirstBtn: {
     backgroundColor: '#1669ef', borderRadius: 12,
     paddingHorizontal: 24, paddingVertical: 12,
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   },
   deleteBtnText: { fontSize: 14 },
   addressText: { fontSize: 14, color: '#111', lineHeight: 20, marginBottom: 4 },
-  townText: { fontSize: 13, color: '#888', marginBottom: 10 },
+  townText: { fontSize: 13, color: '#6B7280', marginBottom: 10 },
   setDefaultBtn: {
     alignSelf: 'flex-start', borderWidth: 1, borderColor: '#1669ef',
     borderRadius: 8, paddingHorizontal: 12, paddingVertical: 5,
@@ -412,9 +412,9 @@ const styles = StyleSheet.create({
   locationBtn:     { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 11, borderRadius: 10, borderWidth: 1.5, borderColor: '#1669ef', backgroundColor: '#EFF6FF' },
   locationBtnText: { fontSize: 14, fontWeight: '600', color: '#1669ef' },
   modalTitle: { fontSize: 17, fontWeight: 'bold', color: '#111' },
-  modalClose: { fontSize: 20, color: '#9CA3AF' },
+  modalClose: { fontSize: 20, color: '#6B7280' },
 
-  fieldLabel: { fontSize: 13, fontWeight: '600', color: '#555', marginBottom: 6, marginTop: 12 },
+  fieldLabel: { fontSize: 13, fontWeight: '600', color: '#4B5563', marginBottom: 6, marginTop: 12 },
   input: {
     borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12,
     padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB',
@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F9FAFB',
   },
   labelChipActive: { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
-  labelChipText: { fontSize: 13, color: '#555', fontWeight: '500' },
+  labelChipText: { fontSize: 13, color: '#4B5563', fontWeight: '500' },
   labelChipTextActive: { color: '#1669ef', fontWeight: 'bold' },
 
   saveBtn: {

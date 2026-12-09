@@ -211,7 +211,7 @@ export default function MapPickerScreen({ navigation, route }) {
         <TextInput
           style={styles.searchBarInput}
           placeholder={t('map.search_for_area_street_name')}
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor="#6B7280"
           value={searchText}
           onChangeText={setSearchText}
           onSubmitEditing={handleSearchAddress}
@@ -245,14 +245,14 @@ export default function MapPickerScreen({ navigation, route }) {
             <TextInput
               style={styles.input}
               placeholder={t('map.house_flat_floor_no')}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#6B7280"
               value={houseNo}
               onChangeText={setHouseNo}
             />
             <TextInput
               style={styles.input}
               placeholder={t('map.landmark_optional')}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#6B7280"
               value={landmark}
               onChangeText={setLandmark}
             />

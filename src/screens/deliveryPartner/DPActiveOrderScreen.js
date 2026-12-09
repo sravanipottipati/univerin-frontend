@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
   },
   stepDotDone: { backgroundColor: '#16a34a', borderColor: '#16a34a' },
   stepDotCurrent: { borderColor: '#1669ef', borderWidth: 3 },
-  stepLabel: { fontSize: 14, color: '#9CA3AF' },
+  stepLabel: { fontSize: 14, color: '#6B7280' },
   stepLabelCurrent: { color: '#111827', fontWeight: '700' },
   paymentCard: {
     backgroundColor: '#FFFBEB', borderRadius: 10, padding: 12, marginBottom: 20,

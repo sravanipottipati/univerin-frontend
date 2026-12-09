@@ -9,7 +9,7 @@ import { useLanguage } from '../../i18n';
 const QUICK_HELP = [
   { icon: 'wallet-outline',        color: '#1669ef', label: 'Payment & Settlement', bg: '#eff6ff', msg: 'Hi, I have a query about my payment or settlement.' },
   { icon: 'receipt-outline',       color: '#EA580C', label: 'Order Issues',         bg: '#FFF7ED', msg: 'Hi, I have an issue with an order.' },
-  { icon: 'cube-outline',          color: '#16A34A', label: 'Product Issues',       bg: '#F0FDF4', msg: 'Hi, I have an issue with my product listing.' },
+  { icon: 'cube-outline',          color: '#15803D', label: 'Product Issues',       bg: '#F0FDF4', msg: 'Hi, I have an issue with my product listing.' },
   { icon: 'construct-outline',     color: '#8B5CF6', label: 'Technical Issues',     bg: '#F5F3FF', msg: 'Hi, I am facing a technical issue with the app.' },
   { icon: 'person-circle-outline', color: '#DC2626', label: 'Account Issues',       bg: '#FEF2F2', msg: 'Hi, I have an issue with my vendor account.' },
 ];
@@ -102,7 +102,7 @@ export default function VendorHelpScreen({ navigation }) {
           <TextInput
             style={styles.searchInput}
             placeholder={t('vhelp.search_help_topics')}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#6B7280"
             value={search}
             onChangeText={setSearch}
           />
@@ -205,19 +205,19 @@ export default function VendorHelpScreen({ navigation }) {
       <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorHome')}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vhelp.home')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vhelp.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorOrders')}>
           <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vhelp.orders')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vhelp.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorProducts')}>
           <Ionicons name="cube-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vhelp.products')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vhelp.products')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorProfile')}>
           <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vhelp.profile')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vhelp.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -264,18 +264,18 @@ const styles = StyleSheet.create({
   quickIconBox:    { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
   quickIcon:       { fontSize: 20 },
   quickLabel:      { flex: 1, fontSize: 14, fontWeight: '500', color: '#111' },
-  quickArrow:      { fontSize: 20, color: '#9CA3AF' },
+  quickArrow:      { fontSize: 20, color: '#6B7280' },
 
   faqCard:       { backgroundColor: '#fff', borderRadius: 16, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
   faqItem:       { padding: 16 },
   faqItemBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   faqRow:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   faqQuestion:   { fontSize: 14, fontWeight: '600', color: '#111', flex: 1, paddingRight: 8 },
-  faqArrow:      { fontSize: 11, color: '#9CA3AF' },
-  faqAnswer:     { fontSize: 13, color: '#555', marginTop: 10, lineHeight: 20 },
+  faqArrow:      { fontSize: 12, color: '#6B7280' },
+  faqAnswer:     { fontSize: 13, color: '#4B5563', marginTop: 10, lineHeight: 20 },
 
   noResult:     { padding: 24, alignItems: 'center' },
-  noResultText: { fontSize: 14, color: '#888', marginBottom: 8 },
+  noResultText: { fontSize: 14, color: '#6B7280', marginBottom: 8 },
   noResultLink: { fontSize: 14, color: '#25D366', fontWeight: '600' },
 
   contactCard:       { backgroundColor: '#fff', borderRadius: 16, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
@@ -285,10 +285,10 @@ const styles = StyleSheet.create({
   contactIcon:       { fontSize: 22 },
   contactInfo:       { flex: 1 },
   contactTitle:      { fontSize: 14, fontWeight: '600', color: '#111', marginBottom: 2 },
-  contactSub:        { fontSize: 12, color: '#888' },
-  contactArrow:      { fontSize: 20, color: '#9CA3AF' },
+  contactSub:        { fontSize: 12, color: '#6B7280' },
+  contactArrow:      { fontSize: 20, color: '#6B7280' },
 
   addressCard:  { backgroundColor: '#fff', borderRadius: 16, marginHorizontal: 16, marginBottom: 16, padding: 16 },
   addressTitle: { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 10 },
-  addressText:  { fontSize: 13, color: '#555', lineHeight: 22 },
+  addressText:  { fontSize: 13, color: '#4B5563', lineHeight: 22 },
 });

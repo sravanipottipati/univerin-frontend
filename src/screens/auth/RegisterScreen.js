@@ -129,7 +129,7 @@ export default function RegisterScreen({ navigation }) {
               <TextInput
                 style={styles.inputFull}
                 placeholder={t('auth.fullNamePlaceholder')}
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor="#6B7280"
                 value={fullName}
                 onChangeText={setFullName}
               />
@@ -140,7 +140,7 @@ export default function RegisterScreen({ navigation }) {
                 <TextInput
                   style={styles.input}
                   placeholder={t('auth.phoneShort')}
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#6B7280"
                   value={phone}
                   onChangeText={setPhone}
                   keyboardType="phone-pad"
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.06, shadowRadius: 12, elevation: 3, marginBottom: 16,
   },
   title: { fontSize: 20, fontWeight: '700', color: '#111', marginBottom: 4 },
-  subtitle: { fontSize: 13, color: '#888', marginBottom: 20, lineHeight: 20 },
+  subtitle: { fontSize: 13, color: '#6B7280', marginBottom: 20, lineHeight: 20 },
   label: { fontSize: 13, fontWeight: '600', color: '#444', marginBottom: 8 },
   inputWrapper: {
     flexDirection: 'row', alignItems: 'center',
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     marginBottom: 14, overflow: 'hidden',
   },
   inputPrefix: {
-    paddingHorizontal: 12, fontSize: 14, color: '#555',
+    paddingHorizontal: 12, fontSize: 14, color: '#4B5563',
     borderRightWidth: 1, borderRightColor: '#E5E7EB', paddingVertical: 14,
   },
   input: { flex: 1, padding: 14, fontSize: 15, color: '#111' },
@@ -292,18 +292,18 @@ const styles = StyleSheet.create({
   otpBox: { width: 46, height: 56, borderRadius: 12, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB', fontSize: 22, fontWeight: '700', color: '#111', textAlign: 'center' },
   otpBoxFilled: { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
   resendRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 16, marginTop: 4 },
-  resendText: { fontSize: 13, color: '#888' },
+  resendText: { fontSize: 13, color: '#6B7280' },
   resendLink: { fontSize: 13, color: '#1669ef', fontWeight: '700' },
-  resendTimer: { fontSize: 13, color: '#9CA3AF' },
+  resendTimer: { fontSize: 13, color: '#6B7280' },
   checkboxRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 16, gap: 10 },
   checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: '#D1D5DB', justifyContent: 'center', alignItems: 'center', marginTop: 1, flexShrink: 0 },
   checkboxChecked: { backgroundColor: '#1669ef', borderColor: '#1669ef' },
   checkmark: { color: '#fff', fontSize: 13, fontWeight: 'bold' },
-  checkboxText: { flex: 1, fontSize: 13, color: '#555', lineHeight: 20 },
+  checkboxText: { flex: 1, fontSize: 13, color: '#4B5563', lineHeight: 20 },
   checkboxLink: { color: '#1669ef', fontWeight: '600' },
   button: { backgroundColor: '#1669ef', padding: 16, borderRadius: 14, alignItems: 'center', marginBottom: 16, marginTop: 4 },
   buttonDisabled: { backgroundColor: '#bfdbfe' },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  link: { textAlign: 'center', color: '#555', fontSize: 14 },
+  link: { textAlign: 'center', color: '#4B5563', fontSize: 14 },
   linkBold: { color: '#1669ef', fontWeight: '700' },
 });

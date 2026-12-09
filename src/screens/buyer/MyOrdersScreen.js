@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2, borderBottomColor: 'transparent',
   },
   tabActive:     { borderBottomColor: '#1669ef' },
-  tabText:       { fontSize: 14, color: '#888', fontWeight: '500' },
+  tabText:       { fontSize: 14, color: '#6B7280', fontWeight: '500' },
   tabTextActive: { color: '#1669ef', fontWeight: 'bold' },
 
   orderCard: {
@@ -326,9 +326,9 @@ const styles = StyleSheet.create({
   shopIconText: { fontSize: 22 },
   orderInfo:    { flex: 1 },
   shopName:     { fontSize: 15, fontWeight: 'bold', color: '#111' },
-  orderDate:    { fontSize: 12, color: '#888', marginTop: 2 },
+  orderDate:    { fontSize: 12, color: '#6B7280', marginTop: 2 },
   statusBadge:  { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
-  statusText:   { fontSize: 11, fontWeight: '600' },
+  statusText:   { fontSize: 12, fontWeight: '600' },
 
   divider: { height: 1, backgroundColor: '#F5F5F5', marginBottom: 10 },
 
@@ -337,9 +337,9 @@ const styles = StyleSheet.create({
     marginBottom: 6, gap: 8,
   },
   itemDot:  { width: 6, height: 6, borderRadius: 3, backgroundColor: '#D1D5DB' },
-  itemText: { flex: 1, fontSize: 13, color: '#555' },
+  itemText: { flex: 1, fontSize: 13, color: '#4B5563' },
   itemPrice:{ fontSize: 13, color: '#111', fontWeight: '500' },
-  moreItems:{ fontSize: 12, color: '#9CA3AF', marginBottom: 6 },
+  moreItems:{ fontSize: 12, color: '#6B7280', marginBottom: 6 },
 
   orderBottom: {
     flexDirection: 'row', justifyContent: 'space-between',
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
     paddingTop: 10, borderTopWidth: 1, borderTopColor: '#F5F5F5',
   },
   totalText: { fontSize: 16, fontWeight: 'bold', color: '#111' },
-  itemCount: { fontSize: 11, color: '#888', marginTop: 2 },
+  itemCount: { fontSize: 11, color: '#6B7280', marginTop: 2 },
 
   actionBtns:  { flexDirection: 'row', gap: 8, alignItems: 'center' },
   reorderBtn: {
@@ -361,12 +361,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 8,
     borderWidth: 1.5, borderColor: '#E5E7EB',
   },
-  detailBtnText: { fontSize: 13, color: '#555', fontWeight: '600' },
+  detailBtnText: { fontSize: 13, color: '#4B5563', fontWeight: '600' },
 
   emptyState:   { alignItems: 'center', marginTop: 60, paddingHorizontal: 32 },
   emptyEmoji:   { fontSize: 60, marginBottom: 16 },
   emptyTitle:   { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 8 },
-  emptySubtitle:{ fontSize: 13, color: '#888', marginBottom: 24, textAlign: 'center' },
+  emptySubtitle:{ fontSize: 13, color: '#6B7280', marginBottom: 24, textAlign: 'center' },
   shopNowBtn: {
     backgroundColor: '#1669ef', borderRadius: 12,
     paddingHorizontal: 32, paddingVertical: 12,
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
     position: 'absolute', bottom: 0, left: 0, right: 0,
   },
   tabItem:       { flex: 1, alignItems: 'center' },
-  tabIcon:       { fontSize: 22, marginBottom: 2, color: '#9CA3AF' },
-  tabLabel:      { fontSize: 11, color: '#9CA3AF' },
-  tabLabelActive:{ fontSize: 11, color: '#1669ef', fontWeight: 'bold' },
+  tabIcon:       { fontSize: 22, marginBottom: 2, color: '#6B7280' },
+  tabLabel:      { fontSize: 12, color: '#6B7280' },
+  tabLabelActive:{ fontSize: 12, color: '#1669ef', fontWeight: 'bold' },
 });

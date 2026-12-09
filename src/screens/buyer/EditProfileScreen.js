@@ -70,7 +70,7 @@ export default function EditProfileScreen({ navigation }) {
           <TextInput
             style={styles.input}
             placeholder={t('editp.enter_your_full_name')}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#6B7280"
             value={fullName}
             onChangeText={setFullName}
           />
@@ -86,7 +86,7 @@ export default function EditProfileScreen({ navigation }) {
           <TextInput
             style={styles.input}
             placeholder={t('editp.enter_your_email_optional')}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#6B7280"
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -123,19 +123,19 @@ export default function EditProfileScreen({ navigation }) {
       <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('editp.home')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('editp.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <Ionicons name="cart-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('editp.cart')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('editp.cart')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
           <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('editp.orders')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('editp.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
           <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('editp.profile')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('editp.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -164,13 +164,13 @@ const styles = StyleSheet.create({
   },
   avatarText:  { color: '#fff', fontSize: 30, fontWeight: 'bold' },
   avatarName:  { fontSize: 16, fontWeight: 'bold', color: '#111', marginBottom: 4 },
-  avatarPhone: { fontSize: 13, color: '#888' },
+  avatarPhone: { fontSize: 13, color: '#6B7280' },
   formCard: {
     backgroundColor: '#fff', borderRadius: 16,
     marginHorizontal: 16, padding: 16, marginBottom: 16,
   },
   fieldLabel: {
-    fontSize: 13, fontWeight: '600', color: '#555',
+    fontSize: 13, fontWeight: '600', color: '#4B5563',
     marginBottom: 8, marginTop: 14,
   },
   input: {
@@ -182,16 +182,16 @@ const styles = StyleSheet.create({
     padding: 12, backgroundColor: '#F3F4F6',
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  inputDisabledText: { fontSize: 14, color: '#9CA3AF' },
+  inputDisabledText: { fontSize: 14, color: '#6B7280' },
   lockedIcon:  { fontSize: 14 },
-  fieldHint:   { fontSize: 11, color: '#9CA3AF', marginTop: 4 },
+  fieldHint:   { fontSize: 12, color: '#6B7280', marginTop: 4 },
   townBtn: {
     borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12,
     padding: 12, backgroundColor: '#F9FAFB',
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   townBtnText:  { fontSize: 14, color: '#111' },
-  townBtnArrow: { fontSize: 18, color: '#888' },
+  townBtnArrow: { fontSize: 18, color: '#6B7280' },
   saveBtn: {
     backgroundColor: '#1669ef', borderRadius: 14,
     marginHorizontal: 16, padding: 16, alignItems: 'center',

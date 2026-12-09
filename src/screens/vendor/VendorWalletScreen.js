@@ -226,19 +226,19 @@ export default function VendorWalletScreen({ navigation }) {
             const todayNet = todayTotal - todayCommission;
             return (
               <View style={{ marginHorizontal: 16, marginBottom: 12, backgroundColor: '#F0FDF4', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#BBF7D0' }}>
-                <Text style={{ fontSize: 13, fontWeight: '700', color: '#16A34A', marginBottom: 10 }}>{t('vwallet.today_s_earnings')}</Text>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: '#15803D', marginBottom: 10 }}>{t('vwallet.today_s_earnings')}</Text>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <View style={{ alignItems: 'center' }}>
-                    <Text style={{ fontSize: 11, color: '#888' }}>{t('vwallet.orders_total')}</Text>
+                    <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.orders_total')}</Text>
                     <Text style={{ fontSize: 18, fontWeight: '800', color: '#111' }}>{String.fromCharCode(8377)}{todayTotal.toFixed(0)}</Text>
                   </View>
                   <View style={{ alignItems: 'center' }}>
-                    <Text style={{ fontSize: 11, color: '#888' }}>{t('vwallet.platform_fee')}</Text>
+                    <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.platform_fee')}</Text>
                     <Text style={{ fontSize: 18, fontWeight: '800', color: '#DC2626' }}>-{String.fromCharCode(8377)}{todayCommission.toFixed(0)}</Text>
                   </View>
                   <View style={{ alignItems: 'center' }}>
-                    <Text style={{ fontSize: 11, color: '#888' }}>{t('vwallet.net_earnings')}</Text>
-                    <Text style={{ fontSize: 18, fontWeight: '800', color: '#16A34A' }}>{String.fromCharCode(8377)}{todayNet.toFixed(0)}</Text>
+                    <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.net_earnings')}</Text>
+                    <Text style={{ fontSize: 18, fontWeight: '800', color: '#15803D' }}>{String.fromCharCode(8377)}{todayNet.toFixed(0)}</Text>
                   </View>
                 </View>
               </View>
@@ -257,7 +257,7 @@ export default function VendorWalletScreen({ navigation }) {
           <View style={[styles.statCard, { backgroundColor: '#F0FDF4' }]}>
             <Text style={styles.statIcon}>✅</Text>
             <Text style={styles.statLabel}>{t('vwallet.settled_amount')}</Text>
-            <Text style={[styles.statValue, { color: '#16A34A' }]}>
+            <Text style={[styles.statValue, { color: '#15803D' }]}>
               ₹{wallet?.settled_amount?.toFixed(0) || '0'}
             </Text>
           </View>
@@ -398,13 +398,13 @@ export default function VendorWalletScreen({ navigation }) {
                   <Text style={styles.txnId}>{t('vwallet.order')}{order.order_number || order.id?.slice(0, 8).toUpperCase()}</Text>
                   <Text style={styles.txnDate}>{new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</Text>
                   <View style={{ flexDirection: 'row', gap: 12, marginTop: 6 }}>
-                    <Text style={{ fontSize: 11, color: '#888' }}>{t('vwallet.total')}{' '}<Text style={{ color: '#111', fontWeight: '600' }}>{String.fromCharCode(8377)}{total.toFixed(0)}</Text></Text>
-                    <Text style={{ fontSize: 11, color: '#888' }}>{t('vwallet.fee')}{' '}<Text style={{ color: '#DC2626', fontWeight: '600' }}>-{String.fromCharCode(8377)}{platformFee.toFixed(0)}</Text></Text>
-                    <Text style={{ fontSize: 11, color: '#888' }}>{t('vwallet.net')}{' '}<Text style={{ color: '#16A34A', fontWeight: '600' }}>{String.fromCharCode(8377)}{net.toFixed(0)}</Text></Text>
+                    <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.total')}{' '}<Text style={{ color: '#111', fontWeight: '600' }}>{String.fromCharCode(8377)}{total.toFixed(0)}</Text></Text>
+                    <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.fee')}{' '}<Text style={{ color: '#DC2626', fontWeight: '600' }}>-{String.fromCharCode(8377)}{platformFee.toFixed(0)}</Text></Text>
+                    <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.net')}{' '}<Text style={{ color: '#15803D', fontWeight: '600' }}>{String.fromCharCode(8377)}{net.toFixed(0)}</Text></Text>
                   </View>
                 </View>
                 <View style={[styles.txnBadge, { backgroundColor: '#DCFCE7' }]}>
-                  <Text style={[styles.txnBadgeText, { color: '#16A34A' }]}>{t('vwallet.delivered')}</Text>
+                  <Text style={[styles.txnBadgeText, { color: '#15803D' }]}>{t('vwallet.delivered')}</Text>
                 </View>
               </View>
             );
@@ -426,15 +426,15 @@ export default function VendorWalletScreen({ navigation }) {
             </View>
             <Text style={styles.modalSub}>{t('vwallet.required_for_receiving_payments')}</Text>
             <Text style={styles.fieldLabel}>{t('vwallet.bank_name')}</Text>
-            <TextInput style={styles.input} placeholder={t('vwallet.e_g_state_bank_of')} placeholderTextColor="#9CA3AF" value={bankName} onChangeText={setBankName} />
+            <TextInput style={styles.input} placeholder={t('vwallet.e_g_state_bank_of')} placeholderTextColor="#6B7280" value={bankName} onChangeText={setBankName} />
             <Text style={styles.fieldLabel}>{t('vwallet.account_holder_name')}</Text>
-            <TextInput style={styles.input} placeholder={t('vwallet.as_per_bank_records')} placeholderTextColor="#9CA3AF" value={bankAccountName} onChangeText={setBankAccountName} />
+            <TextInput style={styles.input} placeholder={t('vwallet.as_per_bank_records')} placeholderTextColor="#6B7280" value={bankAccountName} onChangeText={setBankAccountName} />
             <Text style={styles.fieldLabel}>{t('vwallet.account_number_2')}</Text>
-            <TextInput style={styles.input} placeholder={t('vwallet.enter_account_number')} placeholderTextColor="#9CA3AF" value={bankAccountNumber} onChangeText={setBankAccountNumber} keyboardType="numeric" secureTextEntry />
+            <TextInput style={styles.input} placeholder={t('vwallet.enter_account_number')} placeholderTextColor="#6B7280" value={bankAccountNumber} onChangeText={setBankAccountNumber} keyboardType="numeric" secureTextEntry />
             <Text style={styles.fieldLabel}>{t('vwallet.confirm_account_number')}</Text>
-            <TextInput style={styles.input} placeholder={t('vwallet.re_enter_account_number')} placeholderTextColor="#9CA3AF" value={bankConfirmNumber} onChangeText={setBankConfirmNumber} keyboardType="numeric" />
+            <TextInput style={styles.input} placeholder={t('vwallet.re_enter_account_number')} placeholderTextColor="#6B7280" value={bankConfirmNumber} onChangeText={setBankConfirmNumber} keyboardType="numeric" />
             <Text style={styles.fieldLabel}>{t('vwallet.ifsc_code_2')}</Text>
-            <TextInput style={styles.input} placeholder={t('vwallet.e_g_sbin0001234')} placeholderTextColor="#9CA3AF" value={bankIFSC} onChangeText={setBankIFSC} autoCapitalize="characters" />
+            <TextInput style={styles.input} placeholder={t('vwallet.e_g_sbin0001234')} placeholderTextColor="#6B7280" value={bankIFSC} onChangeText={setBankIFSC} autoCapitalize="characters" />
             <TouchableOpacity style={styles.saveBtn} onPress={saveBankDetails} disabled={savingBank}>
               {savingBank ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveBtnText}>{t('vwallet.save_bank_details')}</Text>}
             </TouchableOpacity>
@@ -448,19 +448,19 @@ export default function VendorWalletScreen({ navigation }) {
       <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorHome')}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vwallet.home')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorOrders')}>
           <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vwallet.orders')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorProducts')}>
           <Ionicons name="cube-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vwallet.products')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.products')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorProfile')}>
           <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('vwallet.profile')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
     flex: 1, borderRadius: 16, padding: 16,
   },
   statIcon: { fontSize: 22, marginBottom: 8 },
-  statLabel: { fontSize: 12, color: '#888', marginBottom: 6 },
+  statLabel: { fontSize: 12, color: '#6B7280', marginBottom: 6 },
   statValue: { fontSize: 20, fontWeight: 'bold' },
 
   sectionHeader: {
@@ -523,7 +523,7 @@ const styles = StyleSheet.create({
   },
   txnLeft: {},
   txnId: { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 4 },
-  txnDate: { fontSize: 12, color: '#888' },
+  txnDate: { fontSize: 12, color: '#6B7280' },
   txnRight: { alignItems: 'flex-end', gap: 6 },
   txnAmount: { fontSize: 15, fontWeight: 'bold', color: '#111' },
   txnBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 20 },
@@ -532,7 +532,7 @@ const styles = StyleSheet.create({
   emptyState: { alignItems: 'center', marginTop: 40 },
   emptyEmoji: { fontSize: 50, marginBottom: 12 },
   emptyTitle: { fontSize: 16, fontWeight: 'bold', color: '#111', marginBottom: 6 },
-  emptySubtitle: { fontSize: 13, color: '#888' },
+  emptySubtitle: { fontSize: 13, color: '#6B7280' },
   downloadCard: {
     backgroundColor: '#fff', margin: 16, borderRadius: 16, padding: 16,
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
@@ -541,14 +541,14 @@ const styles = StyleSheet.create({
   },
   downloadHeader: { marginBottom: 12 },
   downloadTitle: { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 4 },
-  downloadSubtitle: { fontSize: 12, color: '#888' },
+  downloadSubtitle: { fontSize: 12, color: '#6B7280' },
   monthSelector: { marginBottom: 12 },
   monthBtn: {
     paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20,
     backgroundColor: '#F3F4F6', marginRight: 8,
   },
   monthBtnActive: { backgroundColor: '#1669ef' },
-  monthBtnText: { fontSize: 13, color: '#666', fontWeight: '600' },
+  monthBtnText: { fontSize: 13, color: '#4B5563', fontWeight: '600' },
   monthBtnTextActive: { color: '#fff' },
   downloadBtn: {
     backgroundColor: '#1669ef', padding: 14, borderRadius: 12,
@@ -563,14 +563,14 @@ const styles = StyleSheet.create({
   bankCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   bankCardTitle: { fontSize: 15, fontWeight: '700', color: '#111' },
   bankRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
-  bankLabel: { fontSize: 13, color: '#888' },
+  bankLabel: { fontSize: 13, color: '#6B7280' },
   bankValue: { fontSize: 13, color: '#111', fontWeight: '600' },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   modalBox: { backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 40 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   modalTitle: { fontSize: 17, fontWeight: 'bold', color: '#111' },
-  modalSub: { fontSize: 13, color: '#888', marginBottom: 16 },
-  fieldLabel: { fontSize: 13, fontWeight: '600', color: '#555', marginBottom: 6, marginTop: 10 },
+  modalSub: { fontSize: 13, color: '#6B7280', marginBottom: 16 },
+  fieldLabel: { fontSize: 13, fontWeight: '600', color: '#4B5563', marginBottom: 6, marginTop: 10 },
   input: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB' },
   saveBtn: { backgroundColor: '#1669ef', borderRadius: 12, padding: 14, alignItems: 'center', marginTop: 20 },
   saveBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },

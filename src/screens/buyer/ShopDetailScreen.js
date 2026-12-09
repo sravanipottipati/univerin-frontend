@@ -248,7 +248,7 @@ const ProductCard = ({ product, cart, onAdd, onRemove, shopColor, wishlistedIds,
 
       {/* ── Info ── */}
       <View style={styles.gridInfo}>
-        <Text style={[styles.gridName, isOutOfStock && { color: '#9CA3AF' }]} numberOfLines={2}>
+        <Text style={[styles.gridName, isOutOfStock && { color: '#6B7280' }]} numberOfLines={2}>
           {product.name}
         </Text>
         {product.description ? (
@@ -277,7 +277,7 @@ const ProductCard = ({ product, cart, onAdd, onRemove, shopColor, wishlistedIds,
                   <Text style={[
                     styles.gridVariantText,
                     isActive && { color: '#fff' },
-                    isVarOOS && { textDecorationLine: 'line-through', color: '#9CA3AF' },
+                    isVarOOS && { textDecorationLine: 'line-through', color: '#6B7280' },
                   ]}>
                     {v.name}
                   </Text>
@@ -289,7 +289,7 @@ const ProductCard = ({ product, cart, onAdd, onRemove, shopColor, wishlistedIds,
 
         {/* Price */}
         <View style={styles.gridPriceRow}>
-          <Text style={[styles.gridPrice, isOutOfStock && { color: '#9CA3AF' }]}>
+          <Text style={[styles.gridPrice, isOutOfStock && { color: '#6B7280' }]}>
             {hasVariants ? `From ${formatPrice(activePrice)}` : formatPrice(activePrice)}
           </Text>
           {!isOutOfStock && activeMrp && parseFloat(activeMrp) > parseFloat(activePrice) && (
@@ -344,7 +344,7 @@ const ProductCard = ({ product, cart, onAdd, onRemove, shopColor, wishlistedIds,
                 onPress={() => !isVarOOS && handleVariantSelect(v)} disabled={isVarOOS}>
                 <View style={styles.variantOptionLeft}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Text style={[styles.variantOptionName, isVarOOS && { color: '#9CA3AF' }]}>{v.name}</Text>
+                    <Text style={[styles.variantOptionName, isVarOOS && { color: '#6B7280' }]}>{v.name}</Text>
                     {isVarOOS ? (
                       <View style={styles.modalOOSBadge}><Text style={styles.modalOOSText}>{t('shop.outOfStockLower')}</Text></View>
                     ) : vDiscount ? (
@@ -509,11 +509,11 @@ export default function ShopDetailScreen({ navigation, route }) {
             {shop?.fssai_number ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6, backgroundColor: '#F0FDF4', alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, borderWidth: 1, borderColor: '#BBF7D0' }}>
                 <Ionicons name="shield-checkmark" size={12} color="#16A34A" />
-                <Text style={{ fontSize: 10, color: '#16A34A', fontWeight: '600' }}>FSSAI: {shop.fssai_number}</Text>
+                <Text style={{ fontSize: 12, color: '#15803D', fontWeight: '600' }}>FSSAI: {shop.fssai_number}</Text>
               </View>
             ) : null}
             {shop?.description ? (
-              <Text style={{ fontSize: 12, color: '#888', marginTop: 6, lineHeight: 18 }}>{shop.description}</Text>
+              <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 6, lineHeight: 18 }}>{shop.description}</Text>
             ) : null}
           </View>
           <View style={[styles.shopOpenBadge, { backgroundColor: shop?.is_open ? '#DCFCE7' : '#F3F4F6' }]}>
@@ -682,7 +682,7 @@ export default function ShopDetailScreen({ navigation, route }) {
             ) : reviews.length === 0 ? (
               <View style={{ padding: 40, alignItems: 'center' }}>
                 <Ionicons name="chatbubble-ellipses-outline" size={40} color="#D1D5DB" />
-                <Text style={{ marginTop: 12, color: '#888', fontSize: 14 }}>{t('shop.noReviews')}</Text>
+                <Text style={{ marginTop: 12, color: '#6B7280', fontSize: 14 }}>{t('shop.noReviews')}</Text>
               </View>
             ) : (
               <ScrollView style={{ paddingHorizontal: 20 }}>
@@ -695,8 +695,8 @@ export default function ShopDetailScreen({ navigation, route }) {
                         <Text style={{ fontSize: 13, fontWeight: '700', color: '#111' }}>{r.rating}</Text>
                       </View>
                     </View>
-                    {r.comment ? <Text style={{ fontSize: 13, color: '#555', lineHeight: 19 }}>{r.comment}</Text> : null}
-                    <Text style={{ fontSize: 11, color: '#9CA3AF', marginTop: 4 }}>
+                    {r.comment ? <Text style={{ fontSize: 13, color: '#4B5563', lineHeight: 19 }}>{r.comment}</Text> : null}
+                    <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>
                       {new Date(r.created_at).toLocaleDateString()}
                     </Text>
                   </View>
@@ -731,7 +731,7 @@ const styles = StyleSheet.create({
   shopInfoTop:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   shopInfoLeft:     { flex: 1 },
   shopInfoName:     { fontSize: 18, fontWeight: '800', color: '#111', marginBottom: 4 },
-  shopInfoCategory: { fontSize: 13, color: '#888' },
+  shopInfoCategory: { fontSize: 13, color: '#6B7280' },
   shopOpenBadge:    { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20 },
   shopOpenDot:      { width: 7, height: 7, borderRadius: 4 },
   shopOpenText:     { fontSize: 12, fontWeight: '600' },
@@ -739,10 +739,10 @@ const styles = StyleSheet.create({
   ratingBox:        { flexDirection: 'row', alignItems: 'center', gap: 3 },
   ratingStars:      { fontSize: 13, color: '#F59E0B' },
   ratingText:       { fontSize: 12, fontWeight: 'bold', color: '#111' },
-  ratingNew:        { fontSize: 12, color: '#888' },
-  reviewCount:      { fontSize: 11, color: '#888' },
-  metaDot:          { fontSize: 10, color: '#D1D5DB' },
-  shopMetaText:     { fontSize: 12, color: '#555' },
+  ratingNew:        { fontSize: 12, color: '#6B7280' },
+  reviewCount:      { fontSize: 11, color: '#6B7280' },
+  metaDot:          { fontSize: 11, color: '#D1D5DB' },
+  shopMetaText:     { fontSize: 12, color: '#4B5563' },
   shopDistance:     { fontSize: 12, color: '#1669ef', fontWeight: '600' },
   categoryTabsWrapper: { backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
   categoryTabs:        { paddingVertical: 4 },
@@ -752,10 +752,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14, paddingVertical: 7, borderRadius: 18,
     backgroundColor: '#F9FAFB', borderWidth: 1.5, borderColor: '#E5E7EB',
   },
-  subcatChipText: { fontSize: 12, fontWeight: '600', color: '#555' },
-  categoryTabText:     { fontSize: 12, color: '#888', fontWeight: '500' },
+  subcatChipText: { fontSize: 12, fontWeight: '600', color: '#4B5563' },
+  categoryTabText:     { fontSize: 12, color: '#6B7280', fontWeight: '500' },
   productsList:        { flex: 1 },
-  itemsCount:          { fontSize: 12, color: '#888', fontWeight: '500', paddingBottom: 8 },
+  itemsCount:          { fontSize: 12, color: '#6B7280', fontWeight: '500', paddingBottom: 8 },
 
   // ── Grid ──
   gridRow:  { flexDirection: 'row', gap: 16, marginBottom: 16 },
@@ -778,7 +778,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center',
   },
   gridDiscountBadge:  { position: 'absolute', top: 8, left: 8, backgroundColor: '#16A34A', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 3 },
-  gridDiscountText:   { fontSize: 10, color: '#fff', fontWeight: '800' },
+  gridDiscountText:   { fontSize: 11, color: '#fff', fontWeight: '800' },
   gridOOSOverlay:     { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center' },
   gridOOSOverlayText: { color: '#fff', fontSize: 12, fontWeight: '800', textAlign: 'center', lineHeight: 16 },
   gridVegDot:         { position: 'absolute', bottom: 8, left: 8, width: 18, height: 18, borderRadius: 3, borderWidth: 1.5, borderColor: '#16A34A', backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center' },
@@ -788,14 +788,14 @@ const styles = StyleSheet.create({
 
   gridInfo:     { padding: 10 },
   gridName:     { fontSize: 13, fontWeight: '700', color: '#111', marginBottom: 2, lineHeight: 18 },
-  gridDesc:     { fontSize: 11, color: '#888', marginBottom: 6 },
+  gridDesc:     { fontSize: 12, color: '#6B7280', marginBottom: 6 },
   gridPriceRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 8 },
   gridPrice:    { fontSize: 15, fontWeight: '800', color: '#111' },
-  gridMrp:      { fontSize: 11, color: '#9CA3AF', textDecorationLine: 'line-through' },
-  gridOffText:  { fontSize: 11, color: '#16A34A', fontWeight: '700', marginBottom: 4 },
+  gridMrp:      { fontSize: 12, color: '#6B7280', textDecorationLine: 'line-through' },
+  gridOffText:  { fontSize: 12, color: '#15803D', fontWeight: '700', marginBottom: 4 },
 
   gridVariantPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' },
-  gridVariantText: { fontSize: 10, fontWeight: '600', color: '#374151' },
+  gridVariantText: { fontSize: 12, fontWeight: '600', color: '#374151' },
 
   gridAddBtn:     { borderRadius: 10, paddingVertical: 9, alignItems: 'center', justifyContent: 'center' },
   gridAddBtnText: { color: '#fff', fontSize: 13, fontWeight: '800', letterSpacing: 0.5 },
@@ -804,32 +804,32 @@ const styles = StyleSheet.create({
   gridQtyBtnText: { fontSize: 18, fontWeight: 'bold' },
   gridQtyText:    { fontSize: 14, fontWeight: 'bold', minWidth: 20, textAlign: 'center' },
   gridOOSBtn:     { borderRadius: 10, paddingVertical: 8, alignItems: 'center', backgroundColor: '#F3F4F6' },
-  gridOOSBtnText: { fontSize: 11, color: '#9CA3AF', fontWeight: '600' },
+  gridOOSBtnText: { fontSize: 12, color: '#6B7280', fontWeight: '600' },
 
   emptyState:    { alignItems: 'center', marginTop: 60, paddingHorizontal: 32 },
   emptyIconBox:  { width: 84, height: 84, borderRadius: 42, backgroundColor: '#F3F4F6', justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
   emptyTitle:    { fontSize: 16, fontWeight: '700', color: '#111', marginBottom: 6 },
-  emptySubtitle: { fontSize: 13, color: '#888', textAlign: 'center' },
+  emptySubtitle: { fontSize: 13, color: '#6B7280', textAlign: 'center' },
 
   // ── Variant Modal ──
   variantOverlay:     { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.4)' },
   variantModal:       { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: '70%' },
   variantModalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   variantModalTitle:  { fontSize: 16, fontWeight: 'bold', color: '#111' },
-  variantModalClose:  { fontSize: 18, color: '#9CA3AF' },
-  variantModalSub:    { fontSize: 13, color: '#888', marginBottom: 16 },
+  variantModalClose:  { fontSize: 18, color: '#6B7280' },
+  variantModalSub:    { fontSize: 13, color: '#6B7280', marginBottom: 16 },
   variantOption:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, borderRadius: 12, backgroundColor: '#F9FAFB', marginBottom: 8, borderWidth: 1, borderColor: '#F3F4F6' },
   variantOptionActive:{ backgroundColor: '#eff6ff', borderColor: '#bfdbfe' },
   variantOptionLeft:  { flex: 1 },
   variantOptionRight: { alignItems: 'flex-end' },
   variantOptionName:  { fontSize: 14, fontWeight: '600', color: '#111', marginBottom: 2 },
-  variantOptionDesc:  { fontSize: 12, color: '#888' },
+  variantOptionDesc:  { fontSize: 12, color: '#6B7280' },
   variantOptionPrice: { fontSize: 16, fontWeight: 'bold' },
-  variantOptionMrp:   { fontSize: 12, color: '#9CA3AF', textDecorationLine: 'line-through' },
+  variantOptionMrp:   { fontSize: 12, color: '#6B7280', textDecorationLine: 'line-through' },
   modalOOSBadge:      { backgroundColor: '#FEE2E2', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  modalOOSText:       { fontSize: 10, color: '#EF4444', fontWeight: '700' },
+  modalOOSText:       { fontSize: 12, color: '#EF4444', fontWeight: '700' },
   modalDiscountBadge: { backgroundColor: '#DCFCE7', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  modalDiscountText:  { fontSize: 11, color: '#16A34A', fontWeight: '700' },
+  modalDiscountText:  { fontSize: 11, color: '#15803D', fontWeight: '700' },
 
   // ── Cart Footer ──
   cartFooter:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 16, borderRadius: 14, padding: 16, position: 'absolute', bottom: 74, left: 0, right: 0, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8, elevation: 6 },
@@ -844,6 +844,6 @@ const styles = StyleSheet.create({
   bottomTab:    { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 24, paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 },
   tabItem:      { flex: 1, alignItems: 'center', gap: 3 },
   tabBadge:     { position: 'absolute', top: -4, right: -8, backgroundColor: '#EF4444', borderRadius: 8, minWidth: 16, height: 16, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3, borderWidth: 1.5, borderColor: '#fff' },
-  tabBadgeText: { color: '#fff', fontSize: 9, fontWeight: '800' },
-  tabLabel:     { fontSize: 11, color: '#9CA3AF' },
+  tabBadgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
+  tabLabel:     { fontSize: 12, color: '#6B7280' },
 });

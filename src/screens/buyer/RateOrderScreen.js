@@ -77,7 +77,7 @@ export default function RateOrderScreen({ navigation, route }) {
           <TextInput
             style={styles.commentInput}
             placeholder={tr('rate.tell_us_about_your_experience')}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#6B7280"
             value={comment}
             onChangeText={setComment}
             multiline
@@ -102,15 +102,15 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
   card:          { backgroundColor: '#fff', borderRadius: 16, margin: 16, padding: 20 },
   shopName:      { fontSize: 18, fontWeight: '700', color: '#111', marginBottom: 4 },
-  orderNum:      { fontSize: 13, color: '#888', marginBottom: 20 },
+  orderNum:      { fontSize: 13, color: '#6B7280', marginBottom: 20 },
   rateLabel:     { fontSize: 15, fontWeight: '600', color: '#111', marginBottom: 12, textAlign: 'center' },
   starsRow:      { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: 8 },
-  ratingLabel:   { fontSize: 14, color: '#888', textAlign: 'center', marginBottom: 20 },
+  ratingLabel:   { fontSize: 14, color: '#6B7280', textAlign: 'center', marginBottom: 20 },
   sectionLabel:  { fontSize: 14, fontWeight: '600', color: '#111', marginBottom: 10 },
   tagsRow:       { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
   tag:           { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' },
   tagActive:     { backgroundColor: '#EFF6FF', borderColor: '#1669ef' },
-  tagText:       { fontSize: 13, color: '#555' },
+  tagText:       { fontSize: 13, color: '#4B5563' },
   tagTextActive: { color: '#1669ef', fontWeight: '600' },
   commentInput:  { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB', height: 100, textAlignVertical: 'top' },
   footer:        { padding: 16, paddingBottom: 30, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0' },

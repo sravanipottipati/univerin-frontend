@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   },
   orderFooter: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8, marginBottom: 12 },
   paymentBadge: {
-    fontSize: 11, fontWeight: '600', color: '#1669ef', backgroundColor: '#EFF6FF',
+    fontSize: 12, fontWeight: '600', color: '#1669ef', backgroundColor: '#EFF6FF',
     paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20,
   },
   totalText: { fontSize: 12, color: '#6B7280' },

@@ -167,7 +167,7 @@ export default function LoginScreen({ navigation }) {
                 <TextInput
                   style={styles.input}
                   placeholder={t('auth.phonePlaceholder')}
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor="#6B7280"
                   value={phone}
                   onChangeText={(value) => setPhone(value.replace(/[^0-9]/g, ''))}
                   keyboardType="phone-pad"
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F9FAFB', marginBottom: 16, overflow: 'hidden',
   },
   inputPrefix: {
-    paddingHorizontal: 12, fontSize: 14, color: '#555',
+    paddingHorizontal: 12, fontSize: 14, color: '#4B5563',
     borderRightWidth: 1, borderRightColor: '#E5E7EB', paddingVertical: 14,
   },
   input: { flex: 1, padding: 14, fontSize: 15, color: '#111' },
@@ -281,12 +281,12 @@ const styles = StyleSheet.create({
   otpBox: { width: 46, height: 56, borderRadius: 12, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB', fontSize: 22, fontWeight: '700', color: '#111', textAlign: 'center', justifyContent: 'center', alignItems: 'center' },
   otpBoxFilled: { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
   resendRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 16, marginTop: 4 },
-  resendText: { fontSize: 13, color: '#888' },
+  resendText: { fontSize: 13, color: '#6B7280' },
   resendLink: { fontSize: 13, color: '#1669ef', fontWeight: '700' },
-  resendTimer: { fontSize: 13, color: '#9CA3AF' },
+  resendTimer: { fontSize: 13, color: '#6B7280' },
   button: { backgroundColor: '#1669ef', padding: 16, borderRadius: 14, alignItems: 'center', marginBottom: 16 },
   buttonDisabled: { backgroundColor: '#93c5fd' },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  link:     { textAlign: 'center', color: '#555', fontSize: 14 },
+  link:     { textAlign: 'center', color: '#4B5563', fontSize: 14 },
   linkBold: { color: '#1669ef', fontWeight: '700' },
 });

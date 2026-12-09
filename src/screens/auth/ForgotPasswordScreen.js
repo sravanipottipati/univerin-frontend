@@ -139,7 +139,7 @@ export default function ForgotPasswordScreen({ navigation }) {
               <TextInput
                 style={styles.input}
                 placeholder={t('forgot.enter_10_digit_phone_number')}
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor="#6B7280"
                 value={phone}
                 onChangeText={setPhone}
                 keyboardType="phone-pad"
@@ -250,7 +250,7 @@ export default function ForgotPasswordScreen({ navigation }) {
               <TextInput
                 style={styles.passwordInput}
                 placeholder={t('forgot.min_6_characters')}
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor="#6B7280"
                 value={newPassword}
                 onChangeText={setNewPassword}
                 secureTextEntry={!showPassword}
@@ -265,7 +265,7 @@ export default function ForgotPasswordScreen({ navigation }) {
               <TextInput
                 style={styles.passwordInput}
                 placeholder={t('forgot.re_enter_new_password')}
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor="#6B7280"
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 secureTextEntry={!showConfirm}
@@ -311,18 +311,18 @@ const styles = StyleSheet.create({
   stepRow:       { flexDirection: 'row', alignItems: 'center', width: '70%', marginBottom: 6 },
   stepDot:       { width: 32, height: 32, borderRadius: 16, backgroundColor: '#E5E7EB', justifyContent: 'center', alignItems: 'center' },
   stepDotActive: { backgroundColor: '#1669ef' },
-  stepNum:       { fontSize: 14, fontWeight: '700', color: '#9CA3AF' },
+  stepNum:       { fontSize: 14, fontWeight: '700', color: '#6B7280' },
   stepNumActive: { color: 'white' },
   stepLine:      { flex: 1, height: 3, backgroundColor: '#E5E7EB', marginHorizontal: 6 },
   stepLineActive:{ backgroundColor: '#1669ef' },
   stepLabels:    { flexDirection: 'row', justifyContent: 'space-between', width: '70%', marginBottom: 20 },
-  stepLabel:     { fontSize: 11, color: '#9CA3AF' },
+  stepLabel:     { fontSize: 11, color: '#6B7280' },
   card:     { backgroundColor: '#fff', borderRadius: 24, padding: 24, width: '100%', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 3 },
   title:    { fontSize: 22, fontWeight: '700', color: '#111', marginBottom: 6 },
-  subtitle: { fontSize: 13, color: '#888', marginBottom: 22, lineHeight: 20 },
+  subtitle: { fontSize: 13, color: '#6B7280', marginBottom: 22, lineHeight: 20 },
   label:    { fontSize: 13, fontWeight: '600', color: '#444', marginBottom: 8 },
   inputWrapper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 12, backgroundColor: '#F9FAFB', marginBottom: 20, overflow: 'hidden' },
-  inputPrefix:  { paddingHorizontal: 12, fontSize: 14, color: '#555', borderRightWidth: 1, borderRightColor: '#E5E7EB', paddingVertical: 14 },
+  inputPrefix:  { paddingHorizontal: 12, fontSize: 14, color: '#4B5563', borderRightWidth: 1, borderRightColor: '#E5E7EB', paddingVertical: 14 },
   input:        { flex: 1, padding: 14, fontSize: 15, color: '#111' },
 
   // OTP boxes
@@ -332,9 +332,9 @@ const styles = StyleSheet.create({
 
   // Resend
   resendRow:   { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 16, marginTop: 4 },
-  resendText:  { fontSize: 13, color: '#888' },
+  resendText:  { fontSize: 13, color: '#6B7280' },
   resendLink:  { fontSize: 13, color: '#1669ef', fontWeight: '700' },
-  resendTimer: { fontSize: 13, color: '#9CA3AF' },
+  resendTimer: { fontSize: 13, color: '#6B7280' },
 
   passwordWrapper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 12, backgroundColor: '#F9FAFB', marginBottom: 16, overflow: 'hidden' },
   passwordInput:   { flex: 1, padding: 14, fontSize: 15, color: '#111' },
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   button:         { backgroundColor: '#1669ef', padding: 16, borderRadius: 14, alignItems: 'center', marginBottom: 16 },
   buttonDisabled: { backgroundColor: '#bfdbfe' },
   buttonText:     { color: '#fff', fontSize: 16, fontWeight: '700' },
-  link:           { textAlign: 'center', color: '#555', fontSize: 14 },
+  link:           { textAlign: 'center', color: '#4B5563', fontSize: 14 },
   linkBold:       { color: '#1669ef', fontWeight: '700' },
-  footer:         { fontSize: 11, color: '#9CA3AF', marginTop: 24, textAlign: 'center' },
+  footer:         { fontSize: 12, color: '#6B7280', marginTop: 24, textAlign: 'center' },
 });

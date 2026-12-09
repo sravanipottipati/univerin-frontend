@@ -257,9 +257,9 @@ export default function VendorProfileScreen({ navigation }) {
           <View style={styles.infoRow}>
             <View>
               <Text style={styles.infoLabel}>{t('vprof.minimum_order_value')}</Text>
-              <Text style={[styles.infoLabel, { fontSize: 11, color: '#1669ef' }]}>{t('vprof.set_by_platform')}</Text>
+              <Text style={[styles.infoLabel, { fontSize: 12, color: '#1669ef' }]}>{t('vprof.set_by_platform')}</Text>
             </View>
-            <Text style={[styles.infoValue, { color: '#16A34A', fontWeight: '700' }]}>₹{minOrderValue}</Text>
+            <Text style={[styles.infoValue, { color: '#15803D', fontWeight: '700' }]}>₹{minOrderValue}</Text>
           </View>
         </View>
 
@@ -331,13 +331,13 @@ const styles = StyleSheet.create({
   },
   avatarText: { color: '#fff', fontSize: 26, fontWeight: 'bold' },
   userName: { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 4 },
-  shopName: { fontSize: 14, color: '#555', marginBottom: 6 },
+  shopName: { fontSize: 14, color: '#4B5563', marginBottom: 6 },
   gpsWarning: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fef3c7', borderRadius: 12, padding: 14, marginBottom: 16, gap: 10, borderWidth: 1, borderColor: '#fcd34d' },
   gpsWarningTitle: { fontSize: 13, fontWeight: '700', color: '#92400e', marginBottom: 2 },
   gpsWarningText: { fontSize: 12, color: '#92400e' },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   locationIcon: { fontSize: 14 },
-  locationText: { fontSize: 13, color: '#888' },
+  locationText: { fontSize: 13, color: '#6B7280' },
 
   earningsCard: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
   earningsIcon: { fontSize: 24 },
 
   sectionTitle: {
-    fontSize: 14, fontWeight: '600', color: '#888',
+    fontSize: 14, fontWeight: '600', color: '#6B7280',
     marginHorizontal: 16, marginBottom: 8, marginTop: 4,
   },
   menuCard: {
@@ -368,10 +368,10 @@ const styles = StyleSheet.create({
   menuIconBox: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
   menuIcon: { fontSize: 18 },
   menuLabel: { fontSize: 14, color: '#111', fontWeight: '500' },
-  menuArrow: { fontSize: 20, color: '#9CA3AF' },
+  menuArrow: { fontSize: 20, color: '#6B7280' },
 
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-  infoLabel: { fontSize: 13, color: '#888' },
+  infoLabel: { fontSize: 13, color: '#6B7280' },
   infoValue: { fontSize: 13, fontWeight: '600', color: '#111' },
 
   logoutBtn: {
@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
     padding: 16, alignItems: 'center', marginBottom: 12,
   },
   logoutText: { fontSize: 15, color: '#1669ef', fontWeight: '700' },
-  version: { textAlign: 'center', fontSize: 12, color: '#9CA3AF', marginBottom: 8 },
+  version: { textAlign: 'center', fontSize: 12, color: '#6B7280', marginBottom: 8 },
 
   bottomTab: {
     flexDirection: 'row', backgroundColor: '#fff',
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
     position: 'absolute', bottom: 0, left: 0, right: 0,
   },
   tabItem: { flex: 1, alignItems: 'center' },
-  tabIcon: { fontSize: 22, marginBottom: 2, color: '#9CA3AF' },
-  tabLabel: { fontSize: 11, color: '#9CA3AF' },
-  tabLabelActive: { fontSize: 11, color: '#1669ef', fontWeight: 'bold' },
+  tabIcon: { fontSize: 22, marginBottom: 2, color: '#6B7280' },
+  tabLabel: { fontSize: 12, color: '#6B7280' },
+  tabLabelActive: { fontSize: 12, color: '#1669ef', fontWeight: 'bold' },
 });

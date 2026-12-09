@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   },
   info: { flex: 1, paddingRight: 12 },
   name: { fontSize: 15, fontWeight: '700', color: '#111', marginBottom: 4 },
-  desc: { fontSize: 12, color: '#888', marginBottom: 6, lineHeight: 18 },
+  desc: { fontSize: 12, color: '#6B7280', marginBottom: 6, lineHeight: 18 },
   price: { fontSize: 16, fontWeight: 'bold', color: '#111' },
   right: { alignItems: 'center', gap: 10 },
   imageContainer: {

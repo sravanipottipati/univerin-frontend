@@ -97,7 +97,7 @@ export default function NotificationsScreen({ navigation }) {
             </TouchableOpacity>
           )}
           <TouchableOpacity onPress={clearAll} style={[styles.markAllBtn, { backgroundColor: '#FEE2E2' }]}>
-            <Text style={{ color: '#EF4444', fontSize: 11, fontWeight: '700' }}>{t('notif.clear')}</Text>
+            <Text style={{ color: '#EF4444', fontSize: 12, fontWeight: '700' }}>{t('notif.clear')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -148,19 +148,19 @@ export default function NotificationsScreen({ navigation }) {
       <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('notif.home')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('notif.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <Ionicons name="cart-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('notif.cart')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('notif.cart')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
           <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('notif.orders')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('notif.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
           <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('notif.profile')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('notif.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   backBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   backText: { fontSize: 24, color: '#111' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  headerSub: { fontSize: 12, color: '#888', marginTop: 2 },
+  headerSub: { fontSize: 12, color: '#6B7280', marginTop: 2 },
   markAllBtn: {
     width: 36, height: 36, borderRadius: 18,
     backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center',
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   emptyState: { alignItems: 'center', marginTop: 80 },
   emptyEmoji: { fontSize: 52, marginBottom: 12 },
   emptyTitle: { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 6 },
-  emptySubtitle: { fontSize: 14, color: '#888', textAlign: 'center' },
+  emptySubtitle: { fontSize: 14, color: '#6B7280', textAlign: 'center' },
 
   notifCard: {
     flexDirection: 'row', alignItems: 'flex-start',
@@ -202,10 +202,10 @@ const styles = StyleSheet.create({
   },
   iconText: { fontSize: 22 },
   notifInfo: { flex: 1 },
-  notifTitle: { fontSize: 14, fontWeight: '500', color: '#555', marginBottom: 4 },
+  notifTitle: { fontSize: 14, fontWeight: '500', color: '#4B5563', marginBottom: 4 },
   notifTitleUnread: { fontWeight: 'bold', color: '#111' },
-  notifMessage: { fontSize: 13, color: '#888', lineHeight: 18, marginBottom: 4 },
-  notifTime: { fontSize: 11, color: '#9CA3AF' },
+  notifMessage: { fontSize: 13, color: '#6B7280', lineHeight: 18, marginBottom: 4 },
+  notifTime: { fontSize: 12, color: '#6B7280' },
   unreadDot: {
     width: 10, height: 10, borderRadius: 5,
     backgroundColor: '#1669ef', marginTop: 4,

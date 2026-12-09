@@ -195,7 +195,7 @@ export default function SearchScreen({ navigation, route }) {
             ref={inputRef}
             style={styles.searchInput}
             placeholder={t('search.placeholder')}
-            placeholderTextColor={GRAY}
+            placeholderTextColor="#6B7280"
             value={query}
             onChangeText={handleSearch}
             onFocus={() => setIsFocused(true)}
@@ -571,7 +571,7 @@ export default function SearchScreen({ navigation, route }) {
                 <Text style={styles.priceLabel}>{t('search.minPrice')}</Text>
                 <TextInput
                   style={styles.priceTextInput} placeholder="0"
-                  placeholderTextColor={GRAY} keyboardType="numeric"
+                  placeholderTextColor="#6B7280" keyboardType="numeric"
                   value={minPrice} onChangeText={setMinPrice}
                   selectionColor="transparent"
                   underlineColorAndroid="transparent"
@@ -582,7 +582,7 @@ export default function SearchScreen({ navigation, route }) {
                 <Text style={styles.priceLabel}>{t('search.maxPrice')}</Text>
                 <TextInput
                   style={styles.priceTextInput} placeholder="1000"
-                  placeholderTextColor={GRAY} keyboardType="numeric"
+                  placeholderTextColor="#6B7280" keyboardType="numeric"
                   value={maxPrice} onChangeText={setMaxPrice}
                   selectionColor="transparent"
                   underlineColorAndroid="transparent"
@@ -652,7 +652,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center',
     borderWidth: 1.5, borderColor: '#fff',
   },
-  filterBadgeText: { color: '#fff', fontSize: 9, fontWeight: 'bold' },
+  filterBadgeText: { color: '#fff', fontSize: 11, fontWeight: 'bold' },
 
   activeFiltersRow: {
     backgroundColor: '#fff', paddingVertical: 8,
@@ -674,14 +674,14 @@ const styles = StyleSheet.create({
   },
   tab:           { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, backgroundColor: '#F3F4F6' },
   tabActive:     { backgroundColor: TEAL },
-  tabText:       { fontSize: 13, color: '#555', fontWeight: '500' },
+  tabText:       { fontSize: 13, color: '#4B5563', fontWeight: '500' },
   tabTextActive: { color: '#fff', fontWeight: 'bold' },
 
   resultsCountBar: {
     backgroundColor: '#fff', paddingHorizontal: 16, paddingVertical: 10,
     borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
   },
-  resultsCountText: { fontSize: 13, color: '#555' },
+  resultsCountText: { fontSize: 13, color: '#4B5563' },
   resultsCountBold: { fontWeight: 'bold', color: '#111' },
 
   loadingBox:  { alignItems: 'center', marginTop: 60, gap: 12 },
@@ -728,7 +728,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EF4444', borderRadius: 4,
     paddingHorizontal: 7, paddingVertical: 3, zIndex: 2,
   },
-  rollbackText: { color: '#fff', fontSize: 10, fontWeight: 'bold' },
+  rollbackText: { color: '#fff', fontSize: 12, fontWeight: 'bold' },
   productImgBox: {
     width: 130, height: 130, backgroundColor: '#F8F8F8',
     borderRadius: 12, justifyContent: 'center', alignItems: 'center',
@@ -748,15 +748,15 @@ const styles = StyleSheet.create({
   },
   productInfo:  { flex: 1, justifyContent: 'flex-start' },
   priceRow:     { flexDirection: 'row', alignItems: 'baseline', marginBottom: 2, flexWrap: 'wrap' },
-  priceNow:     { fontSize: 13, color: '#16A34A', fontWeight: '600' },
-  priceCurrent: { fontSize: 18, fontWeight: 'bold', color: '#16A34A' },
+  priceNow:     { fontSize: 13, color: '#15803D', fontWeight: '600' },
+  priceCurrent: { fontSize: 18, fontWeight: 'bold', color: '#15803D' },
   priceMrp:     { fontSize: 12, color: GRAY, textDecorationLine: 'line-through', marginLeft: 4 },
   priceSingle:  { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 4 },
   discountLine: { fontSize: 12, color: '#2563EB', fontWeight: '700', marginBottom: 4 },
   productName:  { fontSize: 13, fontWeight: '600', color: '#111', marginBottom: 3, lineHeight: 18 },
-  productShop:  { fontSize: 11, color: '#888', marginBottom: 5 },
+  productShop:  { fontSize: 12, color: '#6B7280', marginBottom: 5 },
   ratingRow:    { flexDirection: 'row', alignItems: 'center', gap: 2, marginBottom: 6 },
-  ratingCount:  { fontSize: 11, color: '#888', marginLeft: 3 },
+  ratingCount:  { fontSize: 11, color: '#6B7280', marginLeft: 3 },
   deliveryRow:  { marginBottom: 10 },
   deliveryBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
@@ -792,7 +792,7 @@ const styles = StyleSheet.create({
   cartBadgeText: { color: '#fff', fontSize: 13, fontWeight: 'bold' },
   cartBarItems:  { color: '#fff', fontSize: 13, fontWeight: '600' },
   cartBarRight:  { alignItems: 'flex-end' },
-  cartBarShop:   { color: 'rgba(255,255,255,0.8)', fontSize: 11, marginBottom: 2 },
+  cartBarShop:   { color: 'rgba(255,255,255,0.8)', fontSize: 12, marginBottom: 2 },
   cartBarTotal:  { color: '#fff', fontSize: 15, fontWeight: 'bold' },
 
   shopCard: {
@@ -805,12 +805,12 @@ const styles = StyleSheet.create({
   shopAvatarText: { color: '#fff', fontSize: 20, fontWeight: 'bold' },
   shopInfo:       { flex: 1 },
   shopName:       { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 3 },
-  shopCategory:   { fontSize: 12, color: '#555', marginBottom: 2 },
-  shopTown:       { fontSize: 11, color: GRAY },
+  shopCategory:   { fontSize: 12, color: '#4B5563', marginBottom: 2 },
+  shopTown:       { fontSize: 12, color: GRAY },
   shopRight:      { alignItems: 'flex-end', gap: 6 },
   openBadge:      { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 20 },
   openDot:        { width: 6, height: 6, borderRadius: 3 },
-  openText:       { fontSize: 11, fontWeight: '600' },
+  openText:       { fontSize: 12, fontWeight: '600' },
 
   tabEmpty:     { alignItems: 'center', marginTop: 40 },
   tabEmptyText: { fontSize: 14, color: GRAY },
@@ -833,7 +833,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: '#E5E7EB',
   },
   sortChipActive:     { backgroundColor: TEAL, borderColor: TEAL },
-  sortChipText:       { fontSize: 13, color: '#555', fontWeight: '500' },
+  sortChipText:       { fontSize: 13, color: '#4B5563', fontWeight: '500' },
   sortChipTextActive: { color: '#fff', fontWeight: 'bold' },
   priceRow:   { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
   priceInput: { flex: 1 },
@@ -846,7 +846,7 @@ const styles = StyleSheet.create({
   quickPriceRow:        { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 24 },
   quickPriceChip:       { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 20, backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: '#E5E7EB' },
   quickPriceChipActive: { backgroundColor: '#eff6ff', borderColor: TEAL },
-  quickPriceText:       { fontSize: 12, color: '#555' },
+  quickPriceText:       { fontSize: 12, color: '#4B5563' },
   quickPriceTextActive: { color: TEAL, fontWeight: '600' },
   applyBtn:     { backgroundColor: TEAL, borderRadius: 14, padding: 16, alignItems: 'center', marginTop: 8 },
   applyBtnText: { color: '#fff', fontSize: 15, fontWeight: 'bold' },

@@ -87,5 +87,5 @@ const styles = StyleSheet.create({
   allTimeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   allTimeLabel: { fontSize: 13, color: '#6B7280', fontWeight: '600' },
   allTimeAmount: { fontSize: 24, color: '#111827', fontWeight: '700' },
-  allTimeDeliveries: { fontSize: 12, color: '#9CA3AF', marginTop: 4 },
+  allTimeDeliveries: { fontSize: 12, color: '#6B7280', marginTop: 4 },
 });	

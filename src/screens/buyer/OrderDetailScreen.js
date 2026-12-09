@@ -16,10 +16,10 @@ import CustomisationLines from '../../components/CustomisationLines';
 
 const STATUS_INFO = {
   placed:     { label: 'Order Placed',      icon: 'receipt-outline',          color: '#EA580C', bg: '#FFF7ED', desc: 'Your order has been placed successfully!' },
-  accepted:   { label: 'Order Accepted',    icon: 'checkmark-circle-outline', color: '#16A34A', bg: '#F0FDF4', desc: 'Shop has accepted your order!' },
+  accepted:   { label: 'Order Accepted',    icon: 'checkmark-circle-outline', color: '#15803D', bg: '#F0FDF4', desc: 'Shop has accepted your order!' },
   preparing:  { label: 'Preparing',         icon: 'restaurant-outline',       color: '#1669ef', bg: '#eff6ff', desc: 'Shop is preparing your order' },
   dispatched: { label: 'Out for Delivery',  icon: 'bicycle-outline',          color: '#8B5CF6', bg: '#F5F3FF', desc: 'Your order is on the way!' },
-  delivered:  { label: 'Delivered',         icon: 'home-outline',             color: '#16A34A', bg: '#DCFCE7', desc: 'Order delivered successfully!' },
+  delivered:  { label: 'Delivered',         icon: 'home-outline',             color: '#15803D', bg: '#DCFCE7', desc: 'Order delivered successfully!' },
   cancelled:  { label: 'Cancelled',         icon: 'close-circle-outline',     color: '#DC2626', bg: '#FEF2F2', desc: 'This order was cancelled' },
   rejected:   { label: 'Rejected by Shop',  icon: 'close-circle-outline',     color: '#DC2626', bg: '#FEF2F2', desc: 'Shop rejected this order' },
 };
@@ -143,7 +143,7 @@ function BuyerLiveTrackingMap({ orderId }) {
         </View>
       )}
 
-      <Text style={{ color: '#64748B', fontSize: 11, marginTop: 10 }}>
+      <Text style={{ color: '#64748B', fontSize: 12, marginTop: 10 }}>
         Location refreshes approximately every 15 seconds while this screen is open.
       </Text>
     </View>
@@ -302,7 +302,7 @@ export default function OrderDetailScreen({ navigation, route }) {
 
         {isDelivered && (
           <View style={{ paddingHorizontal: 16, paddingVertical: 8, alignItems: 'center' }}>
-            <Text style={{ fontSize: 13, color: '#16A34A', fontWeight: '600' }}>{t('order.thanks')}</Text>
+            <Text style={{ fontSize: 13, color: '#15803D', fontWeight: '600' }}>{t('order.thanks')}</Text>
           </View>
         )}
 
@@ -333,7 +333,7 @@ export default function OrderDetailScreen({ navigation, route }) {
                       </View>
                       <Text style={[
                         styles.stepLabel,
-                        isDone ? { color: '#1669ef', fontWeight: '700' } : { color: '#9CA3AF' },
+                        isDone ? { color: '#1669ef', fontWeight: '700' } : { color: '#6B7280' },
                       ]}>
                         {t(`step.${step.key}`)}
                       </Text>
@@ -374,7 +374,7 @@ export default function OrderDetailScreen({ navigation, route }) {
           <View style={styles.billRow}>
             <Text style={styles.billLabel}>{t('checkout.deliveryFee')}</Text>
             {deliveryFee === 0
-              ? <Text style={[styles.billValue, { color: '#16A34A' }]}>{t('checkout.free')}</Text>
+              ? <Text style={[styles.billValue, { color: '#15803D' }]}>{t('checkout.free')}</Text>
               : <Text style={styles.billValue}>₹{deliveryFee % 1 === 0 ? deliveryFee.toFixed(0) : deliveryFee.toFixed(1)}</Text>
             }
           </View>
@@ -388,7 +388,7 @@ export default function OrderDetailScreen({ navigation, route }) {
           </View>
           {totalSavings > 0 && (
             <View style={{ backgroundColor: '#F0FDF4', borderRadius: 8, padding: 10, marginTop: 8, alignItems: 'center' }}>
-              <Text style={{ color: '#16A34A', fontWeight: '700', fontSize: 13 }}>{t('checkout.saved', { amount: Math.round(totalSavings) })}</Text>
+              <Text style={{ color: '#15803D', fontWeight: '700', fontSize: 13 }}>{t('checkout.saved', { amount: Math.round(totalSavings) })}</Text>
             </View>
           )}
         </View>
@@ -422,7 +422,7 @@ export default function OrderDetailScreen({ navigation, route }) {
           <View style={styles.divider} />
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>{t('order.payment')}</Text>
-            <Text style={[styles.infoValue, { color: '#16A34A' }]}>
+            <Text style={[styles.infoValue, { color: '#15803D' }]}>
               {order.payment_mode === 'online' ? t('order.online') : t('order.cod')}
             </Text>
           </View>
@@ -475,7 +475,7 @@ export default function OrderDetailScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F8F9FA' },
   center:    { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  errorText: { fontSize: 16, color: '#888' },
+  errorText: { fontSize: 16, color: '#6B7280' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingTop: 52, paddingHorizontal: 16, paddingBottom: 14,
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
   },
   backBtn:     { width: 36, height: 36, justifyContent: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  headerSub:   { fontSize: 11, color: '#888', marginTop: 2 },
+  headerSub:   { fontSize: 12, color: '#6B7280', marginTop: 2 },
   deliveryOtpCard: {
     marginHorizontal: 16,
     marginBottom: 16,
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
   },
   statusIconBox: { width: 48, height: 48, borderRadius: 24, justifyContent: 'center', alignItems: 'center' },
   statusLabel:   { fontSize: 16, fontWeight: '800', marginBottom: 2 },
-  statusDesc:    { fontSize: 12, color: '#888' },
+  statusDesc:    { fontSize: 12, color: '#6B7280' },
   statusAmount:  { fontSize: 18, fontWeight: '900', color: '#111' },
   card:      { backgroundColor: '#fff', borderRadius: 16, marginHorizontal: 16, marginBottom: 12, padding: 16 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: '#111', marginBottom: 16 },
@@ -530,23 +530,23 @@ const styles = StyleSheet.create({
   stepperRow:       { flexDirection: 'row', justifyContent: 'space-between' },
   stepCol:          { alignItems: 'center', flex: 1 },
   stepCircle: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', borderWidth: 2, marginBottom: 6 },
-  stepLabel: { fontSize: 9.5, textAlign: 'center', lineHeight: 13 },
+  stepLabel: { fontSize: 11.5, textAlign: 'center', lineHeight: 13 },
   itemRow:       { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 12 },
   itemRowBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   itemQtyBox:    { width: 32, height: 32, borderRadius: 8, backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center' },
   itemQtyText:   { fontSize: 13, fontWeight: 'bold', color: '#1669ef' },
   itemName:      { fontSize: 14, fontWeight: '600', color: '#111', marginBottom: 2 },
-  itemUnit:      { fontSize: 12, color: '#888' },
+  itemUnit:      { fontSize: 12, color: '#6B7280' },
   itemPrice:     { fontSize: 14, fontWeight: 'bold', color: '#111' },
   billRow:        { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
-  billLabel:      { fontSize: 13, color: '#888' },
+  billLabel:      { fontSize: 13, color: '#6B7280' },
   billValue:      { fontSize: 13, color: '#111' },
   billTotal:      { borderTopWidth: 1, borderTopColor: '#F5F5F5', marginTop: 8, paddingTop: 10 },
   billTotalLabel: { fontSize: 15, fontWeight: '800', color: '#111' },
   billTotalValue: { fontSize: 16, fontWeight: '900', color: '#1669ef' },
-  addressText: { fontSize: 14, color: '#555', lineHeight: 20, flex: 1 },
+  addressText: { fontSize: 14, color: '#4B5563', lineHeight: 20, flex: 1 },
   infoRow:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6 },
-  infoLabel: { fontSize: 13, color: '#888' },
+  infoLabel: { fontSize: 13, color: '#6B7280' },
   infoValue: { fontSize: 13, color: '#111', fontWeight: '500' },
   actionBtnsCard:    { margin: 16, gap: 10 },
   invoiceBtn:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 14, borderRadius: 12, backgroundColor: '#1669ef', marginBottom: 10 },
@@ -569,6 +569,6 @@ const styles = StyleSheet.create({
     marginHorizontal: 16, marginBottom: 12, padding: 20,
     alignItems: 'center', gap: 8,
   },
-  deliveredText: { fontSize: 16, fontWeight: '700', color: '#16A34A' },
-  deliveredSub:  { fontSize: 13, color: '#888' },
+  deliveredText: { fontSize: 16, fontWeight: '700', color: '#15803D' },
+  deliveredSub:  { fontSize: 13, color: '#6B7280' },
 });

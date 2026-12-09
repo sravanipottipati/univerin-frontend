@@ -940,7 +940,7 @@ export default function CheckoutScreen({ navigation, route }) {
           renderLoading={() => (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
               <ActivityIndicator size="large" color="#1669ef" />
-              <Text style={{ marginTop: 12, color: '#888' }}>{t('checkout.loadingPayment')}</Text>
+              <Text style={{ marginTop: 12, color: '#6B7280' }}>{t('checkout.loadingPayment')}</Text>
             </View>
           )}
         />
@@ -1059,7 +1059,7 @@ export default function CheckoutScreen({ navigation, route }) {
             <TextInput
               style={styles.addressInput}
               placeholder={t('checkout.addressPlaceholder')}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#6B7280"
               value={address}
               onChangeText={(text) => {
                 setDeliveryLocation(text);
@@ -1109,7 +1109,7 @@ export default function CheckoutScreen({ navigation, route }) {
                     <Text style={styles.orderItemName}>{item.name}</Text>
                     <CustomisationLines lines={item.customisation} />
                     {item.mrp && parseFloat(item.mrp) > parseFloat(item.price) && (
-                      <Text style={styles.orderItemMrp}>MRP: <Text style={{ textDecorationLine: 'line-through' }}>Rs.{parseFloat(item.mrp).toFixed(0)}</Text> • <Text style={{ color: '#16A34A' }}>{Math.round((1 - parseFloat(item.price) / parseFloat(item.mrp)) * 100)}% OFF</Text></Text>
+                      <Text style={styles.orderItemMrp}>MRP: <Text style={{ textDecorationLine: 'line-through' }}>Rs.{parseFloat(item.mrp).toFixed(0)}</Text> • <Text style={{ color: '#15803D' }}>{Math.round((1 - parseFloat(item.price) / parseFloat(item.mrp)) * 100)}% OFF</Text></Text>
                     )}
                   </View>
                 </View>
@@ -1123,7 +1123,7 @@ export default function CheckoutScreen({ navigation, route }) {
             {shopHasGST && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
                 <Ionicons name="checkmark-circle" size={14} color="#16A34A" />
-                <Text style={{ fontSize: 12, color: '#16A34A', fontWeight: '600' }}>{t('checkout.gstShop', { gstin: shop.gstin })}</Text>
+                <Text style={{ fontSize: 12, color: '#15803D', fontWeight: '600' }}>{t('checkout.gstShop', { gstin: shop.gstin })}</Text>
               </View>
             )}
             <View style={styles.billRow}>
@@ -1192,7 +1192,7 @@ export default function CheckoutScreen({ navigation, route }) {
 
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{t('checkout.instructions')} <Text style={styles.optional}>{t('checkout.optional')}</Text></Text>
-            <TextInput style={styles.noteInput} placeholder={t('checkout.instructionsPlaceholder')} placeholderTextColor="#9CA3AF" value={note} onChangeText={setNote} multiline numberOfLines={2} />
+            <TextInput style={styles.noteInput} placeholder={t('checkout.instructionsPlaceholder')} placeholderTextColor="#6B7280" value={note} onChangeText={setNote} multiline numberOfLines={2} />
           </View>
 
           <View style={{ height: 100 }} />
@@ -1232,27 +1232,27 @@ const styles = StyleSheet.create({
   addrChip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, marginRight: 8, backgroundColor: '#F9FAFB' },
   addrChipActive: { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
   addrChipIcon: { fontSize: 14 },
-  addrChipText: { fontSize: 13, color: '#555', fontWeight: '500' },
+  addrChipText: { fontSize: 13, color: '#4B5563', fontWeight: '500' },
   addrChipTextActive: { color: '#1669ef', fontWeight: 'bold' },
   locationQuickBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: '#1669ef', backgroundColor: '#EFF6FF' },
   locationQuickText: { fontSize: 12, fontWeight: '600', color: '#1669ef' },
   addressInput: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, fontSize: 14, color: '#111', minHeight: 80, textAlignVertical: 'top', backgroundColor: '#F9FAFB' },
   outOfRangeBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fef2f2', marginHorizontal: 16, marginTop: 16, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#fecaca' },
   outOfRangeText: { fontSize: 13, color: '#dc2626', fontWeight: '600', flex: 1 },
-  shopName: { fontSize: 14, fontWeight: '600', color: '#555' },
+  shopName: { fontSize: 14, fontWeight: '600', color: '#4B5563' },
   divider: { height: 1, backgroundColor: '#F0F0F0', marginVertical: 12 },
   orderItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, paddingHorizontal: 4 },
   orderItemLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, marginRight: 8 },
   qtyBadge: { width: 24, height: 24, borderRadius: 6, backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center' },
   qtyBadgeText: { fontSize: 12, fontWeight: 'bold', color: '#1669ef' },
-  orderItemMrp: { fontSize: 11, color: '#9CA3AF', marginTop: 2 },
-  orderItemName: { fontSize: 14, color: '#555', flex: 1 },
+  orderItemMrp: { fontSize: 12, color: '#6B7280', marginTop: 2 },
+  orderItemName: { fontSize: 14, color: '#4B5563', flex: 1 },
   orderItemPrice: { fontSize: 14, fontWeight: '600', color: '#111' },
   billRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 },
-  billLabel: { fontSize: 14, color: '#888' },
-  billLabelSub: { fontSize: 11, color: '#aaa', marginTop: 2 },
+  billLabel: { fontSize: 14, color: '#6B7280' },
+  billLabelSub: { fontSize: 12, color: '#6B7280', marginTop: 2 },
   billValue: { fontSize: 14, color: '#111' },
-  billValueFree: { fontSize: 14, color: '#16A34A', fontWeight: '700' },
+  billValueFree: { fontSize: 14, color: '#15803D', fontWeight: '700' },
   billTotalLabel: { fontSize: 15, fontWeight: 'bold', color: '#111' },
   billTotalValue: { fontSize: 15, fontWeight: 'bold', color: '#1669ef' },
   savingsBanner: { backgroundColor: '#f0fdf4', borderRadius: 8, padding: 8, marginBottom: 8 },
@@ -1263,7 +1263,7 @@ const styles = StyleSheet.create({
   paymentLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   paymentEmoji: { fontSize: 24 },
   paymentName: { fontSize: 14, fontWeight: '600', color: '#111' },
-  paymentDesc: { fontSize: 12, color: '#888' },
+  paymentDesc: { fontSize: 12, color: '#6B7280' },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#D1D5DB', justifyContent: 'center', alignItems: 'center' },
   radioActive: { borderColor: '#1669ef' },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#1669ef' },
@@ -1271,12 +1271,12 @@ const styles = StyleSheet.create({
   radioDotOnline: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#1669ef' },
   onlineBadge: { backgroundColor: '#f5f3ff', borderRadius: 8, padding: 10, marginTop: 10, alignItems: 'center' },
   onlineBadgeText: { fontSize: 12, color: '#1669ef', fontWeight: '600' },
-  optional: { fontSize: 12, color: '#9CA3AF', fontWeight: 'normal' },
+  optional: { fontSize: 12, color: '#6B7280', fontWeight: 'normal' },
   noteInput: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, fontSize: 14, color: '#111', minHeight: 60, textAlignVertical: 'top', backgroundColor: '#F9FAFB' },
   footer: { padding: 16, paddingBottom: 30, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0' },
   footerTop: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   footerTotal: { fontSize: 20, fontWeight: 'bold', color: '#111' },
-  footerTotalLabel: { fontSize: 12, color: '#888' },
+  footerTotalLabel: { fontSize: 12, color: '#6B7280' },
   placeOrderBtn: { backgroundColor: '#1669ef', borderRadius: 14, padding: 16, alignItems: 'center' },
   placeOrderBtnDisabled: { backgroundColor: '#9CA3AF' },
   placeOrderText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },

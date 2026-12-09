@@ -169,7 +169,7 @@ export default function WishlistScreen({ navigation }) {
                   />
                   <Text style={[
                     styles.addToCartBtnText,
-                    !item.is_available && { color: '#9CA3AF' },
+                    !item.is_available && { color: '#6B7280' },
                   ]}>
                     {item.is_available ? 'Add to Cart' : 'Out of Stock'}
                   </Text>
@@ -185,19 +185,19 @@ export default function WishlistScreen({ navigation }) {
       <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('wish.home')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('wish.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <Ionicons name="cart-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('wish.cart')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('wish.cart')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
           <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('wish.orders')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('wish.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
           <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 11, color: '#9CA3AF' }}>{t('wish.profile')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('wish.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   emptyState:    { alignItems: 'center', marginTop: 60, paddingHorizontal: 32 },
   emptyEmoji:    { fontSize: 52, marginBottom: 12 },
   emptyTitle:    { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 6 },
-  emptySubtitle: { fontSize: 14, color: '#888', textAlign: 'center', marginBottom: 24, lineHeight: 20 },
+  emptySubtitle: { fontSize: 14, color: '#6B7280', textAlign: 'center', marginBottom: 24, lineHeight: 20 },
   shopBtn:       { backgroundColor: '#1669ef', borderRadius: 12, paddingHorizontal: 24, paddingVertical: 12 },
   shopBtnText:   { color: '#fff', fontWeight: 'bold', fontSize: 14 },
 
@@ -238,10 +238,10 @@ const styles = StyleSheet.create({
   productImage:  { width: 60, height: 60 },
   productInfo:   { flex: 1 },
   productName:   { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 3 },
-  shopName:      { fontSize: 12, color: '#555', marginBottom: 2 },
-  townName:      { fontSize: 11, color: '#888', marginBottom: 6 },
+  shopName:      { fontSize: 12, color: '#4B5563', marginBottom: 2 },
+  townName:      { fontSize: 12, color: '#6B7280', marginBottom: 6 },
   availBadge:    { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
-  availText:     { fontSize: 11, fontWeight: '600' },
+  availText:     { fontSize: 12, fontWeight: '600' },
   productRight:  { alignItems: 'flex-end', gap: 10 },
   productPrice:  { fontSize: 16, fontWeight: 'bold', color: '#1669ef' },
   removeBtn:     { width: 32, height: 32, borderRadius: 8, backgroundColor: '#FEF2F2', justifyContent: 'center', alignItems: 'center' },

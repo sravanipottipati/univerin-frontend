@@ -63,7 +63,7 @@ export default function AdminFSSAIScreen({ navigation }) {
     const colors = { approved: '#16a34a', pending: '#ea580c', rejected: '#dc2626' };
     return (
       <View style={{ backgroundColor: colors[status] || '#6b7280', borderRadius: 12, paddingHorizontal: 8, paddingVertical: 3 }}>
-        <Text style={{ color: '#fff', fontSize: 10, fontWeight: '700', textTransform: 'uppercase' }}>{status}</Text>
+        <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700', textTransform: 'uppercase' }}>{status}</Text>
       </View>
     );
   };
@@ -183,11 +183,11 @@ const styles = StyleSheet.create({
   summaryRow: { flexDirection: 'row', padding: 12, gap: 8 },
   summaryBox: { flex: 1, backgroundColor: '#eff6ff', borderRadius: 12, padding: 10, alignItems: 'center' },
   summaryNum: { fontSize: 20, fontWeight: '700', color: '#1669ef' },
-  summaryLabel: { fontSize: 10, color: '#6b7280', marginTop: 2 },
+  summaryLabel: { fontSize: 12, color: '#6b7280', marginTop: 2 },
   filterRow: { paddingHorizontal: 12, paddingVertical: 8, maxHeight: 50 },
   filterBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, backgroundColor: '#F3F4F6', marginRight: 8 },
   filterBtnActive: { backgroundColor: '#1669ef' },
-  filterText: { fontSize: 12, color: '#555', fontWeight: '500' },
+  filterText: { fontSize: 12, color: '#4B5563', fontWeight: '500' },
   filterTextActive: { color: '#fff' },
   card: { backgroundColor: '#fff', margin: 12, marginBottom: 0, borderRadius: 16, padding: 16, elevation: 1 },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 10 },

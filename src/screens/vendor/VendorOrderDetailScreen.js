@@ -17,10 +17,10 @@ import { customisationRows } from '../../utils/customisation';
 import { useLanguage } from '../../i18n';
 const STATUS_INFO = {
   placed:     { label: 'New Order',        icon: 'receipt-outline',          color: '#EA580C', bg: '#FFF7ED' },
-  accepted:   { label: 'Accepted',         icon: 'checkmark-circle-outline', color: '#16A34A', bg: '#F0FDF4' },
+  accepted:   { label: 'Accepted',         icon: 'checkmark-circle-outline', color: '#15803D', bg: '#F0FDF4' },
   preparing:  { label: 'Preparing',        icon: 'restaurant-outline',       color: '#1669ef', bg: '#eff6ff' },
   dispatched: { label: 'Out for Delivery', icon: 'bicycle-outline',          color: '#8B5CF6', bg: '#F5F3FF' },
-  delivered:  { label: 'Delivered',        icon: 'home-outline',             color: '#16A34A', bg: '#DCFCE7' },
+  delivered:  { label: 'Delivered',        icon: 'home-outline',             color: '#15803D', bg: '#DCFCE7' },
   cancelled:  { label: 'Cancelled',        icon: 'close-circle-outline',     color: '#DC2626', bg: '#FEF2F2' },
   rejected:   { label: 'Rejected',         icon: 'close-circle-outline',     color: '#DC2626', bg: '#FEF2F2' },
 };
@@ -57,7 +57,7 @@ const DP_PROGRESS_INFO = {
 };
 
 const NEXT_ACTION = {
-  placed:     { label: 'Accept Order',       next: 'accepted',   color: '#16A34A', icon: 'checkmark-circle' },
+  placed:     { label: 'Accept Order',       next: 'accepted',   color: '#15803D', icon: 'checkmark-circle' },
   accepted:   { label: 'Start Preparing',    next: 'preparing',  color: '#1669ef', icon: 'restaurant' },
 };
 
@@ -391,7 +391,7 @@ ${order.delivery_address}
             <View style={styles.deliveredRow}>
               <Ionicons name="checkmark-circle" size={28} color="#16A34A" />
               <View>
-                <Text style={[styles.progressTitle, { color: '#16A34A' }]}>{t('vorder.order_delivered')}</Text>
+                <Text style={[styles.progressTitle, { color: '#15803D' }]}>{t('vorder.order_delivered')}</Text>
                 <Text style={styles.progressSub}>{t('vorder.order_items_value_rs')}{subtotal.toFixed(2)}</Text>
               </View>
             </View>
@@ -410,7 +410,7 @@ ${order.delivery_address}
 
         {isDelivered && (
           <View style={[styles.card, { borderWidth: 1, borderColor: '#16A34A' }]}>
-            <Text style={[styles.cardTitle, { color: '#16A34A' }]}>{t('vorder.settlement_breakdown')}</Text>
+            <Text style={[styles.cardTitle, { color: '#15803D' }]}>{t('vorder.settlement_breakdown')}</Text>
             <View style={styles.billRow}><Text style={styles.billLabel}>{order.vendor_gstin?.trim() ? 'Items Total (incl. GST)' : 'Items Total'}</Text><Text style={styles.billValue}>{t('vorder.rs')}{subtotal.toFixed(2)}</Text></View>
             <View style={styles.billRow}><Text style={styles.billLabel}>{t('vorder.commission')}{commissionRate}%)</Text><Text style={[styles.billValue, { color: '#DC2626' }]}>{t('vorder.rs_2')}{commissionAmt.toFixed(2)}</Text></View>
             <View style={styles.billRow}><Text style={styles.billLabel}>{t('vorder.gst_tcs_0_5')}</Text><Text style={[styles.billValue, { color: '#DC2626' }]}>{t('vorder.rs_2')}{gstTcsAmt.toFixed(2)}</Text></View>
@@ -418,7 +418,7 @@ ${order.delivery_address}
             <View style={styles.divider} />
             <View style={styles.billRow}>
               <Text style={styles.billTotalLabel}>{t('vorder.net_settlement')}</Text>
-              <Text style={[styles.billTotalValue, { color: '#16A34A' }]}>{t('vorder.rs')}{netSettlement.toFixed(2)}</Text>
+              <Text style={[styles.billTotalValue, { color: '#15803D' }]}>{t('vorder.rs')}{netSettlement.toFixed(2)}</Text>
             </View>
           </View>
         )}
@@ -465,7 +465,7 @@ ${order.delivery_address}
           <View style={styles.divider} />
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>{t('vorder.payment_mode')}</Text>
-            <Text style={[styles.infoValue, { color: '#16A34A' }]}>
+            <Text style={[styles.infoValue, { color: '#15803D' }]}>
               {order.payment_mode === 'online' ? 'Online Payment' : 'Cash on Delivery'}
             </Text>
           </View>
@@ -508,7 +508,7 @@ ${order.delivery_address}
               </TouchableOpacity>
             ))}
           </View>
-          <TextInput style={styles.reasonInput} placeholder={t('vorder.or_type_a_reason')} placeholderTextColor="#9CA3AF" value={rejectReason} onChangeText={setRejectReason} />
+          <TextInput style={styles.reasonInput} placeholder={t('vorder.or_type_a_reason')} placeholderTextColor="#6B7280" value={rejectReason} onChangeText={setRejectReason} />
           <TouchableOpacity style={styles.confirmRejectBtn} onPress={handleReject} disabled={updating}>
             {updating ? <ActivityIndicator color="#fff" /> : <Text style={styles.confirmRejectBtnText}>{t('vorder.confirm_reject')}</Text>}
           </TouchableOpacity>
@@ -524,21 +524,21 @@ ${order.delivery_address}
 const styles = StyleSheet.create({
   container:        { flex: 1, backgroundColor: '#F0F2F5' },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  errorText:        { fontSize: 16, color: '#888' },
+  errorText:        { fontSize: 16, color: '#6B7280' },
   header:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 14, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
   backBtn:     { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  headerSub:   { fontSize: 11, color: '#888', marginTop: 2 },
+  headerSub:   { fontSize: 12, color: '#6B7280', marginTop: 2 },
   callBtn:     { width: 38, height: 38, borderRadius: 19, backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center' },
   statusBanner:  { flexDirection: 'row', alignItems: 'center', gap: 12, margin: 16, borderRadius: 16, padding: 16, borderWidth: 1 },
   statusIconBox: { width: 48, height: 48, borderRadius: 24, justifyContent: 'center', alignItems: 'center' },
   statusInfo:    { flex: 1 },
   statusLabel:   { fontSize: 16, fontWeight: '800', marginBottom: 2 },
-  statusSub:     { fontSize: 12, color: '#888' },
+  statusSub:     { fontSize: 12, color: '#6B7280' },
   statusAmount:  { fontSize: 18, fontWeight: '900', color: '#111' },
   actionCard:    { backgroundColor: '#fff', borderRadius: 16, marginHorizontal: 16, marginBottom: 12, padding: 16, borderWidth: 1.5, borderColor: '#FED7AA' },
   actionTitle:   { fontSize: 15, fontWeight: '800', color: '#EA580C', marginBottom: 4 },
-  actionSub:     { fontSize: 12, color: '#888', marginBottom: 16 },
+  actionSub:     { fontSize: 12, color: '#6B7280', marginBottom: 16 },
   actionBtns:    { flexDirection: 'row', gap: 12 },
   rejectBtn:     { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderColor: '#DC2626', borderRadius: 12, paddingVertical: 12 },
   rejectBtnText: { fontSize: 14, fontWeight: '700', color: '#DC2626' },
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
   acceptBtnText: { fontSize: 14, fontWeight: '700', color: '#fff' },
   progressCard:    { backgroundColor: '#fff', borderRadius: 16, marginHorizontal: 16, marginBottom: 12, padding: 16 },
   progressTitle:   { fontSize: 14, fontWeight: '700', color: '#111', marginBottom: 12 },
-  progressSub:     { fontSize: 12, color: '#888' },
+  progressSub:     { fontSize: 12, color: '#6B7280' },
   progressBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 12, paddingVertical: 14 },
   progressBtnText: { fontSize: 15, fontWeight: '800', color: '#fff' },
   deliveredRow:    { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -559,44 +559,44 @@ const styles = StyleSheet.create({
   itemQtyText:   { fontSize: 16, fontWeight: 'bold', color: '#1669ef' },
   itemInfo:      { flex: 1 },
   itemName:      { fontSize: 17, fontWeight: '800', color: '#111', marginBottom: 3 },
-  itemUnit:      { fontSize: 14, color: '#555', fontWeight: '500' },
+  itemUnit:      { fontSize: 14, color: '#4B5563', fontWeight: '500' },
   itemPrice:     { fontSize: 17, fontWeight: '800', color: '#111' },
   billRow:        { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
-  billLabel:      { fontSize: 13, color: '#888' },
+  billLabel:      { fontSize: 13, color: '#6B7280' },
   billValue:      { fontSize: 13, color: '#111' },
   billTotal:      { borderTopWidth: 1, borderTopColor: '#F5F5F5', marginTop: 8, paddingTop: 10 },
   billTotalLabel: { fontSize: 15, fontWeight: '800', color: '#111' },
   billTotalValue: { fontSize: 16, fontWeight: '900', color: '#1669ef' },
   buyerRow:         { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
   buyerName:        { fontSize: 14, fontWeight: '600', color: '#111' },
-  addressText:      { fontSize: 14, color: '#555', lineHeight: 20, marginBottom: 12 },
+  addressText:      { fontSize: 14, color: '#4B5563', lineHeight: 20, marginBottom: 12 },
   addressBtns:      { flexDirection: 'row', gap: 10 },
   mapsBtn:          { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#eff6ff', borderRadius: 10, padding: 10 },
   mapsBtnText:      { fontSize: 13, color: '#1669ef', fontWeight: '600' },
   callBtnSmall:     { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#F0FDF4', borderRadius: 10, padding: 10 },
-  callBtnSmallText: { fontSize: 13, color: '#16A34A', fontWeight: '600' },
+  callBtnSmallText: { fontSize: 13, color: '#15803D', fontWeight: '600' },
   infoRow:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6 },
-  infoLabel: { fontSize: 13, color: '#888' },
+  infoLabel: { fontSize: 13, color: '#6B7280' },
   infoValue: { fontSize: 13, color: '#111', fontWeight: '500' },
   invoiceBtn:     { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: '#1669ef', backgroundColor: '#eff6ff' },
   invoiceBtnText: { fontSize: 12, fontWeight: '600', color: '#1669ef' },
   bottomTab:      { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 24, paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 },
   tabItem:        { flex: 1, alignItems: 'center', gap: 3 },
-  tabLabel:       { fontSize: 11, color: '#9CA3AF' },
-  tabLabelActive: { fontSize: 11, color: '#1669ef', fontWeight: 'bold' },
+  tabLabel:       { fontSize: 12, color: '#6B7280' },
+  tabLabelActive: { fontSize: 12, color: '#1669ef', fontWeight: 'bold' },
   modalOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.4)' },
   modalCard:    { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 },
   modalHandle:  { width: 40, height: 4, borderRadius: 2, backgroundColor: '#E5E7EB', alignSelf: 'center', marginBottom: 16 },
   modalTitle:   { fontSize: 18, fontWeight: '800', color: '#111', marginBottom: 4 },
-  modalSub:     { fontSize: 13, color: '#888', marginBottom: 16 },
+  modalSub:     { fontSize: 13, color: '#6B7280', marginBottom: 16 },
   reasonBtns:        { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
   reasonBtn:         { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' },
   reasonBtnActive:   { borderColor: '#DC2626', backgroundColor: '#FEF2F2' },
-  reasonBtnText:     { fontSize: 13, color: '#555' },
+  reasonBtnText:     { fontSize: 13, color: '#4B5563' },
   reasonBtnTextActive: { color: '#DC2626', fontWeight: '700' },
   reasonInput:         { borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB', marginBottom: 16 },
   confirmRejectBtn:    { backgroundColor: '#DC2626', borderRadius: 12, padding: 14, alignItems: 'center', marginBottom: 10 },
   confirmRejectBtnText:{ color: '#fff', fontSize: 15, fontWeight: '700' },
   cancelBtn:     { alignItems: 'center', padding: 12 },
-  cancelBtnText: { fontSize: 14, color: '#888' },
+  cancelBtnText: { fontSize: 14, color: '#6B7280' },
 });

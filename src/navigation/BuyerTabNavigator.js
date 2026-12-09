@@ -112,8 +112,8 @@ const styles = StyleSheet.create({
     paddingTop: 4,
   },
   label: {
-    fontSize: 11,
-    color: '#9CA3AF',
+    fontSize: 12,
+    color: '#6B7280',
   },
   activeLabel: {
     color: '#1669ef',
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: '#fff',
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '800',
   },
 });

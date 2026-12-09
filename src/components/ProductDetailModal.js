@@ -46,7 +46,7 @@ export default function ProductDetailModal({ product, visible, onClose, navigati
             <View style={styles.priceRow}>
               <Text style={styles.price}>{t('pdm.rs')}{parseFloat(product.price).toFixed(0)}</Text>
               {product.mrp && parseFloat(product.mrp) > parseFloat(product.price) && (
-                <Text style={{ fontSize: 14, color: '#9CA3AF', textDecorationLine: 'line-through', marginLeft: 8 }}>
+                <Text style={{ fontSize: 14, color: '#6B7280', textDecorationLine: 'line-through', marginLeft: 8 }}>
                   {t('pdm.rs')}{parseFloat(product.mrp).toFixed(0)}
                 </Text>
               )}
@@ -58,7 +58,7 @@ export default function ProductDetailModal({ product, visible, onClose, navigati
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
               {product.gst_percentage > 0 && (
                 <View style={{ backgroundColor: '#EFF6FF', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
-                  <Text style={{ fontSize: 11, color: '#1669ef', fontWeight: '600' }}>{t('pdm.gst')}{' '}{product.gst_percentage}%</Text>
+                  <Text style={{ fontSize: 12, color: '#1669ef', fontWeight: '600' }}>{t('pdm.gst')}{' '}{product.gst_percentage}%</Text>
                 </View>
               )}
             </View>
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   nonVegDot:   { borderColor: '#dc2626' },
   vegDotInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#16A34A' },
   nonVegDotInner: { backgroundColor: '#dc2626' },
-  productDesc: { fontSize: 13, color: '#888', lineHeight: 20, marginBottom: 10 },
+  productDesc: { fontSize: 13, color: '#6B7280', lineHeight: 20, marginBottom: 10 },
   priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   price: { fontSize: 22, fontWeight: '900', color: '#111' },
   shopTag: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#eff6ff', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   detailsBox: { marginHorizontal: 16, marginBottom: 16, backgroundColor: '#F9FAFB', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14 },
   detailsTitle: { fontSize: 13, fontWeight: '800', color: '#111', marginBottom: 8 },
   detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
-  detailLabel: { fontSize: 12, color: '#888', fontWeight: '600', flex: 1 },
+  detailLabel: { fontSize: 12, color: '#6B7280', fontWeight: '600', flex: 1 },
   detailValue: { fontSize: 12, color: '#333', flex: 1.5, textAlign: 'right' },
   cartSection: { paddingHorizontal: 16, marginBottom: 16 },
   addBtn: { backgroundColor: TEAL, borderRadius: 14, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   moreCard: { width: 120, backgroundColor: '#F8F9FA', borderRadius: 12, padding: 10, alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
   moreImgBox: { width: 70, height: 70, justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
   moreImg: { width: 65, height: 65 },
-  moreName: { fontSize: 11, fontWeight: '600', color: '#111', textAlign: 'center', marginBottom: 4, lineHeight: 15 },
+  moreName: { fontSize: 12, fontWeight: '600', color: '#111', textAlign: 'center', marginBottom: 4, lineHeight: 15 },
   morePrice: { fontSize: 13, fontWeight: '800', color: '#111', marginBottom: 8 },
   moreAddBtn: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: TEAL, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 5 },
   moreAddBtnText: { color: TEAL, fontSize: 12, fontWeight: '800' },

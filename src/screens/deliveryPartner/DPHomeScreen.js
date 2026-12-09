@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
   statusLabel: { fontSize: 16, fontWeight: '700', color: '#111827' },
   statusSubtext: { fontSize: 12, color: '#6B7280', marginTop: 2 },
   placeholderArea: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  placeholderText: { fontSize: 14, color: '#9CA3AF', textAlign: 'center', paddingHorizontal: 40 },
+  placeholderText: { fontSize: 14, color: '#6B7280', textAlign: 'center', paddingHorizontal: 40 },
   logoutBtn: {
     borderWidth: 1, borderColor: '#1669ef', borderRadius: 10,
     paddingHorizontal: 24, paddingVertical: 12, alignItems: 'center', marginBottom: 20,

@@ -164,7 +164,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
             ) : (
               <View style={{ height: 120, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F9FAFB' }}>
                 <Ionicons name="image-outline" size={36} color="#9CA3AF" />
-                <Text style={{ color: '#9CA3AF', marginTop: 8, fontSize: 13 }}>{tr('vshop.tap_to_upload_shop_photo')}</Text>
+                <Text style={{ color: '#6B7280', marginTop: 8, fontSize: 13 }}>{tr('vshop.tap_to_upload_shop_photo')}</Text>
               </View>
             )}
           </TouchableOpacity>
@@ -172,27 +172,27 @@ export default function VendorEditShopScreen({ navigation, route }) {
           <Text style={styles.sectionTitle}>{tr('vshop.basic_information')}</Text>
 
           <Text style={styles.label}>{tr('vshop.shop_name')}</Text>
-          <TextInput style={styles.input} value={shopName} onChangeText={setShopName} placeholder={tr('vshop.enter_shop_name')} placeholderTextColor="#9CA3AF" />
+          <TextInput style={styles.input} value={shopName} onChangeText={setShopName} placeholder={tr('vshop.enter_shop_name')} placeholderTextColor="#6B7280" />
 
           <Text style={styles.label}>{tr('vshop.phone_number')}</Text>
-          <TextInput style={styles.input} value={phone} onChangeText={setPhone} placeholder={tr('vshop.enter_phone_number')} keyboardType="phone-pad" placeholderTextColor="#9CA3AF" />
+          <TextInput style={styles.input} value={phone} onChangeText={setPhone} placeholder={tr('vshop.enter_phone_number')} keyboardType="phone-pad" placeholderTextColor="#6B7280" />
 
           <Text style={styles.label}>{tr('vshop.description')}</Text>
-          <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={description} onChangeText={setDescription} placeholder={tr('vshop.describe_your_shop')} placeholderTextColor="#9CA3AF" multiline />
+          <TextInput style={[styles.input, { height: 80, textAlignVertical: 'top' }]} value={description} onChangeText={setDescription} placeholder={tr('vshop.describe_your_shop')} placeholderTextColor="#6B7280" multiline />
 
           <Text style={styles.label}>{tr('vshop.address')}</Text>
-          <TextInput style={styles.input} value={address} onChangeText={setAddress} placeholder={tr('vshop.enter_address')} placeholderTextColor="#9CA3AF" />
+          <TextInput style={styles.input} value={address} onChangeText={setAddress} placeholder={tr('vshop.enter_address')} placeholderTextColor="#6B7280" />
 
           <Text style={styles.label}>{tr('vshop.town')}</Text>
-          <TextInput style={styles.input} value={town} onChangeText={setTown} placeholder={tr('vshop.enter_town')} placeholderTextColor="#9CA3AF" />
+          <TextInput style={styles.input} value={town} onChangeText={setTown} placeholder={tr('vshop.enter_town')} placeholderTextColor="#6B7280" />
         <Text style={styles.label}>{tr('vshop.state')}</Text>
-          <TextInput style={styles.input} value={state} onChangeText={setState} placeholder={tr('vshop.e_g_andhra_pradesh')} placeholderTextColor="#9CA3AF" />
+          <TextInput style={styles.input} value={state} onChangeText={setState} placeholder={tr('vshop.e_g_andhra_pradesh')} placeholderTextColor="#6B7280" />
         <Text style={styles.label}>{tr('vshop.gstin_optional')}</Text>
-          <TextInput style={styles.input} value={gstin} onChangeText={setGstin} placeholder={tr('vshop.15_digit_gstin')} placeholderTextColor="#9CA3AF" autoCapitalize="characters" maxLength={15} />
+          <TextInput style={styles.input} value={gstin} onChangeText={setGstin} placeholder={tr('vshop.15_digit_gstin')} placeholderTextColor="#6B7280" autoCapitalize="characters" maxLength={15} />
         <Text style={styles.label}>{tr('vshop.pan_optional')}</Text>
-          <TextInput style={styles.input} value={pan} onChangeText={setPan} placeholder={tr('vshop.10_digit_pan')} placeholderTextColor="#9CA3AF" autoCapitalize="characters" maxLength={10} />
+          <TextInput style={styles.input} value={pan} onChangeText={setPan} placeholder={tr('vshop.10_digit_pan')} placeholderTextColor="#6B7280" autoCapitalize="characters" maxLength={10} />
         <Text style={styles.label}>{tr('vshop.fssai_number_optional')}</Text>
-          <TextInput style={styles.input} value={fssai} onChangeText={setFssai} placeholder={tr('vshop.14_digit_fssai')} placeholderTextColor="#9CA3AF" keyboardType="numeric" maxLength={14} />
+          <TextInput style={styles.input} value={fssai} onChangeText={setFssai} placeholder={tr('vshop.14_digit_fssai')} placeholderTextColor="#6B7280" keyboardType="numeric" maxLength={14} />
         </View>
 
         {/* Category — read only */}
@@ -204,7 +204,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
             </Text>
             <Ionicons name="lock-closed-outline" size={16} color="#16a34a" />
           </View>
-          <Text style={{ fontSize: 11, color: '#9CA3AF', marginTop: 4 }}>{tr('vshop.category_cannot_be_changed_after')}</Text>
+          <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>{tr('vshop.category_cannot_be_changed_after')}</Text>
         </View>
 
         {/* Delivery Settings */}
@@ -222,7 +222,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
             ))}
           </View>
           <TextInput style={styles.input} value={deliveryRadius} onChangeText={setDeliveryRadius}
-            placeholder={tr('vshop.custom_radius_in_km')} keyboardType="numeric" placeholderTextColor="#9CA3AF" />
+            placeholder={tr('vshop.custom_radius_in_km')} keyboardType="numeric" placeholderTextColor="#6B7280" />
 
           <Text style={styles.label}>{tr('vshop.estimated_delivery_time')}</Text>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -236,7 +236,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
           </View>
           <Text style={styles.label}>{tr('vshop.minimum_order')}</Text>
           <View style={[styles.input, { justifyContent: 'center', backgroundColor: '#F3F4F6' }]}>
-            <Text style={{ color: '#555', fontSize: 15 }}>₹{minOrder} <Text style={{ fontSize: 12, color: '#9CA3AF' }}>{tr('vshop.contact_support_to_change')}</Text></Text>
+            <Text style={{ color: '#4B5563', fontSize: 15 }}>₹{minOrder} <Text style={{ fontSize: 12, color: '#6B7280' }}>{tr('vshop.contact_support_to_change')}</Text></Text>
           </View>
         </View>
 
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
   card:           { backgroundColor: '#fff', borderRadius: 16, margin: 16, marginBottom: 0, padding: 16 },
   sectionTitle:   { fontSize: 15, fontWeight: '700', color: '#111', marginBottom: 8 },
-  label:          { fontSize: 13, fontWeight: '600', color: '#555', marginBottom: 6, marginTop: 12 },
+  label:          { fontSize: 13, fontWeight: '600', color: '#4B5563', marginBottom: 6, marginTop: 12 },
   input:          { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB' },
   dropdown:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, backgroundColor: '#F9FAFB' },
   dropdownText:   { fontSize: 14, color: '#111' },
@@ -293,11 +293,11 @@ const styles = StyleSheet.create({
   pickerItemText: { fontSize: 14, color: '#111' },
   radiusBtn:      { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' },
   radiusBtnActive: { backgroundColor: '#1669ef', borderColor: '#1669ef' },
-  radiusBtnText:  { fontSize: 13, fontWeight: '600', color: '#555' },
+  radiusBtnText:  { fontSize: 13, fontWeight: '600', color: '#4B5563' },
   gpsBtn:         { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1669ef', borderRadius: 10, padding: 12, gap: 8, marginBottom: 6 },
   gpsBtnText:     { color: '#fff', fontWeight: '600', fontSize: 14 },
-  gpsCoords:      { fontSize: 12, color: '#16A34A', marginBottom: 8 },
-  gpsHint:        { fontSize: 12, color: '#9CA3AF', marginBottom: 8 },
+  gpsCoords:      { fontSize: 12, color: '#15803D', marginBottom: 8 },
+  gpsHint:        { fontSize: 12, color: '#6B7280', marginBottom: 8 },
   footer:         { padding: 16, paddingBottom: 30, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0' },
   saveBtn:        { backgroundColor: '#1669ef', borderRadius: 14, padding: 16, alignItems: 'center' },
   saveBtnText:    { color: '#fff', fontSize: 16, fontWeight: 'bold' },

@@ -10,13 +10,13 @@ import { useLanguage } from '../../i18n';
 const TYPE_CONFIG = {
   new_order:        { icon: 'bag-handle',          color: '#1669ef', bg: '#eff6ff',  label: 'New Order'     },
   order_placed:     { icon: 'receipt',              color: '#1669ef', bg: '#eff6ff',  label: 'Order Placed'  },
-  order_accepted:   { icon: 'checkmark-circle',     color: '#16A34A', bg: '#DCFCE7',  label: 'Accepted'      },
+  order_accepted:   { icon: 'checkmark-circle',     color: '#15803D', bg: '#DCFCE7',  label: 'Accepted'      },
   order_rejected:   { icon: 'close-circle',         color: '#EF4444', bg: '#FEF2F2',  label: 'Rejected'      },
   order_preparing:  { icon: 'restaurant',           color: '#F59E0B', bg: '#FFF7ED',  label: 'Preparing'     },
   order_dispatched: { icon: 'bicycle',              color: '#8B5CF6', bg: '#F5F3FF',  label: 'Dispatched'    },
-  order_delivered:  { icon: 'home',                 color: '#16A34A', bg: '#DCFCE7',  label: 'Delivered'     },
+  order_delivered:  { icon: 'home',                 color: '#15803D', bg: '#DCFCE7',  label: 'Delivered'     },
   order_cancelled:  { icon: 'close-circle-outline', color: '#EF4444', bg: '#FEF2F2',  label: 'Cancelled'     },
-  settlement:       { icon: 'cash',                 color: '#16A34A', bg: '#DCFCE7',  label: 'Settlement'    },
+  settlement:       { icon: 'cash',                 color: '#15803D', bg: '#DCFCE7',  label: 'Settlement'    },
 };
 
 const getTimeAgo = (dateStr) => {
@@ -159,7 +159,7 @@ export default function VendorNotificationsScreen({ navigation }) {
                 </View>
 
                 {items.map(item => {
-                  const config = TYPE_CONFIG[item.type] || { icon: 'notifications', color: '#888', bg: '#F3F4F6', label: 'Notification' };
+                  const config = TYPE_CONFIG[item.type] || { icon: 'notifications', color: '#6B7280', bg: '#F3F4F6', label: 'Notification' };
                   return (
                     <TouchableOpacity
                       key={item.id}
@@ -233,12 +233,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#eff6ff', paddingHorizontal: 16, paddingVertical: 10,
     borderBottomWidth: 1, borderBottomColor: '#dbeafe',
   },
-  summaryText:    { flex: 1, fontSize: 12, color: '#555' },
+  summaryText:    { flex: 1, fontSize: 12, color: '#4B5563' },
   summaryBold:    { fontWeight: '700', color: '#1669ef' },
   summaryMarkAll: { fontSize: 12, color: '#1669ef', fontWeight: '600' },
 
   loadingBox:  { alignItems: 'center', marginTop: 60, gap: 12 },
-  loadingText: { fontSize: 14, color: '#888' },
+  loadingText: { fontSize: 14, color: '#6B7280' },
 
   emptyState: { alignItems: 'center', marginTop: 80, paddingHorizontal: 32 },
   emptyIconCircle: {
@@ -248,13 +248,13 @@ const styles = StyleSheet.create({
     borderWidth: 2, borderColor: '#E5E7EB',
   },
   emptyTitle:    { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 8 },
-  emptySubtitle: { fontSize: 14, color: '#888', textAlign: 'center', lineHeight: 20 },
+  emptySubtitle: { fontSize: 14, color: '#6B7280', textAlign: 'center', lineHeight: 20 },
 
   groupHeader: {
     paddingHorizontal: 16, paddingVertical: 8,
     backgroundColor: '#F3F4F6',
   },
-  groupHeaderText: { fontSize: 12, fontWeight: '700', color: '#888', letterSpacing: 0.5 },
+  groupHeaderText: { fontSize: 12, fontWeight: '700', color: '#6B7280', letterSpacing: 0.5 },
 
   notifCard: {
     flexDirection: 'row', alignItems: 'flex-start',
@@ -270,10 +270,10 @@ const styles = StyleSheet.create({
 
   notifInfo:   { flex: 1 },
   notifTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  notifTitle:       { fontSize: 14, fontWeight: '500', color: '#555', flex: 1, marginRight: 8 },
+  notifTitle:       { fontSize: 14, fontWeight: '500', color: '#4B5563', flex: 1, marginRight: 8 },
   notifTitleUnread: { fontWeight: '700', color: '#111' },
-  notifTime:        { fontSize: 11, color: '#9CA3AF', flexShrink: 0 },
-  notifMessage:     { fontSize: 13, color: '#888', lineHeight: 18, marginBottom: 6 },
+  notifTime:        { fontSize: 12, color: '#6B7280', flexShrink: 0 },
+  notifMessage:     { fontSize: 13, color: '#6B7280', lineHeight: 18, marginBottom: 6 },
   notifAction: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
   },

@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 12,
     borderLeftWidth: 4, borderLeftColor: '#ea580c',
   },
-  introText: { fontSize: 13, color: '#555', lineHeight: 20 },
+  introText: { fontSize: 13, color: '#4B5563', lineHeight: 20 },
 
   sectionCard:  { backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 12 },
   sectionTitle: { fontSize: 14, fontWeight: 'bold', color: '#ea580c', marginBottom: 12 },
@@ -158,5 +158,5 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff', borderRadius: 12, padding: 16,
     alignItems: 'center', marginTop: 8,
   },
-  footerText: { fontSize: 12, color: '#9CA3AF', marginBottom: 4 },
+  footerText: { fontSize: 12, color: '#6B7280', marginBottom: 4 },
 });

@@ -105,7 +105,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
               <Ionicons name="bicycle-outline" size={16} color="#888" />
               <Text style={styles.detailLabel}>{t('succ.est_delivery')}</Text>
             </View>
-            <Text style={[styles.detailValue, { color: '#16A34A', fontWeight: '700' }]}>
+            <Text style={[styles.detailValue, { color: '#15803D', fontWeight: '700' }]}>
               {t('succ.30_minutes')}
             </Text>
           </View>
@@ -131,7 +131,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
             { icon: 'checkmark-circle', color: '#1669ef', text: 'Order placed successfully' },
             { icon: 'storefront-outline', color: '#F59E0B', text: 'Shop is preparing your order' },
             { icon: 'bicycle-outline', color: '#8B5CF6', text: 'Delivery partner picks up' },
-            { icon: 'home-outline', color: '#16A34A', text: 'Delivered to your door' },
+            { icon: 'home-outline', color: '#15803D', text: 'Delivered to your door' },
           ].map((step, i) => (
             <View key={i} style={styles.stepRow}>
               <Ionicons name={step.icon} size={20} color={step.color} />
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     marginBottom: 10, textAlign: 'center',
   },
   successSubtitle: {
-    fontSize: 14, color: '#888',
+    fontSize: 14, color: '#6B7280',
     textAlign: 'center', lineHeight: 22, marginBottom: 20,
   },
   orderIdPill: {
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', paddingVertical: 8,
   },
   detailLeft:  { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  detailLabel: { fontSize: 13, color: '#888' },
+  detailLabel: { fontSize: 13, color: '#6B7280' },
   detailValue: { fontSize: 13, fontWeight: '600', color: '#111' },
 
   shopRow:       { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   shopAvatarText: { color: '#fff', fontSize: 20, fontWeight: 'bold' },
   shopInfo:       { flex: 1 },
   shopName:       { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 2 },
-  shopLocation:   { fontSize: 12, color: '#888' },
+  shopLocation:   { fontSize: 12, color: '#6B7280' },
   statusBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
     backgroundColor: '#eff6ff', borderRadius: 20,
@@ -249,10 +249,10 @@ const styles = StyleSheet.create({
   statusText: { fontSize: 12, color: '#1669ef', fontWeight: '600' },
 
   addressRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  addressText: { fontSize: 14, color: '#555', lineHeight: 20, flex: 1 },
+  addressText: { fontSize: 14, color: '#4B5563', lineHeight: 20, flex: 1 },
 
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
-  stepText: { fontSize: 13, color: '#888' },
+  stepText: { fontSize: 13, color: '#6B7280' },
 
   trackBtn: {
     backgroundColor: '#1669ef', borderRadius: 14,
@@ -279,6 +279,6 @@ const styles = StyleSheet.create({
     position: 'absolute', bottom: 0, left: 0, right: 0,
   },
   tabItem:        { flex: 1, alignItems: 'center', gap: 3 },
-  tabLabel:       { fontSize: 11, color: '#9CA3AF' },
-  tabLabelActive: { fontSize: 11, color: '#1669ef', fontWeight: 'bold' },
+  tabLabel:       { fontSize: 12, color: '#6B7280' },
+  tabLabelActive: { fontSize: 12, color: '#1669ef', fontWeight: 'bold' },
 });

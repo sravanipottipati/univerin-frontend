@@ -115,7 +115,7 @@ export default function ReturnOrderScreen({ navigation, route }) {
           <TextInput
             style={styles.commentInput}
             placeholder={t('ret.describe_your_issue')}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#6B7280"
             value={comment}
             onChangeText={setComment}
             multiline
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
   card:             { backgroundColor: '#fff', borderRadius: 16, margin: 16, padding: 20 },
   shopName:         { fontSize: 18, fontWeight: '700', color: '#111', marginBottom: 4 },
-  orderNum:         { fontSize: 13, color: '#888', marginBottom: 16 },
+  orderNum:         { fontSize: 13, color: '#6B7280', marginBottom: 16 },
   refundBanner:     { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#EFF6FF', borderRadius: 10, padding: 12, marginBottom: 20 },
   refundText:       { fontSize: 13, color: '#1669ef', flex: 1 },
   sectionLabel:     { fontSize: 14, fontWeight: '600', color: '#111', marginBottom: 10 },
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   radio:            { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#D1D5DB', justifyContent: 'center', alignItems: 'center' },
   radioActive:      { borderColor: '#1669ef' },
   radioDot:         { width: 10, height: 10, borderRadius: 5, backgroundColor: '#1669ef' },
-  reasonText:       { fontSize: 14, color: '#555', flex: 1 },
+  reasonText:       { fontSize: 14, color: '#4B5563', flex: 1 },
   reasonTextActive: { color: '#1669ef', fontWeight: '600' },
   commentInput:     { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB', height: 80, textAlignVertical: 'top' },
   photoBtn:         { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderColor: '#1669ef', borderRadius: 10, padding: 10, backgroundColor: '#EFF6FF' },

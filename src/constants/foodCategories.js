@@ -63,7 +63,7 @@ export const CUISINES = [
 ];
 
 export const FOOD_TYPES = [
-  { id: 'veg',     label: 'Veg',     icon: 'leaf-outline',      color: '#16A34A', bg: '#F0FDF4' },
+  { id: 'veg',     label: 'Veg',     icon: 'leaf-outline',      color: '#15803D', bg: '#F0FDF4' },
   { id: 'non_veg', label: 'Non-Veg', icon: 'restaurant-outline', color: '#DC2626', bg: '#FEF2F2' },
   { id: 'egg',     label: 'Egg',     icon: 'egg-outline',       color: '#D97706', bg: '#FFFBEB' },
   { id: 'vegan',   label: 'Vegan',   icon: 'flower-outline',    color: '#15803D', bg: '#F0FDF4' },
