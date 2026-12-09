@@ -88,7 +88,7 @@ export default function VendorProfileScreen({ navigation }) {
   const getMinOrderValue = (category) => {
     if (!category) return 199;
     const cat = category.toLowerCase();
-    const mov = { 'restaurant': 499, 'supermarket': 699, 'bakery': 399, 'veg_fruits': 199, 'vegetables': 199, 'fruits': 199 };
+    const mov = { 'restaurant': 499, 'bakery': 399 };
     return mov[cat] || 199;
   };
   const storedMOV = parseFloat(shop?.min_order || shop?.min_order_value || 0);

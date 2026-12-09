@@ -24,7 +24,7 @@ import ProductDetailModal from '../../components/ProductDetailModal';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
 import { hs, styles } from './home/styles';
-import { DEFAULT_RADIUS, TEAL, BUSINESS_TYPES, EXPLORE, OFFERS, getTownCoords, isCoordInIndia } from './home/data';
+import { DEFAULT_RADIUS, TEAL, BUSINESS_TYPES, EXPLORE, getTownCoords, isCoordInIndia } from './home/data';
 import HomeShopCard from './home/HomeShopCard';
 import HomeEmptyState from './home/HomeEmptyState';
 
@@ -37,7 +37,6 @@ export default function HomeScreen({ navigation, route }) {
   const [refreshing, setRefreshing]   = useState(false);
   const [category, setCategory]       = useState('all');
   const [subcategory, setSubcategory] = useState('all');
-  const [bannerIndex, setBannerIndex] = useState(0);
   const [menuOpen, setMenuOpen]       = useState(false);
   const [showAllShops, setShowAllShops] = useState(false);
   const [isOffline, setIsOffline]     = useState(false);
@@ -45,7 +44,6 @@ export default function HomeScreen({ navigation, route }) {
   const [popularProducts, setPopularProducts] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [showProductModal, setShowProductModal] = useState(false);
-  const bannerRef                     = useRef(null);
   const isFetchingRef                 = useRef(false);
   const shopRequestIdRef              = useRef(0);
   const lastFetchRef                  = useRef(null);
@@ -107,17 +105,6 @@ export default function HomeScreen({ navigation, route }) {
     }).finally(() => {
       setLocationReady(true);
     });
-  }, []);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setBannerIndex(prev => {
-        const next = (prev + 1) % OFFERS.length;
-        bannerRef.current?.scrollToIndex({ index: next, animated: true });
-        return next;
-      });
-    }, 3000);
-    return () => clearInterval(timer);
   }, []);
 
   const fetchPopularProducts = async (t) => {

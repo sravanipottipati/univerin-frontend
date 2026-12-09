@@ -10,18 +10,10 @@ import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
 const CATEGORIES = [
-  { key: 'restaurant', label: 'Restaurant', emoji: '🍽' },
-  { key: 'supermarket', label: 'Supermarket', emoji: '🏪' },
-  { key: 'fast_food', label: 'Fast Food', emoji: '🍔' },
-  { key: 'chinese', label: 'Chinese', emoji: '🥡' },
-  { key: 'bakery', label: 'Bakery', emoji: '🥐' },
-  { key: 'vegetables', label: 'Vegetables', emoji: '🥬' },
-  { key: 'fruits', label: 'Fruits', emoji: '🍎' },
-  { key: 'dairy', label: 'Dairy', emoji: '🥛' },
-  { key: 'grocery', label: 'Grocery', emoji: '🛒' },
-  { key: 'snacks', label: 'Snacks', emoji: '🍿' },
-  { key: 'beverages', label: 'Beverages', emoji: '🧃' },
-  { key: 'other', label: 'Other', emoji: '📦' },
+  { key: 'restaurant', emoji: '🍽' },
+  { key: 'bakery',     emoji: '🥐' },
+  { key: 'cafe',       emoji: '☕' },
+  { key: 'juice_shop', emoji: '🥤' },
 ];
 
 const DELIVERY_TIMES = ['15 mins', '30 mins', '45 mins', '60 mins', '90 mins', '120 mins'];
@@ -42,7 +34,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
   const [category, setCategory]         = useState(shop?.category || 'restaurant');
   const [deliveryRadius, setDeliveryRadius] = useState(shop?.delivery_radius?.toString() || '5');
   const getDefaultMOV = (cat) => {
-    const mov = { 'restaurant': '499', 'supermarket': '699', 'bakery': '399', 'veg_fruits': '199', 'vegetables': '199', 'fruits': '199' };
+    const mov = { 'restaurant': '499', 'bakery': '399' };
     return mov[cat?.toLowerCase()] || '199';
   };
   const storedMOV = parseFloat(shop?.min_order || shop?.min_order_value || 0);
@@ -202,7 +194,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
           <Text style={styles.sectionTitle}>{tr('vshop.shop_category')}</Text>
           <View style={[styles.dropdown, { backgroundColor: '#F0FDF4' }]}>
             <Text style={[styles.dropdownText, { color: '#16a34a', fontWeight: '600' }]}>
-              {selectedCat ? `${selectedCat.emoji} ${tr(`vshop.cat.${selectedCat.key}`)}` : category}
+              {selectedCat ? `${selectedCat.emoji} ${tr(`vreg.cat.${selectedCat.key}`)}` : category}
             </Text>
             <Ionicons name="lock-closed-outline" size={16} color="#16a34a" />
           </View>

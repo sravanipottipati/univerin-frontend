@@ -33,11 +33,9 @@ export const CATEGORIES = [
   { id: 'bakery',      label: 'Bakery',       icon: 'cafe',        color: '#d97706', bg: '#FFFBEB' },
   { id: 'cafe',        label: 'Cafe',         icon: 'cafe-outline', color: '#92400E', bg: '#FFFBEB' },
   { id: 'juice_shop',  label: 'Juice Shop',   icon: 'beer-outline', color: '#15803D', bg: '#F0FDF4' },
-  { id: 'supermarket', label: 'Supermarket',  icon: 'storefront',  color: '#7c3aed', bg: '#F5F3FF' },
-  { id: 'veg_fruits',  label: 'Veg & Fruits', icon: 'leaf',        color: '#16a34a', bg: '#F0FDF4' },
 ];
 
-export const TYPE_EMOJI = { restaurant: '🍛', bakery: '🍰', cafe: '☕', juice_shop: '🥤', supermarket: '🛒', veg_fruits: '🥦' };
+export const TYPE_EMOJI = { restaurant: '🍛', bakery: '🍰', cafe: '☕', juice_shop: '🥤' };
 
 // Up to three tags for a shop card: its cuisines, then its menu sections.
 export const shopTags = (shop) => {
@@ -48,16 +46,6 @@ export const shopTags = (shop) => {
   if (!tags.length) add(CATEGORIES.find(c => c.id === shop.category)?.label || shop.category);
   return tags;
 };
-
-export const OFFERS = [
-  { id: '1', tag: 'SUMMER SPECIAL',  title: 'Ice Cream',     title2: 'Every Day!',     subtitle: 'Summer Holidays = Ice Cream Delivered Daily',        icon: 'snow-outline',             bg: '#0284c7' },
-  { id: '2', tag: 'BEAT THE HEAT',   title: 'Cold Drinks',   title2: 'Delivered Fast', subtitle: 'Fresh Juices & Cold Drinks from Local Shops',         icon: 'water-outline',            bg: '#0369a1' },
-  { id: '3', tag: 'FARM FRESH',      title: 'Straight From', title2: 'Local Farms',    subtitle: 'Fresh Vegetables and Fruits Every Single Day',        icon: 'leaf-outline',             bg: '#14532d' },
-  { id: '4', tag: 'TOO HOT TO COOK', title: 'Order Food',    title2: 'Stay Cool',      subtitle: 'Fresh Meals from Local Restaurants in Minutes',       icon: 'restaurant-outline',       bg: '#7c2d12' },
-  { id: '5', tag: 'SUMMER STOCK UP', title: 'Groceries',     title2: 'Delivered Now',  subtitle: 'No More Market Trips in the Heat — Order Online',     icon: 'cart-outline',             bg: '#1254c4' },
-  { id: '6', tag: 'DAILY FRESH',     title: 'Milk & Dairy',  title2: 'Every Morning',  subtitle: 'Fresh Milk, Curd & Paneer Delivered to Your Door',    icon: 'wine-outline',             bg: '#16a34a' },
-  { id: '7', tag: 'SUPPORT LOCAL',   title: 'Every Order',   title2: 'Helps a Family', subtitle: 'Your Purchase Directly Supports Local Vendors',       icon: 'heart-outline',            bg: '#581c87' },
-];
 
 export const TOWN_COORDS = {
   'nellore':   { lat: 14.4426, lng: 79.9865 },

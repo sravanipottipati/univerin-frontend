@@ -30,7 +30,7 @@ const sections = [
     content: [
       'Returns are accepted for wrong or damaged items only.',
       'Report the issue within 24 hours of delivery with photo evidence.',
-      'Perishable items (vegetables, food) cannot be returned once delivered.',
+      'Perishable items (food) cannot be returned once delivered.',
       'Return pickup will be arranged by Univerin support team.',
     ],
   },

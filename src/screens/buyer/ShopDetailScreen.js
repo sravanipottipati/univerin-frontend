@@ -149,7 +149,7 @@ export default function ShopDetailScreen({ navigation, route }) {
           <View style={styles.shopInfoLeft}>
             <Text style={styles.shopInfoName}>{shop?.shop_name || shopName}</Text>
             <Text style={styles.shopInfoCategory}>
-              {({'restaurant':'Restaurant','supermarket':'Supermarket','bakery':'Bakery','veg_fruits':'Veg & Fruits'}[shop?.category] || shop?.category)} • {shop?.town}
+              {(['restaurant', 'bakery', 'cafe', 'juice_shop'].includes(shop?.category) ? t(`vreg.cat.${shop.category}`) : shop?.category)} • {shop?.town}
             </Text>
             {shop?.fssai_number ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6, backgroundColor: '#F0FDF4', alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.sm, borderWidth: 1, borderColor: '#BBF7D0' }}>

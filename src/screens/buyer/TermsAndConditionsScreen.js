@@ -42,8 +42,8 @@ const sections = [
     content: [
       'Vendors must register with accurate shop details, GST information, and bank account.',
       'Vendors are responsible for product quality, accuracy, and availability.',
-      'Vendors must accept or reject orders within 30 minutes of placement.',
-      'Commission rates: Vegetables 3%, Groceries 6%, Restaurant/Bakery/FastFood 20%.',
+      'Vendors must accept or reject orders within 10 minutes of placement.',
+      'Commission: 20% per order.',
       'GST at 18% is applicable on platform fee and commission (CGST 9% + SGST 9%).',
       'TCS at 1% (CGST 0.5% + SGST 0.5%) is deducted as per Section 52 of CGST Act, 2017.',
       'Net earnings are settled weekly every Monday via bank transfer.',

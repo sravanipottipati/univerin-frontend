@@ -25,7 +25,7 @@ const FAQS = [
   {
     id: 'accept',
     q: 'How do I accept or reject an order?',
-    a: 'Go to Orders tab → tap the order → use Accept or Reject buttons at the bottom. You must respond within 30 minutes.',
+    a: 'Go to Orders tab → tap the order → use Accept or Reject buttons at the bottom. You must respond within 10 minutes.',
   },
   {
     id: 'products',
@@ -40,7 +40,7 @@ const FAQS = [
   {
     id: 'fee',
     q: 'What is the platform fee?',
-    a: 'Univerin charges commission per order: Vegetables 3%, Groceries 6%, Restaurant/Bakery/FastFood 20%. GST at 18% applies on commission.',
+    a: 'Univerin charges a commission of 20% per order. GST at 18% applies on the commission.',
   },
   {
     id: 'approval',
