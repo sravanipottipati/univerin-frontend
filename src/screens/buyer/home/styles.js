@@ -24,7 +24,8 @@ export const hs = StyleSheet.create({
   filterChipText: { fontSize: 12.5, fontWeight: '600', color: '#1257C7' },
   shopCard:     { flexDirection: 'row', marginHorizontal: 16, marginBottom: 12, backgroundColor: '#fff', borderRadius: radius.lg, borderWidth: 1, borderColor: '#E5E7EB', padding: 10, gap: 12 },
   shopImgBox:   { width: 118, minHeight: 130, borderRadius: radius.md, overflow: 'hidden', backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center' },
-  shopImg:      { width: '100%', height: '100%' },
+  // The photo fills the box but never sets its size, so a big photo can't stretch the card.
+  shopImg:      { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   shopBody:     { flex: 1 },
   shopName:     { fontSize: 16, fontWeight: '800', color: DARK },
   shopTags:     { fontSize: 12.5, color: '#4B5563', marginTop: 3 },

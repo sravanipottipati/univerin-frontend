@@ -16,7 +16,7 @@ export default function HomeShopCard({ shop, onPress }) {
     <TouchableOpacity style={hs.shopCard} activeOpacity={0.9} onPress={() => onPress(shop)}>
       <View style={hs.shopImgBox}>
         {shop.banner_image
-          ? <Image source={{ uri: shop.banner_image }} style={hs.shopImg} resizeMode="cover" />
+          ? <Image source={{ uri: shop.banner_image }} style={hs.shopImg} resizeMode="cover" resizeMethod="resize" />
           : <Text style={{ fontSize: 46 }}>{TYPE_EMOJI[shop.category] || '🏪'}</Text>}
       </View>
       <View style={hs.shopBody}>
