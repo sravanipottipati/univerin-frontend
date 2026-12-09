@@ -105,7 +105,7 @@ export default function DPOrderOfferScreen({ navigation }) {
       );
       navigation.replace('DPActiveOrder', { orderId });
     } catch (e) {
-      const msg = e.response?.data?.error || 'Failed to accept order. It may have been taken already.';
+      const msg = e.response?.data?.error || t('dpoffer.acceptFailed');
       Alert.alert(t('dpoffer.error'), msg);
       fetchOrders(); // refresh list since this one is likely gone now
     } finally {
@@ -143,7 +143,7 @@ export default function DPOrderOfferScreen({ navigation }) {
           onPress={() => navigation.canGoBack()
             ? navigation.goBack()
             : navigation.navigate('DPHome')}
-          accessibilityLabel="Back to Dashboard"
+          accessibilityLabel={t('dpoffer.backA11y')}
         >
           <Ionicons name="arrow-back" size={23} color="#1669ef" />
         </TouchableOpacity>
@@ -155,7 +155,7 @@ export default function DPOrderOfferScreen({ navigation }) {
           style={styles.refreshIcon}
           onPress={handleRefresh}
           disabled={refreshing}
-          accessibilityLabel="Refresh orders"
+          accessibilityLabel={t('dpoffer.refreshA11y')}
         >
           <Ionicons name="refresh" size={21} color="#1669ef" />
         </TouchableOpacity>
@@ -181,7 +181,7 @@ export default function DPOrderOfferScreen({ navigation }) {
             >
               <Ionicons name="refresh" size={18} color="#1669ef" />
               <Text style={styles.refreshButtonText}>
-                {refreshing ? 'Refreshing...' : 'Refresh Orders'}
+                {refreshing ? t('dpoffer.refreshing') : t('dpoffer.refresh')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -231,7 +231,7 @@ export default function DPOrderOfferScreen({ navigation }) {
             </View>
 
             <View style={styles.orderFooter}>
-              <Text style={styles.paymentBadge}>{item.payment_mode === 'cod' ? 'Cash on Delivery' : 'Prepaid'}</Text>
+              <Text style={styles.paymentBadge}>{item.payment_mode === 'cod' ? t('checkout.cod') : t('dpoffer.prepaid')}</Text>
               <Text style={styles.totalText}>{t('dpoffer.order_value')}{item.total_amount}</Text>
             </View>
             <View style={styles.actionRow}>

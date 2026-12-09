@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../api/client';
 import CustomiseSheet from '../components/CustomiseSheet';
+import { translate } from '../i18n';
 
 const CartContext = createContext();
 
@@ -128,7 +129,7 @@ export const CartProvider = ({ children }) => {
         if (data?.needs_customisation) {
           askForChoices(product, shopData, data.customisations, data.base_price, data.product_name);
         } else if (data?.error) {
-          Alert.alert('Could not add item', String(data.error));
+          Alert.alert(translate('cart.addFailed'), String(data.error));
         }
         await loadCart().catch(() => {});
       }

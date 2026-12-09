@@ -52,7 +52,7 @@ export default function DPDeliveryOtpScreen({ route, navigation }) {
         { text: t('dpotp.ok'), onPress: () => navigation.replace('DPHome') },
       ]);
     } catch (e) {
-      const msg = e.response?.data?.error || 'Incorrect OTP. Please check with the customer.';
+      const msg = e.response?.data?.error || t('dpotp.incorrect');
       Alert.alert(t('dpotp.error'), msg);
     } finally {
       setLoading(false);

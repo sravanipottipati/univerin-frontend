@@ -106,7 +106,7 @@ export default function DPProfileScreen({ navigation }) {
           <Text style={styles.avatarText}>{initials}</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.name}>{user?.full_name || 'Delivery Partner'}</Text>
+          <Text style={styles.name}>{user?.full_name || t('vorder.delivery_partner')}</Text>
           <Text style={styles.phone}>+91 {user?.phone_number}</Text>
         </View>
       </View>
@@ -121,7 +121,7 @@ export default function DPProfileScreen({ navigation }) {
               <Text style={styles.statusLabel}>{t('dpprof.verification_status')}</Text>
               {statusInfo && (
                 <View style={[styles.statusBadge, { backgroundColor: statusInfo.bg }]}>
-                  <Text style={[styles.statusBadgeText, { color: statusInfo.color }]}>{statusInfo.label}</Text>
+                  <Text style={[styles.statusBadgeText, { color: statusInfo.color }]}>{t(`dpprof.status.${dpStatus.status}`)}</Text>
                 </View>
               )}
             </View>

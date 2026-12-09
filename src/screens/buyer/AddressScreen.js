@@ -128,7 +128,7 @@ export default function AddressScreen({ navigation, route }) {
   };
 
   const handleDelete = (addr) => {
-    Alert.alert(t('addr.delete_address'), `Delete "${addr.label}" address?`, [
+    Alert.alert(t('addr.delete_address'), t('addr.deleteConfirm', { label: addr.label }), [
       { text: t('addr.cancel'), style: 'cancel' },
       {
         text: t('addr.delete'), style: 'destructive',
@@ -227,7 +227,7 @@ export default function AddressScreen({ navigation, route }) {
           <View style={styles.modalBox}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>
-                {editAddress ? 'Edit Address' : 'Add New Address'}
+                {editAddress ? t('addr.editTitle') : t('addr.addTitle')}
               </Text>
               <TouchableOpacity onPress={() => setModal(false)}>
                 <Text style={styles.modalClose}>✕</Text>
@@ -263,7 +263,7 @@ export default function AddressScreen({ navigation, route }) {
                   ? <ActivityIndicator size="small" color="#1669ef" />
                   : <Ionicons name="location-outline" size={18} color="#1669ef" />
                 }
-                <Text style={styles.locationBtnText}>{locating ? 'Detecting...' : 'Current Location'}</Text>
+                <Text style={styles.locationBtnText}>{locating ? t('addr.detecting') : t('checkout.currentLocation')}</Text>
               </TouchableOpacity>
             </View>
             <Text style={styles.fieldLabel}>{t('addr.full_address')}</Text>
@@ -318,7 +318,7 @@ export default function AddressScreen({ navigation, route }) {
               loading={saving}
               style={styles.saveBtn}
             >
-              {editAddress ? 'Save Changes' : 'Add Address'}
+              {editAddress ? t('vshop.save_changes') : t('addr.addAddress')}
             </Button>
           </View>
         </View>

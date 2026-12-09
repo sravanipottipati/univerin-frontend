@@ -5,41 +5,49 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useLanguage } from '../../i18n';
+import { useLanguage, translate } from '../../i18n';
 import { radius } from '../../theme';
 const QUICK_HELP = [
-  { icon: 'location-outline', label: 'Track Order', msg: 'Hi, I need help tracking my order.', useIonicon: true },
-  { icon: 'refresh-outline', label: 'Return & Refund', msg: 'Hi, I want to request a return or refund.', useIonicon: true },
-  { icon: 'card-outline', label: 'Payment Issue', msg: 'Hi, I am facing a payment issue.', useIonicon: true },
-  { icon: 'storefront-outline', label: 'Shop Issue', msg: 'Hi, I want to report an issue with a shop.', useIonicon: true },
+  { icon: 'location-outline', label: 'Track Order', key: 'help.topicTrack', msg: 'Hi, I need help tracking my order.', useIonicon: true },
+  { icon: 'refresh-outline', label: 'Return & Refund', key: 'help.topicReturn', msg: 'Hi, I want to request a return or refund.', useIonicon: true },
+  { icon: 'card-outline', label: 'Payment Issue', key: 'help.topicPayment', msg: 'Hi, I am facing a payment issue.', useIonicon: true },
+  { icon: 'storefront-outline', label: 'Shop Issue', key: 'help.topicShop', msg: 'Hi, I want to report an issue with a shop.', useIonicon: true },
 ];
 
+// English text here; each question and answer is shown through help.faq.<id> in en.js / te.js.
 const FAQS = [
   {
+    id: 'track',
     q: 'How do I track my order?',
     a: 'Go to My Orders → tap your order → you can see live status updates.',
   },
   {
+    id: 'cancel',
     q: 'Can I cancel my order?',
     a: 'You can cancel before the vendor accepts your order. Go to My Orders → Order Details → Cancel.',
   },
   {
+    id: 'payment',
     q: 'What payment methods are accepted?',
     a: 'Cash on Delivery (COD) and Online Payment (UPI, Cards, Net Banking) are supported.',
   },
   {
+    id: 'address',
     q: 'How do I change my delivery address?',
     a: 'You can update your address during checkout before placing the order.',
   },
   {
+    id: 'vendor',
     q: 'How do I become a vendor?',
     a: 'Register as a vendor from the signup screen. Your shop will be reviewed and approved within 24 hours.',
   },
   {
+    id: 'time',
     q: 'How long does delivery take?',
     a: 'Delivery typically takes 30–60 minutes depending on the shop and your location.',
   },
   {
+    id: 'damaged',
     q: 'What if I receive a wrong or damaged item?',
     a: 'Contact us within 24 hours via WhatsApp or email with a photo. We will resolve it within 3–5 business days.',
   },
@@ -62,17 +70,17 @@ const openWhatsApp = (msg = 'Hi, I need help with my Univerin order.') => {
         );
       }
     })
-    .catch(() => Alert.alert('Error', 'Could not open WhatsApp'));
+    .catch(() => Alert.alert(translate('common.error'), translate('vhelp.could_not_open_whatsapp')));
 };
 
 const openEmail = (subject = 'Univerin Support Request') => {
   Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`)
-    .catch(() => Alert.alert('Error', 'Could not open email app'));
+    .catch(() => Alert.alert(translate('common.error'), translate('vhelp.could_not_open_email_app')));
 };
 
 const openCall = () => {
   Linking.openURL(`tel:${SUPPORT_PHONE}`)
-    .catch(() => Alert.alert('Error', 'Could not open phone app'));
+    .catch(() => Alert.alert(translate('common.error'), translate('vhelp.could_not_open_phone_app')));
 };
 
 export default function HelpSupportScreen({ navigation }) {
@@ -80,7 +88,8 @@ export default function HelpSupportScreen({ navigation }) {
   const [search, setSearch]         = useState('');
   const [expandedFaq, setExpandedFaq] = useState(null);
 
-  const filteredFaqs = FAQS.filter(f =>
+  const faqs = FAQS.map(f => ({ ...f, q: t(`help.faq.${f.id}.q`), a: t(`help.faq.${f.id}.a`) }));
+  const filteredFaqs = faqs.filter(f =>
     f.q.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -122,7 +131,7 @@ export default function HelpSupportScreen({ navigation }) {
               onPress={() => openEmail(item.label)}
             >
               {item.useIonicon ? <Ionicons name={item.icon} size={22} color="#555" style={{marginBottom: 8}} /> : <Text style={styles.quickIcon}>{item.icon}</Text>}
-              <Text style={styles.quickLabel}>{item.label}</Text>
+              <Text style={styles.quickLabel}>{t(item.key)}</Text>
             </TouchableOpacity>
           ))}
         </View>

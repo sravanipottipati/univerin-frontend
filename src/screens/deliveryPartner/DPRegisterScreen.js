@@ -56,7 +56,7 @@ export default function DPRegisterScreen({ navigation }) {
       startTimer();
       setTimeout(() => otpInputRef.current?.focus(), 300);
     } catch (e) {
-      const msg = e.response?.data?.error || 'Failed to send OTP. Please try again.';
+      const msg = e.response?.data?.error || t('auth.sendFailed');
       Alert.alert(t('dpreg.error'), msg);
     } finally {
       setLoading(false);
@@ -82,7 +82,7 @@ export default function DPRegisterScreen({ navigation }) {
       await loginWithTokens(res.data.tokens, res.data.user);
       navigation.replace('DPVehicleDetails');
     } catch (e) {
-      const msg = e.response?.data?.error || 'Incorrect OTP. Please try again.';
+      const msg = e.response?.data?.error || t('auth.wrongOtp');
       Alert.alert(t('dpreg.error'), msg);
     } finally {
       setLoading(false);
@@ -217,7 +217,7 @@ export default function DPRegisterScreen({ navigation }) {
 
               <TouchableOpacity onPress={handleResend} disabled={!canResend}>
                 <Text style={styles.resendText}>
-                  {canResend ? 'Resend OTP' : `Resend OTP in ${resendTimer}s`}
+                  {canResend ? t('auth.resendOtp') : t('auth.resendIn', { seconds: resendTimer })}
                 </Text>
               </TouchableOpacity>
 

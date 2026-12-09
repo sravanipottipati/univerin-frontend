@@ -249,7 +249,7 @@ export default function DPHomeScreen({ navigation }) {
       const statusCode = e.response?.status;
       const errorMessage = serverError
         ? String(serverError)
-        : e.message || 'Unknown error';
+        : e.message || t('dphome.unknownError');
 
       console.warn('Delivery partner status update failed:', {
         statusCode,
@@ -321,9 +321,9 @@ export default function DPHomeScreen({ navigation }) {
       <View style={styles.statusCard}>
         <View style={[styles.statusDot, isOnline ? styles.dotOnline : styles.dotOffline]} />
         <View style={{ flex: 1 }}>
-          <Text style={styles.statusLabel}>{isOnline ? 'You are Online' : 'You are Offline'}</Text>
+          <Text style={styles.statusLabel}>{isOnline ? t('dphome.online') : t('dphome.offline')}</Text>
           <Text style={styles.statusSubtext}>
-            {isOnline ? 'Sharing location — ready for orders' : 'Turn on to start receiving orders'}
+            {isOnline ? t('dphome.sharing') : t('dphome.turnOn')}
           </Text>
         </View>
         <Switch
@@ -352,14 +352,14 @@ export default function DPHomeScreen({ navigation }) {
       <View style={styles.placeholderArea}>
         <Ionicons name="bicycle-outline" size={48} color="#D1D5DB" />
         <Text style={styles.placeholderText}>
-          {isOnline ? 'Waiting for orders...' : 'Go online to start receiving orders'}
+          {isOnline ? t('dphome.waiting') : t('dphome.goOnline')}
         </Text>
         {isOnline && (
           <Button
             onPress={() => navigation.navigate('DPOrderOffer')}
             style={styles.checkOrdersBtn}
           >
-            {availableOrderCount > 0 ? `Incoming Orders (${availableOrderCount})` : 'Check for Orders'}
+            {availableOrderCount > 0 ? t('dphome.incoming', { count: availableOrderCount }) : t('dphome.checkOrders')}
           </Button>
         )}
       </View>

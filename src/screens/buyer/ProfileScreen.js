@@ -33,12 +33,12 @@ export default function ProfileScreen({ navigation }) {
 
   const handleDeleteAccount = () => {
     Alert.alert(
-      'Delete Account',
-      'Are you sure you want to request account deletion? Your request will be reviewed. Certain records may be retained where legally required.',
+      t('profile.deleteAccount'),
+      t('profile.deleteConfirm'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('vprod.delete'),
           style: 'destructive',
           onPress: async () => {
             try {
@@ -47,15 +47,15 @@ export default function ProfileScreen({ navigation }) {
 
               if (response.data?.created === false) {
                 Alert.alert(
-                  'Deletion Request Already Pending',
-                  'You already have an active account deletion request. Your account will remain accessible until the request is processed.'
+                  t('vprof.deletion_request_already_pending'),
+                  t('profile.deletePendingMsg')
                 );
                 return;
               }
 
               Alert.alert(
-                'Deletion Request Submitted',
-                'Your account deletion request has been received. You can continue using your account while the request is pending. Once deletion is completed, your account will be disabled.'
+                t('profile.deleteSubmittedTitle'),
+                t('profile.deleteSubmittedMsg')
               );
             } catch (e) {
               console.error('[ACCOUNT DELETE] API failed:', {
@@ -66,23 +66,23 @@ export default function ProfileScreen({ navigation }) {
               const status = e.response?.status;
 
               let message =
-                'Unable to process your request. Please email contact@univerin.in.';
+                t('profile.deleteFailedGeneric');
 
               if (status === 401) {
                 message =
-                  'Your session has expired. Please log in again and retry.';
+                  t('profile.sessionExpired');
               } else if (status === 403) {
                 message =
-                  'Account deletion is unavailable for this account. Please contact contact@univerin.in.';
+                  t('profile.deleteUnavailable');
               } else if (status === 500) {
                 message =
-                  'The server could not process your request. Please try again later.';
+                  t('profile.serverError');
               } else if (!e.response) {
                 message =
-                  'Unable to connect to the server. Please check your internet connection.';
+                  t('profile.noConnection');
               }
 
-              Alert.alert('Account Deletion Failed', message);
+              Alert.alert(t('profile.deleteFailedTitle'), message);
               return;
             }
 
@@ -116,15 +116,15 @@ export default function ProfileScreen({ navigation }) {
   // ── Profile Photo Upload ───────────────────────────────────────────────────
   const handlePhotoUpload = async () => {
     Alert.alert(
-      'Profile Photo',
-      'Choose an option',
+      t('profile.photoTitle'),
+      t('profile.chooseOption'),
       [
-        { text: 'Camera',       onPress: () => pickImage('camera')  },
-        { text: 'Gallery',      onPress: () => pickImage('gallery') },
+        { text: t('food.camera'),       onPress: () => pickImage('camera')  },
+        { text: t('food.gallery'),      onPress: () => pickImage('gallery') },
         user?.photo_url
-          ? { text: 'Remove Photo', onPress: removePhoto, style: 'destructive' }
+          ? { text: t('profile.removePhoto'), onPress: removePhoto, style: 'destructive' }
           : null,
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
       ].filter(Boolean)
     );
   };
@@ -135,7 +135,7 @@ export default function ProfileScreen({ navigation }) {
       if (source === 'camera') {
         const { status } = await ImagePicker.requestCameraPermissionsAsync();
         if (status !== 'granted') {
-          Alert.alert('Permission needed', 'Camera permission is required');
+          Alert.alert(t('food.permission_needed'), t('profile.cameraPermission'));
           return;
         }
       }
@@ -161,7 +161,7 @@ export default function ProfileScreen({ navigation }) {
 
     } catch (err) {
       console.log('pickImage error:', err.message);
-      Alert.alert('Error', 'Could not pick image');
+      Alert.alert(t('common.error'), t('food.could_not_pick_image'));
     }
   };
 
@@ -189,11 +189,11 @@ export default function ProfileScreen({ navigation }) {
       setUser(updatedUser);
       await AsyncStorage.setItem('user', JSON.stringify(updatedUser));
 
-      Alert.alert('✅ Success', 'Profile photo updated!');
+      Alert.alert(t('profile.success'), t('profile.photoUpdated'));
 
     } catch (err) {
       console.log('uploadPhoto error:', err?.response?.data || err.message);
-      Alert.alert('Error', 'Could not upload photo. Please try again.');
+      Alert.alert(t('common.error'), t('profile.uploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -209,9 +209,9 @@ export default function ProfileScreen({ navigation }) {
       const updatedUser = { ...user, photo_url: null };
       setUser(updatedUser);
       await AsyncStorage.setItem('user', JSON.stringify(updatedUser));
-      Alert.alert('✅ Done', 'Profile photo removed');
+      Alert.alert(t('profile.done'), t('profile.photoRemoved'));
     } catch (err) {
-      Alert.alert('Error', 'Could not remove photo');
+      Alert.alert(t('common.error'), t('profile.removeFailed'));
     } finally {
       setUploading(false);
     }
@@ -306,7 +306,7 @@ export default function ProfileScreen({ navigation }) {
           </View>
 
           <Text style={styles.tapPhotoHint}>{t('profile.tapPhoto')}</Text>
-          <Text style={styles.userName}>{user?.full_name || 'User'}</Text>
+          <Text style={styles.userName}>{user?.full_name || t('profile.user')}</Text>
           <Text style={styles.userPhone}>+91 {user?.phone_number || ''}</Text>
           {user?.email ? <Text style={styles.userEmail}>{user.email}</Text> : null}
           {user?.town  ? (

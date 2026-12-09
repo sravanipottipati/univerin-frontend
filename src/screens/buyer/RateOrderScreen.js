@@ -22,7 +22,7 @@ export default function RateOrderScreen({ navigation, route }) {
         { text: tr('rate.ok'), onPress: () => navigation.goBack() }
       ]);
     } catch (e) {
-      Alert.alert(tr('rate.error'), e.response?.data?.error || 'Could not submit review');
+      Alert.alert(tr('rate.error'), e.response?.data?.error || tr('rate.submitFailed'));
     } finally { setLoading(false); }
   };
 
@@ -57,7 +57,7 @@ export default function RateOrderScreen({ navigation, route }) {
             ))}
           </View>
           <Text style={styles.ratingLabel}>
-            {rating === 0 ? 'Tap to rate' : rating === 1 ? '😞 Poor' : rating === 2 ? '😐 Fair' : rating === 3 ? '🙂 Good' : rating === 4 ? '😊 Very Good' : '🤩 Excellent!'}
+            {rating === 0 ? tr('rate.tapToRate') : rating === 1 ? tr('rate.poor') : rating === 2 ? tr('rate.fair') : rating === 3 ? tr('rate.good') : rating === 4 ? tr('rate.veryGood') : tr('rate.excellent')}
           </Text>
 
           {/* Tags */}

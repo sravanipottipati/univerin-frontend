@@ -130,10 +130,10 @@ export default function OrderSuccessScreen({ navigation, route }) {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{t('succ.what_happens_next')}</Text>
           {[
-            { icon: 'checkmark-circle', color: '#1669ef', text: 'Order placed successfully' },
-            { icon: 'storefront-outline', color: '#F59E0B', text: 'Shop is preparing your order' },
-            { icon: 'bicycle-outline', color: '#8B5CF6', text: 'Delivery partner picks up' },
-            { icon: 'home-outline', color: '#15803D', text: 'Delivered to your door' },
+            { icon: 'checkmark-circle', color: '#1669ef', text: t('succ.step1') },
+            { icon: 'storefront-outline', color: '#F59E0B', text: t('statusDesc.preparing') },
+            { icon: 'bicycle-outline', color: '#8B5CF6', text: t('succ.step3') },
+            { icon: 'home-outline', color: '#15803D', text: t('succ.step4') },
           ].map((step, i) => (
             <View key={i} style={styles.stepRow}>
               <Ionicons name={step.icon} size={20} color={step.color} />

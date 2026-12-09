@@ -150,7 +150,7 @@ export default function MyOrdersScreen({ navigation }) {
             <Ionicons name="storefront-outline" size={22} color="#fff" />
           </View>
           <View style={styles.orderInfo}>
-            <Text style={styles.shopName}>{order.shop_name || order.vendor_name || 'Shop'}</Text>
+            <Text style={styles.shopName}>{order.shop_name || order.vendor_name || t('order.shop')}</Text>
             <Text style={styles.orderDate}>{date}</Text>
           </View>
           <StatusBadge status={order.status} label={`${statusEmoji} ${statusLabel}`} />

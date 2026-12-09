@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { radius } from '../theme';
+import { useLanguage } from '../i18n';
 
 const categoryEmoji = {
   vegetables: '🥦',
@@ -17,6 +18,7 @@ const categoryColor = {
 };
 
 export default function ShopCard({ shop, onPress }) {
+  const { t } = useLanguage();
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
       {/* Top Row */}
@@ -37,7 +39,7 @@ export default function ShopCard({ shop, onPress }) {
           <Text style={styles.rating}>⭐ {shop.rating || '0.0'}</Text>
           <View style={[styles.badge, { backgroundColor: shop.is_open ? '#E8F5E9' : '#FFEBEE' }]}>
             <Text style={[styles.badgeText, { color: shop.is_open ? '#2E7D32' : '#C62828' }]}>
-              {shop.is_open ? 'Open' : 'Closed'}
+              {shop.is_open ? t('search.open') : t('home.closed')}
             </Text>
           </View>
         </View>
@@ -47,7 +49,7 @@ export default function ShopCard({ shop, onPress }) {
       <View style={styles.bottomRow}>
         <Text style={styles.town}>📍 {shop.town}</Text>
         <TouchableOpacity style={styles.orderBtn} onPress={onPress}>
-          <Text style={styles.orderBtnText}>Order Now →</Text>
+          <Text style={styles.orderBtnText}>{t('shopcard.orderNow')}</Text>
         </TouchableOpacity>
       </View>
     </TouchableOpacity>

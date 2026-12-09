@@ -2,13 +2,13 @@ import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView, Linking, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { useLanguage } from '../../i18n';
+import { useLanguage, translate } from '../../i18n';
 import { radius } from '../../theme';
 const SUPPORT_EMAIL = 'contact@univerin.in';
 const SUPPORT_PHONE = '9000869619';
 
-const openEmail = () => Linking.openURL('mailto:' + SUPPORT_EMAIL).catch(() => Alert.alert('Error', 'Could not open email'));
-const openCall = () => Linking.openURL('tel:' + SUPPORT_PHONE).catch(() => Alert.alert('Error', 'Could not open phone'));
+const openEmail = () => Linking.openURL('mailto:' + SUPPORT_EMAIL).catch(() => Alert.alert(translate('common.error'), translate('contact.emailFailed')));
+const openCall = () => Linking.openURL('tel:' + SUPPORT_PHONE).catch(() => Alert.alert(translate('common.error'), translate('contact.phoneFailed')));
 
 export default function ContactUsScreen({ navigation }) {
   const { t } = useLanguage();

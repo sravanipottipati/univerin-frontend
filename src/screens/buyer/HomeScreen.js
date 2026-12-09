@@ -245,12 +245,12 @@ export default function HomeScreen({ navigation, route }) {
 
           if (!enabled) {
             Alert.alert(
-              'Turn On Location',
-              'Please enable your phone location services to find nearby shops accurately.',
+              t('home.turnOnLocation'),
+              t('home.locationOffMsg'),
               [
-                { text: 'Not Now', style: 'cancel' },
+                { text: t('dphome.not_now'), style: 'cancel' },
                 {
-                  text: 'Turn On Location',
+                  text: t('home.turnOnLocation'),
                   onPress: async () => {
                     try {
                       if (Platform.OS === 'android') {
@@ -260,12 +260,12 @@ export default function HomeScreen({ navigation, route }) {
                       }
                     } catch (error) {
                       Alert.alert(
-                        'Location Settings',
-                        'Please turn on Location Services in your phone settings.',
+                        t('home.locationSettings'),
+                        t('home.locationSettingsMsg'),
                         [
                           { text: 'OK' },
                           {
-                            text: 'Select Manually',
+                            text: t('home.selectManually'),
                             onPress: () => navigation.navigate('TownSelection'),
                           },
                         ]
@@ -400,7 +400,7 @@ export default function HomeScreen({ navigation, route }) {
     fetchShops(shortAddress, live.lat, live.lng);
     fetchPopularProducts(live.town || user?.town);
     if (manual && Platform.OS === 'android') {
-      ToastAndroid.show('Location updated to your current area', ToastAndroid.SHORT);
+      ToastAndroid.show(t('home.locationUpdated'), ToastAndroid.SHORT);
     }
   }, [fetchShops, user?.town]);
 

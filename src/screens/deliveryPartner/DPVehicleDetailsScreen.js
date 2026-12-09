@@ -36,7 +36,7 @@ export default function DPVehicleDetailsScreen({ navigation }) {
       );
       navigation.navigate('DPDocumentUpload');
     } catch (e) {
-      const msg = e.response?.data?.error || 'Failed to save vehicle details. Please try again.';
+      const msg = e.response?.data?.error || t('dpveh.saveFailed');
       Alert.alert(t('dpveh.error'), msg);
     } finally {
       setLoading(false);
@@ -58,7 +58,7 @@ export default function DPVehicleDetailsScreen({ navigation }) {
               onPress={() => setVehicleType(v.id)}
             >
               <Ionicons name={v.icon} size={26} color={vehicleType === v.id ? '#1669ef' : '#6B7280'} />
-              <Text style={[styles.typeLabel, vehicleType === v.id && styles.typeLabelActive]}>{v.label}</Text>
+              <Text style={[styles.typeLabel, vehicleType === v.id && styles.typeLabelActive]}>{t(`dpveh.type.${v.id}`)}</Text>
             </TouchableOpacity>
           ))}
         </View>

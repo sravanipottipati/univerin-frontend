@@ -44,7 +44,7 @@ export default function ForgotPasswordScreen({ navigation }) {
 
   const handleSendOTP = async () => {
     if (!phone.trim() || phone.length !== 10) {
-      return alert('Please enter a valid 10-digit phone number');
+      return alert(t('forgot.invalidPhone'));
     }
     setLoading(true);
     try {
@@ -52,7 +52,7 @@ export default function ForgotPasswordScreen({ navigation }) {
       setStep(2);
       setTimeout(() => otpInputRef.current?.focus(), 300);
     } catch (e) {
-      const msg = e.response?.data?.error || 'Phone number not found. Please check and try again.';
+      const msg = e.response?.data?.error || t('forgot.phoneNotFound');
       alert(msg);
     } finally { setLoading(false); }
   };
@@ -72,24 +72,24 @@ export default function ForgotPasswordScreen({ navigation }) {
       setCanResend(false);
       setTimeout(() => otpInputRef.current?.focus(), 300);
     } catch (e) {
-      alert('Could not resend OTP. Please try again.');
+      alert(t('forgot.resendFailed'));
     } finally { setLoading(false); }
   };
 
   const handleResetPassword = async () => {
     const otpCode = otp.join('');
-    if (otpCode.length !== 6) return alert('Please enter the complete OTP');
-    if (!newPassword.trim() || newPassword.length < 6) return alert('Password must be at least 6 characters');
-    if (newPassword !== confirmPassword) return alert('Passwords do not match');
+    if (otpCode.length !== 6) return alert(t('auth.incompleteOtp'));
+    if (!newPassword.trim() || newPassword.length < 6) return alert(t('forgot.passwordShort'));
+    if (newPassword !== confirmPassword) return alert(t('forgot.passwordMismatch'));
     setLoading(true);
     try {
       await client.post('/users/reset-password/', {
         phone_number: phone, otp: otpCode, new_password: newPassword,
       });
-      alert('Password Reset Successful! Please login with your new password.');
+      alert(t('forgot.resetSuccess'));
       navigation.replace('Login');
     } catch (e) {
-      const msg = e.response?.data?.error || 'Reset failed. Please try again.';
+      const msg = e.response?.data?.error || t('forgot.resetFailed');
       alert(msg);
     } finally { setLoading(false); }
   };
@@ -202,23 +202,23 @@ export default function ForgotPasswordScreen({ navigation }) {
               onPress={async () => {
                 const otpCode = otp.join('').trim().replace(/[^0-9]/g, '');
                 const phoneTrimmed = phone.trim();
-                if (otpCode.length !== 6) return alert('Please enter complete OTP');
+                if (otpCode.length !== 6) return alert(t('auth.incompleteOtp'));
                 setLoading(true);
                 try {
                   await client.post('/users/verify-otp/', { phone_number: phoneTrimmed, otp: otpCode });
-                  alert('OTP verified successfully!');
+                  alert(t('forgot.otpVerified'));
                   setStep(3);
                 } catch (e) {
                   const backendMsg = e.response?.data?.error;
                   if (!e.response) {
                     // Network error - could be slow mobile data. Give helpful message.
-                    alert('Connection issue. Please check your mobile data and tap Verify OTP again. If the problem continues, tap Resend OTP.');
+                    alert(t('forgot.connectionIssue'));
                   } else if (backendMsg && backendMsg.toLowerCase().includes('expired')) {
-                    alert('Your OTP expired. Please tap Resend OTP to get a new one.');
+                    alert(t('forgot.otpExpired'));
                   } else if (backendMsg && backendMsg.toLowerCase().includes('invalid')) {
-                    alert('Incorrect OTP. Please check the SMS and try again, or tap Resend OTP.');
+                    alert(t('forgot.otpIncorrect'));
                   } else {
-                    alert(backendMsg || 'Something went wrong. Please tap Verify OTP again.');
+                    alert(backendMsg || t('forgot.somethingWrong'));
                   }
                 } finally { setLoading(false); }
               }}
@@ -264,7 +264,7 @@ export default function ForgotPasswordScreen({ navigation }) {
                 secureTextEntry={!showPassword}
               />
               <TouchableOpacity style={styles.eyeButton} onPress={() => setShowPassword(!showPassword)}>
-                <Text style={styles.eyeText}>{showPassword ? 'Hide' : 'Show'}</Text>
+                <Text style={styles.eyeText}>{showPassword ? t('forgot.hide') : t('forgot.show')}</Text>
               </TouchableOpacity>
             </View>
 
@@ -279,7 +279,7 @@ export default function ForgotPasswordScreen({ navigation }) {
                 secureTextEntry={!showConfirm}
               />
               <TouchableOpacity style={styles.eyeButton} onPress={() => setShowConfirm(!showConfirm)}>
-                <Text style={styles.eyeText}>{showConfirm ? 'Hide' : 'Show'}</Text>
+                <Text style={styles.eyeText}>{showConfirm ? t('forgot.hide') : t('forgot.show')}</Text>
               </TouchableOpacity>
             </View>
 

@@ -240,7 +240,7 @@ export default function MapPickerScreen({ navigation, route }) {
       <ScrollView style={styles.card} contentContainerStyle={{ paddingBottom: 20 }} keyboardShouldPersistTaps='handled'>
         {loading
           ? <ActivityIndicator size="small" color="#1669ef" style={{ marginBottom: 8 }} />
-          : <Text style={styles.addressText} numberOfLines={2}>{address || 'Tap on map to select location'}</Text>
+          : <Text style={styles.addressText} numberOfLines={2}>{address || t('map.tapToSelect')}</Text>
         }
         {!route.params?.isHomeScreen && !route.params?.isCheckout && !route.params?.isTownSelection && (
           <>
@@ -264,7 +264,7 @@ export default function MapPickerScreen({ navigation, route }) {
           onPress={handleConfirm}
           style={styles.confirmBtn}
         >
-          {route.params?.isHomeScreen ? 'Set Location' : route.params?.isCheckout ? 'Use This Address' : route.params?.isTownSelection ? 'Confirm This Location' : 'Confirm Location'}
+          {route.params?.isHomeScreen ? t('map.setLocation') : route.params?.isCheckout ? t('map.useAddress') : route.params?.isTownSelection ? t('map.confirmThis') : t('map.confirm')}
         </Button>
       </ScrollView>
     </View>

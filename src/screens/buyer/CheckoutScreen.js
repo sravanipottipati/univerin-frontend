@@ -155,8 +155,8 @@ export default function CheckoutScreen({ navigation, route }) {
 
         if (active) {
           Alert.alert(
-            'COD Order Recovery Pending',
-            'We could not verify your previous order. Your saved checkout has been preserved. Please check again before placing another order.'
+            t('checkout.codRecoveryTitle'),
+            t('checkout.codRecoveryMsg')
           );
         }
       } finally {
@@ -208,8 +208,8 @@ export default function CheckoutScreen({ navigation, route }) {
 
     if (!pending?.razorpay_order_id) {
       Alert.alert(
-        'Payment Recovery Unavailable',
-        'The saved checkout reference is missing. Please contact support before paying again.'
+        t('checkout.recoveryUnavailable'),
+        t('checkout.refMissingMsg')
       );
       return;
     }
@@ -253,8 +253,8 @@ export default function CheckoutScreen({ navigation, route }) {
       );
 
       Alert.alert(
-        'Payment Status Not Yet Resolved',
-        'We could not safely confirm your previous payment. Please do not pay again. Your checkout information has been preserved. Try checking again later or contact support.'
+        t('checkout.statusNotResolved'),
+        t('checkout.statusNotResolvedMsg')
       );
     } finally {
       if (!fromConfirmation) {
@@ -343,15 +343,15 @@ export default function CheckoutScreen({ navigation, route }) {
           setPendingPayment(pending);
         } else {
           Alert.alert(
-            'Payment Recovery Required',
-            'Saved payment information is incomplete. Please contact support before making another payment.'
+            t('checkout.recoveryRequired'),
+            t('checkout.savedIncompleteMsg')
           );
         }
       } catch (error) {
         console.log('Unable to restore pending payment:', error.message);
         Alert.alert(
-          'Payment Recovery Unavailable',
-          'Unable to check for a previous payment. Please do not make another payment until your payment status is confirmed.'
+          t('checkout.recoveryUnavailable'),
+          t('checkout.checkPrevFailedMsg')
         );
       }
     };
@@ -508,8 +508,8 @@ export default function CheckoutScreen({ navigation, route }) {
     if (payment === 'online') {
       if (!pendingPaymentStorageKey) {
         Alert.alert(
-          'Payment Unavailable',
-          'Unable to identify your account. Please sign in again.'
+          t('checkout.paymentUnavailable'),
+          t('checkout.accountUnknownMsg')
         );
         return;
       }
@@ -519,15 +519,15 @@ export default function CheckoutScreen({ navigation, route }) {
 
         if (saved || pendingPayment || confirmingPaymentRef.current) {
           Alert.alert(
-            'Previous Payment Pending',
-            'A previous payment may already have succeeded. Please confirm that payment before making another payment.'
+            t('checkout.prevPaymentPending'),
+            t('checkout.prevPaymentPendingMsg')
           );
           return;
         }
       } catch (error) {
         Alert.alert(
-          'Payment Status Unavailable',
-          'Unable to check for a previous payment. Please try again later rather than risk paying twice.'
+          t('checkout.statusUnavailable'),
+          t('checkout.statusUnavailableMsg')
         );
         return;
       }
@@ -553,8 +553,8 @@ export default function CheckoutScreen({ navigation, route }) {
       lat < -90 || lat > 90 || lng < -180 || lng > 180
     ) {
       Alert.alert(
-        'Delivery Location Required',
-        'Please select a valid delivery location before placing your order.'
+        t('checkout.locationRequired'),
+        t('checkout.locationRequiredMsg')
       );
       return;
     }
@@ -592,16 +592,16 @@ export default function CheckoutScreen({ navigation, route }) {
           backendAmountPaise <= 0
         ) {
           Alert.alert(
-            'Payment Amount Unavailable',
-            'Unable to verify the payment amount. Please try again.'
+            t('checkout.amountUnavailable'),
+            t('checkout.amountUnavailableMsg')
           );
           return;
         }
 
         if (backendAmountPaise !== displayedAmountPaise) {
           Alert.alert(
-            'Order Total Changed',
-            `Your displayed total is ₹${Math.round(total)}, but the verified total is ₹${(backendAmountPaise / 100).toFixed(2)}. Please refresh your cart and review the prices before paying.`
+            t('checkout.totalChanged'),
+            t('checkout.totalChangedMsg', { shown: Math.round(total), verified: (backendAmountPaise / 100).toFixed(2) })
           );
           return;
         }
@@ -610,8 +610,8 @@ export default function CheckoutScreen({ navigation, route }) {
         // A payment may succeed even if the app closes before its callback.
         if (!pendingPaymentStorageKey) {
           Alert.alert(
-            'Payment Unavailable',
-            'Unable to save payment recovery information. Please sign in again.'
+            t('checkout.paymentUnavailable'),
+            t('checkout.saveRecoveryFailedMsg')
           );
           return;
         }
@@ -633,8 +633,8 @@ export default function CheckoutScreen({ navigation, route }) {
         } catch (storageError) {
           console.log('Unable to save checkout recovery:', storageError.message);
           Alert.alert(
-            'Payment Unavailable',
-            'Unable to save payment recovery information. Razorpay will not open. Please try again.'
+            t('checkout.paymentUnavailable'),
+            t('checkout.saveRecoveryNoRazorpayMsg')
           );
           return;
         }
@@ -704,8 +704,8 @@ export default function CheckoutScreen({ navigation, route }) {
       }
     } catch (e) {
       console.log('ORDER ERROR:', JSON.stringify(e.response?.data), e.message);
-      const msg = e.response?.data?.error || 'Failed to place order. Please try again.';
-      Alert.alert('Error', msg);
+      const msg = e.response?.data?.error || t('checkout.orderFailed');
+      Alert.alert(t('common.error'), msg);
     } finally {
       setLoading(false);
     }
@@ -730,8 +730,8 @@ export default function CheckoutScreen({ navigation, route }) {
     ) {
       setShowRazorpay(false);
       Alert.alert(
-        'Payment Status Uncertain',
-        'Unable to match this payment to the active checkout. Please do not pay again until its status is verified.'
+        t('checkout.statusUncertain'),
+        t('checkout.matchFailedMsg')
       );
       return;
     }
@@ -742,8 +742,8 @@ export default function CheckoutScreen({ navigation, route }) {
     ) {
       setShowRazorpay(false);
       Alert.alert(
-        'Payment Verification Required',
-        'The payment reference does not match this checkout. Please contact support before trying again.'
+        t('checkout.verificationRequired'),
+        t('checkout.refMismatchMsg')
       );
       return;
     }
@@ -755,8 +755,8 @@ export default function CheckoutScreen({ navigation, route }) {
     if (!data.razorpay_payment_id) {
       setShowRazorpay(false);
       Alert.alert(
-        'Payment Not Confirmed',
-        'Payment was not confirmed. Please check your payment status before trying again.'
+        t('checkout.notConfirmed'),
+        t('checkout.notConfirmedMsg')
       );
       return;
     }
@@ -764,8 +764,8 @@ export default function CheckoutScreen({ navigation, route }) {
     if (!placedOrder) {
       setShowRazorpay(false);
       Alert.alert(
-        'Payment Confirmation Pending',
-        'Payment details were received, but checkout information is unavailable. Please do not pay again. Contact support.'
+        t('checkout.confirmPending'),
+        t('checkout.detailsNoCheckoutMsg')
       );
       return;
     }
@@ -805,8 +805,8 @@ export default function CheckoutScreen({ navigation, route }) {
       console.log('Payment callback processing error:', error.message);
       setShowRazorpay(false);
       Alert.alert(
-        'Payment Confirmation Pending',
-        'Your payment may have succeeded. Please do not pay again. Retry confirmation or contact support.'
+        t('checkout.confirmPending'),
+        t('checkout.maySucceededMsg')
       );
     }
   };
@@ -820,8 +820,8 @@ export default function CheckoutScreen({ navigation, route }) {
           <TouchableOpacity onPress={() => {
             setShowRazorpay(false);
             Alert.alert(
-              'Payment Status Uncertain',
-              'The payment window was closed, but payment may still have succeeded. Use Check Payment / Recover Order before trying another online payment.'
+              t('checkout.statusUncertain'),
+              t('checkout.windowClosedMsg')
             );
           }} style={styles.backBtn}>
             <Ionicons name="arrow-back" size={22} color="#111" />
@@ -837,8 +837,8 @@ export default function CheckoutScreen({ navigation, route }) {
               if (data.cancelled) {
                 setShowRazorpay(false);
                 Alert.alert(
-                  'Payment Status Uncertain',
-                  'Razorpay was closed without a confirmed result. Check your existing payment before attempting another online payment.'
+                  t('checkout.statusUncertain'),
+                  t('checkout.razorpayClosedMsg')
                 );
               } else {
                 handleRazorpayResponse(data);
@@ -918,7 +918,7 @@ export default function CheckoutScreen({ navigation, route }) {
               <Ionicons name="alert-circle" size={18} color="#dc2626" />
               <View style={{ flex: 1 }}>
                 <Text style={styles.outOfRangeText}>
-                  Outside delivery area — {calcDistance ? `${calcDistance} km` : 'too far'}. Max range is 6 km.
+                  {t('checkout.outsideRange', { dist: calcDistance ? `${calcDistance} ${t('common.km')}` : t('checkout.tooFar') })}
                 </Text>
                 <TouchableOpacity
                   style={{ marginTop: 8, alignSelf: 'flex-start' }}

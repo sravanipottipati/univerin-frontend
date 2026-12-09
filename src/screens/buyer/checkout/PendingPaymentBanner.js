@@ -2,9 +2,11 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { radius } from '../../../theme';
+import { useLanguage } from '../../../i18n';
 
 // Shown when an earlier online payment may have gone through but the order was not confirmed.
 export default function PendingPaymentBanner({ pendingPayment, loading, onConfirm, onRecover }) {
+  const { t } = useLanguage();
   const canConfirm = !!(
     pendingPayment?.razorpay_payment_id &&
     pendingPayment?.razorpay_signature &&
@@ -23,14 +25,14 @@ export default function PendingPaymentBanner({ pendingPayment, loading, onConfir
         color: '#754C00',
         marginBottom: 8,
       }}>
-        Payment Confirmation Pending
+        {t('checkout.confirmPending')}
       </Text>
       <Text style={{
         fontSize: 13,
         color: '#754C00',
         marginBottom: 12,
       }}>
-        Your payment may have succeeded. Please confirm your existing payment instead of paying again.
+        {t('checkout.pendingBannerMsg')}
       </Text>
       <TouchableOpacity
         onPress={() => (canConfirm ? onConfirm(pendingPayment) : onRecover(pendingPayment))}
@@ -44,10 +46,10 @@ export default function PendingPaymentBanner({ pendingPayment, loading, onConfir
       >
         <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>
           {loading
-            ? 'Checking Previous Payment...'
+            ? t('checkout.checkingPrev')
             : canConfirm
-              ? 'Retry Order Confirmation'
-              : 'Check Payment / Recover Order'}
+              ? t('checkout.retryConfirm')
+              : t('checkout.checkRecover')}
         </Text>
       </TouchableOpacity>
     </View>

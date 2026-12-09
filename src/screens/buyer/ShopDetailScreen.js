@@ -164,7 +164,7 @@ export default function ShopDetailScreen({ navigation, route }) {
           <View style={[styles.shopOpenBadge, { backgroundColor: shop?.is_open ? '#DCFCE7' : '#F3F4F6' }]}>
             <View style={[styles.shopOpenDot, { backgroundColor: shop?.is_open ? '#16A34A' : '#9CA3AF' }]} />
             <Text style={[styles.shopOpenText, { color: shop?.is_open ? '#16A34A' : '#9CA3AF' }]}>
-              {shop?.is_open ? 'Open' : 'Closed'}
+              {shop?.is_open ? t('search.open') : t('home.closed')}
             </Text>
           </View>
         </View>

@@ -34,7 +34,7 @@ export default function WishlistScreen({ navigation }) {
   const onRefresh = () => { setRefreshing(true); fetchWishlist(); };
 
   const handleRemove = async (productId, name) => {
-    Alert.alert(t('wish.remove'), `Remove "${name}" from wishlist?`, [
+    Alert.alert(t('wish.remove'), t('wish.removeConfirm', { name }), [
       { text: t('wish.cancel'), style: 'cancel' },
       {
         text: t('wish.remove'), style: 'destructive',
@@ -68,7 +68,7 @@ export default function WishlistScreen({ navigation }) {
       town:      item.town,
     };
     addToCart(product, shop);
-    Alert.alert(t('wish.added'), `${item.name} added to cart`, [
+    Alert.alert(t('wish.added'), t('wish.addedMsg', { name: item.name }), [
       { text: t('wish.view_cart'), onPress: () => navigation.navigate('BuyerTabs', { screen: 'Cart' }) },
       { text: t('wish.ok'), style: 'cancel' },
     ]);
@@ -141,7 +141,7 @@ export default function WishlistScreen({ navigation }) {
                     <Text style={styles.townName}>📍 {item.town}</Text>
                     <View style={[styles.availBadge, { backgroundColor: item.is_available ? '#DCFCE7' : '#F3F4F6' }]}>
                       <Text style={[styles.availText, { color: item.is_available ? '#16A34A' : '#9CA3AF' }]}>
-                        {item.is_available ? '● In Stock' : '● Out of Stock'}
+                        {item.is_available ? t('wish.inStock') : t('wish.outOfStockDot')}
                       </Text>
                     </View>
                   </View>
@@ -176,7 +176,7 @@ export default function WishlistScreen({ navigation }) {
                     styles.addToCartBtnText,
                     !item.is_available && { color: '#6B7280' },
                   ]}>
-                    {item.is_available ? 'Add to Cart' : 'Out of Stock'}
+                    {item.is_available ? t('pdm.add_to_cart') : t('shop.outOfStock')}
                   </Text>
                 </TouchableOpacity>
 

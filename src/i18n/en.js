@@ -1149,4 +1149,252 @@ export default {
   "vreg.cancel": "Cancel",
 
   "shop.allItems": "All Items",
+
+  // Checkout: payment and recovery messages (Phase 1 completion, 9 Dec 2026)
+  "checkout.codRecoveryTitle": "COD Order Recovery Pending",
+  "checkout.codRecoveryMsg": "We could not verify your previous order. Your saved checkout has been preserved. Please check again before placing another order.",
+  "checkout.recoveryUnavailable": "Payment Recovery Unavailable",
+  "checkout.refMissingMsg": "The saved checkout reference is missing. Please contact support before paying again.",
+  "checkout.statusNotResolved": "Payment Status Not Yet Resolved",
+  "checkout.statusNotResolvedMsg": "We could not safely confirm your previous payment. Please do not pay again. Your checkout information has been preserved. Try checking again later or contact support.",
+  "checkout.recoveryRequired": "Payment Recovery Required",
+  "checkout.savedIncompleteMsg": "Saved payment information is incomplete. Please contact support before making another payment.",
+  "checkout.checkPrevFailedMsg": "Unable to check for a previous payment. Please do not make another payment until your payment status is confirmed.",
+  "checkout.paymentUnavailable": "Payment Unavailable",
+  "checkout.accountUnknownMsg": "Unable to identify your account. Please sign in again.",
+  "checkout.prevPaymentPending": "Previous Payment Pending",
+  "checkout.prevPaymentPendingMsg": "A previous payment may already have succeeded. Please confirm that payment before making another payment.",
+  "checkout.statusUnavailable": "Payment Status Unavailable",
+  "checkout.statusUnavailableMsg": "Unable to check for a previous payment. Please try again later rather than risk paying twice.",
+  "checkout.locationRequired": "Delivery Location Required",
+  "checkout.locationRequiredMsg": "Please select a valid delivery location before placing your order.",
+  "checkout.amountUnavailable": "Payment Amount Unavailable",
+  "checkout.amountUnavailableMsg": "Unable to verify the payment amount. Please try again.",
+  "checkout.totalChanged": "Order Total Changed",
+  "checkout.saveRecoveryFailedMsg": "Unable to save payment recovery information. Please sign in again.",
+  "checkout.saveRecoveryNoRazorpayMsg": "Unable to save payment recovery information. Razorpay will not open. Please try again.",
+  "checkout.orderFailed": "Failed to place order. Please try again.",
+  "checkout.statusUncertain": "Payment Status Uncertain",
+  "checkout.matchFailedMsg": "Unable to match this payment to the active checkout. Please do not pay again until its status is verified.",
+  "checkout.verificationRequired": "Payment Verification Required",
+  "checkout.refMismatchMsg": "The payment reference does not match this checkout. Please contact support before trying again.",
+  "checkout.notConfirmed": "Payment Not Confirmed",
+  "checkout.notConfirmedMsg": "Payment was not confirmed. Please check your payment status before trying again.",
+  "checkout.confirmPending": "Payment Confirmation Pending",
+  "checkout.detailsNoCheckoutMsg": "Payment details were received, but checkout information is unavailable. Please do not pay again. Contact support.",
+  "checkout.maySucceededMsg": "Your payment may have succeeded. Please do not pay again. Retry confirmation or contact support.",
+  "checkout.windowClosedMsg": "The payment window was closed, but payment may still have succeeded. Use Check Payment / Recover Order before trying another online payment.",
+  "checkout.razorpayClosedMsg": "Razorpay was closed without a confirmed result. Check your existing payment before attempting another online payment.",
+  "checkout.totalChangedMsg": "Your displayed total is ₹{shown}, but the verified total is ₹{verified}. Please refresh your cart and review the prices before paying.",
+
+  // Checkout: pending payment banner
+  "checkout.pendingBannerMsg": "Your payment may have succeeded. Please confirm your existing payment instead of paying again.",
+  "checkout.checkingPrev": "Checking Previous Payment...",
+  "checkout.retryConfirm": "Retry Order Confirmation",
+  "checkout.checkRecover": "Check Payment / Recover Order",
+  "checkout.outsideRange": "Outside delivery area — {dist}. Max range is 6 km.",
+  "checkout.tooFar": "too far",
+
+  // Forgot password messages
+  "forgot.invalidPhone": "Please enter a valid 10-digit phone number",
+  "forgot.phoneNotFound": "Phone number not found. Please check and try again.",
+  "forgot.resendFailed": "Could not resend OTP. Please try again.",
+  "forgot.passwordShort": "Password must be at least 6 characters",
+  "forgot.passwordMismatch": "Passwords do not match",
+  "forgot.resetSuccess": "Password Reset Successful! Please login with your new password.",
+  "forgot.resetFailed": "Reset failed. Please try again.",
+  "forgot.otpVerified": "OTP verified successfully!",
+  "forgot.connectionIssue": "Connection issue. Please check your mobile data and tap Verify OTP again. If the problem continues, tap Resend OTP.",
+  "forgot.otpExpired": "Your OTP expired. Please tap Resend OTP to get a new one.",
+  "forgot.otpIncorrect": "Incorrect OTP. Please check the SMS and try again, or tap Resend OTP.",
+  "forgot.somethingWrong": "Something went wrong. Please tap Verify OTP again.",
+  "forgot.hide": "Hide",
+  "forgot.show": "Show",
+
+  // Profile: account deletion and photo messages
+  "profile.deleteConfirm": "Are you sure you want to request account deletion? Your request will be reviewed. Certain records may be retained where legally required.",
+  "profile.deletePendingMsg": "You already have an active account deletion request. Your account will remain accessible until the request is processed.",
+  "profile.deleteSubmittedTitle": "Deletion Request Submitted",
+  "profile.deleteSubmittedMsg": "Your account deletion request has been received. You can continue using your account while the request is pending. Once deletion is completed, your account will be disabled.",
+  "profile.deleteFailedGeneric": "Unable to process your request. Please email contact@univerin.in.",
+  "profile.sessionExpired": "Your session has expired. Please log in again and retry.",
+  "profile.deleteUnavailable": "Account deletion is unavailable for this account. Please contact contact@univerin.in.",
+  "profile.serverError": "The server could not process your request. Please try again later.",
+  "profile.noConnection": "Unable to connect to the server. Please check your internet connection.",
+  "profile.deleteFailedTitle": "Account Deletion Failed",
+  "profile.photoTitle": "Profile Photo",
+  "profile.chooseOption": "Choose an option",
+  "profile.removePhoto": "Remove Photo",
+  "profile.cameraPermission": "Camera permission is required",
+  "profile.success": "✅ Success",
+  "profile.photoUpdated": "Profile photo updated!",
+  "profile.uploadFailed": "Could not upload photo. Please try again.",
+  "profile.done": "✅ Done",
+  "profile.photoRemoved": "Profile photo removed",
+  "profile.removeFailed": "Could not remove photo",
+  "profile.user": "User",
+
+  // Address screen
+  "addr.deleteConfirm": "Delete \"{label}\" address?",
+  "addr.editTitle": "Edit Address",
+  "addr.addTitle": "Add New Address",
+  "addr.detecting": "Detecting...",
+  "addr.addAddress": "Add Address",
+
+  // Map picker
+  "map.tapToSelect": "Tap on map to select location",
+  "map.setLocation": "Set Location",
+  "map.useAddress": "Use This Address",
+  "map.confirmThis": "Confirm This Location",
+  "map.confirm": "Confirm Location",
+
+  // Town selection
+  "town.detectToContinue": "Detect location to continue",
+
+  // Edit profile
+  "editp.yourName": "Your Name",
+  "editp.selectTown": "Select your town",
+
+  // Contact us
+  "contact.emailFailed": "Could not open email",
+  "contact.phoneFailed": "Could not open phone",
+
+  // Home: location prompts
+  "home.locationOffMsg": "Please enable your phone location services to find nearby shops accurately.",
+  "home.locationSettings": "Location Settings",
+  "home.locationSettingsMsg": "Please turn on Location Services in your phone settings.",
+  "home.selectManually": "Select Manually",
+  "home.locationUpdated": "Location updated to your current area",
+
+  // Order tracking
+  "order.waitingGps": "Waiting for a recent delivery partner GPS update.",
+  "order.liveUnavailable": "Live location is temporarily unavailable.",
+  "order.trackTitle": "Track Your Delivery",
+  "order.partnerMarker": "Your Delivery Partner",
+  "order.refreshNote": "Location refreshes approximately every 15 seconds while this screen is open.",
+  "order.otpHint": "Share this 6-digit code with your delivery partner only when receiving your order.",
+
+  // Order success: what happens next
+  "succ.step1": "Order placed successfully",
+  "succ.step3": "Delivery partner picks up",
+  "succ.step4": "Delivered to your door",
+
+  // Wishlist
+  "wish.removeConfirm": "Remove \"{name}\" from wishlist?",
+  "wish.addedMsg": "{name} added to cart",
+  "wish.inStock": "● In Stock",
+  "wish.outOfStockDot": "● Out of Stock",
+
+  // Rate order
+  "rate.submitFailed": "Could not submit review",
+  "rate.tapToRate": "Tap to rate",
+  "rate.poor": "😞 Poor",
+  "rate.fair": "😐 Fair",
+  "rate.good": "🙂 Good",
+  "rate.veryGood": "😊 Very Good",
+  "rate.excellent": "🤩 Excellent!",
+
+  // Return order
+  "ret.submitFailed": "Could not submit return request",
+
+  // Search
+  "search.rollback": "Rollback",
+  "search.open": "Open",
+  "search.under50": "Under ₹50",
+  "search.above200": "Above ₹200",
+
+  // Shop page: product card
+  "shop.fromPrice": "From {price}",
+
+  // Shop card
+  "shopcard.orderNow": "Order Now →",
+
+  // Cart
+  "cart.addFailed": "Could not add item",
+
+  // Search badge, help topics, customisation types
+  "search.deliveryIn": "Delivery in {mins} mins",
+  "help.topicTrack": "Track Order",
+  "help.topicReturn": "Return & Refund",
+  "help.topicPayment": "Payment Issue",
+  "help.topicShop": "Shop Issue",
+  "cedit.type.single": "Pick one",
+  "cedit.type.multi": "Pick many",
+  "cedit.type.text": "Buyer types",
+  "cedit.type.schedule": "Date & time",
+  "cedit.removeConfirm": "Remove \"{name}\"?",
+  "cedit.thisCustomisation": "this customisation",
+
+  // Help: buyer FAQ
+  "help.faq.track.q": "How do I track my order?",
+  "help.faq.track.a": "Go to My Orders → tap your order → you can see live status updates.",
+  "help.faq.cancel.q": "Can I cancel my order?",
+  "help.faq.cancel.a": "You can cancel before the vendor accepts your order. Go to My Orders → Order Details → Cancel.",
+  "help.faq.payment.q": "What payment methods are accepted?",
+  "help.faq.payment.a": "Cash on Delivery (COD) and Online Payment (UPI, Cards, Net Banking) are supported.",
+  "help.faq.address.q": "How do I change my delivery address?",
+  "help.faq.address.a": "You can update your address during checkout before placing the order.",
+  "help.faq.vendor.q": "How do I become a vendor?",
+  "help.faq.vendor.a": "Register as a vendor from the signup screen. Your shop will be reviewed and approved within 24 hours.",
+  "help.faq.time.q": "How long does delivery take?",
+  "help.faq.time.a": "Delivery typically takes 30–60 minutes depending on the shop and your location.",
+  "help.faq.damaged.q": "What if I receive a wrong or damaged item?",
+  "help.faq.damaged.a": "Contact us within 24 hours via WhatsApp or email with a photo. We will resolve it within 3–5 business days.",
+
+  // Delivery partner: active order
+  "dpact.updateFailed": "Failed to update status",
+  "dpact.collectCod": "Collect ₹{amount} (Cash on Delivery)",
+  "dpact.prepaid": "Prepaid — no collection needed",
+
+  // Delivery partner: OTP
+  "dpotp.incorrect": "Incorrect OTP. Please check with the customer.",
+
+  // Delivery partner: documents
+  "dpdoc.uploadFailed": "Failed to upload documents. Please try again.",
+  "dpdoc.uploadedChange": "Uploaded — tap to change",
+  "dpdoc.tapPhoto": "Tap to take a photo",
+  "dpdoc.tapUpload": "Tap to upload",
+
+  // Delivery partner: home
+  "dphome.unknownError": "Unknown error",
+  "dphome.online": "You are Online",
+  "dphome.offline": "You are Offline",
+  "dphome.sharing": "Sharing location — ready for orders",
+  "dphome.turnOn": "Turn on to start receiving orders",
+  "dphome.waiting": "Waiting for orders...",
+  "dphome.goOnline": "Go online to start receiving orders",
+  "dphome.incoming": "Incoming Orders ({count})",
+  "dphome.checkOrders": "Check for Orders",
+
+  // Delivery partner: order offers
+  "dpoffer.acceptFailed": "Failed to accept order. It may have been taken already.",
+  "dpoffer.backA11y": "Back to Dashboard",
+  "dpoffer.refreshA11y": "Refresh orders",
+  "dpoffer.refreshing": "Refreshing...",
+  "dpoffer.refresh": "Refresh Orders",
+  "dpoffer.prepaid": "Prepaid",
+
+  // Delivery partner: vehicle
+  "dpveh.saveFailed": "Failed to save vehicle details. Please try again.",
+
+  // Delivery partner: trip steps, documents, status, vehicle types
+  "dpact.step.accepted": "Heading to Shop",
+  "dpact.step.arrived_at_shop": "At the Shop",
+  "dpact.step.picked_up": "Heading to Buyer",
+  "dpact.step.arrived_at_buyer": "At Buyer Location",
+  "dpact.btn.accepted": "Arrived at Shop",
+  "dpact.btn.arrived_at_shop": "Order Picked Up",
+  "dpact.btn.picked_up": "Arrived at Buyer",
+  "dpact.btn.arrived_at_buyer": "Enter Delivery OTP",
+  "dpdoc.aadhaar_document": "Aadhaar Card",
+  "dpdoc.driving_licence_document": "Driving Licence",
+  "dpdoc.selfie_photo": "Selfie Photo",
+  "dpdoc.pan_document": "PAN Card (optional)",
+  "dpprof.status.pending_kyc": "Documents Pending",
+  "dpprof.status.pending_verification": "Under Review",
+  "dpprof.status.approved": "Approved",
+  "dpprof.status.rejected": "Rejected",
+  "dpveh.type.bike": "Bike",
+  "dpveh.type.scooter": "Scooter",
+  "dpveh.type.bicycle": "Bicycle",
 };

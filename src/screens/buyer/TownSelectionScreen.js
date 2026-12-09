@@ -196,7 +196,7 @@ export default function TownSelectionScreen({ navigation }) {
           loading={loading}
           style={styles.confirmBtn}
         >
-          {detected ? 'Confirm This Location' : 'Detect location to continue'}
+          {detected ? t('map.confirmThis') : t('town.detectToContinue')}
         </Button>
       </View>
     </View>

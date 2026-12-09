@@ -58,7 +58,7 @@ export default function CustomisationEditor({ groups, onChange, shopType }) {
     const add = copy(template).filter(g => !have.has(g.name.toLowerCase()));
     onChange([...groups, ...add]);
   };
-  const removeGroup = (i) => Alert.alert(tr('cedit.remove'), `Remove "${groups[i].name || 'this customisation'}"?`, [
+  const removeGroup = (i) => Alert.alert(tr('cedit.remove'), tr('cedit.removeConfirm', { name: groups[i].name || tr('cedit.thisCustomisation') }), [
     { text: tr('cedit.cancel'), style: 'cancel' },
     { text: tr('cedit.remove'), style: 'destructive', onPress: () => onChange(groups.filter((_, idx) => idx !== i)) },
   ]);
@@ -88,7 +88,7 @@ export default function CustomisationEditor({ groups, onChange, shopType }) {
             {TYPES.map(t => (
               <TouchableOpacity key={t.id} style={[s.type, g.type === t.id && s.typeOn]}
                 onPress={() => set(i, { type: t.id, options: (t.id === 'single' || t.id === 'multi') ? (g.options?.length ? g.options : [{ name: '', price: '0' }]) : undefined })}>
-                <Text style={[s.typeText, g.type === t.id && { color: '#1257C7' }]}>{t.label}</Text>
+                <Text style={[s.typeText, g.type === t.id && { color: '#1257C7' }]}>{tr(`cedit.type.${t.id}`)}</Text>
               </TouchableOpacity>
             ))}
           </View>

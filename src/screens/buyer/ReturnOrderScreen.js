@@ -53,7 +53,7 @@ export default function ReturnOrderScreen({ navigation, route }) {
         { text: t('ret.ok'), onPress: () => navigation.goBack() }
       ]);
     } catch (e) {
-      Alert.alert(t('ret.error'), e.response?.data?.error || 'Could not submit return request');
+      Alert.alert(t('ret.error'), e.response?.data?.error || t('ret.submitFailed'));
     } finally { setLoading(false); }
   };
 

@@ -132,7 +132,7 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
         {/* Price */}
         <View style={styles.gridPriceRow}>
           <Text style={[styles.gridPrice, isOutOfStock && { color: '#6B7280' }]}>
-            {hasVariants ? `From ${formatPrice(activePrice)}` : formatPrice(activePrice)}
+            {hasVariants ? t('shop.fromPrice', { price: formatPrice(activePrice) }) : formatPrice(activePrice)}
           </Text>
           {!isOutOfStock && activeMrp && parseFloat(activeMrp) > parseFloat(activePrice) && (
             <Text style={styles.gridMrp}>{formatPrice(activeMrp)}</Text>

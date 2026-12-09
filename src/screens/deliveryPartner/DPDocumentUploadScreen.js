@@ -70,7 +70,7 @@ export default function DPDocumentUploadScreen({ navigation }) {
         navigation.replace('DPHome');
       }
     } catch (e) {
-      const msg = e.response?.data?.error || 'Failed to upload documents. Please try again.';
+      const msg = e.response?.data?.error || t('dpdoc.uploadFailed');
       Alert.alert(t('dpdoc.error'), msg);
     } finally {
       setLoading(false);
@@ -96,9 +96,9 @@ export default function DPDocumentUploadScreen({ navigation }) {
             </View>
           )}
           <View style={{ flex: 1 }}>
-            <Text style={styles.docLabel}>{doc.label}</Text>
+            <Text style={styles.docLabel}>{t(`dpdoc.${doc.key}`)}</Text>
             <Text style={styles.docStatus}>
-              {images[doc.key] ? 'Uploaded — tap to change' : doc.useCamera ? 'Tap to take a photo' : 'Tap to upload'}
+              {images[doc.key] ? t('dpdoc.uploadedChange') : doc.useCamera ? t('dpdoc.tapPhoto') : t('dpdoc.tapUpload')}
             </Text>
           </View>
           {images[doc.key] && <Ionicons name="checkmark-circle" size={22} color="#16a34a" />}

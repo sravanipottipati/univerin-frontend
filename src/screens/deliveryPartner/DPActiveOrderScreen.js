@@ -94,7 +94,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
       );
       await fetchOrder();
     } catch (e) {
-      const msg = e.response?.data?.error || 'Failed to update status';
+      const msg = e.response?.data?.error || t('dpact.updateFailed');
       Alert.alert(t('dpact.error'), msg);
     } finally {
       setUpdating(false);
@@ -184,7 +184,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
                 {isDone && <Ionicons name="checkmark" size={12} color="#fff" />}
               </View>
               <Text style={[styles.stepLabel, isCurrent && styles.stepLabelCurrent]}>
-                {step.label}
+                {t(`dpact.step.${step.key}`)}
               </Text>
             </View>
           );
@@ -193,7 +193,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
 
       <View style={styles.paymentCard}>
         <Text style={styles.paymentLabel}>
-          {order.payment_mode === 'cod' ? `Collect ₹${order.total_amount} (Cash on Delivery)` : 'Prepaid — no collection needed'}
+          {order.payment_mode === 'cod' ? t('dpact.collectCod', { amount: order.total_amount }) : t('dpact.prepaid')}
         </Text>
       </View>
 
@@ -203,7 +203,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
         loading={updating}
         style={styles.actionBtn}
       >
-        {currentStep?.buttonLabel}
+        {currentStep ? t(`dpact.btn.${currentStep.key}`) : null}
       </Button>
     </ScrollView>
   );

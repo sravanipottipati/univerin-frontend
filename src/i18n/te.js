@@ -1151,4 +1151,252 @@ export default {
   "vreg.cancel": "రద్దు",
 
   "shop.allItems": "అన్ని ఐటమ్స్",
+
+  // Checkout: payment and recovery messages (Phase 1 completion, 9 Dec 2026)
+  "checkout.codRecoveryTitle": "COD ఆర్డర్ ఇంకా నిర్ధారణ కాలేదు",
+  "checkout.codRecoveryMsg": "మీ మునుపటి ఆర్డర్‌ను నిర్ధారించలేకపోయాం. మీ చెక్అవుట్ వివరాలు సేవ్ చేసి ఉన్నాయి. మరో ఆర్డర్ చేసే ముందు దయచేసి మళ్ళీ చెక్ చేయండి.",
+  "checkout.recoveryUnavailable": "పేమెంట్ రికవరీ అందుబాటులో లేదు",
+  "checkout.refMissingMsg": "సేవ్ చేసిన చెక్అవుట్ రిఫరెన్స్ కనిపించడం లేదు. మళ్ళీ చెల్లించే ముందు దయచేసి సపోర్ట్‌ను సంప్రదించండి.",
+  "checkout.statusNotResolved": "పేమెంట్ స్టేటస్ ఇంకా తేలలేదు",
+  "checkout.statusNotResolvedMsg": "మీ మునుపటి పేమెంట్‌ను సురక్షితంగా నిర్ధారించలేకపోయాం. దయచేసి మళ్ళీ చెల్లించవద్దు. మీ చెక్అవుట్ వివరాలు సేవ్ చేసి ఉన్నాయి. కాసేపటి తర్వాత మళ్ళీ చెక్ చేయండి లేదా సపోర్ట్‌ను సంప్రదించండి.",
+  "checkout.recoveryRequired": "పేమెంట్ రికవరీ అవసరం",
+  "checkout.savedIncompleteMsg": "సేవ్ చేసిన పేమెంట్ వివరాలు పూర్తిగా లేవు. మరో పేమెంట్ చేసే ముందు దయచేసి సపోర్ట్‌ను సంప్రదించండి.",
+  "checkout.checkPrevFailedMsg": "మునుపటి పేమెంట్‌ను చెక్ చేయలేకపోయాం. మీ పేమెంట్ స్టేటస్ నిర్ధారణ అయ్యే వరకు దయచేసి మరో పేమెంట్ చేయవద్దు.",
+  "checkout.paymentUnavailable": "పేమెంట్ ఇప్పుడు అందుబాటులో లేదు",
+  "checkout.accountUnknownMsg": "మీ అకౌంట్‌ను గుర్తించలేకపోయాం. దయచేసి మళ్ళీ సైన్ ఇన్ చేయండి.",
+  "checkout.prevPaymentPending": "మునుపటి పేమెంట్ పెండింగ్‌లో ఉంది",
+  "checkout.prevPaymentPendingMsg": "మునుపటి పేమెంట్ ఇప్పటికే విజయవంతమై ఉండవచ్చు. మరో పేమెంట్ చేసే ముందు దయచేసి ఆ పేమెంట్‌ను నిర్ధారించండి.",
+  "checkout.statusUnavailable": "పేమెంట్ స్టేటస్ తెలియడం లేదు",
+  "checkout.statusUnavailableMsg": "మునుపటి పేమెంట్‌ను చెక్ చేయలేకపోయాం. రెండుసార్లు చెల్లించే ప్రమాదం లేకుండా, దయచేసి కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.",
+  "checkout.locationRequired": "డెలివరీ లొకేషన్ అవసరం",
+  "checkout.locationRequiredMsg": "ఆర్డర్ చేసే ముందు దయచేసి సరైన డెలివరీ లొకేషన్ ఎంచుకోండి.",
+  "checkout.amountUnavailable": "పేమెంట్ మొత్తం తెలియడం లేదు",
+  "checkout.amountUnavailableMsg": "పేమెంట్ మొత్తాన్ని నిర్ధారించలేకపోయాం. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+  "checkout.totalChanged": "ఆర్డర్ మొత్తం మారింది",
+  "checkout.saveRecoveryFailedMsg": "పేమెంట్ రికవరీ వివరాలు సేవ్ చేయలేకపోయాం. దయచేసి మళ్ళీ సైన్ ఇన్ చేయండి.",
+  "checkout.saveRecoveryNoRazorpayMsg": "పేమెంట్ రికవరీ వివరాలు సేవ్ చేయలేకపోయాం. Razorpay ఓపెన్ అవ్వదు. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+  "checkout.orderFailed": "ఆర్డర్ చేయలేకపోయాం. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+  "checkout.statusUncertain": "పేమెంట్ స్టేటస్ స్పష్టంగా లేదు",
+  "checkout.matchFailedMsg": "ఈ పేమెంట్‌ను ప్రస్తుత చెక్అవుట్‌తో సరిపోల్చలేకపోయాం. స్టేటస్ నిర్ధారణ అయ్యే వరకు దయచేసి మళ్ళీ చెల్లించవద్దు.",
+  "checkout.verificationRequired": "పేమెంట్ నిర్ధారణ అవసరం",
+  "checkout.refMismatchMsg": "పేమెంట్ రిఫరెన్స్ ఈ చెక్అవుట్‌తో సరిపోలడం లేదు. మళ్ళీ ప్రయత్నించే ముందు దయచేసి సపోర్ట్‌ను సంప్రదించండి.",
+  "checkout.notConfirmed": "పేమెంట్ నిర్ధారణ కాలేదు",
+  "checkout.notConfirmedMsg": "పేమెంట్ నిర్ధారణ కాలేదు. మళ్ళీ ప్రయత్నించే ముందు దయచేసి మీ పేమెంట్ స్టేటస్ చెక్ చేయండి.",
+  "checkout.confirmPending": "పేమెంట్ నిర్ధారణ పెండింగ్‌లో ఉంది",
+  "checkout.detailsNoCheckoutMsg": "పేమెంట్ వివరాలు అందాయి, కానీ చెక్అవుట్ సమాచారం దొరకడం లేదు. దయచేసి మళ్ళీ చెల్లించవద్దు. సపోర్ట్‌ను సంప్రదించండి.",
+  "checkout.maySucceededMsg": "మీ పేమెంట్ విజయవంతమై ఉండవచ్చు. దయచేసి మళ్ళీ చెల్లించవద్దు. నిర్ధారణ మళ్ళీ ప్రయత్నించండి లేదా సపోర్ట్‌ను సంప్రదించండి.",
+  "checkout.windowClosedMsg": "పేమెంట్ విండో మూసివేయబడింది, కానీ పేమెంట్ విజయవంతమై ఉండవచ్చు. మరో ఆన్‌లైన్ పేమెంట్ చేసే ముందు \"పేమెంట్ చెక్ చేయండి / ఆర్డర్ రికవర్ చేయండి\" నొక్కండి.",
+  "checkout.razorpayClosedMsg": "నిర్ధారిత ఫలితం లేకుండానే Razorpay మూసివేయబడింది. మరో ఆన్‌లైన్ పేమెంట్ చేసే ముందు మీ ప్రస్తుత పేమెంట్‌ను చెక్ చేయండి.",
+  "checkout.totalChangedMsg": "మీకు చూపించిన మొత్తం ₹{shown}, కానీ నిర్ధారించిన మొత్తం ₹{verified}. చెల్లించే ముందు దయచేసి మీ కార్ట్‌ను రిఫ్రెష్ చేసి ధరలు చూసుకోండి.",
+
+  // Checkout: pending payment banner
+  "checkout.pendingBannerMsg": "మీ పేమెంట్ విజయవంతమై ఉండవచ్చు. మళ్ళీ చెల్లించకుండా, దయచేసి మీ ప్రస్తుత పేమెంట్‌ను నిర్ధారించండి.",
+  "checkout.checkingPrev": "మునుపటి పేమెంట్ చెక్ చేస్తోంది...",
+  "checkout.retryConfirm": "ఆర్డర్ నిర్ధారణ మళ్ళీ ప్రయత్నించండి",
+  "checkout.checkRecover": "పేమెంట్ చెక్ చేయండి / ఆర్డర్ రికవర్ చేయండి",
+  "checkout.outsideRange": "డెలివరీ పరిధి బయట — {dist}. గరిష్ఠ దూరం 6 కి.మీ.",
+  "checkout.tooFar": "చాలా దూరం",
+
+  // Forgot password messages
+  "forgot.invalidPhone": "దయచేసి సరైన 10 అంకెల ఫోన్ నంబర్ ఇవ్వండి",
+  "forgot.phoneNotFound": "ఈ ఫోన్ నంబర్ కనిపించలేదు. దయచేసి చెక్ చేసి మళ్ళీ ప్రయత్నించండి.",
+  "forgot.resendFailed": "OTP మళ్ళీ పంపలేకపోయాం. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+  "forgot.passwordShort": "పాస్‌వర్డ్ కనీసం 6 అక్షరాలు ఉండాలి",
+  "forgot.passwordMismatch": "పాస్‌వర్డ్‌లు సరిపోలడం లేదు",
+  "forgot.resetSuccess": "పాస్‌వర్డ్ మార్చబడింది! దయచేసి కొత్త పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి.",
+  "forgot.resetFailed": "పాస్‌వర్డ్ మార్చలేకపోయాం. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+  "forgot.otpVerified": "OTP వెరిఫై అయ్యింది!",
+  "forgot.connectionIssue": "కనెక్షన్ సమస్య. దయచేసి మీ మొబైల్ డేటా చెక్ చేసి మళ్ళీ \"OTP వెరిఫై చేయండి\" నొక్కండి. సమస్య కొనసాగితే \"OTP మళ్ళీ పంపండి\" నొక్కండి.",
+  "forgot.otpExpired": "మీ OTP గడువు ముగిసింది. కొత్తది పొందడానికి \"OTP మళ్ళీ పంపండి\" నొక్కండి.",
+  "forgot.otpIncorrect": "OTP తప్పు. దయచేసి SMS చెక్ చేసి మళ్ళీ ప్రయత్నించండి, లేదా \"OTP మళ్ళీ పంపండి\" నొక్కండి.",
+  "forgot.somethingWrong": "ఏదో పొరపాటు జరిగింది. దయచేసి మళ్ళీ \"OTP వెరిఫై చేయండి\" నొక్కండి.",
+  "forgot.hide": "దాచు",
+  "forgot.show": "చూపించు",
+
+  // Profile: account deletion and photo messages
+  "profile.deleteConfirm": "మీ అకౌంట్ డిలీట్ చేయమని అభ్యర్థించాలా? మీ అభ్యర్థనను పరిశీలిస్తాం. చట్ట ప్రకారం అవసరమైన కొన్ని రికార్డులు ఉంచబడవచ్చు.",
+  "profile.deletePendingMsg": "మీరు ఇప్పటికే అకౌంట్ డిలీట్ అభ్యర్థన చేశారు. అది పూర్తయ్యే వరకు మీ అకౌంట్ వాడుకోవచ్చు.",
+  "profile.deleteSubmittedTitle": "డిలీట్ అభ్యర్థన అందింది",
+  "profile.deleteSubmittedMsg": "మీ అకౌంట్ డిలీట్ అభ్యర్థన అందింది. అది పెండింగ్‌లో ఉన్నంత వరకు మీ అకౌంట్ వాడుకోవచ్చు. డిలీట్ పూర్తయ్యాక మీ అకౌంట్ నిలిపివేయబడుతుంది.",
+  "profile.deleteFailedGeneric": "మీ అభ్యర్థనను ప్రాసెస్ చేయలేకపోయాం. దయచేసి contact@univerin.in కి ఈమెయిల్ చేయండి.",
+  "profile.sessionExpired": "మీ సెషన్ ముగిసింది. దయచేసి మళ్ళీ లాగిన్ అయ్యి ప్రయత్నించండి.",
+  "profile.deleteUnavailable": "ఈ అకౌంట్‌కి డిలీట్ అందుబాటులో లేదు. దయచేసి contact@univerin.in ని సంప్రదించండి.",
+  "profile.serverError": "సర్వర్ మీ అభ్యర్థనను ప్రాసెస్ చేయలేకపోయింది. దయచేసి కాసేపటి తర్వాత ప్రయత్నించండి.",
+  "profile.noConnection": "సర్వర్‌కి కనెక్ట్ అవ్వలేకపోయాం. దయచేసి మీ ఇంటర్నెట్ కనెక్షన్ చెక్ చేయండి.",
+  "profile.deleteFailedTitle": "అకౌంట్ డిలీట్ కాలేదు",
+  "profile.photoTitle": "ప్రొఫైల్ ఫోటో",
+  "profile.chooseOption": "ఒక ఆప్షన్ ఎంచుకోండి",
+  "profile.removePhoto": "ఫోటో తీసేయండి",
+  "profile.cameraPermission": "కెమెరా అనుమతి అవసరం",
+  "profile.success": "✅ పూర్తయింది",
+  "profile.photoUpdated": "ప్రొఫైల్ ఫోటో మార్చబడింది!",
+  "profile.uploadFailed": "ఫోటో అప్‌లోడ్ చేయలేకపోయాం. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+  "profile.done": "✅ పూర్తయింది",
+  "profile.photoRemoved": "ప్రొఫైల్ ఫోటో తీసేశాం",
+  "profile.removeFailed": "ఫోటో తీసేయలేకపోయాం",
+  "profile.user": "యూజర్",
+
+  // Address screen
+  "addr.deleteConfirm": "\"{label}\" చిరునామా డిలీట్ చేయాలా?",
+  "addr.editTitle": "చిరునామా మార్చండి",
+  "addr.addTitle": "కొత్త చిరునామా జోడించండి",
+  "addr.detecting": "గుర్తిస్తోంది...",
+  "addr.addAddress": "చిరునామా జోడించండి",
+
+  // Map picker
+  "map.tapToSelect": "లొకేషన్ ఎంచుకోవడానికి మ్యాప్‌పై నొక్కండి",
+  "map.setLocation": "లొకేషన్ సెట్ చేయండి",
+  "map.useAddress": "ఈ చిరునామా వాడండి",
+  "map.confirmThis": "ఈ లొకేషన్ నిర్ధారించండి",
+  "map.confirm": "లొకేషన్ నిర్ధారించండి",
+
+  // Town selection
+  "town.detectToContinue": "కొనసాగడానికి లొకేషన్ గుర్తించండి",
+
+  // Edit profile
+  "editp.yourName": "మీ పేరు",
+  "editp.selectTown": "మీ ఊరు ఎంచుకోండి",
+
+  // Contact us
+  "contact.emailFailed": "ఈమెయిల్ ఓపెన్ చేయలేకపోయాం",
+  "contact.phoneFailed": "ఫోన్ ఓపెన్ చేయలేకపోయాం",
+
+  // Home: location prompts
+  "home.locationOffMsg": "దగ్గరలోని షాపులను సరిగ్గా చూపించడానికి దయచేసి ఫోన్ లొకేషన్ ఆన్ చేయండి.",
+  "home.locationSettings": "లొకేషన్ సెట్టింగ్స్",
+  "home.locationSettingsMsg": "దయచేసి ఫోన్ సెట్టింగ్స్‌లో లొకేషన్ సర్వీసెస్ ఆన్ చేయండి.",
+  "home.selectManually": "మాన్యువల్‌గా ఎంచుకోండి",
+  "home.locationUpdated": "మీ ప్రస్తుత ప్రాంతానికి లొకేషన్ మార్చాం",
+
+  // Order tracking
+  "order.waitingGps": "డెలివరీ పార్ట్నర్ తాజా GPS అప్‌డేట్ కోసం ఎదురుచూస్తోంది.",
+  "order.liveUnavailable": "లైవ్ లొకేషన్ ప్రస్తుతం అందుబాటులో లేదు.",
+  "order.trackTitle": "మీ డెలివరీ ట్రాక్ చేయండి",
+  "order.partnerMarker": "మీ డెలివరీ పార్ట్నర్",
+  "order.refreshNote": "ఈ స్క్రీన్ తెరిచి ఉన్నప్పుడు సుమారు ప్రతి 15 సెకన్లకు లొకేషన్ రిఫ్రెష్ అవుతుంది.",
+  "order.otpHint": "ఆర్డర్ అందుకునేటప్పుడు మాత్రమే ఈ 6 అంకెల కోడ్‌ను మీ డెలివరీ పార్ట్నర్‌కి చెప్పండి.",
+
+  // Order success: what happens next
+  "succ.step1": "ఆర్డర్ విజయవంతంగా చేశారు",
+  "succ.step3": "డెలివరీ పార్ట్నర్ ఆర్డర్ తీసుకెళ్తారు",
+  "succ.step4": "మీ ఇంటి దగ్గరికి డెలివరీ",
+
+  // Wishlist
+  "wish.removeConfirm": "\"{name}\" ని విష్‌లిస్ట్ నుండి తీసేయాలా?",
+  "wish.addedMsg": "{name} కార్ట్‌కి జోడించాం",
+  "wish.inStock": "● స్టాక్‌లో ఉంది",
+  "wish.outOfStockDot": "● స్టాక్ లేదు",
+
+  // Rate order
+  "rate.submitFailed": "రివ్యూ పంపలేకపోయాం",
+  "rate.tapToRate": "రేటింగ్ ఇవ్వడానికి నొక్కండి",
+  "rate.poor": "😞 బాగాలేదు",
+  "rate.fair": "😐 పర్వాలేదు",
+  "rate.good": "🙂 బాగుంది",
+  "rate.veryGood": "😊 చాలా బాగుంది",
+  "rate.excellent": "🤩 అద్భుతం!",
+
+  // Return order
+  "ret.submitFailed": "రిటర్న్ అభ్యర్థన పంపలేకపోయాం",
+
+  // Search
+  "search.rollback": "ధర తగ్గింది",
+  "search.open": "ఓపెన్",
+  "search.under50": "₹50 లోపు",
+  "search.above200": "₹200 పైన",
+
+  // Shop page: product card
+  "shop.fromPrice": "{price} నుండి",
+
+  // Shop card
+  "shopcard.orderNow": "ఇప్పుడే ఆర్డర్ చేయండి →",
+
+  // Cart
+  "cart.addFailed": "ఐటమ్ జోడించలేకపోయాం",
+
+  // Search badge, help topics, customisation types
+  "search.deliveryIn": "{mins} నిమిషాల్లో డెలివరీ",
+  "help.topicTrack": "ఆర్డర్ ట్రాక్",
+  "help.topicReturn": "రిటర్న్ & రీఫండ్",
+  "help.topicPayment": "పేమెంట్ సమస్య",
+  "help.topicShop": "షాప్ సమస్య",
+  "cedit.type.single": "ఒకటి ఎంచుకోవాలి",
+  "cedit.type.multi": "చాలా ఎంచుకోవచ్చు",
+  "cedit.type.text": "కొనుగోలుదారు టైప్ చేస్తారు",
+  "cedit.type.schedule": "తేదీ & సమయం",
+  "cedit.removeConfirm": "\"{name}\" తీసేయాలా?",
+  "cedit.thisCustomisation": "ఈ కస్టమైజేషన్",
+
+  // Help: buyer FAQ
+  "help.faq.track.q": "నా ఆర్డర్ ఎలా ట్రాక్ చేయాలి?",
+  "help.faq.track.a": "నా ఆర్డర్లు → మీ ఆర్డర్ నొక్కండి → లైవ్ స్టేటస్ అప్‌డేట్స్ చూడవచ్చు.",
+  "help.faq.cancel.q": "నా ఆర్డర్ రద్దు చేయవచ్చా?",
+  "help.faq.cancel.a": "షాప్ మీ ఆర్డర్ అంగీకరించే ముందు రద్దు చేయవచ్చు. నా ఆర్డర్లు → ఆర్డర్ వివరాలు → రద్దు.",
+  "help.faq.payment.q": "ఏ పేమెంట్ పద్ధతులు అంగీకరిస్తారు?",
+  "help.faq.payment.a": "క్యాష్ ఆన్ డెలివరీ (COD) మరియు ఆన్‌లైన్ పేమెంట్ (UPI, కార్డులు, నెట్ బ్యాంకింగ్) అందుబాటులో ఉన్నాయి.",
+  "help.faq.address.q": "డెలివరీ చిరునామా ఎలా మార్చాలి?",
+  "help.faq.address.a": "ఆర్డర్ చేసే ముందు చెక్అవుట్‌లో మీ చిరునామా మార్చవచ్చు.",
+  "help.faq.vendor.q": "నేను సెల్లర్‌గా ఎలా చేరాలి?",
+  "help.faq.vendor.a": "సైన్‌అప్ స్క్రీన్ నుండి సెల్లర్‌గా రిజిస్టర్ చేయండి. మీ షాప్‌ను 24 గంటల్లో పరిశీలించి ఆమోదిస్తాం.",
+  "help.faq.time.q": "డెలివరీకి ఎంత సమయం పడుతుంది?",
+  "help.faq.time.a": "షాప్ మరియు మీ లొకేషన్‌ను బట్టి సాధారణంగా 30–60 నిమిషాలు పడుతుంది.",
+  "help.faq.damaged.q": "తప్పు లేదా పాడైన ఐటమ్ వస్తే?",
+  "help.faq.damaged.a": "24 గంటల్లోపు ఫోటోతో WhatsApp లేదా ఈమెయిల్ ద్వారా మమ్మల్ని సంప్రదించండి. 3–5 పని దినాల్లో పరిష్కరిస్తాం.",
+
+  // Delivery partner: active order
+  "dpact.updateFailed": "స్టేటస్ మార్చలేకపోయాం",
+  "dpact.collectCod": "₹{amount} వసూలు చేయండి (క్యాష్ ఆన్ డెలివరీ)",
+  "dpact.prepaid": "ముందే చెల్లించారు — వసూలు అవసరం లేదు",
+
+  // Delivery partner: OTP
+  "dpotp.incorrect": "OTP తప్పు. దయచేసి కస్టమర్‌తో చెక్ చేయండి.",
+
+  // Delivery partner: documents
+  "dpdoc.uploadFailed": "డాక్యుమెంట్లు అప్‌లోడ్ చేయలేకపోయాం. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+  "dpdoc.uploadedChange": "అప్‌లోడ్ అయ్యింది — మార్చడానికి నొక్కండి",
+  "dpdoc.tapPhoto": "ఫోటో తీయడానికి నొక్కండి",
+  "dpdoc.tapUpload": "అప్‌లోడ్ చేయడానికి నొక్కండి",
+
+  // Delivery partner: home
+  "dphome.unknownError": "తెలియని లోపం",
+  "dphome.online": "మీరు ఆన్‌లైన్‌లో ఉన్నారు",
+  "dphome.offline": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు",
+  "dphome.sharing": "లొకేషన్ షేర్ అవుతోంది — ఆర్డర్లకు సిద్ధం",
+  "dphome.turnOn": "ఆర్డర్లు పొందడానికి ఆన్ చేయండి",
+  "dphome.waiting": "ఆర్డర్ల కోసం ఎదురుచూస్తోంది...",
+  "dphome.goOnline": "ఆర్డర్లు పొందడానికి ఆన్‌లైన్ అవ్వండి",
+  "dphome.incoming": "వస్తున్న ఆర్డర్లు ({count})",
+  "dphome.checkOrders": "ఆర్డర్లు చూడండి",
+
+  // Delivery partner: order offers
+  "dpoffer.acceptFailed": "ఆర్డర్ అంగీకరించలేకపోయాం. ఇది ఇప్పటికే వేరొకరు తీసుకుని ఉండవచ్చు.",
+  "dpoffer.backA11y": "డాష్‌బోర్డ్‌కి వెనక్కి",
+  "dpoffer.refreshA11y": "ఆర్డర్లు రిఫ్రెష్ చేయండి",
+  "dpoffer.refreshing": "రిఫ్రెష్ అవుతోంది...",
+  "dpoffer.refresh": "ఆర్డర్లు రిఫ్రెష్ చేయండి",
+  "dpoffer.prepaid": "ప్రీపెయిడ్",
+
+  // Delivery partner: vehicle
+  "dpveh.saveFailed": "వాహన వివరాలు సేవ్ చేయలేకపోయాం. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+
+  // Delivery partner: trip steps, documents, status, vehicle types
+  "dpact.step.accepted": "షాప్‌కి వెళ్తున్నారు",
+  "dpact.step.arrived_at_shop": "షాప్ దగ్గర ఉన్నారు",
+  "dpact.step.picked_up": "కొనుగోలుదారు దగ్గరికి వెళ్తున్నారు",
+  "dpact.step.arrived_at_buyer": "కొనుగోలుదారు లొకేషన్‌లో ఉన్నారు",
+  "dpact.btn.accepted": "షాప్‌కి చేరుకున్నాను",
+  "dpact.btn.arrived_at_shop": "ఆర్డర్ తీసుకున్నాను",
+  "dpact.btn.picked_up": "కొనుగోలుదారు దగ్గరికి చేరుకున్నాను",
+  "dpact.btn.arrived_at_buyer": "డెలివరీ OTP ఇవ్వండి",
+  "dpdoc.aadhaar_document": "ఆధార్ కార్డు",
+  "dpdoc.driving_licence_document": "డ్రైవింగ్ లైసెన్స్",
+  "dpdoc.selfie_photo": "సెల్ఫీ ఫోటో",
+  "dpdoc.pan_document": "PAN కార్డు (ఐచ్ఛికం)",
+  "dpprof.status.pending_kyc": "డాక్యుమెంట్లు పెండింగ్",
+  "dpprof.status.pending_verification": "పరిశీలనలో ఉంది",
+  "dpprof.status.approved": "ఆమోదించబడింది",
+  "dpprof.status.rejected": "తిరస్కరించబడింది",
+  "dpveh.type.bike": "బైక్",
+  "dpveh.type.scooter": "స్కూటర్",
+  "dpveh.type.bicycle": "సైకిల్",
 };

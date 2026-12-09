@@ -62,7 +62,7 @@ export default function EditProfileScreen({ navigation }) {
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{initials}</Text>
           </View>
-          <Text style={styles.avatarName}>{fullName || 'Your Name'}</Text>
+          <Text style={styles.avatarName}>{fullName || t('editp.yourName')}</Text>
           <Text style={styles.avatarPhone}>+91 {user?.phone_number}</Text>
         </View>
 
@@ -101,7 +101,7 @@ export default function EditProfileScreen({ navigation }) {
             onPress={() => navigation.navigate('TownSelection')}
           >
             <Text style={styles.townBtnText}>
-              📍 {user?.town || 'Select your town'}
+              📍 {user?.town || t('editp.selectTown')}
             </Text>
             <Text style={styles.townBtnArrow}>›</Text>
           </TouchableOpacity>

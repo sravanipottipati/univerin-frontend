@@ -77,13 +77,13 @@ function BuyerLiveTrackingMap({ orderId }) {
           } else {
             setLocation(null);
             setUpdatedAt(null);
-            setMessage('Waiting for a recent delivery partner GPS update.');
+            setMessage(t('order.waitingGps'));
           }
         } catch (error) {
           if (!active) return;
           setLocation(null);
           setUpdatedAt(null);
-          setMessage('Live location is temporarily unavailable.');
+          setMessage(t('order.liveUnavailable'));
           console.log('Buyer tracking error:', error?.response?.status || error.message);
         } finally {
           fetching = false;
@@ -105,7 +105,7 @@ function BuyerLiveTrackingMap({ orderId }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
         <Ionicons name="navigate-circle-outline" size={23} color="#1669ef" />
         <Text style={{ fontSize: 16, fontWeight: '700', color: '#111827' }}>
-          Track Your Delivery
+          {t('order.trackTitle')}
         </Text>
       </View>
 
@@ -123,7 +123,7 @@ function BuyerLiveTrackingMap({ orderId }) {
           >
             <Marker
               coordinate={location}
-              title="Your Delivery Partner"
+              title={t('order.partnerMarker')}
               description="Latest available GPS location"
             >
               <Ionicons name="bicycle" size={29} color="#1669ef" />
@@ -146,7 +146,7 @@ function BuyerLiveTrackingMap({ orderId }) {
       )}
 
       <Text style={{ color: '#64748B', fontSize: 12, marginTop: 10 }}>
-        Location refreshes approximately every 15 seconds while this screen is open.
+        {t('order.refreshNote')}
       </Text>
     </View>
   );
@@ -297,7 +297,7 @@ export default function OrderDetailScreen({ navigation, route }) {
             <Text style={styles.deliveryOtpTitle}>{t('order.deliveryOtp')}</Text>
             <Text style={styles.deliveryOtpCode}>{order.delivery_otp}</Text>
             <Text style={styles.deliveryOtpHint}>
-              Share this 6-digit code with your delivery partner only when receiving your order.
+              {t('order.otpHint')}
             </Text>
           </View>
         )}
@@ -431,7 +431,7 @@ export default function OrderDetailScreen({ navigation, route }) {
           <View style={styles.divider} />
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>{t('order.shop')}</Text>
-            <Text style={styles.infoValue}>{order.vendor_name || order.shop_name || 'Shop'}</Text>
+            <Text style={styles.infoValue}>{order.vendor_name || order.shop_name || t('order.shop')}</Text>
           </View>
         </View>
 

@@ -242,7 +242,7 @@ export default function SearchScreen({ navigation, route }) {
           {appliedFilters.sortBy !== 'relevant' && (
             <View style={styles.activeFilterChip}>
               <Text style={styles.activeFilterText}>
-                {SORT_OPTIONS.find(s => s.id === appliedFilters.sortBy)?.label}
+                {t(`sort.${appliedFilters.sortBy}`)}
               </Text>
             </View>
           )}
@@ -397,7 +397,7 @@ export default function SearchScreen({ navigation, route }) {
                     {isRollback && (
                       <View style={styles.rollbackBadge}>
                         <Ionicons name="arrow-down" size={10} color="#fff" />
-                        <Text style={styles.rollbackText}>Rollback</Text>
+                        <Text style={styles.rollbackText}>{t('search.rollback')}</Text>
                       </View>
                     )}
                     <View style={styles.productImgBox}>
@@ -441,7 +441,7 @@ export default function SearchScreen({ navigation, route }) {
                         <View style={styles.deliveryBadge}>
                           <Ionicons name="flash" size={11} color="#fff" />
                           <Text style={styles.deliveryBadgeText}>
-                            Delivery in {product.estimated_delivery_time || 30} mins
+                            {t('search.deliveryIn', { mins: product.estimated_delivery_time || 30 })}
                           </Text>
                         </View>
                       </View>
@@ -499,7 +499,7 @@ export default function SearchScreen({ navigation, route }) {
                       <View style={[styles.openBadge, { backgroundColor: shop.is_open ? '#DCFCE7' : '#FEF2F2' }]}>
                         <View style={[styles.openDot, { backgroundColor: shop.is_open ? '#16A34A' : '#DC2626' }]} />
                         <Text style={[styles.openText, { color: shop.is_open ? '#16A34A' : '#DC2626' }]}>
-                          {shop.is_open ? 'Open' : 'Closed'}
+                          {shop.is_open ? t('search.open') : t('home.closed')}
                         </Text>
                       </View>
                       <Ionicons name="chevron-forward" size={18} color={GRAY} />
@@ -589,10 +589,10 @@ export default function SearchScreen({ navigation, route }) {
             </View>
             <View style={styles.quickPriceRow}>
               {[
-                { label: 'Under ₹50',  min: '',    max: '50'  },
+                { label: t('search.under50'),  min: '',    max: '50'  },
                 { label: '₹50-₹100',   min: '50',  max: '100' },
                 { label: '₹100-₹200',  min: '100', max: '200' },
-                { label: 'Above ₹200', min: '200', max: ''    },
+                { label: t('search.above200'), min: '200', max: ''    },
               ].map(p => (
                 <TouchableOpacity
                   key={p.label}
