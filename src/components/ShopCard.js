@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   rightCol: { alignItems: 'flex-end', gap: 6 },
   rating: { fontSize: 13, color: '#F57F17', fontWeight: '600' },
   badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
-  badgeText: { fontSize: 11, fontWeight: 'bold' },
+  badgeText: { fontSize: 12, fontWeight: 'bold' },
   bottomRow: {
     flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'center', borderTopWidth: 1,

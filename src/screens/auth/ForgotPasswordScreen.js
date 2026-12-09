@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   stepLine:      { flex: 1, height: 3, backgroundColor: '#E5E7EB', marginHorizontal: 6 },
   stepLineActive:{ backgroundColor: '#1669ef' },
   stepLabels:    { flexDirection: 'row', justifyContent: 'space-between', width: '70%', marginBottom: 20 },
-  stepLabel:     { fontSize: 11, color: '#6B7280' },
+  stepLabel:     { fontSize: 12, color: '#6B7280' },
   card:     { backgroundColor: '#fff', borderRadius: radius.lg, padding: 24, width: '100%', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 3 },
   title:    { fontSize: 22, fontWeight: '700', color: '#111', marginBottom: 6 },
   subtitle: { fontSize: 13, color: '#6B7280', marginBottom: 22, lineHeight: 20 },

@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#eff6ff', borderRadius: radius.pill,
     paddingHorizontal: 8, paddingVertical: 2,
   },
-  defaultBadgeText: { fontSize: 11, color: '#1669ef', fontWeight: '600' },
+  defaultBadgeText: { fontSize: 12, color: '#1669ef', fontWeight: '600' },
   cardActions: { flexDirection: 'row', gap: 8 },
   editBtn: {
     width: 32, height: 32, borderRadius: radius.sm,

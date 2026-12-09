@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6, paddingVertical: 1, minWidth: 18, alignItems: 'center',
   },
   tabBadgeActive:     { backgroundColor: 'rgba(255,255,255,0.3)' },
-  tabBadgeText:       { fontSize: 11, color: '#4B5563', fontWeight: '700' },
+  tabBadgeText:       { fontSize: 12, color: '#4B5563', fontWeight: '700' },
   tabBadgeTextActive: { color: '#fff' },
 
   loadingBox:  { alignItems: 'center', marginTop: 60, gap: 12 },
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 8,
   },
   orderMeta: { fontSize: 12, color: '#6B7280' },
-  orderDot:  { fontSize: 11, color: '#D1D5DB' },
+  orderDot:  { fontSize: 12, color: '#D1D5DB' },
 
   itemsPreview: {
     fontSize: 12, color: '#4B5563', marginBottom: 10,

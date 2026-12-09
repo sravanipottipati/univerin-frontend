@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
     paddingTop: 10, borderTopWidth: 1, borderTopColor: '#F5F5F5',
   },
   totalText: { fontSize: 16, fontWeight: 'bold', color: '#111' },
-  itemCount: { fontSize: 11, color: '#6B7280', marginTop: 2 },
+  itemCount: { fontSize: 12, color: '#6B7280', marginTop: 2 },
 
   actionBtns:  { flexDirection: 'row', gap: 8, alignItems: 'center' },
   reorderBtn: {

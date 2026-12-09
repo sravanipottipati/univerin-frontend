@@ -648,7 +648,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center',
     borderWidth: 1.5, borderColor: '#fff',
   },
-  filterBadgeText: { color: '#fff', fontSize: 11, fontWeight: 'bold' },
+  filterBadgeText: { color: '#fff', fontSize: 12, fontWeight: 'bold' },
 
   activeFiltersRow: {
     backgroundColor: '#fff', paddingVertical: 8,
@@ -748,14 +748,14 @@ const styles = StyleSheet.create({
   productName:  { fontSize: 13, fontWeight: '600', color: '#111', marginBottom: 3, lineHeight: 18 },
   productShop:  { fontSize: 12, color: '#6B7280', marginBottom: 5 },
   ratingRow:    { flexDirection: 'row', alignItems: 'center', gap: 2, marginBottom: 6 },
-  ratingCount:  { fontSize: 11, color: '#6B7280', marginLeft: 3 },
+  ratingCount:  { fontSize: 12, color: '#6B7280', marginLeft: 3 },
   deliveryRow:  { marginBottom: 10 },
   deliveryBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     backgroundColor: '#1e3a8a', borderRadius: radius.sm,
     paddingHorizontal: 8, paddingVertical: 4, alignSelf: 'flex-start',
   },
-  deliveryBadgeText: { color: '#fff', fontSize: 11, fontWeight: '600' },
+  deliveryBadgeText: { color: '#fff', fontSize: 12, fontWeight: '600' },
   addToCartBtn: {
     backgroundColor: TEAL, borderRadius: radius.pill,
     paddingVertical: 9, alignItems: 'center',

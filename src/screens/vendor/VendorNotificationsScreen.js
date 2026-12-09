@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#1669ef', borderRadius: radius.pill,
     paddingHorizontal: 8, paddingVertical: 3,
   },
-  unreadBadgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
+  unreadBadgeText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   markAllBtn: {
     width: 36, height: 36, borderRadius: radius.pill,
     backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center',

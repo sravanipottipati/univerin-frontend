@@ -25,8 +25,8 @@ export const styles = StyleSheet.create({
   ratingStars:      { fontSize: 13, color: '#F59E0B' },
   ratingText:       { fontSize: 12, fontWeight: 'bold', color: '#111' },
   ratingNew:        { fontSize: 12, color: '#6B7280' },
-  reviewCount:      { fontSize: 11, color: '#6B7280' },
-  metaDot:          { fontSize: 11, color: '#D1D5DB' },
+  reviewCount:      { fontSize: 12, color: '#6B7280' },
+  metaDot:          { fontSize: 12, color: '#D1D5DB' },
   shopMetaText:     { fontSize: 12, color: '#4B5563' },
   shopDistance:     { fontSize: 12, color: '#1669ef', fontWeight: '600' },
   categoryTabsWrapper: { backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
@@ -63,7 +63,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center',
   },
   gridDiscountBadge:  { position: 'absolute', top: 8, left: 8, backgroundColor: '#16A34A', borderRadius: radius.sm, paddingHorizontal: 6, paddingVertical: 3 },
-  gridDiscountText:   { fontSize: 11, color: '#fff', fontWeight: '800' },
+  gridDiscountText:   { fontSize: 12, color: '#fff', fontWeight: '800' },
   gridOOSOverlay:     { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center' },
   gridOOSOverlayText: { color: '#fff', fontSize: 12, fontWeight: '800', textAlign: 'center', lineHeight: 16 },
   gridVegDot:         { position: 'absolute', bottom: 8, left: 8, width: 18, height: 18, borderRadius: 3, borderWidth: 1.5, borderColor: '#16A34A', backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center' },
@@ -114,7 +114,7 @@ export const styles = StyleSheet.create({
   modalOOSBadge:      { backgroundColor: '#FEE2E2', borderRadius: radius.sm, paddingHorizontal: 6, paddingVertical: 2 },
   modalOOSText:       { fontSize: 12, color: '#EF4444', fontWeight: '700' },
   modalDiscountBadge: { backgroundColor: '#DCFCE7', borderRadius: radius.sm, paddingHorizontal: 6, paddingVertical: 2 },
-  modalDiscountText:  { fontSize: 11, color: '#15803D', fontWeight: '700' },
+  modalDiscountText:  { fontSize: 12, color: '#15803D', fontWeight: '700' },
 
   // ── Cart Footer ──
   cartFooter:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 16, borderRadius: radius.lg, padding: 16, position: 'absolute', bottom: 74, left: 0, right: 0, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8, elevation: 6 },
@@ -129,6 +129,6 @@ export const styles = StyleSheet.create({
   bottomTab:    { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 24, paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 },
   tabItem:      { flex: 1, alignItems: 'center', gap: 3 },
   tabBadge:     { position: 'absolute', top: -4, right: -8, backgroundColor: '#EF4444', borderRadius: radius.sm, minWidth: 16, height: 16, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3, borderWidth: 1.5, borderColor: '#fff' },
-  tabBadgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
+  tabBadgeText: { color: '#fff', fontSize: 12, fontWeight: '800' },
   tabLabel:     { fontSize: 12, color: '#6B7280' },
 });

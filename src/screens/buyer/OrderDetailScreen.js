@@ -535,7 +535,7 @@ const styles = StyleSheet.create({
   stepperRow:       { flexDirection: 'row', justifyContent: 'space-between' },
   stepCol:          { alignItems: 'center', flex: 1 },
   stepCircle: { width: 36, height: 36, borderRadius: radius.pill, justifyContent: 'center', alignItems: 'center', borderWidth: 2, marginBottom: 6 },
-  stepLabel: { fontSize: 11.5, textAlign: 'center', lineHeight: 13 },
+  stepLabel: { fontSize: 12, textAlign: 'center', lineHeight: 16 },
   itemRow:       { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 12 },
   itemRowBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   itemQtyBox:    { width: 32, height: 32, borderRadius: radius.sm, backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center' },

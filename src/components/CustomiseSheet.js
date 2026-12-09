@@ -137,7 +137,7 @@ const st = StyleSheet.create({
   section:     { paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 8, borderBottomColor: '#F3F4F6' },
   sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   sectionTitle:{ fontSize: 15, fontWeight: '700', color: '#111827' },
-  badge:       { fontSize: 11, fontWeight: '700', borderRadius: radius.sm, paddingHorizontal: 7, paddingVertical: 2, overflow: 'hidden' },
+  badge:       { fontSize: 12, fontWeight: '700', borderRadius: radius.sm, paddingHorizontal: 7, paddingVertical: 2, overflow: 'hidden' },
   req:         { color: '#92400E', backgroundColor: '#FFFBEB' },
   opt:         { color: '#4B5563', backgroundColor: '#F3F4F6' },
   hint:        { fontSize: 12, color: '#4B5563', marginTop: 2 },

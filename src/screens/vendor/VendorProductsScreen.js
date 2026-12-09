@@ -320,7 +320,7 @@ const st = StyleSheet.create({
   mrp:         { fontSize: 13, color: '#6B7280', textDecorationLine: 'line-through' },
   off:         { fontSize: 12.5, fontWeight: '700', color: '#15803D', backgroundColor: '#DCFCE7', borderRadius: radius.sm, paddingHorizontal: 5, paddingVertical: 1 },
   badges:      { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 7 },
-  badge:       { fontSize: 11.5, color: '#1257C7', backgroundColor: '#EFF6FF', borderRadius: radius.sm, paddingHorizontal: 7, paddingVertical: 2, maxWidth: '100%' },
+  badge:       { fontSize: 12, color: '#1257C7', backgroundColor: '#EFF6FF', borderRadius: radius.sm, paddingHorizontal: 7, paddingVertical: 2, maxWidth: '100%' },
   badgeCustom: { color: '#92400E', backgroundColor: '#FFFBEB' },
   badgeDraft:  { color: '#4B5563', backgroundColor: '#F3F4F6' },
   cardBottom:  { flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingHorizontal: 12, paddingVertical: 6 },

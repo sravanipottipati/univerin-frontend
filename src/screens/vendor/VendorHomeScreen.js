@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', paddingHorizontal: 4,
     borderWidth: 2, borderColor: '#fff',
   },
-  bellBadgeText: { color: '#fff', fontSize: 11, fontWeight: 'bold' },
+  bellBadgeText: { color: '#fff', fontSize: 12, fontWeight: 'bold' },
 
   // New order alert bar
   newOrderAlert: {
@@ -476,5 +476,5 @@ const styles = StyleSheet.create({
     alignItems: 'center', paddingHorizontal: 3,
     borderWidth: 1.5, borderColor: '#fff',
   },
-  tabBadgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
+  tabBadgeText: { color: '#fff', fontSize: 12, fontWeight: '800' },
 });

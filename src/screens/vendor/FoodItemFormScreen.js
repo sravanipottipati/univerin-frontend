@@ -427,7 +427,7 @@ const s = StyleSheet.create({
   variant:     { paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
   tableRow:    { flexDirection: 'row', alignItems: 'center', gap: 6 },
   cell:        { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 7, fontSize: 14, color: '#111827' },
-  offBadge:    { alignSelf: 'flex-start', marginTop: 5, fontSize: 11.5, fontWeight: '700', color: '#15803D', backgroundColor: '#DCFCE7', borderRadius: radius.sm, paddingHorizontal: 7, paddingVertical: 2 },
+  offBadge:    { alignSelf: 'flex-start', marginTop: 5, fontSize: 12, fontWeight: '700', color: '#15803D', backgroundColor: '#DCFCE7', borderRadius: radius.sm, paddingHorizontal: 7, paddingVertical: 2 },
   err:         { fontSize: 12, color: '#B91C1C', marginTop: 4 },
   addVariant:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 10, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1.5, borderColor: BLUE, backgroundColor: '#F5F9FF' },
   addVariantText: { fontSize: 15, fontWeight: '700', color: BLUE },

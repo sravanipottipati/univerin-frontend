@@ -393,5 +393,5 @@ const styles = StyleSheet.create({
     alignItems: 'center', paddingHorizontal: 3,
     borderWidth: 1.5, borderColor: '#fff',
   },
-  cartTabBadgeText: { color: '#fff', fontSize: 11, fontWeight: 'bold' },
+  cartTabBadgeText: { color: '#fff', fontSize: 12, fontWeight: 'bold' },
 });

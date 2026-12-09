@@ -12,6 +12,7 @@ import { useLanguage, LANGUAGES } from '../../i18n';
 import { useIsFocused } from '@react-navigation/native';
 import client from '../../api/client';
 import { radius } from '../../theme';
+import Constants from 'expo-constants';
 
 export default function ProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -347,7 +348,7 @@ export default function ProfileScreen({ navigation }) {
           <Ionicons name="trash-outline" size={20} color="#ef4444" />
           <Text style={[styles.logoutText, { color: '#ef4444' }]}>{t('profile.deleteAccount')}</Text>
         </TouchableOpacity>
-        <Text style={styles.version}>Univerin v1.0.0</Text>
+        <Text style={styles.version}>Univerin v{Constants.expoConfig?.version ?? ''}</Text>
         <View style={{ height: 100 }} />
       </ScrollView>
 
@@ -369,7 +370,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center', marginLeft: 36 },
   bellBtn:     { width: 30, height: 30, justifyContent: 'center', alignItems: 'center', position: 'relative' },
   notifBadge:     { position: 'absolute', top: -4, right: -4, backgroundColor: '#EF4444', borderRadius: radius.md, minWidth: 16, height: 16, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3, borderWidth: 1.5, borderColor: '#fff' },
-  notifBadgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
+  notifBadgeText: { color: '#fff', fontSize: 12, fontWeight: '800' },
   bellIcon:    { fontSize: 22 },
 
   profileCard: {
