@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../i18n';
 import LanguageToggle from '../../components/LanguageToggle';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 
 export default function RegisterScreen({ navigation }) {
   const { t } = useLanguage();
@@ -158,13 +159,14 @@ export default function RegisterScreen({ navigation }) {
                 </Text>
               </TouchableOpacity>
 
-              <TouchableOpacity
-                style={[styles.button, (loading || !agreedToTerms) && styles.buttonDisabled]}
+              <Button
                 onPress={handleSendOTP}
                 disabled={loading || !agreedToTerms}
+                loading={loading}
+                style={styles.button}
               >
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('auth.sendOtp')}</Text>}
-              </TouchableOpacity>
+                {t('auth.sendOtp')}
+              </Button>
 
               <TouchableOpacity onPress={() => navigation.navigate('Login')}>
                 <Text style={styles.link}>{t('auth.haveAccount')} <Text style={styles.linkBold}>{t('auth.login')}</Text></Text>
@@ -208,13 +210,14 @@ export default function RegisterScreen({ navigation }) {
                 />
               </View>
 
-              <TouchableOpacity
-                style={[styles.button, (loading || otp.join('').length !== 6) && styles.buttonDisabled]}
+              <Button
                 onPress={handleVerifyAndRegister}
                 disabled={loading || otp.join('').length !== 6}
+                loading={loading}
+                style={styles.button}
               >
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('auth.verifyCreate')}</Text>}
-              </TouchableOpacity>
+                {t('auth.verifyCreate')}
+              </Button>
 
               <View style={styles.resendRow}>
                 <Text style={styles.resendText}>{t('auth.noOtp')} </Text>
@@ -302,9 +305,7 @@ const styles = StyleSheet.create({
   checkmark: { color: '#fff', fontSize: 13, fontWeight: 'bold' },
   checkboxText: { flex: 1, fontSize: 13, color: '#4B5563', lineHeight: 20 },
   checkboxLink: { color: '#1669ef', fontWeight: '600' },
-  button: { backgroundColor: '#1669ef', padding: 16, borderRadius: radius.lg, alignItems: 'center', marginBottom: 16, marginTop: 4 },
-  buttonDisabled: { backgroundColor: '#bfdbfe' },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  button: { marginBottom: 16, marginTop: 4 },
   link: { textAlign: 'center', color: '#4B5563', fontSize: 14 },
   linkBold: { color: '#1669ef', fontWeight: '700' },
 });

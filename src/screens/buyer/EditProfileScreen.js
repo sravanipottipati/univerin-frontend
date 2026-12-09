@@ -10,6 +10,7 @@ import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 export default function EditProfileScreen({ navigation }) {
   const { t } = useLanguage();
   const { user, setUser } = useAuth();
@@ -107,16 +108,14 @@ export default function EditProfileScreen({ navigation }) {
         </View>
 
         {/* Save Button */}
-        <TouchableOpacity
-          style={styles.saveBtn}
+        <Button
           onPress={handleSave}
           disabled={loading}
+          loading={loading}
+          style={styles.saveBtn}
         >
-          {loading
-            ? <ActivityIndicator color="#fff" />
-            : <Text style={styles.saveBtnText}>{t('editp.save_changes')}</Text>
-          }
-        </TouchableOpacity>
+          {t('editp.save_changes')}
+        </Button>
 
         <View style={{ height: 80 }} />
       </ScrollView>
@@ -193,9 +192,5 @@ const styles = StyleSheet.create({
   },
   townBtnText:  { fontSize: 14, color: '#111' },
   townBtnArrow: { fontSize: 18, color: '#6B7280' },
-  saveBtn: {
-    backgroundColor: '#1669ef', borderRadius: radius.lg,
-    marginHorizontal: 16, padding: 16, alignItems: 'center',
-  },
-  saveBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  saveBtn: { marginHorizontal: 16 },
 });

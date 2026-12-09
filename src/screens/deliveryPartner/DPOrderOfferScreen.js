@@ -11,6 +11,7 @@ import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 export default function DPOrderOfferScreen({ navigation }) {
   const { t } = useLanguage();
   const [orders, setOrders] = useState([]);
@@ -234,18 +235,21 @@ export default function DPOrderOfferScreen({ navigation }) {
               <Text style={styles.totalText}>{t('dpoffer.order_value')}{item.total_amount}</Text>
             </View>
             <View style={styles.actionRow}>
-              <TouchableOpacity style={styles.rejectBtn} onPress={() => handleReject(item.id)}>
-                <Text style={styles.rejectText}>{t('dpoffer.decline')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.acceptBtn}
+              <Button
+                variant="secondary"
+                onPress={() => handleReject(item.id)}
+                style={styles.rejectBtn}
+              >
+                {t('dpoffer.decline')}
+              </Button>
+              <Button
                 onPress={() => handleAccept(item.id)}
                 disabled={acceptingId === item.id}
+                loading={acceptingId === item.id}
+                style={styles.acceptBtn}
               >
-                {acceptingId === item.id
-                  ? <ActivityIndicator color="#fff" size="small" />
-                  : <Text style={styles.acceptText}>{t('dpoffer.accept')}</Text>}
-              </TouchableOpacity>
+                {t('dpoffer.accept')}
+              </Button>
             </View>
           </View>
         )}
@@ -348,14 +352,6 @@ const styles = StyleSheet.create({
   },
   totalText: { fontSize: 12, color: '#6B7280' },
   actionRow: { flexDirection: 'row', gap: 10 },
-  rejectBtn: {
-    flex: 1, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
-    paddingVertical: 11, alignItems: 'center',
-  },
-  rejectText: { color: '#6B7280', fontWeight: '600', fontSize: 14 },
-  acceptBtn: {
-    flex: 1, backgroundColor: '#1669ef', borderRadius: radius.md,
-    paddingVertical: 11, alignItems: 'center',
-  },
-  acceptText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  rejectBtn: { flex: 1 },
+  acceptBtn: { flex: 1 },
 });

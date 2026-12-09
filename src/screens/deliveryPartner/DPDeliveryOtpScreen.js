@@ -9,6 +9,7 @@ import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 export default function DPDeliveryOtpScreen({ route, navigation }) {
   const { t } = useLanguage();
   const { orderId } = route.params;
@@ -80,13 +81,14 @@ export default function DPDeliveryOtpScreen({ route, navigation }) {
           ))}
         </View>
 
-        <TouchableOpacity
-          style={[styles.primaryBtn, loading && styles.btnDisabled]}
+        <Button
           onPress={handleVerify}
           disabled={loading}
+          loading={loading}
+          style={styles.primaryBtn}
         >
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>{t('dpotp.confirm_delivery')}</Text>}
-        </TouchableOpacity>
+          {t('dpotp.confirm_delivery')}
+        </Button>
       </View>
     </KeyboardAvoidingView>
   );
@@ -102,10 +104,5 @@ const styles = StyleSheet.create({
     width: 44, height: 52, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
     textAlign: 'center', fontSize: 20, fontWeight: '700', color: '#111827',
   },
-  primaryBtn: {
-    backgroundColor: '#1669ef', borderRadius: radius.md, paddingVertical: 14,
-    alignItems: 'center', width: '100%',
-  },
-  btnDisabled: { opacity: 0.6 },
-  primaryBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  primaryBtn: { width: '100%' },
 });

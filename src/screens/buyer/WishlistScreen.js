@@ -9,6 +9,7 @@ import { useCart } from '../../context/CartContext';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 export default function WishlistScreen({ navigation }) {
   const { t } = useLanguage();
   const [wishlist, setWishlist]     = useState([]);
@@ -101,9 +102,12 @@ export default function WishlistScreen({ navigation }) {
               <Text style={styles.emptySubtitle}>
                 {t('wish.save_products_you_love_by')}
               </Text>
-              <TouchableOpacity style={styles.shopBtn} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
-                <Text style={styles.shopBtnText}>{t('wish.browse_shops')}</Text>
-              </TouchableOpacity>
+              <Button
+                onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}
+                style={styles.shopBtn}
+              >
+                {t('wish.browse_shops')}
+              </Button>
             </View>
           ) : (
             wishlist.map(item => (
@@ -221,8 +225,7 @@ const styles = StyleSheet.create({
   emptyEmoji:    { fontSize: 52, marginBottom: 12 },
   emptyTitle:    { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 6 },
   emptySubtitle: { fontSize: 14, color: '#6B7280', textAlign: 'center', marginBottom: 24, lineHeight: 20 },
-  shopBtn:       { backgroundColor: '#1669ef', borderRadius: radius.md, paddingHorizontal: 24, paddingVertical: 12 },
-  shopBtnText:   { color: '#fff', fontWeight: 'bold', fontSize: 14 },
+  shopBtn:       { },
 
   productCard: {
     backgroundColor: '#fff', borderRadius: radius.lg,

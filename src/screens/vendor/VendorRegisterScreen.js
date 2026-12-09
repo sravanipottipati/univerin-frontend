@@ -13,6 +13,7 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 // Food business types (Dec 2026). Commission is 20% for every type; MOV is
 // the free-delivery threshold: orders below it pay the normal delivery fee.
 const COMMISSION_PERCENT = 20;
@@ -60,10 +61,12 @@ function TimeField({ label, value, onChange }) {
             <Text style={styles.label}>{t('vreg.minutes')}</Text>
             <View style={styles.weeklyGrid}>{MINUTES.map(x => chip(x, mi === x, () => setMi(x)))}</View>
             <View style={[styles.weeklyGrid, { marginTop: 8 }]}>{['AM','PM'].map(x => chip(x, ap === x, () => setAp(x)))}</View>
-            <TouchableOpacity style={[styles.nextBtn, { marginTop: 16 }]}
-              onPress={() => { onChange(`${h}:${mi} ${ap}`); setOpen(false); }}>
-              <Text style={styles.nextBtnText}>{t('vreg.set')}{' '}{h}:{mi} {ap}</Text>
-            </TouchableOpacity>
+            <Button
+              onPress={() => { onChange(`${h}:${mi} ${ap}`); setOpen(false); }}
+              style={[styles.nextBtn, { marginTop: 16 }]}
+            >
+              {t('vreg.set')}{' '}{h}:{mi} {ap}
+            </Button>
           </View>
         </View>
       </Modal>
@@ -483,12 +486,15 @@ export default function VendorRegisterScreen({ navigation }) {
       <TextInput style={styles.input} placeholder={t('vreg.your_full_name')}
         placeholderTextColor="#6B7280" value={ownerName} onChangeText={setOwnerName} />
 
-      <TouchableOpacity style={styles.gpsBtn} onPress={handleDetectLocation} disabled={gpsLoading}>
-        {gpsLoading
-          ? <ActivityIndicator color="#1669ef" size="small" />
-          : <Text style={styles.gpsBtnText}>{t('vreg.auto_detect_my_location')}</Text>
-        }
-      </TouchableOpacity>
+      <Button
+        variant="tonal"
+        onPress={handleDetectLocation}
+        disabled={gpsLoading}
+        loading={gpsLoading}
+        style={styles.gpsBtn}
+      >
+        {t('vreg.auto_detect_my_location')}
+      </Button>
       <View style={styles.row}>
         <View style={styles.halfField}>
           <Text style={styles.label}>{t('vreg.town_city')}</Text>
@@ -792,13 +798,7 @@ export default function VendorRegisterScreen({ navigation }) {
       <View style={styles.footer}>
         {step < 5 ? (
           <View>
-            <TouchableOpacity
-              style={[styles.nextBtn, !canGoNext && styles.nextBtnDisabled]}
-              onPress={goNext}
-              disabled={!canGoNext}
-            >
-              <Text style={styles.nextBtnText}>{t('vreg.next')}</Text>
-            </TouchableOpacity>
+            <Button onPress={goNext} disabled={!canGoNext} style={styles.nextBtn}>{t('vreg.next')}</Button>
 
           </View>
         ) : (
@@ -814,14 +814,14 @@ export default function VendorRegisterScreen({ navigation }) {
               {' '}{t('vreg.including_fssai_compliance_obligations_listing')}
             </Text>
           </View>
-          <TouchableOpacity
-            style={[styles.submitBtn, !canSubmit && styles.submitBtnDisabled]}
-            onPress={handleSubmit} disabled={!canSubmit}>
-            {loading
-              ? <ActivityIndicator color="#fff" />
-              : <Text style={styles.nextBtnText}>{t('vreg.join_as_seller')}</Text>
-            }
-          </TouchableOpacity>
+          <Button
+            onPress={handleSubmit}
+            disabled={!canSubmit}
+            loading={loading}
+            style={styles.submitBtn}
+          >
+            {t('vreg.join_as_seller')}
+          </Button>
           </>
         )}
       </View>
@@ -951,12 +951,7 @@ const styles = StyleSheet.create({
   passwordInput: { flex: 1, padding: 13, fontSize: 15, color: '#111' },
   eyeButton:     { paddingHorizontal: 14, paddingVertical: 13 },
   eyeText:       { fontSize: 13, color: '#1669ef', fontWeight: '600' },
-  gpsBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#eff6ff', borderRadius: radius.md, borderWidth: 1.5,
-    borderColor: '#1669ef', padding: 12, marginBottom: 10,
-  },
-  gpsBtnText:       { fontSize: 14, color: '#1669ef', fontWeight: '600' },
+  gpsBtn: { marginBottom: 10 },
   townDetected: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: '#dcfce7', borderRadius: radius.md, padding: 10, marginBottom: 12,
@@ -1036,11 +1031,8 @@ const styles = StyleSheet.create({
     padding: 16, paddingBottom: 30,
     borderTopWidth: 1, borderTopColor: '#dbeafe', backgroundColor: '#eff6ff',
   },
-  nextBtn:           { backgroundColor: '#1669ef', padding: 16, borderRadius: radius.lg, alignItems: 'center' },
-  submitBtn:         { backgroundColor: '#16A34A', padding: 16, borderRadius: radius.lg, alignItems: 'center' },
-  nextBtnDisabled: { backgroundColor: '#93c5fd' },
-  submitBtnDisabled: { backgroundColor: '#93c5fd' },
-  nextBtnText:       { color: '#fff', fontSize: 16, fontWeight: '700' },
+  nextBtn:           { },
+  submitBtn:         { },
   skipBtn: { paddingVertical: 12, alignItems: 'center' },
   skipBtnText: { color: '#1669ef', fontSize: 14, fontWeight: '600' },
 });

@@ -12,6 +12,7 @@ import { getDevicePosition } from '../../utils/location';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 
 const TEAL = '#1669ef';
 const GRAY = '#9CA3AF';
@@ -352,9 +353,7 @@ export default function SearchScreen({ navigation, route }) {
           </View>
           <Text style={styles.emptyTitle}>{t('home.noInternet')}</Text>
           <Text style={styles.emptySubtitle}>{t('home.noInternetSub')}</Text>
-          <TouchableOpacity style={styles.clearFiltersBtn} onPress={() => doSearch(query)}>
-            <Text style={styles.clearFiltersBtnText}>{t('common.tryAgain')}</Text>
-          </TouchableOpacity>
+          <Button onPress={() => doSearch(query)} style={styles.clearFiltersBtn}>{t('common.tryAgain')}</Button>
         </View>
       ) : results && totalResults === 0 ? (
         <View style={styles.emptyState}>
@@ -366,9 +365,7 @@ export default function SearchScreen({ navigation, route }) {
             {town ? t('search.noResultsIn', { town }) : t('search.tryDifferent')}
           </Text>
           {activeFilterCount > 0 && (
-            <TouchableOpacity style={styles.clearFiltersBtn} onPress={resetFilters}>
-              <Text style={styles.clearFiltersBtnText}>{t('search.clearFilters')}</Text>
-            </TouchableOpacity>
+            <Button onPress={resetFilters} style={styles.clearFiltersBtn}>{t('search.clearFilters')}</Button>
           )}
         </View>
 
@@ -609,9 +606,7 @@ export default function SearchScreen({ navigation, route }) {
               ))}
             </View>
           </ScrollView>
-          <TouchableOpacity style={styles.applyBtn} onPress={applyFilters}>
-            <Text style={styles.applyBtnText}>{t('search.apply')}</Text>
-          </TouchableOpacity>
+          <Button onPress={applyFilters} style={styles.applyBtn}>{t('search.apply')}</Button>
         </View>
       </Modal>
 
@@ -711,11 +706,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle:    { fontSize: 20, fontWeight: 'bold', color: '#111', marginBottom: 6 },
   emptySubtitle: { fontSize: 14, color: GRAY, textAlign: 'center', marginBottom: 8 },
-  clearFiltersBtn: {
-    backgroundColor: TEAL, borderRadius: radius.md,
-    paddingHorizontal: 24, paddingVertical: 12, marginTop: 8,
-  },
-  clearFiltersBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
+  clearFiltersBtn: { marginTop: 8 },
 
   productCard: {
     flexDirection: 'row', backgroundColor: '#fff',
@@ -849,8 +840,7 @@ const styles = StyleSheet.create({
   quickPriceChipActive: { backgroundColor: '#eff6ff', borderColor: TEAL },
   quickPriceText:       { fontSize: 12, color: '#4B5563' },
   quickPriceTextActive: { color: TEAL, fontWeight: '600' },
-  applyBtn:     { backgroundColor: TEAL, borderRadius: radius.lg, padding: 16, alignItems: 'center', marginTop: 8 },
-  applyBtnText: { color: '#fff', fontSize: 15, fontWeight: 'bold' },
+  applyBtn:     { marginTop: 8 },
 
   recentSection: { marginBottom: 24 },
   recentHeader: {

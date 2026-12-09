@@ -4,7 +4,8 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { colors, type, radius, statusColors } from '../theme';
 
-export function Button({ title, onPress, variant = 'primary', disabled, loading, style, icon }) {
+// The label can be given as title="..." or as children (for labels built from several parts).
+export function Button({ title, children, onPress, variant = 'primary', disabled, loading, style, icon }) {
   const v = VARIANTS[variant] || VARIANTS.primary;
   return (
     <TouchableOpacity onPress={onPress} disabled={disabled || loading} activeOpacity={0.85}
@@ -12,7 +13,7 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading,
       {loading ? <ActivityIndicator color={v.text} /> : (
         <>
           {icon}
-          <Text style={[ui.btnText, { color: v.text }]}>{title}</Text>
+          <Text style={[ui.btnText, { color: v.text }]}>{children ?? title}</Text>
         </>
       )}
     </TouchableOpacity>
@@ -23,6 +24,7 @@ const VARIANTS = {
   secondary: { bg: colors.surface,  border: colors.lineStrong, text: colors.ink },
   tonal:     { bg: colors.brand50,  border: colors.brand50, text: colors.brand700 },
   danger:    { bg: colors.danger600, border: colors.danger600, text: '#fff' },
+  dangerOutline: { bg: colors.surface, border: colors.danger600, text: colors.danger600 },
 };
 
 export const Card = ({ children, style }) => <View style={[ui.card, style]}>{children}</View>;
@@ -40,9 +42,15 @@ const TONES = {
   neutral: { text: colors.ink2,       bg: '#F3F4F6' },
 };
 
-export function StatusBadge({ status, label }) {
+// Order status pill, same on buyer, seller and delivery screens. icon is optional.
+export function StatusBadge({ status, label, icon, style }) {
   const c = statusColors[status] || statusColors.placed;
-  return <Text style={[ui.badge, { color: c.text, backgroundColor: c.bg }]}>{label}</Text>;
+  return (
+    <View style={[ui.badgeBox, { backgroundColor: c.bg }, style]}>
+      {icon}
+      <Text style={[ui.badgeText, { color: c.text }]}>{label}</Text>
+    </View>
+  );
 }
 
 export function EmptyState({ emoji, title, subtitle, action }) {
@@ -61,6 +69,8 @@ const ui = StyleSheet.create({
   btnOff:  { opacity: 0.5 },
   btnText: { ...type.bodyBold, fontWeight: '700' },
   card:    { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 16 },
-  badge:   { ...type.caption, fontWeight: '700', borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden', alignSelf: 'flex-start' },
+  badge:   { ...type.caption, fontWeight: '700', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden', alignSelf: 'flex-start' },
+  badgeBox: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
+  badgeText: { ...type.caption, fontWeight: '700' },
   empty:   { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24 },
 });

@@ -9,6 +9,7 @@ import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -205,58 +206,47 @@ export default function AdminScreen({ navigation }) {
               <Text style={styles.downloadSubtitle}>
                 GSTR-1 · GSTR-8 TCS · Commission · Settlement Summary
               </Text>
-              <TouchableOpacity
-                style={[styles.downloadBtn, downloading && styles.downloadBtnDisabled]}
+              <Button
                 onPress={downloadExcel}
                 disabled={downloading}
+                loading={downloading}
+                icon={<Ionicons name="download-outline" size={18} color="#fff" />}
+                style={styles.downloadBtn}
               >
-                {downloading ? (
-                  <ActivityIndicator color="#fff" size="small" />
-                ) : (
-                  <>
-                    <Ionicons name="download-outline" size={18} color="#fff" />
-                    <Text style={styles.downloadBtnText}>
-                      Download {MONTHS[selectedMonth - 1]} {selectedYear} Report
-                    </Text>
-                  </>
-                )}
-              </TouchableOpacity>
+                Download {MONTHS[selectedMonth - 1]} {selectedYear} Report
+              </Button>
             </View>
 
             {/* TCS Export */}
             <View style={styles.downloadCard}>
               <Text style={styles.downloadTitle}>📋 TCS Register (GSTR-8)</Text>
               <Text style={styles.downloadSubtitle}>GST TCS @ 0.5% — GST registered sellers only</Text>
-              <TouchableOpacity
-                style={[styles.downloadBtn, { backgroundColor: '#7c3aed' }, downloading && styles.downloadBtnDisabled]}
+              <Button
+                variant="secondary"
                 onPress={downloadTCSExcel}
                 disabled={downloading}
+                loading={downloading}
+                icon={<Ionicons name="download-outline" size={18} color="#111827" />}
+                style={styles.downloadBtn}
               >
-                {downloading ? <ActivityIndicator color="#fff" size="small" /> : (
-                  <>
-                    <Ionicons name="download-outline" size={18} color="#fff" />
-                    <Text style={styles.downloadBtnText}>Download TCS {MONTHS[selectedMonth - 1]} {selectedYear}</Text>
-                  </>
-                )}
-              </TouchableOpacity>
+                Download TCS {MONTHS[selectedMonth - 1]} {selectedYear}
+              </Button>
             </View>
 
             {/* TDS Export */}
             <View style={styles.downloadCard}>
               <Text style={styles.downloadTitle}>📋 TDS Register (194-O)</Text>
               <Text style={styles.downloadSubtitle}>TDS @ 1% — All sellers</Text>
-              <TouchableOpacity
-                style={[styles.downloadBtn, { backgroundColor: '#ea580c' }, downloading && styles.downloadBtnDisabled]}
+              <Button
+                variant="secondary"
                 onPress={downloadTDSExcel}
                 disabled={downloading}
+                loading={downloading}
+                icon={<Ionicons name="download-outline" size={18} color="#111827" />}
+                style={styles.downloadBtn}
               >
-                {downloading ? <ActivityIndicator color="#fff" size="small" /> : (
-                  <>
-                    <Ionicons name="download-outline" size={18} color="#fff" />
-                    <Text style={styles.downloadBtnText}>Download TDS {MONTHS[selectedMonth - 1]} {selectedYear}</Text>
-                  </>
-                )}
-              </TouchableOpacity>
+                Download TDS {MONTHS[selectedMonth - 1]} {selectedYear}
+              </Button>
             </View>
           </>
         ) : (
@@ -272,22 +262,27 @@ export default function AdminScreen({ navigation }) {
             <View style={styles.downloadCard}>
               <Text style={styles.downloadTitle}>🗂 Food Categories</Text>
               <Text style={styles.downloadSubtitle}>Add, rename, hide or delete the categories and subcategories sellers choose from</Text>
-              <TouchableOpacity style={[styles.downloadBtn, { backgroundColor: '#1669EF' }]}
-                onPress={() => navigation.navigate('AdminCategories')}>
-                <Ionicons name="list-outline" size={18} color="#fff" />
-                <Text style={styles.downloadBtnText}>Manage Food Categories</Text>
-              </TouchableOpacity>
+              <Button
+                onPress={() => navigation.navigate('AdminCategories')}
+                icon={<Ionicons name="list-outline" size={18} color="#fff" />}
+                style={styles.downloadBtn}
+              >
+                Manage Food Categories
+              </Button>
             </View>
 
             {/* FSSAI Verification */}
             <View style={styles.downloadCard}>
               <Text style={styles.downloadTitle}>🔍 Seller FSSAI Verification</Text>
               <Text style={styles.downloadSubtitle}>Verify seller FSSAI licenses and approve/reject sellers</Text>
-              <TouchableOpacity style={[styles.downloadBtn, { backgroundColor: '#7c3aed' }]}
-                onPress={() => navigation.navigate('AdminFSSAI')}>
-                <Ionicons name="shield-checkmark-outline" size={18} color="#fff" />
-                <Text style={styles.downloadBtnText}>Open FSSAI Verification Panel</Text>
-              </TouchableOpacity>
+              <Button
+                variant="secondary"
+                onPress={() => navigation.navigate('AdminFSSAI')}
+                icon={<Ionicons name="shield-checkmark-outline" size={18} color="#111827" />}
+                style={styles.downloadBtn}
+              >
+                Open FSSAI Verification Panel
+              </Button>
             </View>
         <View style={{ height: 40 }} />
       </ScrollView>
@@ -352,12 +347,7 @@ const styles = StyleSheet.create({
   },
   downloadTitle:    { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 4 },
   downloadSubtitle: { fontSize: 12, color: '#6B7280', marginBottom: 16 },
-  downloadBtn: {
-    backgroundColor: '#1669ef', borderRadius: radius.md, padding: 14,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-  },
-  downloadBtnDisabled: { backgroundColor: '#93c5fd' },
-  downloadBtnText:     { color: '#fff', fontWeight: 'bold', fontSize: 14 },
+  downloadBtn: { },
 
   errorState: { alignItems: 'center', marginTop: 60 },
   errorText:  { fontSize: 16, color: '#6B7280', marginBottom: 8 },

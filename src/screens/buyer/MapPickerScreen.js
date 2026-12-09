@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 const GOOGLE_API_KEY = 'AIzaSyCS_YRu6O61LCZn_QlypzjcjSdeRqbQaDI';
 
 export default function MapPickerScreen({ navigation, route }) {
@@ -259,9 +260,12 @@ export default function MapPickerScreen({ navigation, route }) {
             />
           </>
         )}
-        <TouchableOpacity style={styles.confirmBtn} onPress={handleConfirm}>
-          <Text style={styles.confirmBtnText}>{route.params?.isHomeScreen ? 'Set Location' : route.params?.isCheckout ? 'Use This Address' : route.params?.isTownSelection ? 'Confirm This Location' : 'Confirm Location'}</Text>
-        </TouchableOpacity>
+        <Button
+          onPress={handleConfirm}
+          style={styles.confirmBtn}
+        >
+          {route.params?.isHomeScreen ? 'Set Location' : route.params?.isCheckout ? 'Use This Address' : route.params?.isTownSelection ? 'Confirm This Location' : 'Confirm Location'}
+        </Button>
       </ScrollView>
     </View>
   );
@@ -284,6 +288,5 @@ const styles = StyleSheet.create({
   card:         { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#fff', padding: 16, paddingBottom: 34, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, shadowColor: '#000', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 8 },
   addressText:  { fontSize: 14, color: '#111', marginBottom: 12, fontWeight: '500' },
   input:        { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', marginBottom: 10 },
-  confirmBtn:   { backgroundColor: '#1669ef', borderRadius: radius.md, padding: 16, alignItems: 'center' },
-  confirmBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  confirmBtn:   { },
 });

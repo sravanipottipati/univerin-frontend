@@ -9,7 +9,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
+import { radius, statusColors } from '../../theme';
+import { StatusBadge } from '../../components/ui';
 const TABS = [
   { key: 'all',        label: 'All',        icon: 'list-outline'           },
   { key: 'placed',     label: 'New',        icon: 'receipt-outline'        },
@@ -19,16 +20,6 @@ const TABS = [
   { key: 'delivered',  label: 'Delivered',  icon: 'home-outline'           },
   { key: 'cancelled',  label: 'Cancelled',  icon: 'close-circle-outline'   },
 ];
-
-const STATUS_COLORS = {
-  placed:     { bg: '#FFF7ED', text: '#B45309', border: '#FFF7ED' },
-  accepted:   { bg: '#EFF6FF', text: '#1257C7', border: '#EFF6FF' },
-  preparing:  { bg: '#FFF7ED', text: '#B45309', border: '#FFF7ED' },
-  dispatched: { bg: '#EFF6FF', text: '#1257C7', border: '#EFF6FF' },
-  delivered:  { bg: '#F0FDF4', text: '#15803D', border: '#F0FDF4' },
-  cancelled:  { bg: '#FEF2F2', text: '#DC2626', border: '#FEF2F2' },
-  rejected:   { bg: '#FEF2F2', text: '#DC2626', border: '#FEF2F2' },
-};
 
 const STATUS_LABELS = {
   placed:     'New Order',
@@ -216,7 +207,7 @@ export default function VendorOrdersScreen({ navigation }) {
             </View>
           ) : (
             filteredOrders.map(order => {
-              const statusColor = STATUS_COLORS[order.status] || STATUS_COLORS.placed;
+              const statusColor = statusColors[order.status] || statusColors.placed;
               const statusLabel = STATUS_LABELS[order.status] || order.status;
               const statusIcon  = STATUS_ICONS[order.status]  || 'receipt-outline';
               const itemCount   = order.items?.length || 0;
@@ -276,12 +267,7 @@ export default function VendorOrdersScreen({ navigation }) {
                   )}
                   {/* Bottom row — status + arrow */}
                   <View style={styles.orderBottomRow}>
-                    <View style={[styles.statusBadge, { backgroundColor: statusColor.bg, borderColor: statusColor.border }]}>
-                      <Ionicons name={statusIcon} size={12} color={statusColor.text} />
-                      <Text style={[styles.statusText, { color: statusColor.text }]}>
-                        {statusLabel}
-                      </Text>
-                    </View>
+                    <StatusBadge status={order.status} label={statusLabel} icon={<Ionicons name={statusIcon} size={12} color={statusColor.text} />} />
                     <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
                   </View>
                 </TouchableOpacity>
@@ -394,12 +380,6 @@ const styles = StyleSheet.create({
   orderBottomRow: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  statusBadge: {
-    flexDirection: 'row', alignItems: 'center', gap: 5,
-    paddingHorizontal: 10, paddingVertical: 5,
-    borderRadius: radius.pill, borderWidth: 1,
-  },
-  statusText: { fontSize: 12, fontWeight: '600' },
 
   emptyState: { alignItems: 'center', marginTop: 60, paddingHorizontal: 32 },
   emptyIconCircle: {

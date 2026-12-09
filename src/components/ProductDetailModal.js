@@ -5,6 +5,7 @@ import client from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../i18n';
 import { radius } from '../theme';
+import { Button } from './ui';
 const TEAL = '#1669ef';
 const DEFAULT_PRODUCT_IMG = require('../../assets/default_product.png');
 export default function ProductDetailModal({ product, visible, onClose, navigation }) {
@@ -113,10 +114,13 @@ export default function ProductDetailModal({ product, visible, onClose, navigati
             )}
           <View style={styles.cartSection}>
             {qty === 0 ? (
-              <TouchableOpacity style={styles.addBtn} onPress={() => addToCart({ id: product.id, name: product.name, price: product.price, image: getImg(product) }, shopData)}>
-                <Ionicons name="cart-outline" size={20} color="#fff" />
-                <Text style={styles.addBtnText}>{t('pdm.add_to_cart')}</Text>
-              </TouchableOpacity>
+              <Button
+                onPress={() => addToCart({ id: product.id, name: product.name, price: product.price, image: getImg(product) }, shopData)}
+                icon={<Ionicons name="cart-outline" size={20} color="#fff" />}
+                style={styles.addBtn}
+              >
+                {t('pdm.add_to_cart')}
+              </Button>
             ) : (
               <View style={styles.qtyRow}>
                 <TouchableOpacity style={styles.qtyBtn} onPress={() => removeFromCart({ id: product.id }, shopData && shopData.id)}><Text style={styles.qtyBtnText}>-</Text></TouchableOpacity>
@@ -195,8 +199,7 @@ const styles = StyleSheet.create({
   detailLabel: { fontSize: 12, color: '#6B7280', fontWeight: '600', flex: 1 },
   detailValue: { fontSize: 12, color: '#333', flex: 1.5, textAlign: 'right' },
   cartSection: { paddingHorizontal: 16, marginBottom: 16 },
-  addBtn: { backgroundColor: TEAL, borderRadius: radius.lg, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  addBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  addBtn: { },
   qtyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: TEAL, borderRadius: radius.lg, overflow: 'hidden' },
   qtyBtn: { paddingHorizontal: 28, paddingVertical: 14, backgroundColor: '#fff' },
   qtyBtnText: { fontSize: 22, fontWeight: 'bold', color: TEAL },

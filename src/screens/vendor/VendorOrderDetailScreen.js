@@ -16,6 +16,7 @@ import { customisationRows } from '../../utils/customisation';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 const STATUS_INFO = {
   placed:     { label: 'New Order',        icon: 'receipt-outline',          color: '#B45309', bg: '#FFF7ED' },
   accepted:   { label: 'Accepted',         icon: 'checkmark-circle-outline', color: '#1257C7', bg: '#EFF6FF' },
@@ -311,15 +312,24 @@ ${order.delivery_address}
             <Text style={styles.actionTitle}>{t('vorder.action_required')}</Text>
             <Text style={styles.actionSub}>{t('vorder.accept_or_reject_this_order')}</Text>
             <View style={styles.actionBtns}>
-              <TouchableOpacity style={styles.rejectBtn} onPress={() => setShowReject(true)} disabled={updating}>
-                <Ionicons name="close-circle-outline" size={18} color="#DC2626" />
-                <Text style={styles.rejectBtnText}>{t('vorder.reject')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.acceptBtn} onPress={() => handleUpdateStatus('accepted')} disabled={updating}>
-                {updating ? <ActivityIndicator color="#fff" size="small" /> : (
-                  <><Ionicons name="checkmark-circle" size={18} color="#fff" /><Text style={styles.acceptBtnText}>{t('vorder.accept_order')}</Text></>
-                )}
-              </TouchableOpacity>
+              <Button
+                variant="dangerOutline"
+                onPress={() => setShowReject(true)}
+                disabled={updating}
+                icon={<Ionicons name="close-circle-outline" size={18} color="#DC2626" />}
+                style={styles.rejectBtn}
+              >
+                {t('vorder.reject')}
+              </Button>
+              <Button
+                onPress={() => handleUpdateStatus('accepted')}
+                disabled={updating}
+                loading={updating}
+                icon={<Ionicons name="checkmark-circle" size={18} color="#fff" />}
+                style={styles.acceptBtn}
+              >
+                {t('vorder.accept_order')}
+              </Button>
             </View>
           </View>
         )}
@@ -397,10 +407,14 @@ ${order.delivery_address}
               </View>
             </View>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-              <TouchableOpacity style={styles.invoiceBtn} onPress={() => downloadInvoice('doc2')}>
-                <Ionicons name="document-text-outline" size={16} color="#1669ef" />
-                <Text style={styles.invoiceBtnText}>{t('vorder.seller_invoice')}</Text>
-              </TouchableOpacity>
+              <Button
+                variant="tonal"
+                onPress={() => downloadInvoice('doc2')}
+                icon={<Ionicons name="document-text-outline" size={16} color="#1669ef" />}
+                style={styles.invoiceBtn}
+              >
+                {t('vorder.seller_invoice')}
+              </Button>
               <TouchableOpacity style={styles.invoiceBtn} onPress={() => downloadInvoice('doc4')}>
                 <Ionicons name="receipt-outline" size={16} color="#8B5CF6" />
                 <Text style={[styles.invoiceBtnText, { color: '#8B5CF6' }]}>{t('vorder.commission_invoice')}</Text>
@@ -510,9 +524,15 @@ ${order.delivery_address}
             ))}
           </View>
           <TextInput style={styles.reasonInput} placeholder={t('vorder.or_type_a_reason')} placeholderTextColor="#6B7280" value={rejectReason} onChangeText={setRejectReason} />
-          <TouchableOpacity style={styles.confirmRejectBtn} onPress={handleReject} disabled={updating}>
-            {updating ? <ActivityIndicator color="#fff" /> : <Text style={styles.confirmRejectBtnText}>{t('vorder.confirm_reject')}</Text>}
-          </TouchableOpacity>
+          <Button
+            variant="danger"
+            onPress={handleReject}
+            disabled={updating}
+            loading={updating}
+            style={styles.confirmRejectBtn}
+          >
+            {t('vorder.confirm_reject')}
+          </Button>
           <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowReject(false)}>
             <Text style={styles.cancelBtnText}>{t('vorder.cancel')}</Text>
           </TouchableOpacity>
@@ -541,10 +561,8 @@ const styles = StyleSheet.create({
   actionTitle:   { fontSize: 15, fontWeight: '800', color: '#EA580C', marginBottom: 4 },
   actionSub:     { fontSize: 12, color: '#6B7280', marginBottom: 16 },
   actionBtns:    { flexDirection: 'row', gap: 12 },
-  rejectBtn:     { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderColor: '#DC2626', borderRadius: radius.md, paddingVertical: 12 },
-  rejectBtnText: { fontSize: 14, fontWeight: '700', color: '#DC2626' },
-  acceptBtn:     { flex: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: '#16A34A', borderRadius: radius.md, paddingVertical: 12 },
-  acceptBtnText: { fontSize: 14, fontWeight: '700', color: '#fff' },
+  rejectBtn:     { flex: 1 },
+  acceptBtn:     { flex: 2 },
   progressCard:    { backgroundColor: '#fff', borderRadius: radius.lg, marginHorizontal: 16, marginBottom: 12, padding: 16 },
   progressTitle:   { fontSize: 14, fontWeight: '700', color: '#111', marginBottom: 12 },
   progressSub:     { fontSize: 12, color: '#6B7280' },
@@ -579,7 +597,7 @@ const styles = StyleSheet.create({
   infoRow:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6 },
   infoLabel: { fontSize: 13, color: '#6B7280' },
   infoValue: { fontSize: 13, color: '#111', fontWeight: '500' },
-  invoiceBtn:     { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 10, borderRadius: radius.md, borderWidth: 1, borderColor: '#1669ef', backgroundColor: '#eff6ff' },
+  invoiceBtn:     { flex: 1 },
   invoiceBtnText: { fontSize: 12, fontWeight: '600', color: '#1669ef' },
   bottomTab:      { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 24, paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 },
   tabItem:        { flex: 1, alignItems: 'center', gap: 3 },
@@ -596,8 +614,7 @@ const styles = StyleSheet.create({
   reasonBtnText:     { fontSize: 13, color: '#4B5563' },
   reasonBtnTextActive: { color: '#DC2626', fontWeight: '700' },
   reasonInput:         { borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB', marginBottom: 16 },
-  confirmRejectBtn:    { backgroundColor: '#DC2626', borderRadius: radius.md, padding: 14, alignItems: 'center', marginBottom: 10 },
-  confirmRejectBtnText:{ color: '#fff', fontSize: 15, fontWeight: '700' },
+  confirmRejectBtn:    { marginBottom: 10 },
   cancelBtn:     { alignItems: 'center', padding: 12 },
   cancelBtnText: { fontSize: 14, color: '#6B7280' },
 });

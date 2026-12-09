@@ -10,17 +10,8 @@ import client from '../../api/client';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
 import { selectionFromLines } from '../../utils/customisation';
-import { radius } from '../../theme';
-
-const STATUS_COLORS = {
-  placed:     { bg: '#FFF7ED', text: '#B45309', border: '#FFF7ED' },
-  accepted:   { bg: '#EFF6FF', text: '#1257C7', border: '#EFF6FF' },
-  preparing:  { bg: '#FFF7ED', text: '#B45309', border: '#FFF7ED' },
-  dispatched: { bg: '#EFF6FF', text: '#1257C7', border: '#EFF6FF' },
-  delivered:  { bg: '#F0FDF4', text: '#15803D', border: '#F0FDF4' },
-  cancelled:  { bg: '#FEF2F2', text: '#DC2626', border: '#FEF2F2' },
-  rejected:   { bg: '#FEF2F2', text: '#DC2626', border: '#FEF2F2' },
-};
+import { radius, statusColors } from '../../theme';
+import { Button, StatusBadge } from '../../components/ui';
 
 const STATUS_LABELS = {
   placed:     'Order Placed',
@@ -139,7 +130,7 @@ export default function MyOrdersScreen({ navigation }) {
   };
 
   const OrderCard = ({ order }) => {
-    const statusColor = STATUS_COLORS[order.status] || STATUS_COLORS.placed;
+    const statusColor = statusColors[order.status] || statusColors.placed;
     const statusLabel = STATUS_LABELS[order.status] ? t(`status.${order.status}`) : order.status;
     const statusEmoji = STATUS_EMOJI[order.status] || '📋';
     const isPast      = pastStatuses.includes(order.status);
@@ -162,11 +153,7 @@ export default function MyOrdersScreen({ navigation }) {
             <Text style={styles.shopName}>{order.shop_name || order.vendor_name || 'Shop'}</Text>
             <Text style={styles.orderDate}>{date}</Text>
           </View>
-          <View style={[styles.statusBadge, { backgroundColor: statusColor.bg }]}>
-            <Text style={[styles.statusText, { color: statusColor.text }]}>
-              {statusEmoji} {statusLabel}
-            </Text>
-          </View>
+          <StatusBadge status={order.status} label={`${statusEmoji} ${statusLabel}`} />
         </View>
 
         <View style={styles.divider} />
@@ -263,12 +250,7 @@ export default function MyOrdersScreen({ navigation }) {
                 }
               </Text>
               {tab === 'active' && (
-                <TouchableOpacity
-                  style={styles.shopNowBtn}
-                  onPress={() => navigation.navigate('Cart')}
-                >
-                  <Text style={styles.shopNowText}>{t('cart.browse')}</Text>
-                </TouchableOpacity>
+                <Button onPress={() => navigation.navigate('Cart')} style={styles.shopNowBtn}>{t('cart.browse')}</Button>
               )}
             </View>
           ) : (
@@ -328,8 +310,6 @@ const styles = StyleSheet.create({
   orderInfo:    { flex: 1 },
   shopName:     { fontSize: 15, fontWeight: 'bold', color: '#111' },
   orderDate:    { fontSize: 12, color: '#6B7280', marginTop: 2 },
-  statusBadge:  { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
-  statusText:   { fontSize: 12, fontWeight: '600' },
 
   divider: { height: 1, backgroundColor: '#F6F7F9', marginBottom: 10 },
 
@@ -368,11 +348,7 @@ const styles = StyleSheet.create({
   emptyEmoji:   { fontSize: 60, marginBottom: 16 },
   emptyTitle:   { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 8 },
   emptySubtitle:{ fontSize: 13, color: '#6B7280', marginBottom: 24, textAlign: 'center' },
-  shopNowBtn: {
-    backgroundColor: '#1669ef', borderRadius: radius.md,
-    paddingHorizontal: 32, paddingVertical: 12,
-  },
-  shopNowText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
+  shopNowBtn: { },
 
   bottomTab: {
     flexDirection: 'row', backgroundColor: '#fff',

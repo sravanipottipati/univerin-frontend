@@ -13,6 +13,7 @@ import { getDevicePosition, describePosition } from '../../utils/location';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 export default function TownSelectionScreen({ navigation }) {
   const { t } = useLanguage();
   const [detecting, setDetecting]     = useState(false);
@@ -189,16 +190,14 @@ export default function TownSelectionScreen({ navigation }) {
       </View>
 
       <View style={styles.footer}>
-        <TouchableOpacity
-          style={[styles.confirmBtn, !detected && styles.confirmBtnDisabled]}
+        <Button
           onPress={handleConfirm}
           disabled={loading || !detected}
+          loading={loading}
+          style={styles.confirmBtn}
         >
-          {loading
-            ? <ActivityIndicator color="#fff" />
-            : <Text style={styles.confirmBtnText}>{detected ? 'Confirm This Location' : 'Detect location to continue'}</Text>
-          }
-        </TouchableOpacity>
+          {detected ? 'Confirm This Location' : 'Detect location to continue'}
+        </Button>
       </View>
     </View>
   );
@@ -237,10 +236,5 @@ const styles = StyleSheet.create({
     padding: 16, paddingBottom: 36,
     backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0',
   },
-  confirmBtn: {
-    backgroundColor: '#1669ef', borderRadius: radius.lg,
-    padding: 16, alignItems: 'center',
-  },
-  confirmBtnDisabled: { backgroundColor: '#93c5fd' },
-  confirmBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  confirmBtn: { },
 });

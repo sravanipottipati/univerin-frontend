@@ -11,6 +11,7 @@ import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
 import CustomisationLines from '../../components/CustomisationLines';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 
 const TEAL = '#1669ef';
 
@@ -42,10 +43,13 @@ export default function CartScreen({ navigation }) {
           </View>
           <Text style={styles.emptyTitle}>{t('cart.empty')}</Text>
           <Text style={styles.emptySubtitle}>{t('cart.emptySub')}</Text>
-          <TouchableOpacity style={styles.shopBtn} onPress={() => navigation.navigate('Home')}>
-            <Ionicons name="storefront-outline" size={18} color="#fff" />
-            <Text style={styles.shopBtnText}>{t('cart.browse')}</Text>
-          </TouchableOpacity>
+          <Button
+            onPress={() => navigation.navigate('Home')}
+            icon={<Ionicons name="storefront-outline" size={18} color="#fff" />}
+            style={styles.shopBtn}
+          >
+            {t('cart.browse')}
+          </Button>
         </View>
 
       </View>
@@ -274,14 +278,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle:    { fontSize: 22, fontWeight: '800', color: '#111', marginBottom: 10, textAlign: 'center' },
   emptySubtitle: { fontSize: 14, color: '#6B7280', textAlign: 'center', marginBottom: 32, lineHeight: 22 },
-  shopBtn: {
-    backgroundColor: TEAL, borderRadius: radius.lg,
-    paddingHorizontal: 28, paddingVertical: 14,
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    shadowColor: TEAL, shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3, shadowRadius: 8, elevation: 5,
-  },
-  shopBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  shopBtn: { },
 
   // Shop card
   shopCard: {

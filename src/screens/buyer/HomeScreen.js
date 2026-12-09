@@ -23,6 +23,7 @@ const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
 import { ShopCardSkeleton } from '../../components/Skeleton';
 import ProductDetailModal from '../../components/ProductDetailModal';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -583,10 +584,13 @@ export default function HomeScreen({ navigation, route }) {
         </View>
         <Text style={styles.emptyTitle}>{t('home.noInternet')}</Text>
         <Text style={styles.emptySubtitle}>{t('home.noInternetSub')}</Text>
-        <TouchableOpacity style={styles.emptyBtn} onPress={onRefresh}>
-          <Ionicons name="refresh-outline" size={16} color="#fff" />
-          <Text style={styles.emptyBtnText}>{t('common.tryAgain')}</Text>
-        </TouchableOpacity>
+        <Button
+          onPress={onRefresh}
+          icon={<Ionicons name="refresh-outline" size={16} color="#fff" />}
+          style={styles.emptyBtn}
+        >
+          {t('common.tryAgain')}
+        </Button>
       </View>
     );
     return (
@@ -596,10 +600,13 @@ export default function HomeScreen({ navigation, route }) {
         </View>
         <Text style={styles.emptyTitle}>{t('home.noShops')}</Text>
         <Text style={styles.emptySubtitle}>{t('home.noShopsSub')}</Text>
-        <TouchableOpacity style={styles.emptyBtn} onPress={() => navigation.navigate('TownSelection')}>
-          <Ionicons name="location-outline" size={16} color="#fff" />
-          <Text style={styles.emptyBtnText}>{t('home.changeLocation')}</Text>
-        </TouchableOpacity>
+        <Button
+          onPress={() => navigation.navigate('TownSelection')}
+          icon={<Ionicons name="location-outline" size={16} color="#fff" />}
+          style={styles.emptyBtn}
+        >
+          {t('home.changeLocation')}
+        </Button>
       </View>
     );
   };
@@ -751,10 +758,13 @@ export default function HomeScreen({ navigation, route }) {
             </View>
             <Text style={styles.emptyTitle}>{t('home.turnOnLocation')}</Text>
             <Text style={styles.emptySubtitle}>{t('home.turnOnLocationSub')}</Text>
-            <TouchableOpacity style={styles.emptyBtn} onPress={() => navigation.navigate('MapPicker', { isHomeScreen: true, onLocationSelected: null })}>
-              <Ionicons name="map-outline" size={16} color="#fff" />
-              <Text style={styles.emptyBtnText}>{t('home.pickOnMap')}</Text>
-            </TouchableOpacity>
+            <Button
+              onPress={() => navigation.navigate('MapPicker', { isHomeScreen: true, onLocationSelected: null })}
+              icon={<Ionicons name="map-outline" size={16} color="#fff" />}
+              style={styles.emptyBtn}
+            >
+              {t('home.pickOnMap')}
+            </Button>
           </View>
         ) : loading ? (
           <>{[1,2,3].map(i => <ShopCardSkeleton key={i} />)}</>
@@ -958,14 +968,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle:    { fontSize: 18, fontWeight: '800', color: DARK, marginBottom: 8, textAlign: 'center' },
   emptySubtitle: { fontSize: 13, color: '#6B7280', marginBottom: 24, textAlign: 'center', lineHeight: 20 },
-  emptyBtn: {
-    backgroundColor: TEAL, borderRadius: radius.md,
-    paddingHorizontal: 24, paddingVertical: 13,
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    shadowColor: TEAL, shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3, shadowRadius: 8, elevation: 5,
-  },
-  emptyBtnText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  emptyBtn: { },
 
   cartBar: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',

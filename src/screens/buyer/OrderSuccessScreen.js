@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 export default function OrderSuccessScreen({ navigation, route }) {
   const { t } = useLanguage();
   const { order, calculatedTotal } = route.params || {};
@@ -144,13 +145,13 @@ export default function OrderSuccessScreen({ navigation, route }) {
         </View>
 
         {/* ── Buttons ── */}
-        <TouchableOpacity
-          style={styles.trackBtn}
+        <Button
           onPress={() => navigation.navigate('OrderDetail', { orderId: order?.id })}
+          icon={<Ionicons name="location-outline" size={18} color="#fff" />}
+          style={styles.trackBtn}
         >
-          <Ionicons name="location-outline" size={18} color="#fff" />
-          <Text style={styles.trackBtnText}>{t('succ.track_order')}</Text>
-        </TouchableOpacity>
+          {t('succ.track_order')}
+        </Button>
 
         <TouchableOpacity
           style={styles.homeBtn}
@@ -255,15 +256,7 @@ const styles = StyleSheet.create({
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
   stepText: { fontSize: 13, color: '#6B7280' },
 
-  trackBtn: {
-    backgroundColor: '#1669ef', borderRadius: radius.lg,
-    marginHorizontal: 16, marginBottom: 12,
-    padding: 16, alignItems: 'center',
-    flexDirection: 'row', justifyContent: 'center', gap: 8,
-    shadowColor: '#1669ef', shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3, shadowRadius: 8, elevation: 5,
-  },
-  trackBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  trackBtn: { marginHorizontal: 16, marginBottom: 12 },
 
   homeBtn: {
     backgroundColor: '#fff', borderRadius: radius.lg,

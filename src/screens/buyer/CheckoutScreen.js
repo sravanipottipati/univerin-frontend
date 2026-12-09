@@ -21,6 +21,7 @@ import {
   clearCodCheckout,
 } from '../../utils/codCheckout';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 
 const calculateDistance = (lat1, lon1, lat2, lon2) => {
   if (!lat1 || !lon1 || !lat2 || !lon2) return null;
@@ -1204,16 +1205,14 @@ export default function CheckoutScreen({ navigation, route }) {
             <Text style={styles.footerTotal}>Rs.{total.toFixed(0)}</Text>
             <Text style={styles.footerTotalLabel}>{t('checkout.total')}</Text>
           </View>
-          <TouchableOpacity
-            style={styles.placeOrderBtn}
+          <Button
             onPress={handlePlaceOrder}
             disabled={loading}
+            loading={loading}
+            style={styles.placeOrderBtn}
           >
-            {loading
-              ? <ActivityIndicator color="#fff" />
-              : <Text style={styles.placeOrderText}>{payment === 'online' ? t('checkout.payBtn', { amount: total.toFixed(0) }) : t('checkout.placeBtn', { amount: total.toFixed(0) })}</Text>
-            }
-          </TouchableOpacity>
+            {payment === 'online' ? t('checkout.payBtn', { amount: total.toFixed(0) }) : t('checkout.placeBtn', { amount: total.toFixed(0) })}
+          </Button>
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -1278,7 +1277,5 @@ const styles = StyleSheet.create({
   footerTop: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   footerTotal: { fontSize: 20, fontWeight: 'bold', color: '#111' },
   footerTotalLabel: { fontSize: 12, color: '#6B7280' },
-  placeOrderBtn: { backgroundColor: '#1669ef', borderRadius: radius.lg, padding: 16, alignItems: 'center' },
-  placeOrderBtnDisabled: { backgroundColor: '#9CA3AF' },
-  placeOrderText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  placeOrderBtn: { },
 });

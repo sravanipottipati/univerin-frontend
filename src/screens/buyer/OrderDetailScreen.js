@@ -14,6 +14,7 @@ import { API_BASE_URL } from '../../config';
 import { useLanguage } from '../../i18n';
 import CustomisationLines from '../../components/CustomisationLines';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 
 const STATUS_INFO = {
   placed:     { label: 'Order Placed',      icon: 'receipt-outline',          color: '#B45309', bg: '#FFF7ED', desc: 'Your order has been placed successfully!' },
@@ -450,10 +451,13 @@ export default function OrderDetailScreen({ navigation, route }) {
 
         <View style={styles.actionBtnsCard}>
           {isDelivered && (
-            <TouchableOpacity style={styles.invoiceBtn} onPress={generateInvoice}>
-              <Ionicons name="document-text-outline" size={18} color="#fff" />
-              <Text style={styles.invoiceBtnText}>{t('order.invoice')}</Text>
-            </TouchableOpacity>
+            <Button
+              onPress={generateInvoice}
+              icon={<Ionicons name="document-text-outline" size={18} color="#fff" />}
+              style={styles.invoiceBtn}
+            >
+              {t('order.invoice')}
+            </Button>
           )}
 
           {isDelivered && !hasReview && (
@@ -550,8 +554,7 @@ const styles = StyleSheet.create({
   infoLabel: { fontSize: 13, color: '#6B7280' },
   infoValue: { fontSize: 13, color: '#111', fontWeight: '500' },
   actionBtnsCard:    { margin: 16, gap: 10 },
-  invoiceBtn:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 14, borderRadius: radius.md, backgroundColor: '#1669ef', marginBottom: 10 },
-  invoiceBtnText:  { fontSize: 15, fontWeight: '700', color: '#fff' },
+  invoiceBtn:      { marginBottom: 10 },
   reorderBtnFull:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#1669ef', backgroundColor: '#EFF6FF' },
   reorderBtnFullText:{ fontSize: 15, fontWeight: '700', color: '#1669ef' },
   rateBtnFull:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 14, borderRadius: radius.md, backgroundColor: '#FEF3C7' },

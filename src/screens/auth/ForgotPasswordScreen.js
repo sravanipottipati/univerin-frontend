@@ -8,6 +8,7 @@ import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 export default function ForgotPasswordScreen({ navigation }) {
   const { t } = useLanguage();
   const [step, setStep]                       = useState(1);
@@ -147,9 +148,14 @@ export default function ForgotPasswordScreen({ navigation }) {
                 maxLength={10}
               />
             </View>
-            <TouchableOpacity style={[styles.button, loading && styles.buttonDisabled]} onPress={handleSendOTP} disabled={loading}>
-              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('forgot.send_otp')}</Text>}
-            </TouchableOpacity>
+            <Button
+              onPress={handleSendOTP}
+              disabled={loading}
+              loading={loading}
+              style={styles.button}
+            >
+              {t('forgot.send_otp')}
+            </Button>
             <TouchableOpacity onPress={() => navigation.navigate('Login')}>
               <Text style={styles.link}>{t('forgot.remember_password')}{' '}<Text style={styles.linkBold}>{t('forgot.login')}</Text></Text>
             </TouchableOpacity>
@@ -192,8 +198,7 @@ export default function ForgotPasswordScreen({ navigation }) {
               />
             </View>
 
-            <TouchableOpacity
-              style={[styles.button, loading && styles.buttonDisabled]}
+            <Button
               onPress={async () => {
                 const otpCode = otp.join('').trim().replace(/[^0-9]/g, '');
                 const phoneTrimmed = phone.trim();
@@ -218,9 +223,11 @@ export default function ForgotPasswordScreen({ navigation }) {
                 } finally { setLoading(false); }
               }}
               disabled={loading || otp.join('').length !== 6}
+              loading={loading}
+              style={styles.button}
             >
-              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('forgot.verify_otp')}</Text>}
-            </TouchableOpacity>
+              {t('forgot.verify_otp')}
+            </Button>
 
             {/* Resend Timer */}
             <View style={styles.resendRow}>
@@ -276,9 +283,14 @@ export default function ForgotPasswordScreen({ navigation }) {
               </TouchableOpacity>
             </View>
 
-            <TouchableOpacity style={[styles.button, loading && styles.buttonDisabled]} onPress={handleResetPassword} disabled={loading}>
-              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('forgot.reset_password')}</Text>}
-            </TouchableOpacity>
+            <Button
+              onPress={handleResetPassword}
+              disabled={loading}
+              loading={loading}
+              style={styles.button}
+            >
+              {t('forgot.reset_password')}
+            </Button>
           </View>
         )}
 
@@ -341,9 +353,7 @@ const styles = StyleSheet.create({
   passwordInput:   { flex: 1, padding: 14, fontSize: 15, color: '#111' },
   eyeButton:       { paddingHorizontal: 14, paddingVertical: 14 },
   eyeText:         { fontSize: 13, color: '#1669ef', fontWeight: '600' },
-  button:         { backgroundColor: '#1669ef', padding: 16, borderRadius: radius.lg, alignItems: 'center', marginBottom: 16 },
-  buttonDisabled: { backgroundColor: '#bfdbfe' },
-  buttonText:     { color: '#fff', fontSize: 16, fontWeight: '700' },
+  button:         { marginBottom: 16 },
   link:           { textAlign: 'center', color: '#4B5563', fontSize: 14 },
   linkBold:       { color: '#1669ef', fontWeight: '700' },
   footer:         { fontSize: 12, color: '#6B7280', marginTop: 24, textAlign: 'center' },

@@ -5,6 +5,7 @@ import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 export default function RateOrderScreen({ navigation, route }) {
   const { t: tr } = useLanguage();
   const { order } = route.params || {};
@@ -88,9 +89,14 @@ export default function RateOrderScreen({ navigation, route }) {
         <View style={{ height: 100 }} />
       </ScrollView>
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.submitBtn} onPress={handleSubmit} disabled={loading}>
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitBtnText}>{tr('rate.submit_review')}</Text>}
-        </TouchableOpacity>
+        <Button
+          onPress={handleSubmit}
+          disabled={loading}
+          loading={loading}
+          style={styles.submitBtn}
+        >
+          {tr('rate.submit_review')}
+        </Button>
       </View>
     </View>
   );
@@ -115,6 +121,5 @@ const styles = StyleSheet.create({
   tagTextActive: { color: '#1669ef', fontWeight: '600' },
   commentInput:  { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB', height: 100, textAlignVertical: 'top' },
   footer:        { padding: 16, paddingBottom: 30, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0' },
-  submitBtn:     { backgroundColor: '#1669ef', borderRadius: radius.lg, padding: 16, alignItems: 'center' },
-  submitBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  submitBtn:     { },
 });

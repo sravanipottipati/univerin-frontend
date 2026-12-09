@@ -11,6 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 export default function VendorWalletScreen({ navigation }) {
   const { t } = useLanguage();
   const [wallet, setWallet]         = useState(null);
@@ -310,31 +311,30 @@ export default function VendorWalletScreen({ navigation }) {
               ))}
             </ScrollView>
           </View>
-          <TouchableOpacity
-            style={[styles.downloadBtn, downloading && styles.downloadBtnDisabled]}
+          <Button
             onPress={downloadExcel}
             disabled={downloading}
+            loading={downloading}
+            style={styles.downloadBtn}
           >
-            {downloading ? (
-              <ActivityIndicator color="#fff" size="small" />
-            ) : (
-              <Text style={styles.downloadBtnText}>{t('vwallet.download')}{' '}{months[selectedMonth-1]} {selectedYear}{' '}{t('vwallet.report')}</Text>
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.downloadBtn, { backgroundColor: '#7C3AED', marginTop: 10 }, downloading && styles.downloadBtnDisabled]}
+            {t('vwallet.download')}{' '}{months[selectedMonth-1]} {selectedYear}{' '}{t('vwallet.report')}
+          </Button>
+          <Button
+            variant="secondary"
             onPress={downloadTDS}
             disabled={downloading}
+            style={[styles.downloadBtn, { marginTop: 10 }]}
           >
-            <Text style={styles.downloadBtnText}>{t('vwallet.download_tcs_certificate_pdf')}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.downloadBtn, { backgroundColor: '#16A34A', marginTop: 10 }, downloading && styles.downloadBtnDisabled]}
+            {t('vwallet.download_tcs_certificate_pdf')}
+          </Button>
+          <Button
+            variant="secondary"
             onPress={downloadSettlementPDF}
             disabled={downloading}
+            style={[styles.downloadBtn, { marginTop: 10 }]}
           >
-            <Text style={styles.downloadBtnText}>{t('vwallet.download_settlement_statement_pdf')}</Text>
-          </TouchableOpacity>
+            {t('vwallet.download_settlement_statement_pdf')}
+          </Button>
         </View>
 
         {/* Settlement History */}
@@ -436,9 +436,14 @@ export default function VendorWalletScreen({ navigation }) {
             <TextInput style={styles.input} placeholder={t('vwallet.re_enter_account_number')} placeholderTextColor="#6B7280" value={bankConfirmNumber} onChangeText={setBankConfirmNumber} keyboardType="numeric" />
             <Text style={styles.fieldLabel}>{t('vwallet.ifsc_code_2')}</Text>
             <TextInput style={styles.input} placeholder={t('vwallet.e_g_sbin0001234')} placeholderTextColor="#6B7280" value={bankIFSC} onChangeText={setBankIFSC} autoCapitalize="characters" />
-            <TouchableOpacity style={styles.saveBtn} onPress={saveBankDetails} disabled={savingBank}>
-              {savingBank ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveBtnText}>{t('vwallet.save_bank_details')}</Text>}
-            </TouchableOpacity>
+            <Button
+              onPress={saveBankDetails}
+              disabled={savingBank}
+              loading={savingBank}
+              style={styles.saveBtn}
+            >
+              {t('vwallet.save_bank_details')}
+            </Button>
             </ScrollView>
           </View>
         </View>
@@ -551,12 +556,7 @@ const styles = StyleSheet.create({
   monthBtnActive: { backgroundColor: '#1669ef' },
   monthBtnText: { fontSize: 13, color: '#4B5563', fontWeight: '600' },
   monthBtnTextActive: { color: '#fff' },
-  downloadBtn: {
-    backgroundColor: '#1669ef', padding: 14, borderRadius: radius.md,
-    alignItems: 'center',
-  },
-  downloadBtnDisabled: { backgroundColor: '#93c5fd' },
-  downloadBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
+  downloadBtn: { },
   bankWarning: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FEF2F2', marginHorizontal: 16, marginBottom: 12, padding: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: '#FECACA' },
   bankWarningTitle: { fontSize: 13, fontWeight: '700', color: '#DC2626', marginBottom: 2 },
   bankWarningText: { fontSize: 12, color: '#DC2626' },
@@ -573,6 +573,5 @@ const styles = StyleSheet.create({
   modalSub: { fontSize: 13, color: '#6B7280', marginBottom: 16 },
   fieldLabel: { fontSize: 13, fontWeight: '600', color: '#4B5563', marginBottom: 6, marginTop: 10 },
   input: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB' },
-  saveBtn: { backgroundColor: '#1669ef', borderRadius: radius.md, padding: 14, alignItems: 'center', marginTop: 20 },
-  saveBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  saveBtn: { marginTop: 20 },
 });

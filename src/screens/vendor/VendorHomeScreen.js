@@ -14,16 +14,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
-const STATUS_COLORS = {
-  placed:     { bg: '#FFF7ED', text: '#B45309' },
-  accepted:   { bg: '#EFF6FF', text: '#1257C7' },
-  preparing:  { bg: '#FFF7ED', text: '#B45309' },
-  dispatched: { bg: '#EFF6FF', text: '#1257C7', border: '#EFF6FF' },
-  delivered:  { bg: '#F0FDF4', text: '#15803D' },
-  cancelled:  { bg: '#FEF2F2', text: '#DC2626' },
-  rejected:   { bg: '#FEF2F2', text: '#DC2626' },
-};
-
+import { StatusBadge } from '../../components/ui';
 const STATUS_LABELS = {
   placed:     'New',
   accepted:   'Accepted',
@@ -301,7 +292,6 @@ export default function VendorHomeScreen({ navigation }) {
           </View>
         ) : (
           filteredOrders.slice(0, 10).map(order => {
-            const statusColor = STATUS_COLORS[order.status] || STATUS_COLORS.placed;
             const statusLabel = STATUS_LABELS[order.status] || order.status;
             const itemCount   = order.items?.length || 0;
             const isNew       = order.status === 'placed';
@@ -327,11 +317,7 @@ export default function VendorHomeScreen({ navigation }) {
                 </View>
                 <View style={styles.orderRight}>
                   <Text style={styles.orderAmount}>₹{parseFloat(order.subtotal || 0).toFixed(0)}</Text>
-                  <View style={[styles.statusBadge, { backgroundColor: statusColor.bg }]}>
-                    <Text style={[styles.statusText, { color: statusColor.text }]}>
-                      {statusLabel}
-                    </Text>
-                  </View>
+                  <StatusBadge status={order.status} label={statusLabel} />
                 </View>
                 <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
               </TouchableOpacity>
@@ -463,8 +449,6 @@ const styles = StyleSheet.create({
   buyerName:   { fontSize: 12, color: '#6B7280' },
   orderRight:  { alignItems: 'flex-end', marginRight: 8 },
   orderAmount: { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 4 },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill },
-  statusText:  { fontSize: 12, fontWeight: '600' },
 
   emptyState: { alignItems: 'center', marginTop: 40, paddingHorizontal: 32 },
   emptyIconCircle: {

@@ -9,6 +9,7 @@ import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 const VEHICLE_TYPES = [
   { id: 'bike',    label: 'Bike',    icon: 'bicycle' },
   { id: 'scooter', label: 'Scooter', icon: 'speedometer-outline' },
@@ -71,13 +72,14 @@ export default function DPVehicleDetailsScreen({ navigation }) {
           autoCapitalize="characters"
         />
 
-        <TouchableOpacity
-          style={[styles.primaryBtn, loading && styles.btnDisabled]}
+        <Button
           onPress={handleContinue}
           disabled={loading}
+          loading={loading}
+          style={styles.primaryBtn}
         >
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>{t('dpveh.continue')}</Text>}
-        </TouchableOpacity>
+          {t('dpveh.continue')}
+        </Button>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -101,10 +103,5 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
     paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#111827',
   },
-  primaryBtn: {
-    backgroundColor: '#1669ef', borderRadius: radius.md, paddingVertical: 14,
-    alignItems: 'center', marginTop: 28,
-  },
-  btnDisabled: { opacity: 0.6 },
-  primaryBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  primaryBtn: { marginTop: 28 },
 });

@@ -11,6 +11,7 @@ import { getDevicePosition } from '../../utils/location';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 const LABELS = ['Home', 'Work', 'Other'];
 
 export default function AddressScreen({ navigation, route }) {
@@ -178,9 +179,7 @@ export default function AddressScreen({ navigation, route }) {
               <Text style={styles.emptyEmoji}>📍</Text>
               <Text style={styles.emptyTitle}>{t('addr.no_addresses_saved')}</Text>
               <Text style={styles.emptySubtitle}>{t('addr.add_your_delivery_address')}</Text>
-              <TouchableOpacity style={styles.addFirstBtn} onPress={openAdd}>
-                <Text style={styles.addFirstBtnText}>{t('addr.add_address')}</Text>
-              </TouchableOpacity>
+              <Button onPress={openAdd} style={styles.addFirstBtn}>{t('addr.add_address')}</Button>
             </View>
           ) : (
             addresses.map(addr => (
@@ -313,18 +312,14 @@ export default function AddressScreen({ navigation, route }) {
               />
             </View>
 
-            <TouchableOpacity
-              style={styles.saveBtn}
+            <Button
               onPress={handleSave}
               disabled={saving}
+              loading={saving}
+              style={styles.saveBtn}
             >
-              {saving
-                ? <ActivityIndicator color="#fff" />
-                : <Text style={styles.saveBtnText}>
-                    {editAddress ? 'Save Changes' : 'Add Address'}
-                  </Text>
-              }
-            </TouchableOpacity>
+              {editAddress ? 'Save Changes' : 'Add Address'}
+            </Button>
           </View>
         </View>
         </KeyboardAvoidingView>
@@ -356,11 +351,7 @@ const styles = StyleSheet.create({
   emptyEmoji: { fontSize: 52, marginBottom: 12 },
   emptyTitle: { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 6 },
   emptySubtitle: { fontSize: 14, color: '#6B7280', marginBottom: 24 },
-  addFirstBtn: {
-    backgroundColor: '#1669ef', borderRadius: radius.md,
-    paddingHorizontal: 24, paddingVertical: 12,
-  },
-  addFirstBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
+  addFirstBtn: { },
 
   addressCard: {
     backgroundColor: '#fff', borderRadius: radius.lg,
@@ -434,9 +425,5 @@ const styles = StyleSheet.create({
   labelChipText: { fontSize: 13, color: '#4B5563', fontWeight: '500' },
   labelChipTextActive: { color: '#1669ef', fontWeight: 'bold' },
 
-  saveBtn: {
-    backgroundColor: '#1669ef', borderRadius: radius.lg,
-    padding: 16, alignItems: 'center', marginTop: 20,
-  },
-  saveBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  saveBtn: { marginTop: 20 },
 });

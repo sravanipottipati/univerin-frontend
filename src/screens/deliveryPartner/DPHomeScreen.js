@@ -11,6 +11,7 @@ import { DP_LOCATION_TASK } from '../../tasks/locationTask';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 export default function DPHomeScreen({ navigation }) {
   const { t } = useLanguage();
   const { logout } = useAuth();
@@ -354,16 +355,12 @@ export default function DPHomeScreen({ navigation }) {
           {isOnline ? 'Waiting for orders...' : 'Go online to start receiving orders'}
         </Text>
         {isOnline && (
-          <TouchableOpacity
-            style={styles.checkOrdersBtn}
+          <Button
             onPress={() => navigation.navigate('DPOrderOffer')}
+            style={styles.checkOrdersBtn}
           >
-            <Text style={styles.checkOrdersText}>
-              {availableOrderCount > 0
-                ? `Incoming Orders (${availableOrderCount})`
-                : 'Check for Orders'}
-            </Text>
-          </TouchableOpacity>
+            {availableOrderCount > 0 ? `Incoming Orders (${availableOrderCount})` : 'Check for Orders'}
+          </Button>
         )}
       </View>
 
@@ -391,11 +388,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24, paddingVertical: 12, alignItems: 'center', marginBottom: 20,
   },
   logoutText: { color: '#1669ef', fontSize: 15, fontWeight: '700' },
-  checkOrdersBtn: {
-    backgroundColor: '#1669ef', borderRadius: radius.md, paddingHorizontal: 24,
-    paddingVertical: 12, marginTop: 16,
-  },
-  checkOrdersText: { color: '#fff', fontSize: 14, fontWeight: '700' },
+  checkOrdersBtn: { marginTop: 16 },
   resumeBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     backgroundColor: '#FFFBEB', borderRadius: radius.md, padding: 14, marginTop: 12,

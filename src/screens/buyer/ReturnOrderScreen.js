@@ -6,6 +6,7 @@ import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 const REASONS = [
   'Wrong item delivered',
   'Damaged / Spoiled product',
@@ -126,9 +127,15 @@ export default function ReturnOrderScreen({ navigation, route }) {
         <View style={{ height: 100 }} />
       </ScrollView>
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.submitBtn} onPress={handleSubmit} disabled={loading}>
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitBtnText}>{t('ret.submit_return_request')}</Text>}
-        </TouchableOpacity>
+        <Button
+          variant="danger"
+          onPress={handleSubmit}
+          disabled={loading}
+          loading={loading}
+          style={styles.submitBtn}
+        >
+          {t('ret.submit_return_request')}
+        </Button>
       </View>
     </View>
   );
@@ -156,6 +163,5 @@ const styles = StyleSheet.create({
   photoBtn:         { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderColor: '#1669ef', borderRadius: radius.md, padding: 10, backgroundColor: '#EFF6FF' },
   photoBtnText:     { fontSize: 13, color: '#1669ef', fontWeight: '600' },
   footer:           { padding: 16, paddingBottom: 30, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0' },
-  submitBtn:        { backgroundColor: '#DC2626', borderRadius: radius.lg, padding: 16, alignItems: 'center' },
-  submitBtnText:    { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  submitBtn:        { },
 });

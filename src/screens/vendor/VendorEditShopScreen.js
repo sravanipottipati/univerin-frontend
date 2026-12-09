@@ -8,6 +8,7 @@ import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 const CATEGORIES = [
   { key: 'restaurant', label: 'Restaurant', emoji: '🍽' },
   { key: 'supermarket', label: 'Supermarket', emoji: '🏪' },
@@ -244,21 +245,26 @@ export default function VendorEditShopScreen({ navigation, route }) {
         {/* Location */}
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>{tr('vshop.shop_location_gps')}</Text>
-          <TouchableOpacity style={styles.gpsBtn} onPress={handleGetLocation} disabled={locLoading}>
-            <Ionicons name="location-sharp" size={18} color="#fff" />
-            <Text style={styles.gpsBtnText}>
-              {locLoading ? 'Getting Location...' : latitude ? '📍 Location Set — Tap to Update' : 'Use My Current Location'}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.gpsBtn, { backgroundColor: '#1669EF', marginTop: 8 }]} onPress={() => navigation.navigate('VendorMapPicker', {
+          <Button
+            onPress={handleGetLocation}
+            disabled={locLoading}
+            icon={<Ionicons name="location-sharp" size={18} color="#fff" />}
+            style={styles.gpsBtn}
+          >
+            {locLoading ? 'Getting Location...' : latitude ? '📍 Location Set — Tap to Update' : 'Use My Current Location'}
+          </Button>
+          <Button
+            onPress={() => navigation.navigate('VendorMapPicker', {
             initialLat: latitude,
             initialLng: longitude,
             returnScreen: 'VendorEditShop',
             extraParams: { shop },
-          })}>
-            <Ionicons name="map-outline" size={18} color="#fff" />
-            <Text style={styles.gpsBtnText}>{tr('vshop.pick_on_map')}</Text>
-          </TouchableOpacity>
+          })}
+            icon={<Ionicons name="map-outline" size={18} color="#fff" />}
+            style={[styles.gpsBtn, { marginTop: 8 }]}
+          >
+            {tr('vshop.pick_on_map')}
+          </Button>
           {latitude ? (
             <Text style={styles.gpsCoords}>📍 {parseFloat(latitude).toFixed(4)}, {parseFloat(longitude).toFixed(4)}</Text>
           ) : (
@@ -269,9 +275,14 @@ export default function VendorEditShopScreen({ navigation, route }) {
         <View style={{ height: 100 }} />
       </ScrollView>
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.saveBtn} onPress={handleSave} disabled={loading}>
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveBtnText}>{tr('vshop.save_changes')}</Text>}
-        </TouchableOpacity>
+        <Button
+          onPress={handleSave}
+          disabled={loading}
+          loading={loading}
+          style={styles.saveBtn}
+        >
+          {tr('vshop.save_changes')}
+        </Button>
       </View>
     </View>
   );
@@ -295,11 +306,9 @@ const styles = StyleSheet.create({
   radiusBtn:      { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' },
   radiusBtnActive: { backgroundColor: '#1669ef', borderColor: '#1669ef' },
   radiusBtnText:  { fontSize: 13, fontWeight: '600', color: '#4B5563' },
-  gpsBtn:         { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1669ef', borderRadius: radius.md, padding: 12, gap: 8, marginBottom: 6 },
-  gpsBtnText:     { color: '#fff', fontWeight: '600', fontSize: 14 },
+  gpsBtn:         { marginBottom: 6 },
   gpsCoords:      { fontSize: 12, color: '#15803D', marginBottom: 8 },
   gpsHint:        { fontSize: 12, color: '#6B7280', marginBottom: 8 },
   footer:         { padding: 16, paddingBottom: 30, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0' },
-  saveBtn:        { backgroundColor: '#1669ef', borderRadius: radius.lg, padding: 16, alignItems: 'center' },
-  saveBtnText:    { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  saveBtn:        { },
 });

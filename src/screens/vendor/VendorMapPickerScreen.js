@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 const GOOGLE_API_KEY = 'AIzaSyCS_YRu6O61LCZn_QlypzjcjSdeRqbQaDI';
 
 export default function VendorMapPickerScreen({ navigation, route }) {
@@ -93,9 +94,7 @@ export default function VendorMapPickerScreen({ navigation, route }) {
           ? <ActivityIndicator size="small" color="#1669ef" style={{ marginBottom: 8 }} />
           : <Text style={styles.addressText}>{address || 'Tap on map to select shop location'}</Text>
         }
-        <TouchableOpacity style={styles.confirmBtn} onPress={handleConfirm}>
-          <Text style={styles.confirmBtnText}>{t('vmap.confirm_shop_location')}</Text>
-        </TouchableOpacity>
+        <Button onPress={handleConfirm} style={styles.confirmBtn}>{t('vmap.confirm_shop_location')}</Button>
       </View>
     </View>
   );
@@ -110,6 +109,5 @@ const styles = StyleSheet.create({
   locationBtn:    { position: 'absolute', right: 16, top: 120, backgroundColor: '#fff', width: 44, height: 44, borderRadius: radius.pill, justifyContent: 'center', alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4, elevation: 4 },
   card:           { backgroundColor: '#fff', padding: 16, paddingBottom: 34 },
   addressText:    { fontSize: 14, color: '#111', marginBottom: 12, fontWeight: '500' },
-  confirmBtn:     { backgroundColor: '#1669ef', borderRadius: radius.md, padding: 16, alignItems: 'center' },
-  confirmBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  confirmBtn:     { },
 });

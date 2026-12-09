@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 export default function DPRegisterScreen({ navigation }) {
   const { t } = useLanguage();
   const [fullName, setFullName]           = useState('');
@@ -156,13 +157,14 @@ export default function DPRegisterScreen({ navigation }) {
                 </Text>
               </TouchableOpacity>
 
-              <TouchableOpacity
-                style={[styles.primaryBtn, !canSendOTP && styles.btnDisabled]}
+              <Button
                 onPress={handleSendOTP}
                 disabled={!canSendOTP}
+                loading={loading}
+                style={styles.primaryBtn}
               >
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>{t('dpreg.send_otp')}</Text>}
-              </TouchableOpacity>
+                {t('dpreg.send_otp')}
+              </Button>
 
               <TouchableOpacity onPress={() => navigation.navigate('Login')}>
                 <Text style={styles.loginLink}>{t('dpreg.already_have_an_account_login')}</Text>
@@ -204,13 +206,14 @@ export default function DPRegisterScreen({ navigation }) {
                 />
               </View>
 
-              <TouchableOpacity
-                style={[styles.primaryBtn, loading && styles.btnDisabled]}
+              <Button
                 onPress={handleVerifyAndRegister}
                 disabled={loading}
+                loading={loading}
+                style={styles.primaryBtn}
               >
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>{t('dpreg.verify_continue')}</Text>}
-              </TouchableOpacity>
+                {t('dpreg.verify_continue')}
+              </Button>
 
               <TouchableOpacity onPress={handleResend} disabled={!canResend}>
                 <Text style={styles.resendText}>
@@ -282,12 +285,7 @@ const styles = StyleSheet.create({
   phoneInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: '#111827' },
   checkboxRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 12 },
   checkboxText: { flex: 1, fontSize: 13, color: '#374151', lineHeight: 18 },
-  primaryBtn: {
-    backgroundColor: '#1669ef', borderRadius: radius.md, paddingVertical: 14,
-    alignItems: 'center', marginTop: 16,
-  },
-  btnDisabled: { opacity: 0.6 },
-  primaryBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  primaryBtn: { marginTop: 16 },
   loginLink: { textAlign: 'center', color: '#1669ef', fontSize: 13, marginTop: 12, fontWeight: '600' },
   otpRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 20 },
   otpBox: {

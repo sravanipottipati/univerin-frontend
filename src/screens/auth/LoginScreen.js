@@ -8,6 +8,7 @@ import { useLanguage } from '../../i18n';
 import LanguageToggle from '../../components/LanguageToggle';
 import { useAuth } from '../../context/AuthContext';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 
 // Convert API failures into useful, user-friendly messages.
 function getOtpErrorMessage(error, fallback) {
@@ -175,13 +176,14 @@ export default function LoginScreen({ navigation }) {
                   maxLength={10}
                 />
               </View>
-              <TouchableOpacity
-                style={[styles.button, !canSendOTP && styles.buttonDisabled]}
+              <Button
                 onPress={handleSendOTP}
                 disabled={!canSendOTP}
+                loading={loading}
+                style={styles.button}
               >
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('auth.sendOtp')}</Text>}
-              </TouchableOpacity>
+                {t('auth.sendOtp')}
+              </Button>
               <TouchableOpacity onPress={() => navigation.navigate('Register')}>
                 <Text style={styles.link}>{t('auth.newHere')} <Text style={styles.linkBold}>{t('auth.createAccount')}</Text></Text>
               </TouchableOpacity>
@@ -214,13 +216,14 @@ export default function LoginScreen({ navigation }) {
                   caretHidden
                 />
               </View>
-              <TouchableOpacity
-                style={[styles.button, (loading || otp.join('').length !== 6) && styles.buttonDisabled]}
+              <Button
                 onPress={handleVerifyOTP}
                 disabled={loading || otp.join('').length !== 6}
+                loading={loading}
+                style={styles.button}
               >
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('auth.verifyOtp')}</Text>}
-              </TouchableOpacity>
+                {t('auth.verifyOtp')}
+              </Button>
               <View style={styles.resendRow}>
                 <Text style={styles.resendText}>{t('auth.noOtp')} </Text>
                 {canResend ? (
@@ -285,9 +288,7 @@ const styles = StyleSheet.create({
   resendText: { fontSize: 13, color: '#6B7280' },
   resendLink: { fontSize: 13, color: '#1669ef', fontWeight: '700' },
   resendTimer: { fontSize: 13, color: '#6B7280' },
-  button: { backgroundColor: '#1669ef', padding: 16, borderRadius: radius.lg, alignItems: 'center', marginBottom: 16 },
-  buttonDisabled: { backgroundColor: '#93c5fd' },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  button: { marginBottom: 16 },
   link:     { textAlign: 'center', color: '#4B5563', fontSize: 14 },
   linkBold: { color: '#1669ef', fontWeight: '700' },
 });

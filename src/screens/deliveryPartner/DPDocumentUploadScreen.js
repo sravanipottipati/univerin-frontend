@@ -10,6 +10,7 @@ import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 const DOC_TYPES = [
   { key: 'aadhaar_document',         label: 'Aadhaar Card',        required: true,  useCamera: false },
   { key: 'driving_licence_document', label: 'Driving Licence',     required: true,  useCamera: false },
@@ -104,13 +105,14 @@ export default function DPDocumentUploadScreen({ navigation }) {
         </TouchableOpacity>
       ))}
 
-      <TouchableOpacity
-        style={[styles.primaryBtn, (loading || !allRequiredPicked) && styles.btnDisabled]}
+      <Button
         onPress={handleSubmit}
         disabled={loading || !allRequiredPicked}
+        loading={loading}
+        style={styles.primaryBtn}
       >
-        {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>{t('dpdoc.submit_for_verification')}</Text>}
-      </TouchableOpacity>
+        {t('dpdoc.submit_for_verification')}
+      </Button>
     </ScrollView>
   );
 }
@@ -132,10 +134,5 @@ const styles = StyleSheet.create({
   },
   docLabel: { fontSize: 14, fontWeight: '600', color: '#111827' },
   docStatus: { fontSize: 12, color: '#6B7280', marginTop: 2 },
-  primaryBtn: {
-    backgroundColor: '#1669ef', borderRadius: radius.md, paddingVertical: 14,
-    alignItems: 'center', marginTop: 20,
-  },
-  btnDisabled: { opacity: 0.5 },
-  primaryBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  primaryBtn: { marginTop: 20 },
 });

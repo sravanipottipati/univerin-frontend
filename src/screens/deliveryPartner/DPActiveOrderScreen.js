@@ -8,6 +8,7 @@ import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import { Button } from '../../components/ui';
 const STEPS = [
   { key: 'accepted',         label: 'Heading to Shop',   next: 'arrived_at_shop',  buttonLabel: 'Arrived at Shop' },
   { key: 'arrived_at_shop',  label: 'At the Shop',       next: 'picked_up',        buttonLabel: 'Order Picked Up' },
@@ -196,15 +197,14 @@ export default function DPActiveOrderScreen({ route, navigation }) {
         </Text>
       </View>
 
-      <TouchableOpacity
-        style={[styles.actionBtn, updating && styles.btnDisabled]}
+      <Button
         onPress={handleAdvance}
         disabled={updating}
+        loading={updating}
+        style={styles.actionBtn}
       >
-        {updating
-          ? <ActivityIndicator color="#fff" />
-          : <Text style={styles.actionBtnText}>{currentStep?.buttonLabel}</Text>}
-      </TouchableOpacity>
+        {currentStep?.buttonLabel}
+      </Button>
     </ScrollView>
   );
 }
@@ -261,9 +261,5 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFBEB', borderRadius: radius.md, padding: 12, marginBottom: 20,
   },
   paymentLabel: { fontSize: 13, color: '#92400E', fontWeight: '600', textAlign: 'center' },
-  actionBtn: {
-    backgroundColor: '#1669ef', borderRadius: radius.md, paddingVertical: 15, alignItems: 'center',
-  },
-  btnDisabled: { opacity: 0.6 },
-  actionBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  actionBtn: { },
 });
