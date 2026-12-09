@@ -660,9 +660,6 @@ export default function HomeScreen({ navigation, route }) {
       )}
 
       <View style={[styles.header, { alignItems: 'center' }]}>
-        <TouchableOpacity onPress={() => setMenuOpen(true)} style={hs.menuBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Ionicons name="menu" size={26} color={DARK} />
-        </TouchableOpacity>
         <TouchableOpacity style={[styles.locationRow, { flex: 1 }]} onPress={() => navigation.navigate('MapPicker', { isHomeScreen: true, onLocationSelected: null })}>
           <Ionicons name="location-sharp" size={18} color={TEAL} />
           <Text style={[styles.locationText, { flexShrink: 1 }]} numberOfLines={1}>{town}</Text>
@@ -771,30 +768,6 @@ export default function HomeScreen({ navigation, route }) {
 
       <ProductDetailModal product={selectedProduct} visible={showProductModal} onClose={() => setShowProductModal(false)} navigation={navigation} />
 
-      {/* ── ☰ Menu ── */}
-      <Modal visible={menuOpen} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
-        <View style={hs.menuBg}>
-          <View style={hs.menu}>
-            <View style={hs.menuHead}>
-              <View style={hs.menuAvatar}><Ionicons name="person" size={22} color={TEAL} /></View>
-              <View style={{ flex: 1 }}>
-                <Text style={hs.menuName} numberOfLines={1}>{user?.full_name || t('home.welcome')}</Text>
-                {!!user?.phone_number && <Text style={hs.menuPhone}>{user.phone_number}</Text>}
-              </View>
-              <TouchableOpacity onPress={() => setMenuOpen(false)}><Ionicons name="close" size={24} color={DARK} /></TouchableOpacity>
-            </View>
-            {[...MENU_ITEMS, ...(isAdminUser ? [{ label: 'menu.admin', icon: 'construct-outline', route: 'Admin' }] : [])].map(m => (
-              <TouchableOpacity key={m.route} style={hs.menuItem}
-                onPress={() => { setMenuOpen(false); navigation.navigate(m.route); }}>
-                <Ionicons name={m.icon} size={21} color="#374151" />
-                <Text style={hs.menuItemText}>{t(m.label)}</Text>
-                <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
-              </TouchableOpacity>
-            ))}
-          </View>
-          <TouchableOpacity style={{ flex: 1 }} onPress={() => setMenuOpen(false)} />
-        </View>
-      </Modal>
     </View>
   );
 }

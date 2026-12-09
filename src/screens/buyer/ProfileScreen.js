@@ -229,6 +229,7 @@ export default function ProfileScreen({ navigation }) {
     { icon: '📋', label: t('profile.terms'),     screen: 'TermsAndConditions' },
     { icon: '↩️', label: t('profile.refund'),    screen: 'RefundPolicy' },
     { icon: '📞', label: t('profile.contact'),   screen: 'ContactUs' },
+    ...(user && (user.user_type === 'admin' || user.is_staff) ? [{ icon: '🛠️', label: t('menu.admin'), screen: 'Admin' }] : []),
 
   ];
 
