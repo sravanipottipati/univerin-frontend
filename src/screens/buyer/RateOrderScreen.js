@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 export default function RateOrderScreen({ navigation, route }) {
   const { t: tr } = useLanguage();
   const { order } = route.params || {};
@@ -100,7 +101,7 @@ const styles = StyleSheet.create({
   header:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
   backBtn:       { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  card:          { backgroundColor: '#fff', borderRadius: 16, margin: 16, padding: 20 },
+  card:          { backgroundColor: '#fff', borderRadius: radius.lg, margin: 16, padding: 20 },
   shopName:      { fontSize: 18, fontWeight: '700', color: '#111', marginBottom: 4 },
   orderNum:      { fontSize: 13, color: '#6B7280', marginBottom: 20 },
   rateLabel:     { fontSize: 15, fontWeight: '600', color: '#111', marginBottom: 12, textAlign: 'center' },
@@ -108,12 +109,12 @@ const styles = StyleSheet.create({
   ratingLabel:   { fontSize: 14, color: '#6B7280', textAlign: 'center', marginBottom: 20 },
   sectionLabel:  { fontSize: 14, fontWeight: '600', color: '#111', marginBottom: 10 },
   tagsRow:       { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
-  tag:           { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' },
+  tag:           { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' },
   tagActive:     { backgroundColor: '#EFF6FF', borderColor: '#1669ef' },
   tagText:       { fontSize: 13, color: '#4B5563' },
   tagTextActive: { color: '#1669ef', fontWeight: '600' },
-  commentInput:  { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB', height: 100, textAlignVertical: 'top' },
+  commentInput:  { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB', height: 100, textAlignVertical: 'top' },
   footer:        { padding: 16, paddingBottom: 30, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0' },
-  submitBtn:     { backgroundColor: '#1669ef', borderRadius: 14, padding: 16, alignItems: 'center' },
+  submitBtn:     { backgroundColor: '#1669ef', borderRadius: radius.lg, padding: 16, alignItems: 'center' },
   submitBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
 });

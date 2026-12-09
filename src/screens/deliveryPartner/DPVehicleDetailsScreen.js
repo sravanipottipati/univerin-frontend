@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const VEHICLE_TYPES = [
   { id: 'bike',    label: 'Bike',    icon: 'bicycle' },
   { id: 'scooter', label: 'Scooter', icon: 'speedometer-outline' },
@@ -90,18 +91,18 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 10, marginTop: 8 },
   typeRow: { flexDirection: 'row', gap: 10, marginBottom: 20 },
   typeCard: {
-    flex: 1, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12,
+    flex: 1, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
     paddingVertical: 16, alignItems: 'center', gap: 6,
   },
   typeCardActive: { borderColor: '#1669ef', backgroundColor: '#EFF6FF' },
   typeLabel: { fontSize: 13, color: '#6B7280', fontWeight: '600' },
   typeLabelActive: { color: '#1669ef' },
   input: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 10,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
     paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#111827',
   },
   primaryBtn: {
-    backgroundColor: '#1669ef', borderRadius: 12, paddingVertical: 14,
+    backgroundColor: '#1669ef', borderRadius: radius.md, paddingVertical: 14,
     alignItems: 'center', marginTop: 28,
   },
   btnDisabled: { opacity: 0.6 },

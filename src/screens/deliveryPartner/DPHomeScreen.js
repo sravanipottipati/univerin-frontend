@@ -10,6 +10,7 @@ import client from '../../api/client';
 import { DP_LOCATION_TASK } from '../../tasks/locationTask';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 export default function DPHomeScreen({ navigation }) {
   const { t } = useLanguage();
   const { logout } = useAuth();
@@ -376,9 +377,9 @@ const styles = StyleSheet.create({
   topBarTitle: { fontSize: 18, fontWeight: '700', color: '#111827' },
   statusCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 14, padding: 16,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.lg, padding: 16,
   },
-  statusDot: { width: 10, height: 10, borderRadius: 5 },
+  statusDot: { width: 10, height: 10, borderRadius: radius.sm },
   dotOnline: { backgroundColor: '#16a34a' },
   dotOffline: { backgroundColor: '#9CA3AF' },
   statusLabel: { fontSize: 16, fontWeight: '700', color: '#111827' },
@@ -386,18 +387,18 @@ const styles = StyleSheet.create({
   placeholderArea: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   placeholderText: { fontSize: 14, color: '#6B7280', textAlign: 'center', paddingHorizontal: 40 },
   logoutBtn: {
-    borderWidth: 1, borderColor: '#1669ef', borderRadius: 10,
+    borderWidth: 1, borderColor: '#1669ef', borderRadius: radius.md,
     paddingHorizontal: 24, paddingVertical: 12, alignItems: 'center', marginBottom: 20,
   },
   logoutText: { color: '#1669ef', fontSize: 15, fontWeight: '700' },
   checkOrdersBtn: {
-    backgroundColor: '#1669ef', borderRadius: 10, paddingHorizontal: 24,
+    backgroundColor: '#1669ef', borderRadius: radius.md, paddingHorizontal: 24,
     paddingVertical: 12, marginTop: 16,
   },
   checkOrdersText: { color: '#fff', fontSize: 14, fontWeight: '700' },
   resumeBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: '#FFFBEB', borderRadius: 12, padding: 14, marginTop: 12,
+    backgroundColor: '#FFFBEB', borderRadius: radius.md, padding: 14, marginTop: 12,
   },
   resumeTitle: { fontSize: 14, fontWeight: '700', color: '#92400E' },
   resumeSubtext: { fontSize: 12, color: '#92400E', marginTop: 2 },

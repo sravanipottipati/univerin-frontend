@@ -3,6 +3,7 @@ import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { radius } from '../../theme';
 
 const sections = [
   {
@@ -176,7 +177,7 @@ const styles = StyleSheet.create({
   scroll:      { padding: 16 },
 
   banner: {
-    backgroundColor: '#1669ef', borderRadius: 16, padding: 24,
+    backgroundColor: '#1669ef', borderRadius: radius.lg, padding: 24,
     alignItems: 'center', marginBottom: 16,
   },
   bannerIcon:  { fontSize: 36, marginBottom: 8 },
@@ -185,24 +186,24 @@ const styles = StyleSheet.create({
   bannerDate:  { fontSize: 12, color: 'rgba(255,255,255,0.7)' },
 
   introCard: {
-    backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 12,
+    backgroundColor: '#fff', borderRadius: radius.md, padding: 16, marginBottom: 12,
     borderLeftWidth: 4, borderLeftColor: '#1669ef',
   },
   introText: { fontSize: 13, color: '#4B5563', lineHeight: 20 },
 
   sectionCard: {
-    backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 12,
+    backgroundColor: '#fff', borderRadius: radius.md, padding: 16, marginBottom: 12,
   },
   sectionTitle: { fontSize: 14, fontWeight: 'bold', color: '#1669ef', marginBottom: 12 },
   pointRow:     { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 8 },
   bullet: {
-    width: 6, height: 6, borderRadius: 3, backgroundColor: '#1669ef',
+    width: 6, height: 6, borderRadius: radius.sm, backgroundColor: '#1669ef',
     marginTop: 6, marginRight: 10, flexShrink: 0,
   },
   pointText: { fontSize: 13, color: '#444', lineHeight: 20, flex: 1 },
 
   footer: {
-    backgroundColor: '#fff', borderRadius: 12, padding: 16,
+    backgroundColor: '#fff', borderRadius: radius.md, padding: 16,
     alignItems: 'center', marginTop: 8,
   },
   footerText: { fontSize: 12, color: '#6B7280', marginBottom: 4 },

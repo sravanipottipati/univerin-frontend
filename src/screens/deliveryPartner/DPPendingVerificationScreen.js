@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 export default function DPPendingVerificationScreen() {
   const { t } = useLanguage();
   const { logout } = useAuth();
@@ -34,7 +35,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '700', color: '#111827', marginTop: 16, marginBottom: 8, textAlign: 'center' },
   subtitle: { fontSize: 14, color: '#6B7280', textAlign: 'center', lineHeight: 20, marginBottom: 32 },
   logoutBtn: {
-    borderWidth: 1, borderColor: '#1669ef', borderRadius: 10,
+    borderWidth: 1, borderColor: '#1669ef', borderRadius: radius.md,
     paddingHorizontal: 24, paddingVertical: 12,
   },
   logoutText: { color: '#1669ef', fontSize: 15, fontWeight: '700' },

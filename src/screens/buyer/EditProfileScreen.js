@@ -9,6 +9,7 @@ import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 export default function EditProfileScreen({ navigation }) {
   const { t } = useLanguage();
   const { user, setUser } = useAuth();
@@ -158,7 +159,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff', marginBottom: 16,
   },
   avatar: {
-    width: 84, height: 84, borderRadius: 42,
+    width: 84, height: 84, borderRadius: radius.pill,
     backgroundColor: '#1669ef', justifyContent: 'center',
     alignItems: 'center', marginBottom: 10,
   },
@@ -166,7 +167,7 @@ const styles = StyleSheet.create({
   avatarName:  { fontSize: 16, fontWeight: 'bold', color: '#111', marginBottom: 4 },
   avatarPhone: { fontSize: 13, color: '#6B7280' },
   formCard: {
-    backgroundColor: '#fff', borderRadius: 16,
+    backgroundColor: '#fff', borderRadius: radius.lg,
     marginHorizontal: 16, padding: 16, marginBottom: 16,
   },
   fieldLabel: {
@@ -174,11 +175,11 @@ const styles = StyleSheet.create({
     marginBottom: 8, marginTop: 14,
   },
   input: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
     padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB',
   },
   inputDisabled: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
     padding: 12, backgroundColor: '#F3F4F6',
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
@@ -186,14 +187,14 @@ const styles = StyleSheet.create({
   lockedIcon:  { fontSize: 14 },
   fieldHint:   { fontSize: 12, color: '#6B7280', marginTop: 4 },
   townBtn: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
     padding: 12, backgroundColor: '#F9FAFB',
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   townBtnText:  { fontSize: 14, color: '#111' },
   townBtnArrow: { fontSize: 18, color: '#6B7280' },
   saveBtn: {
-    backgroundColor: '#1669ef', borderRadius: 14,
+    backgroundColor: '#1669ef', borderRadius: radius.lg,
     marginHorizontal: 16, padding: 16, alignItems: 'center',
   },
   saveBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },

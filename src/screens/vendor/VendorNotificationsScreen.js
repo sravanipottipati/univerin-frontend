@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const TYPE_CONFIG = {
   new_order:        { icon: 'bag-handle',          color: '#1669ef', bg: '#eff6ff',  label: 'New Order'     },
   order_placed:     { icon: 'receipt',              color: '#1669ef', bg: '#eff6ff',  label: 'Order Placed'  },
@@ -219,12 +220,12 @@ const styles = StyleSheet.create({
   headerCenter: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
   unreadBadge: {
-    backgroundColor: '#1669ef', borderRadius: 20,
+    backgroundColor: '#1669ef', borderRadius: radius.pill,
     paddingHorizontal: 8, paddingVertical: 3,
   },
   unreadBadgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
   markAllBtn: {
-    width: 36, height: 36, borderRadius: 18,
+    width: 36, height: 36, borderRadius: radius.pill,
     backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center',
   },
 
@@ -242,7 +243,7 @@ const styles = StyleSheet.create({
 
   emptyState: { alignItems: 'center', marginTop: 80, paddingHorizontal: 32 },
   emptyIconCircle: {
-    width: 100, height: 100, borderRadius: 50,
+    width: 100, height: 100, borderRadius: radius.pill,
     backgroundColor: '#F3F4F6', justifyContent: 'center',
     alignItems: 'center', marginBottom: 20,
     borderWidth: 2, borderColor: '#E5E7EB',
@@ -264,7 +265,7 @@ const styles = StyleSheet.create({
   notifCardUnread: { backgroundColor: '#F8FAFF', borderLeftWidth: 3, borderLeftColor: '#1669ef' },
 
   iconBox: {
-    width: 46, height: 46, borderRadius: 23,
+    width: 46, height: 46, borderRadius: radius.pill,
     justifyContent: 'center', alignItems: 'center', marginRight: 12, flexShrink: 0,
   },
 
@@ -280,7 +281,7 @@ const styles = StyleSheet.create({
   notifActionText: { fontSize: 12, color: '#1669ef', fontWeight: '600' },
 
   unreadDot: {
-    width: 8, height: 8, borderRadius: 4,
+    width: 8, height: 8, borderRadius: radius.sm,
     backgroundColor: '#1669ef', marginTop: 6, marginLeft: 8, flexShrink: 0,
   },
 });

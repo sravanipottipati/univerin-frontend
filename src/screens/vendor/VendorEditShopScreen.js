@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const CATEGORIES = [
   { key: 'restaurant', label: 'Restaurant', emoji: '🍽' },
   { key: 'supermarket', label: 'Supermarket', emoji: '🏪' },
@@ -156,7 +157,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
         <View style={styles.card}>
           {/* Shop Banner */}
           <Text style={styles.sectionTitle}>{tr('vshop.shop_photo_banner')}</Text>
-          <TouchableOpacity onPress={pickBannerImage} style={{ marginBottom: 16, borderRadius: 12, overflow: 'hidden', borderWidth: 1.5, borderColor: bannerImage ? '#16a34a' : '#E5E7EB', borderStyle: 'dashed' }}>
+          <TouchableOpacity onPress={pickBannerImage} style={{ marginBottom: 16, borderRadius: radius.md, overflow: 'hidden', borderWidth: 1.5, borderColor: bannerImage ? '#16a34a' : '#E5E7EB', borderStyle: 'dashed' }}>
             {bannerImage ? (
               <Image source={{ uri: bannerImage.uri }} style={{ width: '100%', height: 160, resizeMode: 'cover' }} />
             ) : shop?.banner_image ? (
@@ -281,24 +282,24 @@ const styles = StyleSheet.create({
   header:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
   backBtn:        { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  card:           { backgroundColor: '#fff', borderRadius: 16, margin: 16, marginBottom: 0, padding: 16 },
+  card:           { backgroundColor: '#fff', borderRadius: radius.lg, margin: 16, marginBottom: 0, padding: 16 },
   sectionTitle:   { fontSize: 15, fontWeight: '700', color: '#111', marginBottom: 8 },
   label:          { fontSize: 13, fontWeight: '600', color: '#4B5563', marginBottom: 6, marginTop: 12 },
-  input:          { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB' },
-  dropdown:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, backgroundColor: '#F9FAFB' },
+  input:          { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB' },
+  dropdown:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, backgroundColor: '#F9FAFB' },
   dropdownText:   { fontSize: 14, color: '#111' },
-  pickerDropdown: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, marginTop: 4, backgroundColor: '#fff' },
+  pickerDropdown: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, marginTop: 4, backgroundColor: '#fff' },
   pickerItem:     { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 12, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
   pickerItemActive: { backgroundColor: '#EFF6FF' },
   pickerItemText: { fontSize: 14, color: '#111' },
-  radiusBtn:      { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' },
+  radiusBtn:      { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' },
   radiusBtnActive: { backgroundColor: '#1669ef', borderColor: '#1669ef' },
   radiusBtnText:  { fontSize: 13, fontWeight: '600', color: '#4B5563' },
-  gpsBtn:         { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1669ef', borderRadius: 10, padding: 12, gap: 8, marginBottom: 6 },
+  gpsBtn:         { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1669ef', borderRadius: radius.md, padding: 12, gap: 8, marginBottom: 6 },
   gpsBtnText:     { color: '#fff', fontWeight: '600', fontSize: 14 },
   gpsCoords:      { fontSize: 12, color: '#15803D', marginBottom: 8 },
   gpsHint:        { fontSize: 12, color: '#6B7280', marginBottom: 8 },
   footer:         { padding: 16, paddingBottom: 30, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0' },
-  saveBtn:        { backgroundColor: '#1669ef', borderRadius: 14, padding: 16, alignItems: 'center' },
+  saveBtn:        { backgroundColor: '#1669ef', borderRadius: radius.lg, padding: 16, alignItems: 'center' },
   saveBtnText:    { color: '#fff', fontSize: 16, fontWeight: 'bold' },
 });

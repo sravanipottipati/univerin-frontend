@@ -5,6 +5,7 @@ import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const GOOGLE_API_KEY = 'AIzaSyCS_YRu6O61LCZn_QlypzjcjSdeRqbQaDI';
 
 export default function VendorMapPickerScreen({ navigation, route }) {
@@ -106,9 +107,9 @@ const styles = StyleSheet.create({
   backBtn:        { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   headerTitle:    { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
   map:            { flex: 1 },
-  locationBtn:    { position: 'absolute', right: 16, top: 120, backgroundColor: '#fff', width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4, elevation: 4 },
+  locationBtn:    { position: 'absolute', right: 16, top: 120, backgroundColor: '#fff', width: 44, height: 44, borderRadius: radius.pill, justifyContent: 'center', alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4, elevation: 4 },
   card:           { backgroundColor: '#fff', padding: 16, paddingBottom: 34 },
   addressText:    { fontSize: 14, color: '#111', marginBottom: 12, fontWeight: '500' },
-  confirmBtn:     { backgroundColor: '#1669ef', borderRadius: 12, padding: 16, alignItems: 'center' },
+  confirmBtn:     { backgroundColor: '#1669ef', borderRadius: radius.md, padding: 16, alignItems: 'center' },
   confirmBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });

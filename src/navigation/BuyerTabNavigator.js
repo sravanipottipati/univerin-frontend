@@ -10,6 +10,7 @@ import HomeScreen from '../screens/buyer/HomeScreen';
 import CartScreen from '../screens/buyer/CartScreen';
 import MyOrdersScreen from '../screens/buyer/MyOrdersScreen';
 import ProfileScreen from '../screens/buyer/ProfileScreen';
+import { radius } from '../theme';
 
 const Tab = createBottomTabNavigator();
 
@@ -124,7 +125,7 @@ const styles = StyleSheet.create({
     top: -5,
     right: -9,
     backgroundColor: '#EF4444',
-    borderRadius: 9,
+    borderRadius: radius.md,
     minWidth: 16,
     height: 16,
     alignItems: 'center',

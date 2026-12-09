@@ -11,6 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const GOOGLE_API_KEY = 'AIzaSyCS_YRu6O61LCZn_QlypzjcjSdeRqbQaDI';
 
 export default function MapPickerScreen({ navigation, route }) {
@@ -272,17 +273,17 @@ const styles = StyleSheet.create({
   backBtn:      { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   headerTitle:  { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
   map:          { position: 'absolute', top: 90, left: 0, right: 0, bottom: 0 },
-  locationBtn:  { position: 'absolute', right: 16, top: 170, backgroundColor: '#fff', width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4, elevation: 4 },
+  locationBtn:  { position: 'absolute', right: 16, top: 170, backgroundColor: '#fff', width: 44, height: 44, borderRadius: radius.pill, justifyContent: 'center', alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4, elevation: 4 },
   searchBarWrapper: {
     position: 'absolute', top: 102, left: 16, right: 16,
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12,
+    backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12,
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, shadowRadius: 6, elevation: 5,
   },
   searchBarInput: { flex: 1, fontSize: 14, color: '#111' },
-  card:         { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#fff', padding: 16, paddingBottom: 34, borderTopLeftRadius: 20, borderTopRightRadius: 20, shadowColor: '#000', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 8 },
+  card:         { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#fff', padding: 16, paddingBottom: 34, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, shadowColor: '#000', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 8 },
   addressText:  { fontSize: 14, color: '#111', marginBottom: 12, fontWeight: '500' },
-  input:        { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 10, padding: 12, fontSize: 14, color: '#111', marginBottom: 10 },
-  confirmBtn:   { backgroundColor: '#1669ef', borderRadius: 12, padding: 16, alignItems: 'center' },
+  input:        { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', marginBottom: 10 },
+  confirmBtn:   { backgroundColor: '#1669ef', borderRadius: radius.md, padding: 16, alignItems: 'center' },
   confirmBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });

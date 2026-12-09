@@ -13,6 +13,7 @@ import NetInfo from '@react-native-community/netinfo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const STATUS_COLORS = {
   placed:     { bg: '#FFF7ED', text: '#B45309' },
   accepted:   { bg: '#EFF6FF', text: '#1257C7' },
@@ -213,14 +214,14 @@ export default function VendorHomeScreen({ navigation }) {
 
         {/* Offline Banner */}
         {!isConnected && (
-          <View style={{ marginHorizontal: 16, marginBottom: 12, backgroundColor: '#111', borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View style={{ marginHorizontal: 16, marginBottom: 12, backgroundColor: '#111', borderRadius: radius.md, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Ionicons name="wifi-outline" size={18} color="#fff" />
             <Text style={{ color: '#fff', fontSize: 13, fontWeight: '600' }}>{t('vhome.no_internet_connection')}</Text>
           </View>
         )}
         {/* Pending Approval Banner */}
         {shop?.status === 'pending' && (
-          <View style={{ marginHorizontal: 16, marginBottom: 12, backgroundColor: '#FEF3C7', borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#FDE68A' }}>
+          <View style={{ marginHorizontal: 16, marginBottom: 12, backgroundColor: '#FEF3C7', borderRadius: radius.md, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#FDE68A' }}>
             <Ionicons name="time-outline" size={22} color="#D97706" />
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: 14, fontWeight: '700', color: '#92400E' }}>{t('vhome.shop_pending_approval')}</Text>
@@ -229,7 +230,7 @@ export default function VendorHomeScreen({ navigation }) {
           </View>
         )}
         {shop?.status === 'rejected' && (
-          <View style={{ marginHorizontal: 16, marginBottom: 12, backgroundColor: '#FEE2E2', borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#FECACA' }}>
+          <View style={{ marginHorizontal: 16, marginBottom: 12, backgroundColor: '#FEE2E2', borderRadius: radius.md, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#FECACA' }}>
             <Ionicons name="close-circle-outline" size={22} color="#DC2626" />
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: 14, fontWeight: '700', color: '#991B1B' }}>{t('vhome.shop_rejected')}</Text>
@@ -269,7 +270,7 @@ export default function VendorHomeScreen({ navigation }) {
         </View>
 
         {/* Earnings Card */}
-        <View style={{ marginHorizontal: 16, marginBottom: 24, marginTop: 8, borderRadius: 14, overflow: 'hidden' }}>
+        <View style={{ marginHorizontal: 16, marginBottom: 24, marginTop: 8, borderRadius: radius.lg, overflow: 'hidden' }}>
           <View style={{ backgroundColor: '#1669ef', padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <View>
               <Text style={{ color: '#fff', fontSize: 12, fontWeight: '600', opacity: 0.8 }}>{t('vhome.today_s_earnings')}</Text>
@@ -387,7 +388,7 @@ const styles = StyleSheet.create({
   bellBtn: { position: 'relative', width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
   bellBadge: {
     position: 'absolute', top: 2, right: 2,
-    backgroundColor: '#EF4444', borderRadius: 10,
+    backgroundColor: '#EF4444', borderRadius: radius.md,
     minWidth: 18, height: 18, justifyContent: 'center',
     alignItems: 'center', paddingHorizontal: 4,
     borderWidth: 2, borderColor: '#fff',
@@ -402,7 +403,7 @@ const styles = StyleSheet.create({
   },
   newOrderAlertLeft: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
   newOrderDot: {
-    width: 8, height: 8, borderRadius: 4, backgroundColor: '#EA580C',
+    width: 8, height: 8, borderRadius: radius.sm, backgroundColor: '#EA580C',
   },
   newOrderAlertText: { fontSize: 13, color: '#EA580C' },
   newOrderAlertBold: { fontWeight: '800' },
@@ -410,18 +411,18 @@ const styles = StyleSheet.create({
   toggleCard: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: '#fff', marginHorizontal: 16, marginTop: 16,
-    borderRadius: 16, padding: 16,
+    borderRadius: radius.lg, padding: 16,
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05, shadowRadius: 4, elevation: 2,
   },
   toggleLeft:  { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  statusDot:   { width: 10, height: 10, borderRadius: 5 },
+  statusDot:   { width: 10, height: 10, borderRadius: radius.sm },
   toggleLabel: { fontSize: 15, fontWeight: '600', color: '#111' },
   toggleSub:   { fontSize: 12, color: '#6B7280', marginTop: 2 },
 
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#fff', borderRadius: 12,
+    backgroundColor: '#fff', borderRadius: radius.md,
     marginHorizontal: 16, marginTop: 12, padding: 12,
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05, shadowRadius: 4, elevation: 2,
@@ -430,7 +431,7 @@ const styles = StyleSheet.create({
 
   statsRow: { flexDirection: 'row', paddingHorizontal: 16, gap: 10, marginTop: 12, marginBottom: 8 },
   statCard: {
-    flex: 1, borderRadius: 16, padding: 14, alignItems: 'center',
+    flex: 1, borderRadius: radius.lg, padding: 14, alignItems: 'center',
   },
   statCardLabel: { fontSize: 12, color: '#6B7280', marginBottom: 4, textAlign: 'center' },
   statCardValue: { fontSize: 26, fontWeight: 'bold' },
@@ -446,7 +447,7 @@ const styles = StyleSheet.create({
   orderCard: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: '#fff', marginHorizontal: 16,
-    marginBottom: 10, borderRadius: 14, padding: 16,
+    marginBottom: 10, borderRadius: radius.lg, padding: 16,
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05, shadowRadius: 4, elevation: 2,
     position: 'relative',
@@ -454,7 +455,7 @@ const styles = StyleSheet.create({
   orderCardNew: { borderLeftWidth: 3, borderLeftColor: '#EA580C' },
   newDot: {
     position: 'absolute', top: 8, right: 8,
-    width: 8, height: 8, borderRadius: 4, backgroundColor: '#EA580C',
+    width: 8, height: 8, borderRadius: radius.sm, backgroundColor: '#EA580C',
   },
   orderLeft:   { flex: 1 },
   orderId:     { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 3 },
@@ -462,12 +463,12 @@ const styles = StyleSheet.create({
   buyerName:   { fontSize: 12, color: '#6B7280' },
   orderRight:  { alignItems: 'flex-end', marginRight: 8 },
   orderAmount: { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 4 },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 20 },
+  statusBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill },
   statusText:  { fontSize: 12, fontWeight: '600' },
 
   emptyState: { alignItems: 'center', marginTop: 40, paddingHorizontal: 32 },
   emptyIconCircle: {
-    width: 80, height: 80, borderRadius: 40,
+    width: 80, height: 80, borderRadius: radius.pill,
     backgroundColor: '#F3F4F6', justifyContent: 'center',
     alignItems: 'center', marginBottom: 16,
   },
@@ -486,7 +487,7 @@ const styles = StyleSheet.create({
   tabLabelActive: { fontSize: 12, color: '#1669ef', fontWeight: 'bold' },
   tabBadge: {
     position: 'absolute', top: -4, right: -8,
-    backgroundColor: '#EF4444', borderRadius: 8,
+    backgroundColor: '#EF4444', borderRadius: radius.sm,
     minWidth: 16, height: 16, justifyContent: 'center',
     alignItems: 'center', paddingHorizontal: 3,
     borderWidth: 1.5, borderColor: '#fff',

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ScrollView, Linking, TouchableOpacity } from 'r
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 export default function DPHelpScreen({ navigation }) {
   const { t } = useLanguage();
   return (
@@ -60,7 +61,7 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 13, color: '#6B7280', marginBottom: 20 },
   contactCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 14, marginBottom: 10,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 14, marginBottom: 10,
   },
   contactTitle: { fontSize: 14, fontWeight: '700', color: '#111827' },
   contactSubtext: { fontSize: 12, color: '#6B7280', marginTop: 2 },

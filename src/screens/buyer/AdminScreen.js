@@ -8,6 +8,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
+import { radius } from '../../theme';
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -306,19 +307,19 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
 
   pickerCard: {
-    backgroundColor: '#fff', margin: 16, borderRadius: 16, padding: 16,
+    backgroundColor: '#fff', margin: 16, borderRadius: radius.lg, padding: 16,
   },
   pickerTitle:   { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 12 },
   monthScroll:   { marginBottom: 12 },
   monthBtn: {
-    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
+    paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill,
     backgroundColor: '#F3F4F6', marginRight: 8,
   },
   monthBtnActive:     { backgroundColor: '#1669ef' },
   monthBtnText:       { fontSize: 13, color: '#4B5563', fontWeight: '500' },
   monthBtnTextActive: { color: '#fff' },
   yearRow:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 24 },
-  yearBtn:   { width: 36, height: 36, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F3F4F6', borderRadius: 18 },
+  yearBtn:   { width: 36, height: 36, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F3F4F6', borderRadius: radius.pill },
   yearBtnText: { fontSize: 20, color: '#111' },
   yearText:  { fontSize: 16, fontWeight: 'bold', color: '#111' },
 
@@ -329,7 +330,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12, marginBottom: 8,
   },
   statCard: {
-    width: '45%', margin: '2.5%', borderRadius: 14,
+    width: '45%', margin: '2.5%', borderRadius: radius.lg,
     padding: 16, alignItems: 'center',
   },
   statIcon:  { fontSize: 24, marginBottom: 8 },
@@ -338,7 +339,7 @@ const styles = StyleSheet.create({
 
   earningsCard: {
     backgroundColor: '#fff', marginHorizontal: 16,
-    borderRadius: 16, padding: 16, marginBottom: 16,
+    borderRadius: radius.lg, padding: 16, marginBottom: 16,
   },
   earningsRow:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
   earningsLabel: { fontSize: 14, color: '#444' },
@@ -347,12 +348,12 @@ const styles = StyleSheet.create({
 
   downloadCard: {
     backgroundColor: '#fff', marginHorizontal: 16,
-    borderRadius: 16, padding: 16, marginBottom: 16,
+    borderRadius: radius.lg, padding: 16, marginBottom: 16,
   },
   downloadTitle:    { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 4 },
   downloadSubtitle: { fontSize: 12, color: '#6B7280', marginBottom: 16 },
   downloadBtn: {
-    backgroundColor: '#1669ef', borderRadius: 12, padding: 14,
+    backgroundColor: '#1669ef', borderRadius: radius.md, padding: 14,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
   },
   downloadBtnDisabled: { backgroundColor: '#93c5fd' },

@@ -10,6 +10,7 @@ import client from '../../api/client';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
 import { selectionFromLines } from '../../utils/customisation';
+import { radius } from '../../theme';
 
 const STATUS_COLORS = {
   placed:     { bg: '#FFF7ED', text: '#B45309', border: '#FFF7ED' },
@@ -311,7 +312,7 @@ const styles = StyleSheet.create({
   tabTextActive: { color: '#1669ef', fontWeight: 'bold' },
 
   orderCard: {
-    backgroundColor: '#fff', borderRadius: 16,
+    backgroundColor: '#fff', borderRadius: radius.lg,
     padding: 16, marginBottom: 12,
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06, shadowRadius: 6, elevation: 2,
@@ -319,7 +320,7 @@ const styles = StyleSheet.create({
   },
   orderTop:    { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   shopIconBox: {
-    width: 48, height: 48, borderRadius: 24,
+    width: 48, height: 48, borderRadius: radius.pill,
     backgroundColor: '#1669ef', justifyContent: 'center',
     alignItems: 'center', marginRight: 12,
   },
@@ -327,7 +328,7 @@ const styles = StyleSheet.create({
   orderInfo:    { flex: 1 },
   shopName:     { fontSize: 15, fontWeight: 'bold', color: '#111' },
   orderDate:    { fontSize: 12, color: '#6B7280', marginTop: 2 },
-  statusBadge:  { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
+  statusBadge:  { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
   statusText:   { fontSize: 12, fontWeight: '600' },
 
   divider: { height: 1, backgroundColor: '#F6F7F9', marginBottom: 10 },
@@ -336,7 +337,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center',
     marginBottom: 6, gap: 8,
   },
-  itemDot:  { width: 6, height: 6, borderRadius: 3, backgroundColor: '#D1D5DB' },
+  itemDot:  { width: 6, height: 6, borderRadius: radius.sm, backgroundColor: '#D1D5DB' },
   itemText: { flex: 1, fontSize: 13, color: '#4B5563' },
   itemPrice:{ fontSize: 13, color: '#111', fontWeight: '500' },
   moreItems:{ fontSize: 12, color: '#6B7280', marginBottom: 6 },
@@ -351,13 +352,13 @@ const styles = StyleSheet.create({
 
   actionBtns:  { flexDirection: 'row', gap: 8, alignItems: 'center' },
   reorderBtn: {
-    backgroundColor: '#eff6ff', borderRadius: 10,
+    backgroundColor: '#eff6ff', borderRadius: radius.md,
     paddingHorizontal: 12, paddingVertical: 8,
     borderWidth: 1.5, borderColor: '#1669ef',
   },
   reorderBtnText: { fontSize: 13, color: '#1669ef', fontWeight: '700' },
   detailBtn: {
-    backgroundColor: '#F9FAFB', borderRadius: 10,
+    backgroundColor: '#F9FAFB', borderRadius: radius.md,
     paddingHorizontal: 12, paddingVertical: 8,
     borderWidth: 1.5, borderColor: '#E5E7EB',
   },
@@ -368,7 +369,7 @@ const styles = StyleSheet.create({
   emptyTitle:   { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 8 },
   emptySubtitle:{ fontSize: 13, color: '#6B7280', marginBottom: 24, textAlign: 'center' },
   shopNowBtn: {
-    backgroundColor: '#1669ef', borderRadius: 12,
+    backgroundColor: '#1669ef', borderRadius: radius.md,
     paddingHorizontal: 32, paddingVertical: 12,
   },
   shopNowText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },

@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 export default function DPRegisterScreen({ navigation }) {
   const { t } = useLanguage();
   const [fullName, setFullName]           = useState('');
@@ -240,7 +241,7 @@ const styles = StyleSheet.create({
   inner: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 24, justifyContent: 'flex-start' },
   logoSection: {
     backgroundColor: '#fff',
-    borderRadius: 24,
+    borderRadius: radius.lg,
     padding: 20,
     alignItems: 'center',
     justifyContent: 'center',
@@ -257,7 +258,7 @@ const styles = StyleSheet.create({
   logoImage: { width: 260, height: 76, maxWidth: '100%' },
   card: {
     backgroundColor: '#fff',
-    borderRadius: 24,
+    borderRadius: radius.lg,
     padding: 24,
     width: '100%',
     shadowColor: '#000',
@@ -270,19 +271,19 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 14, color: '#6B7280', marginBottom: 14 },
   label: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 5, marginTop: 10 },
   input: {
-    backgroundColor: '#F9FAFB', borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 12,
+    backgroundColor: '#F9FAFB', borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.md,
     paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#111827',
   },
   phoneRow: {
     flexDirection: 'row', alignItems: 'center', borderWidth: 1,
-    backgroundColor: '#F9FAFB', borderColor: '#E5E7EB', borderRadius: 12, paddingHorizontal: 14,
+    backgroundColor: '#F9FAFB', borderColor: '#E5E7EB', borderRadius: radius.md, paddingHorizontal: 14,
   },
   phonePrefix: { fontSize: 15, color: '#6B7280', marginRight: 8 },
   phoneInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: '#111827' },
   checkboxRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 12 },
   checkboxText: { flex: 1, fontSize: 13, color: '#374151', lineHeight: 18 },
   primaryBtn: {
-    backgroundColor: '#1669ef', borderRadius: 12, paddingVertical: 14,
+    backgroundColor: '#1669ef', borderRadius: radius.md, paddingVertical: 14,
     alignItems: 'center', marginTop: 16,
   },
   btnDisabled: { opacity: 0.6 },
@@ -290,7 +291,7 @@ const styles = StyleSheet.create({
   loginLink: { textAlign: 'center', color: '#1669ef', fontSize: 13, marginTop: 12, fontWeight: '600' },
   otpRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 20 },
   otpBox: {
-    width: 44, height: 52, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 10,
+    width: 44, height: 52, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
     textAlign: 'center', fontSize: 20, fontWeight: '700', color: '#111827',
   },
   resendText: { textAlign: 'center', color: '#1669ef', fontSize: 13, marginTop: 16, fontWeight: '600' },

@@ -10,6 +10,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 export default function DPOrderOfferScreen({ navigation }) {
   const { t } = useLanguage();
   const [orders, setOrders] = useState([]);
@@ -263,14 +264,14 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: '#E5E7EB',
   },
   backButton: {
-    width: 40, height: 40, borderRadius: 12,
+    width: 40, height: 40, borderRadius: radius.md,
     backgroundColor: '#EFF6FF',
     alignItems: 'center', justifyContent: 'center',
   },
   title: { fontSize: 19, fontWeight: '700', color: '#111827' },
   subtitle: { fontSize: 12, color: '#6B7280', marginTop: 3 },
   refreshIcon: {
-    width: 40, height: 40, borderRadius: 12,
+    width: 40, height: 40, borderRadius: radius.md,
     backgroundColor: '#EFF6FF',
     alignItems: 'center', justifyContent: 'center',
   },
@@ -278,11 +279,11 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     marginTop: 70, marginHorizontal: 4,
     paddingHorizontal: 22, paddingVertical: 35,
-    borderRadius: 18, backgroundColor: '#FFFFFF',
+    borderRadius: radius.lg, backgroundColor: '#FFFFFF',
     borderWidth: 1, borderColor: '#E5E7EB', gap: 12,
   },
   emptyIconCircle: {
-    width: 88, height: 88, borderRadius: 44,
+    width: 88, height: 88, borderRadius: radius.pill,
     backgroundColor: '#EFF6FF',
     alignItems: 'center', justifyContent: 'center',
     marginBottom: 6,
@@ -297,14 +298,14 @@ const styles = StyleSheet.create({
   },
   refreshButton: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#EFF6FF', borderRadius: 10,
+    backgroundColor: '#EFF6FF', borderRadius: radius.md,
     paddingHorizontal: 18, paddingVertical: 12, marginTop: 8,
   },
   refreshButtonText: {
     color: '#1669ef', fontWeight: '700', fontSize: 14,
   },
   orderCard: {
-    backgroundColor: '#fff', borderRadius: 14, padding: 16, marginBottom: 12,
+    backgroundColor: '#fff', borderRadius: radius.lg, padding: 16, marginBottom: 12,
     borderWidth: 1, borderColor: '#E5E7EB',
   },
   orderHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
@@ -343,17 +344,17 @@ const styles = StyleSheet.create({
   orderFooter: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8, marginBottom: 12 },
   paymentBadge: {
     fontSize: 12, fontWeight: '600', color: '#1669ef', backgroundColor: '#EFF6FF',
-    paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20,
+    paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill,
   },
   totalText: { fontSize: 12, color: '#6B7280' },
   actionRow: { flexDirection: 'row', gap: 10 },
   rejectBtn: {
-    flex: 1, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 10,
+    flex: 1, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
     paddingVertical: 11, alignItems: 'center',
   },
   rejectText: { color: '#6B7280', fontWeight: '600', fontSize: 14 },
   acceptBtn: {
-    flex: 1, backgroundColor: '#1669ef', borderRadius: 10,
+    flex: 1, backgroundColor: '#1669ef', borderRadius: radius.md,
     paddingVertical: 11, alignItems: 'center',
   },
   acceptText: { color: '#fff', fontWeight: '700', fontSize: 14 },

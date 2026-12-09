@@ -10,6 +10,7 @@ import * as Location from 'expo-location';
 import { getDevicePosition } from '../../utils/location';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const LABELS = ['Home', 'Work', 'Other'];
 
 export default function AddressScreen({ navigation, route }) {
@@ -346,7 +347,7 @@ const styles = StyleSheet.create({
   backText: { fontSize: 24, color: '#111' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
   addBtn: {
-    backgroundColor: '#1669ef', borderRadius: 10,
+    backgroundColor: '#1669ef', borderRadius: radius.md,
     paddingHorizontal: 14, paddingVertical: 7,
   },
   addBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 13 },
@@ -356,13 +357,13 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 6 },
   emptySubtitle: { fontSize: 14, color: '#6B7280', marginBottom: 24 },
   addFirstBtn: {
-    backgroundColor: '#1669ef', borderRadius: 12,
+    backgroundColor: '#1669ef', borderRadius: radius.md,
     paddingHorizontal: 24, paddingVertical: 12,
   },
   addFirstBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
 
   addressCard: {
-    backgroundColor: '#fff', borderRadius: 16,
+    backgroundColor: '#fff', borderRadius: radius.lg,
     padding: 16, marginBottom: 12,
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05, shadowRadius: 4, elevation: 2,
@@ -373,18 +374,18 @@ const styles = StyleSheet.create({
   labelIcon: { fontSize: 18 },
   labelText: { fontSize: 14, fontWeight: 'bold', color: '#111' },
   defaultBadge: {
-    backgroundColor: '#eff6ff', borderRadius: 20,
+    backgroundColor: '#eff6ff', borderRadius: radius.pill,
     paddingHorizontal: 8, paddingVertical: 2,
   },
   defaultBadgeText: { fontSize: 11, color: '#1669ef', fontWeight: '600' },
   cardActions: { flexDirection: 'row', gap: 8 },
   editBtn: {
-    width: 32, height: 32, borderRadius: 8,
+    width: 32, height: 32, borderRadius: radius.sm,
     backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center',
   },
   editBtnText: { fontSize: 14 },
   deleteBtn: {
-    width: 32, height: 32, borderRadius: 8,
+    width: 32, height: 32, borderRadius: radius.sm,
     backgroundColor: '#FEF2F2', justifyContent: 'center', alignItems: 'center',
   },
   deleteBtnText: { fontSize: 14 },
@@ -392,7 +393,7 @@ const styles = StyleSheet.create({
   townText: { fontSize: 13, color: '#6B7280', marginBottom: 10 },
   setDefaultBtn: {
     alignSelf: 'flex-start', borderWidth: 1, borderColor: '#1669ef',
-    borderRadius: 8, paddingHorizontal: 12, paddingVertical: 5,
+    borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 5,
   },
   setDefaultText: { fontSize: 12, color: '#1669ef', fontWeight: '600' },
 
@@ -401,22 +402,22 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalBox: {
-    backgroundColor: '#fff', borderTopLeftRadius: 24,
-    borderTopRightRadius: 24, padding: 20, paddingBottom: 40,
+    backgroundColor: '#fff', borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg, padding: 20, paddingBottom: 40,
   },
   modalHeader: {
     flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'center', marginBottom: 16,
   },
   locationRow:     { flexDirection: 'row', gap: 10, marginTop: 14, marginBottom: 12 },
-  locationBtn:     { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 11, borderRadius: 10, borderWidth: 1.5, borderColor: '#1669ef', backgroundColor: '#EFF6FF' },
+  locationBtn:     { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 11, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#1669ef', backgroundColor: '#EFF6FF' },
   locationBtnText: { fontSize: 14, fontWeight: '600', color: '#1669ef' },
   modalTitle: { fontSize: 17, fontWeight: 'bold', color: '#111' },
   modalClose: { fontSize: 20, color: '#6B7280' },
 
   fieldLabel: { fontSize: 13, fontWeight: '600', color: '#4B5563', marginBottom: 6, marginTop: 12 },
   input: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
     padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB',
   },
   textArea: { minHeight: 70, textAlignVertical: 'top' },
@@ -426,7 +427,7 @@ const styles = StyleSheet.create({
   labelSelector: { flexDirection: 'row', gap: 8 },
   labelChip: {
     flex: 1, borderWidth: 1, borderColor: '#E5E7EB',
-    borderRadius: 10, padding: 10, alignItems: 'center',
+    borderRadius: radius.md, padding: 10, alignItems: 'center',
     backgroundColor: '#F9FAFB',
   },
   labelChipActive: { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
@@ -434,7 +435,7 @@ const styles = StyleSheet.create({
   labelChipTextActive: { color: '#1669ef', fontWeight: 'bold' },
 
   saveBtn: {
-    backgroundColor: '#1669ef', borderRadius: 14,
+    backgroundColor: '#1669ef', borderRadius: radius.lg,
     padding: 16, alignItems: 'center', marginTop: 20,
   },
   saveBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },

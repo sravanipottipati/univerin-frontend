@@ -6,6 +6,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const QUICK_HELP = [
   { icon: 'wallet-outline',        color: '#1669ef', label: 'Payment & Settlement', bg: '#eff6ff', msg: 'Hi, I have a query about my payment or settlement.' },
   { icon: 'receipt-outline',       color: '#EA580C', label: 'Order Issues',         bg: '#FFF7ED', msg: 'Hi, I have an issue with an order.' },
@@ -236,18 +237,18 @@ const styles = StyleSheet.create({
 
   whatsappBanner: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: '#25D366', margin: 16, borderRadius: 14, padding: 16,
+    backgroundColor: '#25D366', margin: 16, borderRadius: radius.lg, padding: 16,
   },
   whatsappLeft:      { flexDirection: 'row', alignItems: 'center', gap: 12 },
   whatsappIcon:      { fontSize: 28 },
   whatsappTitle:     { fontSize: 15, fontWeight: 'bold', color: '#fff' },
   whatsappSub:       { fontSize: 12, color: 'rgba(255,255,255,0.85)', marginTop: 2 },
-  whatsappBadge:     { backgroundColor: 'rgba(255,255,255,0.25)', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
+  whatsappBadge:     { backgroundColor: 'rgba(255,255,255,0.25)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
   whatsappBadgeText: { fontSize: 12, color: '#fff', fontWeight: '600' },
 
   searchBar: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#fff', borderRadius: 12,
+    backgroundColor: '#fff', borderRadius: radius.md,
     marginHorizontal: 16, marginBottom: 16, padding: 12,
   },
   searchIcon:  { fontSize: 16, marginRight: 8 },
@@ -258,15 +259,15 @@ const styles = StyleSheet.create({
     marginHorizontal: 16, marginBottom: 10, marginTop: 4,
   },
 
-  quickList:       { backgroundColor: '#fff', borderRadius: 16, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
+  quickList:       { backgroundColor: '#fff', borderRadius: radius.lg, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
   quickItem:       { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
   quickItemBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
-  quickIconBox:    { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
+  quickIconBox:    { width: 40, height: 40, borderRadius: radius.pill, justifyContent: 'center', alignItems: 'center' },
   quickIcon:       { fontSize: 20 },
   quickLabel:      { flex: 1, fontSize: 14, fontWeight: '500', color: '#111' },
   quickArrow:      { fontSize: 20, color: '#6B7280' },
 
-  faqCard:       { backgroundColor: '#fff', borderRadius: 16, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
+  faqCard:       { backgroundColor: '#fff', borderRadius: radius.lg, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
   faqItem:       { padding: 16 },
   faqItemBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   faqRow:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -278,17 +279,17 @@ const styles = StyleSheet.create({
   noResultText: { fontSize: 14, color: '#6B7280', marginBottom: 8 },
   noResultLink: { fontSize: 14, color: '#25D366', fontWeight: '600' },
 
-  contactCard:       { backgroundColor: '#fff', borderRadius: 16, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
+  contactCard:       { backgroundColor: '#fff', borderRadius: radius.lg, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
   contactItem:       { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
   contactItemBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
-  contactIconBox:    { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
+  contactIconBox:    { width: 44, height: 44, borderRadius: radius.pill, justifyContent: 'center', alignItems: 'center' },
   contactIcon:       { fontSize: 22 },
   contactInfo:       { flex: 1 },
   contactTitle:      { fontSize: 14, fontWeight: '600', color: '#111', marginBottom: 2 },
   contactSub:        { fontSize: 12, color: '#6B7280' },
   contactArrow:      { fontSize: 20, color: '#6B7280' },
 
-  addressCard:  { backgroundColor: '#fff', borderRadius: 16, marginHorizontal: 16, marginBottom: 16, padding: 16 },
+  addressCard:  { backgroundColor: '#fff', borderRadius: radius.lg, marginHorizontal: 16, marginBottom: 16, padding: 16 },
   addressTitle: { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 10 },
   addressText:  { fontSize: 13, color: '#4B5563', lineHeight: 22 },
 });

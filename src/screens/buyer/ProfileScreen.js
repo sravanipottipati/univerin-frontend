@@ -11,6 +11,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage, LANGUAGES } from '../../i18n';
 import { useIsFocused } from '@react-navigation/native';
 import client from '../../api/client';
+import { radius } from '../../theme';
 
 export default function ProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -367,12 +368,12 @@ const styles = StyleSheet.create({
   },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center', marginLeft: 36 },
   bellBtn:     { width: 30, height: 30, justifyContent: 'center', alignItems: 'center', position: 'relative' },
-  notifBadge:     { position: 'absolute', top: -4, right: -4, backgroundColor: '#EF4444', borderRadius: 9, minWidth: 16, height: 16, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3, borderWidth: 1.5, borderColor: '#fff' },
+  notifBadge:     { position: 'absolute', top: -4, right: -4, backgroundColor: '#EF4444', borderRadius: radius.md, minWidth: 16, height: 16, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3, borderWidth: 1.5, borderColor: '#fff' },
   notifBadgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
   bellIcon:    { fontSize: 22 },
 
   profileCard: {
-    backgroundColor: '#fff', margin: 16, borderRadius: 16,
+    backgroundColor: '#fff', margin: 16, borderRadius: radius.lg,
     padding: 20, alignItems: 'center',
   },
   avatarRow: {
@@ -380,21 +381,21 @@ const styles = StyleSheet.create({
   },
   avatarWrapper: { position: 'relative' },
   avatar: {
-    width: 80, height: 80, borderRadius: 40,
+    width: 80, height: 80, borderRadius: radius.pill,
     backgroundColor: '#1669ef', justifyContent: 'center', alignItems: 'center',
   },
   avatarImage: {
-    width: 80, height: 80, borderRadius: 40,
+    width: 80, height: 80, borderRadius: radius.pill,
     borderWidth: 3, borderColor: '#E0E7FF',
   },
   uploadingOverlay: {
     position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-    borderRadius: 40, backgroundColor: 'rgba(0,0,0,0.4)',
+    borderRadius: radius.pill, backgroundColor: 'rgba(0,0,0,0.4)',
     justifyContent: 'center', alignItems: 'center',
   },
   cameraIcon: {
     position: 'absolute', bottom: 0, right: 0,
-    backgroundColor: '#fff', borderRadius: 12,
+    backgroundColor: '#fff', borderRadius: radius.md,
     width: 24, height: 24, justifyContent: 'center', alignItems: 'center',
     borderWidth: 1, borderColor: '#E5E7EB',
   },
@@ -402,7 +403,7 @@ const styles = StyleSheet.create({
   avatarText:     { color: '#fff', fontSize: 28, fontWeight: 'bold' },
   editIconBtn: {
     position: 'absolute', right: 0, top: 0,
-    width: 32, height: 32, borderRadius: 16,
+    width: 32, height: 32, borderRadius: radius.lg,
     backgroundColor: '#F3F4F6', justifyContent: 'center', alignItems: 'center',
   },
   editIcon:     { fontSize: 14 },
@@ -411,14 +412,14 @@ const styles = StyleSheet.create({
   userPhone:    { fontSize: 14, color: '#6B7280', marginBottom: 2, textAlign: 'center' },
   userEmail:    { fontSize: 13, color: '#6B7280', marginBottom: 6, textAlign: 'center' },
   townBadge: {
-    backgroundColor: '#eff6ff', borderRadius: 20,
+    backgroundColor: '#eff6ff', borderRadius: radius.pill,
     paddingHorizontal: 12, paddingVertical: 4, marginTop: 4,
   },
   townBadgeText: { fontSize: 12, color: '#1669ef', fontWeight: '500' },
 
   menuCard: {
     backgroundColor: '#fff', marginHorizontal: 16,
-    borderRadius: 16, marginBottom: 12, overflow: 'hidden',
+    borderRadius: radius.lg, marginBottom: 12, overflow: 'hidden',
   },
   menuItem: {
     flexDirection: 'row', justifyContent: 'space-between',
@@ -427,7 +428,7 @@ const styles = StyleSheet.create({
   menuItemBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   menuLeft:       { flexDirection: 'row', alignItems: 'center', gap: 12 },
   menuIconBox: {
-    width: 36, height: 36, borderRadius: 18,
+    width: 36, height: 36, borderRadius: radius.pill,
     backgroundColor: '#F3F4F6', justifyContent: 'center', alignItems: 'center',
   },
   menuIcon:  { fontSize: 18 },
@@ -436,7 +437,7 @@ const styles = StyleSheet.create({
 
   logoutBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: '#fff', marginHorizontal: 16, borderRadius: 16,
+    backgroundColor: '#fff', marginHorizontal: 16, borderRadius: radius.lg,
     padding: 16, marginBottom: 12,
     borderWidth: 1.5, borderColor: '#1669ef',
   },

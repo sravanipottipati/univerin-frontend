@@ -2,6 +2,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useLanguage, LANGUAGES } from '../i18n';
+import { radius } from '../theme';
 
 export default function LanguageToggle({ style }) {
   const { lang, setLang, canChoose } = useLanguage();
@@ -19,8 +20,8 @@ export default function LanguageToggle({ style }) {
 }
 
 const st = StyleSheet.create({
-  wrap:   { flexDirection: 'row', alignSelf: 'center', backgroundColor: '#EEF2F7', borderRadius: 20, padding: 3 },
-  btn:    { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 17 },
+  wrap:   { flexDirection: 'row', alignSelf: 'center', backgroundColor: '#EEF2F7', borderRadius: radius.pill, padding: 3 },
+  btn:    { paddingHorizontal: 16, paddingVertical: 7, borderRadius: radius.pill },
   on:     { backgroundColor: '#1669EF' },
   text:   { fontSize: 14, fontWeight: '600', color: '#374151' },
   textOn: { color: '#fff' },

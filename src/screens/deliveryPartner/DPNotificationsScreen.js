@@ -9,6 +9,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const TYPE_ICONS = {
   new_order:          { icon: 'cube-outline',            color: '#1669ef' },
   order_cancelled:    { icon: 'close-circle-outline',     color: '#DC2626' },
@@ -123,10 +124,10 @@ const styles = StyleSheet.create({
   emptyText: { fontSize: 15, color: '#6B7280', fontWeight: '600' },
   notifCard: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 12,
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 14, marginBottom: 10,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 14, marginBottom: 10,
   },
   notifCardUnread: { backgroundColor: '#EFF6FF', borderColor: '#BFDBFE' },
   notifTitle: { fontSize: 14, fontWeight: '700', color: '#111827' },
   notifMessage: { fontSize: 13, color: '#6B7280', marginTop: 2 },
-  unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#1669ef', marginTop: 4 },
+  unreadDot: { width: 8, height: 8, borderRadius: radius.sm, backgroundColor: '#1669ef', marginTop: 4 },
 });

@@ -12,6 +12,7 @@ import { useAuth } from '../../context/AuthContext';
 import * as ImagePicker from 'expo-image-picker';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 // Food business types (Dec 2026). Commission is 20% for every type; MOV is
 // the free-delivery threshold: orders below it pay the normal delivery fee.
 const COMMISSION_PERCENT = 20;
@@ -52,7 +53,7 @@ function TimeField({ label, value, onChange }) {
       </TouchableOpacity>
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
-          <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 16, borderTopRightRadius: 16, padding: 20 }}>
+          <View style={{ backgroundColor: '#fff', borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: 20 }}>
             <Text style={{ fontSize: 17, fontWeight: '700', color: '#111827', marginBottom: 12 }}>{label}</Text>
             <Text style={styles.label}>{t('vreg.hour')}</Text>
             <View style={styles.weeklyGrid}>{HOURS.map(x => chip(x, h === x, () => setH(x)))}</View>
@@ -519,11 +520,11 @@ export default function VendorRegisterScreen({ navigation }) {
           <Text style={styles.label}>{t('vreg.gst_registered')}</Text>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
             <TouchableOpacity onPress={() => setGstRegistered(true)}
-              style={{ flex:1, padding:10, borderRadius:8, borderWidth:1, borderColor: gstRegistered ? '#1669ef':'#D1D5DB', backgroundColor: gstRegistered ? '#eff6ff':'#fff', alignItems:'center' }}>
+              style={{ flex:1, padding:10, borderRadius:radius.sm, borderWidth:1, borderColor: gstRegistered ? '#1669ef':'#D1D5DB', backgroundColor: gstRegistered ? '#eff6ff':'#fff', alignItems:'center' }}>
               <Text style={{ color: gstRegistered ? '#1669ef':'#555', fontWeight:'600' }}>{t('vreg.yes')}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => { setGstRegistered(false); setGstin(''); }}
-              style={{ flex:1, padding:10, borderRadius:8, borderWidth:1, borderColor: !gstRegistered ? '#1669ef':'#D1D5DB', backgroundColor: !gstRegistered ? '#eff6ff':'#fff', alignItems:'center' }}>
+              style={{ flex:1, padding:10, borderRadius:radius.sm, borderWidth:1, borderColor: !gstRegistered ? '#1669ef':'#D1D5DB', backgroundColor: !gstRegistered ? '#eff6ff':'#fff', alignItems:'center' }}>
               <Text style={{ color: !gstRegistered ? '#1669ef':'#555', fontWeight:'600' }}>{t('vreg.no')}</Text>
             </TouchableOpacity>
           </View>
@@ -552,7 +553,7 @@ export default function VendorRegisterScreen({ navigation }) {
         <View style={{ flex: 1 }}>
           <Text style={styles.label}>{t('vreg.fssai_certificate')}</Text>
           <TouchableOpacity onPress={pickFssaiCert}
-            style={{ borderWidth: 1, borderColor: fssaiCert ? '#16a34a' : '#D1D5DB', borderRadius: 8, padding: 12, alignItems: 'center', backgroundColor: fssaiCert ? '#f0fdf4' : '#fff' }}>
+            style={{ borderWidth: 1, borderColor: fssaiCert ? '#16a34a' : '#D1D5DB', borderRadius: radius.sm, padding: 12, alignItems: 'center', backgroundColor: fssaiCert ? '#f0fdf4' : '#fff' }}>
             <Text style={{ color: fssaiCert ? '#16a34a' : '#9CA3AF', fontWeight: '500' }}>
               {fssaiCert ? '✅ Certificate selected' : '📎 Upload FSSAI Certificate'}
             </Text>
@@ -804,7 +805,7 @@ export default function VendorRegisterScreen({ navigation }) {
           <>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12, paddingHorizontal: 4 }}>
             <TouchableOpacity onPress={() => setAgreedToTerms(!agreedToTerms)}
-              style={{ width: 22, height: 22, borderRadius: 4, borderWidth: 2, borderColor: agreedToTerms ? '#1669ef' : '#D1D5DB', backgroundColor: agreedToTerms ? '#1669ef' : '#fff', alignItems: 'center', justifyContent: 'center', marginTop: 2, marginRight: 10 }}>
+              style={{ width: 22, height: 22, borderRadius: radius.sm, borderWidth: 2, borderColor: agreedToTerms ? '#1669ef' : '#D1D5DB', backgroundColor: agreedToTerms ? '#1669ef' : '#fff', alignItems: 'center', justifyContent: 'center', marginTop: 2, marginRight: 10 }}>
               {agreedToTerms && <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>✓</Text>}
             </TouchableOpacity>
             <Text style={{ flex: 1, fontSize: 12, color: '#444', lineHeight: 18 }}>
@@ -841,7 +842,7 @@ export default function VendorRegisterScreen({ navigation }) {
             backgroundColor: 'rgba(0,0,0,0.5)',
             justifyContent: 'flex-end'
           }}>
-          <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 }}>
+          <View style={{ backgroundColor: '#fff', borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: 24, paddingBottom: 40 }}>
             <Text style={{ fontSize: 18, fontWeight: '700', color: '#111', marginBottom: 6 }}>{t('vreg.verify_phone_number')}</Text>
             <Text style={{ fontSize: 13, color: '#6B7280', marginBottom: 20 }}>{t('vreg.enter_the_6_digit_otp')}{' '}{phone}</Text>
             <View style={{ marginBottom: 24 }}>
@@ -853,7 +854,7 @@ export default function VendorRegisterScreen({ navigation }) {
                     style={{
                       flex: 1,
                       height: 56,
-                      borderRadius: 12,
+                      borderRadius: radius.md,
                       borderWidth: 1.5,
                       borderColor: digit ? '#1669ef' : '#E5E7EB',
                       backgroundColor: digit ? '#eff6ff' : '#F9FAFB',
@@ -890,7 +891,7 @@ export default function VendorRegisterScreen({ navigation }) {
               />
             </View>
             <TouchableOpacity
-              style={{ backgroundColor: '#1669ef', padding: 16, borderRadius: 14, alignItems: 'center', marginBottom: 12 }}
+              style={{ backgroundColor: '#1669ef', padding: 16, borderRadius: radius.lg, alignItems: 'center', marginBottom: 12 }}
               onPress={handleVerifyAndRegisterShop}
               disabled={loading}
             >
@@ -918,11 +919,11 @@ const styles = StyleSheet.create({
   backText: { color: '#1669ef', fontSize: 15, fontWeight: '600' },
   logoIconBox: { width: 160, height: 40 },
   tabRow: {
-    flexDirection: 'row', margin: 16, borderRadius: 14,
+    flexDirection: 'row', margin: 16, borderRadius: radius.lg,
     backgroundColor: '#E5E7EB', padding: 4,
   },
   tabActive: {
-    flex: 1, backgroundColor: '#fff', borderRadius: 10, padding: 10,
+    flex: 1, backgroundColor: '#fff', borderRadius: radius.md, padding: 10,
     alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1, shadowRadius: 4, elevation: 2,
   },
@@ -933,10 +934,10 @@ const styles = StyleSheet.create({
   stepTitle:    { fontSize: 22, fontWeight: '700', color: '#0f172a', marginTop: 16, marginBottom: 4 },
   stepSubtitle: { fontSize: 13, color: '#6B7280', marginBottom: 12 },
   progressRow:  { flexDirection: 'row', gap: 6, marginBottom: 20, height: 5 },
-  progressDot:  { height: 5, borderRadius: 3 },
+  progressDot:  { height: 5, borderRadius: radius.sm },
   label: { fontSize: 13, color: '#444', fontWeight: '600', marginBottom: 6, marginTop: 4 },
   input: {
-    borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 12,
+    borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.md,
     padding: 13, fontSize: 15, marginBottom: 12, backgroundColor: '#F9FAFB', color: '#111',
   },
   inputFilled: { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
@@ -944,7 +945,7 @@ const styles = StyleSheet.create({
   halfField:   { flex: 1 },
   passwordWrapper: {
     flexDirection: 'row', alignItems: 'center', borderWidth: 1.5,
-    borderColor: '#E5E7EB', borderRadius: 12, backgroundColor: '#F9FAFB',
+    borderColor: '#E5E7EB', borderRadius: radius.md, backgroundColor: '#F9FAFB',
     marginBottom: 12, overflow: 'hidden',
   },
   passwordInput: { flex: 1, padding: 13, fontSize: 15, color: '#111' },
@@ -952,19 +953,19 @@ const styles = StyleSheet.create({
   eyeText:       { fontSize: 13, color: '#1669ef', fontWeight: '600' },
   gpsBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#eff6ff', borderRadius: 12, borderWidth: 1.5,
+    backgroundColor: '#eff6ff', borderRadius: radius.md, borderWidth: 1.5,
     borderColor: '#1669ef', padding: 12, marginBottom: 10,
   },
   gpsBtnText:       { fontSize: 14, color: '#1669ef', fontWeight: '600' },
   townDetected: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: '#dcfce7', borderRadius: 10, padding: 10, marginBottom: 12,
+    backgroundColor: '#dcfce7', borderRadius: radius.md, padding: 10, marginBottom: 12,
   },
   townDetectedText: { fontSize: 13, color: '#15803D', fontWeight: '600' },
   townDetectedSub:  { fontSize: 12, color: '#15803D', marginTop: 2 },
   townClear:        { fontSize: 18, color: '#EF4444', fontWeight: '700', paddingHorizontal: 8 },
   townManual: {
-    backgroundColor: '#FFF7ED', borderRadius: 10, padding: 10,
+    backgroundColor: '#FFF7ED', borderRadius: radius.md, padding: 10,
     marginBottom: 12, borderWidth: 1, borderColor: '#FED7AA',
   },
   townManualText:  { fontSize: 13, color: '#EA580C', fontWeight: '500' },
@@ -972,26 +973,26 @@ const styles = StyleSheet.create({
   categoryCard: {
     flex: 1,
     borderWidth: 1.5, borderColor: '#E5E7EB',
-    borderRadius: 12, padding: 10, alignItems: 'center', backgroundColor: '#F9FAFB',
+    borderRadius: radius.md, padding: 10, alignItems: 'center', backgroundColor: '#F9FAFB',
   },
   categoryCardActive:  { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
-  categoryIconBox:     { width: 40, height: 40, borderRadius: 10, justifyContent: 'center', alignItems: 'center', marginBottom: 6 },
+  categoryIconBox:     { width: 40, height: 40, borderRadius: radius.md, justifyContent: 'center', alignItems: 'center', marginBottom: 6 },
   categoryLabel:       { fontSize: 12, color: '#4B5563', fontWeight: '600', textAlign: 'center' },
   categoryLabelActive: { color: '#1669ef' },
   feeInfo: {
-    backgroundColor: '#eff6ff', borderRadius: 10, padding: 10,
+    backgroundColor: '#eff6ff', borderRadius: radius.md, padding: 10,
     marginBottom: 12, borderWidth: 1, borderColor: '#bfdbfe',
   },
   feeInfoText:  { fontSize: 13, color: '#1669ef' },
   optionalNote: {
-    backgroundColor: '#fefce8', borderRadius: 10, padding: 10,
+    backgroundColor: '#fefce8', borderRadius: radius.md, padding: 10,
     marginTop: 4, borderWidth: 1, borderColor: '#fde68a',
   },
   optionalNoteText: { fontSize: 12, color: '#854d0e' },
   toggleRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
   toggleBtn: {
     flex: 1, borderWidth: 1.5, borderColor: '#E5E7EB',
-    borderRadius: 10, padding: 10, alignItems: 'center', backgroundColor: '#F9FAFB',
+    borderRadius: radius.md, padding: 10, alignItems: 'center', backgroundColor: '#F9FAFB',
   },
   toggleBtnActive:     { borderColor: '#1669ef', backgroundColor: '#1669ef' },
   toggleBtnText:       { fontSize: 12, color: '#4B5563', fontWeight: '600' },
@@ -1001,14 +1002,14 @@ const styles = StyleSheet.create({
   radiusSubLabel: { fontSize: 12, color: '#6B7280', marginBottom: 10, marginTop: -4 },
   radiusRow:      { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
   radiusChip: {
-    paddingHorizontal: 16, paddingVertical: 9, borderRadius: 100,
+    paddingHorizontal: 16, paddingVertical: 9, borderRadius: radius.pill,
     borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB',
   },
   radiusChipActive:     { borderColor: '#1669ef', backgroundColor: '#1669ef' },
   radiusChipText:       { fontSize: 13, fontWeight: '700', color: '#4B5563' },
   radiusChipTextActive: { color: '#fff' },
   radiusInfo: {
-    backgroundColor: '#eff6ff', borderRadius: 10, padding: 12,
+    backgroundColor: '#eff6ff', borderRadius: radius.md, padding: 12,
     marginBottom: 12, borderWidth: 1, borderColor: '#bfdbfe',
   },
   radiusInfoText: { fontSize: 13, color: '#1669ef', lineHeight: 18 },
@@ -1016,27 +1017,27 @@ const styles = StyleSheet.create({
 
   weeklyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   dayBtn: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 20,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.pill,
     paddingHorizontal: 14, paddingVertical: 7, backgroundColor: '#F9FAFB',
   },
   dayBtnActive:     { backgroundColor: '#1669ef', borderColor: '#1669ef' },
   dayBtnText:       { fontSize: 13, color: '#4B5563' },
   dayBtnTextActive: { color: '#fff', fontWeight: '600' },
   reviewCard: {
-    backgroundColor: '#F9FAFB', borderRadius: 14, padding: 14,
+    backgroundColor: '#F9FAFB', borderRadius: radius.lg, padding: 14,
     marginBottom: 12, borderWidth: 1, borderColor: '#F0F0F0',
   },
   reviewSection: { fontSize: 14, fontWeight: '700', color: '#111', marginBottom: 8 },
   reviewRow:     { fontSize: 13, color: '#4B5563', marginBottom: 4 },
   reviewKey:     { fontWeight: '600', color: '#333' },
-  approvalNote:  { backgroundColor: '#dcfce7', borderRadius: 12, padding: 14, marginBottom: 20 },
+  approvalNote:  { backgroundColor: '#dcfce7', borderRadius: radius.md, padding: 14, marginBottom: 20 },
   approvalText:  { fontSize: 13, color: '#15803D', lineHeight: 18, fontWeight: '500' },
   footer: {
     padding: 16, paddingBottom: 30,
     borderTopWidth: 1, borderTopColor: '#dbeafe', backgroundColor: '#eff6ff',
   },
-  nextBtn:           { backgroundColor: '#1669ef', padding: 16, borderRadius: 14, alignItems: 'center' },
-  submitBtn:         { backgroundColor: '#16A34A', padding: 16, borderRadius: 14, alignItems: 'center' },
+  nextBtn:           { backgroundColor: '#1669ef', padding: 16, borderRadius: radius.lg, alignItems: 'center' },
+  submitBtn:         { backgroundColor: '#16A34A', padding: 16, borderRadius: radius.lg, alignItems: 'center' },
   nextBtnDisabled: { backgroundColor: '#93c5fd' },
   submitBtnDisabled: { backgroundColor: '#93c5fd' },
   nextBtnText:       { color: '#fff', fontSize: 16, fontWeight: '700' },

@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { CUSTOMISATION_TEMPLATES, TEMPLATE_LABEL } from '../utils/customisation';
 
 import { useLanguage } from '../i18n';
+import { radius } from '../theme';
 const BLUE = '#1669EF';
 const TYPES = [
   { id: 'single',   label: 'Pick one' },
@@ -144,16 +145,16 @@ const s = StyleSheet.create({
   title:        { fontSize: 15, fontWeight: '700', color: '#111827' },
   optional:     { fontSize: 13, fontWeight: '400', color: '#4B5563' },
   hint:         { fontSize: 12, color: '#4B5563', marginTop: 4 },
-  template:     { flexDirection: 'row', gap: 6, alignItems: 'flex-start', backgroundColor: '#EFF6FF', borderRadius: 10, padding: 10, marginTop: 10 },
+  template:     { flexDirection: 'row', gap: 6, alignItems: 'flex-start', backgroundColor: '#EFF6FF', borderRadius: radius.md, padding: 10, marginTop: 10 },
   templateText: { flex: 1, fontSize: 13, color: '#1257C7', fontWeight: '600' },
-  group:        { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, marginTop: 10 },
+  group:        { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, marginTop: 10 },
   row:          { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  input:        { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: '#111827', backgroundColor: '#fff' },
-  type:         { borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 16, paddingHorizontal: 10, paddingVertical: 5 },
+  input:        { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: '#111827', backgroundColor: '#fff' },
+  type:         { borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.lg, paddingHorizontal: 10, paddingVertical: 5 },
   typeOn:       { borderColor: BLUE, backgroundColor: '#EFF6FF' },
   typeText:     { fontSize: 12.5, fontWeight: '600', color: '#4B5563' },
   small:        { fontSize: 12.5, color: '#4B5563' },
   link:         { fontSize: 14, fontWeight: '700', color: BLUE },
-  add:          { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 10, paddingVertical: 10, borderRadius: 10, borderWidth: 1.5, borderStyle: 'dashed', borderColor: BLUE },
+  add:          { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 10, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: BLUE },
   addText:      { fontSize: 15, fontWeight: '700', color: BLUE },
 });

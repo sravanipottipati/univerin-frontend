@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
+import { radius } from '../../theme';
 
 export default function AdminFSSAIScreen({ navigation }) {
   const [sellers, setSellers] = useState([]);
@@ -62,7 +63,7 @@ export default function AdminFSSAIScreen({ navigation }) {
   const StatusBadge = ({ status }) => {
     const colors = { approved: '#16a34a', pending: '#ea580c', rejected: '#dc2626' };
     return (
-      <View style={{ backgroundColor: colors[status] || '#6b7280', borderRadius: 12, paddingHorizontal: 8, paddingVertical: 3 }}>
+      <View style={{ backgroundColor: colors[status] || '#6b7280', borderRadius: radius.md, paddingHorizontal: 8, paddingVertical: 3 }}>
         <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700', textTransform: 'uppercase' }}>{status}</Text>
       </View>
     );
@@ -181,25 +182,25 @@ const styles = StyleSheet.create({
   refreshBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'flex-end' },
   headerTitle: { fontSize: 16, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
   summaryRow: { flexDirection: 'row', padding: 12, gap: 8 },
-  summaryBox: { flex: 1, backgroundColor: '#eff6ff', borderRadius: 12, padding: 10, alignItems: 'center' },
+  summaryBox: { flex: 1, backgroundColor: '#eff6ff', borderRadius: radius.md, padding: 10, alignItems: 'center' },
   summaryNum: { fontSize: 20, fontWeight: '700', color: '#1669ef' },
   summaryLabel: { fontSize: 12, color: '#6b7280', marginTop: 2 },
   filterRow: { paddingHorizontal: 12, paddingVertical: 8, maxHeight: 50 },
-  filterBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, backgroundColor: '#F3F4F6', marginRight: 8 },
+  filterBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: '#F3F4F6', marginRight: 8 },
   filterBtnActive: { backgroundColor: '#1669ef' },
   filterText: { fontSize: 12, color: '#4B5563', fontWeight: '500' },
   filterTextActive: { color: '#fff' },
-  card: { backgroundColor: '#fff', margin: 12, marginBottom: 0, borderRadius: 16, padding: 16, elevation: 1 },
+  card: { backgroundColor: '#fff', margin: 12, marginBottom: 0, borderRadius: radius.lg, padding: 16, elevation: 1 },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 10 },
   shopName: { fontSize: 15, fontWeight: '700', color: '#111' },
   shopCategory: { fontSize: 12, color: '#6b7280', marginTop: 2 },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   infoText: { fontSize: 12, color: '#444', flex: 1 },
-  certBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#eff6ff', borderRadius: 8, padding: 8, marginVertical: 8 },
+  certBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#eff6ff', borderRadius: radius.sm, padding: 8, marginVertical: 8 },
   certBtnText: { color: '#1669ef', fontSize: 12, fontWeight: '600' },
-  noCertBadge: { backgroundColor: '#fef2f2', borderRadius: 8, padding: 8, marginVertical: 8 },
+  noCertBadge: { backgroundColor: '#fef2f2', borderRadius: radius.sm, padding: 8, marginVertical: 8 },
   noCertText: { color: '#dc2626', fontSize: 12, textAlign: 'center' },
   actionRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 8, padding: 10 },
+  actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: radius.sm, padding: 10 },
   actionBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
 });

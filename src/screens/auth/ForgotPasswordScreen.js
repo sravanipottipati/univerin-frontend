@@ -7,6 +7,7 @@ import {
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 export default function ForgotPasswordScreen({ navigation }) {
   const { t } = useLanguage();
   const [step, setStep]                       = useState(1);
@@ -300,7 +301,7 @@ const styles = StyleSheet.create({
   backBtn:   { padding: 4 },
   backText:  { color: '#1669ef', fontSize: 15, fontWeight: '600' },
   logoSection: {
-    backgroundColor: '#ffffff', borderRadius: 24, padding: 24,
+    backgroundColor: '#ffffff', borderRadius: radius.lg, padding: 24,
     alignItems: 'center', justifyContent: 'center',
     width: '100%', marginBottom: 24,
     borderWidth: 1.5, borderColor: '#dbeafe',
@@ -309,7 +310,7 @@ const styles = StyleSheet.create({
   },
   logoImage: { width: 220, height: 70 },
   stepRow:       { flexDirection: 'row', alignItems: 'center', width: '70%', marginBottom: 6 },
-  stepDot:       { width: 32, height: 32, borderRadius: 16, backgroundColor: '#E5E7EB', justifyContent: 'center', alignItems: 'center' },
+  stepDot:       { width: 32, height: 32, borderRadius: radius.lg, backgroundColor: '#E5E7EB', justifyContent: 'center', alignItems: 'center' },
   stepDotActive: { backgroundColor: '#1669ef' },
   stepNum:       { fontSize: 14, fontWeight: '700', color: '#6B7280' },
   stepNumActive: { color: 'white' },
@@ -317,17 +318,17 @@ const styles = StyleSheet.create({
   stepLineActive:{ backgroundColor: '#1669ef' },
   stepLabels:    { flexDirection: 'row', justifyContent: 'space-between', width: '70%', marginBottom: 20 },
   stepLabel:     { fontSize: 11, color: '#6B7280' },
-  card:     { backgroundColor: '#fff', borderRadius: 24, padding: 24, width: '100%', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 3 },
+  card:     { backgroundColor: '#fff', borderRadius: radius.lg, padding: 24, width: '100%', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 3 },
   title:    { fontSize: 22, fontWeight: '700', color: '#111', marginBottom: 6 },
   subtitle: { fontSize: 13, color: '#6B7280', marginBottom: 22, lineHeight: 20 },
   label:    { fontSize: 13, fontWeight: '600', color: '#444', marginBottom: 8 },
-  inputWrapper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 12, backgroundColor: '#F9FAFB', marginBottom: 20, overflow: 'hidden' },
+  inputWrapper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.md, backgroundColor: '#F9FAFB', marginBottom: 20, overflow: 'hidden' },
   inputPrefix:  { paddingHorizontal: 12, fontSize: 14, color: '#4B5563', borderRightWidth: 1, borderRightColor: '#E5E7EB', paddingVertical: 14 },
   input:        { flex: 1, padding: 14, fontSize: 15, color: '#111' },
 
   // OTP boxes
   otpRow:     { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 24, gap: 8 },
-  otpBox:     { width: 46, height: 56, borderRadius: 12, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB', fontSize: 22, fontWeight: '700', color: '#111', textAlign: 'center' },
+  otpBox:     { width: 46, height: 56, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB', fontSize: 22, fontWeight: '700', color: '#111', textAlign: 'center' },
   otpBoxFilled: { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
 
   // Resend
@@ -336,11 +337,11 @@ const styles = StyleSheet.create({
   resendLink:  { fontSize: 13, color: '#1669ef', fontWeight: '700' },
   resendTimer: { fontSize: 13, color: '#6B7280' },
 
-  passwordWrapper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 12, backgroundColor: '#F9FAFB', marginBottom: 16, overflow: 'hidden' },
+  passwordWrapper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.md, backgroundColor: '#F9FAFB', marginBottom: 16, overflow: 'hidden' },
   passwordInput:   { flex: 1, padding: 14, fontSize: 15, color: '#111' },
   eyeButton:       { paddingHorizontal: 14, paddingVertical: 14 },
   eyeText:         { fontSize: 13, color: '#1669ef', fontWeight: '600' },
-  button:         { backgroundColor: '#1669ef', padding: 16, borderRadius: 14, alignItems: 'center', marginBottom: 16 },
+  button:         { backgroundColor: '#1669ef', padding: 16, borderRadius: radius.lg, alignItems: 'center', marginBottom: 16 },
   buttonDisabled: { backgroundColor: '#bfdbfe' },
   buttonText:     { color: '#fff', fontSize: 16, fontWeight: '700' },
   link:           { textAlign: 'center', color: '#4B5563', fontSize: 14 },

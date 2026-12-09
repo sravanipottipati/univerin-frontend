@@ -7,6 +7,7 @@ import client from '../../api/client';
 import { useLanguage } from '../../i18n';
 import LanguageToggle from '../../components/LanguageToggle';
 import { useAuth } from '../../context/AuthContext';
+import { radius } from '../../theme';
 
 // Convert API failures into useful, user-friendly messages.
 function getOtpErrorMessage(error, fallback) {
@@ -251,7 +252,7 @@ const styles = StyleSheet.create({
   },
   inner: { flexGrow: 1, alignItems: 'center', paddingHorizontal: 24, paddingTop: 65, paddingBottom: 24 },
   logoSection: {
-    backgroundColor: '#ffffff', borderRadius: 24, padding: 20,
+    backgroundColor: '#ffffff', borderRadius: radius.lg, padding: 20,
     alignItems: 'center', justifyContent: 'center',
     width: '100%', marginBottom: 22,
     borderWidth: 1.5, borderColor: '#dbeafe',
@@ -260,7 +261,7 @@ const styles = StyleSheet.create({
   },
   logoImage: { width: 260, height: 76, maxWidth: '100%' },
   card: {
-    backgroundColor: '#fff', borderRadius: 24, padding: 24, width: '100%',
+    backgroundColor: '#fff', borderRadius: radius.lg, padding: 24, width: '100%',
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06, shadowRadius: 12, elevation: 3,
   },
@@ -269,7 +270,7 @@ const styles = StyleSheet.create({
   label:    { fontSize: 13, fontWeight: '600', color: '#444', marginBottom: 8 },
   inputWrapper: {
     flexDirection: 'row', alignItems: 'center',
-    borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 12,
+    borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.md,
     backgroundColor: '#F9FAFB', marginBottom: 16, overflow: 'hidden',
   },
   inputPrefix: {
@@ -278,13 +279,13 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, padding: 14, fontSize: 15, color: '#111' },
   otpRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 24, gap: 8 },
-  otpBox: { width: 46, height: 56, borderRadius: 12, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB', fontSize: 22, fontWeight: '700', color: '#111', textAlign: 'center', justifyContent: 'center', alignItems: 'center' },
+  otpBox: { width: 46, height: 56, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB', fontSize: 22, fontWeight: '700', color: '#111', textAlign: 'center', justifyContent: 'center', alignItems: 'center' },
   otpBoxFilled: { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
   resendRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 16, marginTop: 4 },
   resendText: { fontSize: 13, color: '#6B7280' },
   resendLink: { fontSize: 13, color: '#1669ef', fontWeight: '700' },
   resendTimer: { fontSize: 13, color: '#6B7280' },
-  button: { backgroundColor: '#1669ef', padding: 16, borderRadius: 14, alignItems: 'center', marginBottom: 16 },
+  button: { backgroundColor: '#1669ef', padding: 16, borderRadius: radius.lg, alignItems: 'center', marginBottom: 16 },
   buttonDisabled: { backgroundColor: '#93c5fd' },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   link:     { textAlign: 'center', color: '#4B5563', fontSize: 14 },

@@ -8,6 +8,7 @@ import client from '../../api/client';
 import { useCart } from '../../context/CartContext';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 export default function WishlistScreen({ navigation }) {
   const { t } = useLanguage();
   const [wishlist, setWishlist]     = useState([]);
@@ -213,25 +214,25 @@ const styles = StyleSheet.create({
   },
   backBtn:     { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  countBadge:  { backgroundColor: '#eff6ff', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
+  countBadge:  { backgroundColor: '#eff6ff', borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 4 },
   countText:   { fontSize: 13, color: '#1669ef', fontWeight: 'bold' },
 
   emptyState:    { alignItems: 'center', marginTop: 60, paddingHorizontal: 32 },
   emptyEmoji:    { fontSize: 52, marginBottom: 12 },
   emptyTitle:    { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 6 },
   emptySubtitle: { fontSize: 14, color: '#6B7280', textAlign: 'center', marginBottom: 24, lineHeight: 20 },
-  shopBtn:       { backgroundColor: '#1669ef', borderRadius: 12, paddingHorizontal: 24, paddingVertical: 12 },
+  shopBtn:       { backgroundColor: '#1669ef', borderRadius: radius.md, paddingHorizontal: 24, paddingVertical: 12 },
   shopBtnText:   { color: '#fff', fontWeight: 'bold', fontSize: 14 },
 
   productCard: {
-    backgroundColor: '#fff', borderRadius: 14,
+    backgroundColor: '#fff', borderRadius: radius.lg,
     marginBottom: 12, overflow: 'hidden',
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06, shadowRadius: 6, elevation: 2,
   },
   productTop:      { flexDirection: 'row', alignItems: 'center', padding: 14, gap: 12 },
   productImageBox: {
-    width: 60, height: 60, borderRadius: 12,
+    width: 60, height: 60, borderRadius: radius.md,
     backgroundColor: '#eff6ff', justifyContent: 'center',
     alignItems: 'center', overflow: 'hidden',
   },
@@ -240,11 +241,11 @@ const styles = StyleSheet.create({
   productName:   { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 3 },
   shopName:      { fontSize: 12, color: '#4B5563', marginBottom: 2 },
   townName:      { fontSize: 12, color: '#6B7280', marginBottom: 6 },
-  availBadge:    { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
+  availBadge:    { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill },
   availText:     { fontSize: 12, fontWeight: '600' },
   productRight:  { alignItems: 'flex-end', gap: 10 },
   productPrice:  { fontSize: 16, fontWeight: 'bold', color: '#1669ef' },
-  removeBtn:     { width: 32, height: 32, borderRadius: 8, backgroundColor: '#FEF2F2', justifyContent: 'center', alignItems: 'center' },
+  removeBtn:     { width: 32, height: 32, borderRadius: radius.sm, backgroundColor: '#FEF2F2', justifyContent: 'center', alignItems: 'center' },
 
   addToCartBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',

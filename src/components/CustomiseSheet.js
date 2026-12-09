@@ -5,6 +5,7 @@ import { View, Text, Modal, ScrollView, TouchableOpacity, TextInput, StyleSheet,
 import { Ionicons } from '@expo/vector-icons';
 import { extraPrice, scheduleDays, SCHEDULE_SLOTS } from '../utils/customisation';
 import { useLanguage } from '../i18n';
+import { radius } from '../theme';
 
 const BLUE = '#1669EF';
 
@@ -129,25 +130,25 @@ export default function CustomiseSheet({ visible, title, subtitle, definition, b
 
 const st = StyleSheet.create({
   bg:          { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet:       { backgroundColor: '#fff', borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingBottom: 20 },
+  sheet:       { backgroundColor: '#fff', borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingBottom: 20 },
   head:        { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 16, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
   title:       { fontSize: 17, fontWeight: '700', color: '#111827' },
   sub:         { fontSize: 13, color: '#4B5563', marginTop: 2 },
   section:     { paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 8, borderBottomColor: '#F3F4F6' },
   sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   sectionTitle:{ fontSize: 15, fontWeight: '700', color: '#111827' },
-  badge:       { fontSize: 11, fontWeight: '700', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, overflow: 'hidden' },
+  badge:       { fontSize: 11, fontWeight: '700', borderRadius: radius.sm, paddingHorizontal: 7, paddingVertical: 2, overflow: 'hidden' },
   req:         { color: '#92400E', backgroundColor: '#FFFBEB' },
   opt:         { color: '#4B5563', backgroundColor: '#F3F4F6' },
   hint:        { fontSize: 12, color: '#4B5563', marginTop: 2 },
   option:      { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
   optionText:  { flex: 1, fontSize: 15, color: '#111827' },
   optionPrice: { fontSize: 14, color: '#111827', fontWeight: '600' },
-  input:       { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: '#111827', marginTop: 6 },
-  pill:        { borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 7, marginRight: 8, marginTop: 6 },
+  input:       { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: '#111827', marginTop: 6 },
+  pill:        { borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7, marginRight: 8, marginTop: 6 },
   pillOn:      { borderColor: BLUE, backgroundColor: '#EFF6FF' },
   pillText:    { fontSize: 13, fontWeight: '600', color: '#4B5563' },
   error:       { color: '#B91C1C', fontSize: 13, textAlign: 'center', marginTop: 10 },
-  btn:         { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: BLUE, marginHorizontal: 16, marginTop: 12, borderRadius: 12, paddingVertical: 14, paddingHorizontal: 18 },
+  btn:         { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: BLUE, marginHorizontal: 16, marginTop: 12, borderRadius: radius.md, paddingVertical: 14, paddingHorizontal: 18 },
   btnText:     { color: '#fff', fontSize: 16, fontWeight: '700' },
 });

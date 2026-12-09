@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { radius } from '../theme';
 
 const categoryEmoji = {
   vegetables: '🥦',
@@ -55,7 +56,7 @@ export default function ShopCard({ shop, onPress }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#fff', borderRadius: 16, padding: 16,
+    backgroundColor: '#fff', borderRadius: radius.lg, padding: 16,
     marginBottom: 12, elevation: 2,
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06, shadowRadius: 6,
@@ -63,7 +64,7 @@ const styles = StyleSheet.create({
   },
   topRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12 },
   emojiBox: {
-    width: 56, height: 56, borderRadius: 14,
+    width: 56, height: 56, borderRadius: radius.lg,
     justifyContent: 'center', alignItems: 'center', marginRight: 12,
   },
   emoji: { fontSize: 28 },
@@ -75,7 +76,7 @@ const styles = StyleSheet.create({
   metaDot: { color: '#ccc', fontSize: 12 },
   rightCol: { alignItems: 'flex-end', gap: 6 },
   rating: { fontSize: 13, color: '#F57F17', fontWeight: '600' },
-  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
+  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
   badgeText: { fontSize: 11, fontWeight: 'bold' },
   bottomRow: {
     flexDirection: 'row', justifyContent: 'space-between',
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
   town: { fontSize: 13, color: '#6B7280' },
   orderBtn: {
     backgroundColor: '#111', paddingHorizontal: 14,
-    paddingVertical: 7, borderRadius: 20,
+    paddingVertical: 7, borderRadius: radius.pill,
   },
   orderBtnText: { color: '#fff', fontSize: 12, fontWeight: 'bold' },
 });

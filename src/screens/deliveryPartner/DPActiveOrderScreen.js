@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const STEPS = [
   { key: 'accepted',         label: 'Heading to Shop',   next: 'arrived_at_shop',  buttonLabel: 'Arrived at Shop' },
   { key: 'arrived_at_shop',  label: 'At the Shop',       next: 'picked_up',        buttonLabel: 'Order Picked Up' },
@@ -213,7 +214,7 @@ const styles = StyleSheet.create({
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   orderNumber: { fontSize: 18, fontWeight: '700', color: '#111827', marginBottom: 16 },
   infoCard: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 14, padding: 16, marginBottom: 16,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.lg, padding: 16, marginBottom: 16,
   },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
   infoText: { fontSize: 14, fontWeight: '600', color: '#111827' },
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
   },
   itemsCard: {
     borderWidth: 1, borderColor: '#E5E7EB',
-    borderRadius: 14, padding: 16, marginBottom: 16,
+    borderRadius: radius.lg, padding: 16, marginBottom: 16,
   },
   itemsTitle: {
     fontSize: 15, fontWeight: '700',
@@ -245,11 +246,11 @@ const styles = StyleSheet.create({
     fontSize: 13, fontWeight: '600', color: '#111827',
   },
   stepperCard: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 14, padding: 16, marginBottom: 16,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.lg, padding: 16, marginBottom: 16,
   },
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   stepDot: {
-    width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: '#D1D5DB',
+    width: 22, height: 22, borderRadius: radius.md, borderWidth: 2, borderColor: '#D1D5DB',
     alignItems: 'center', justifyContent: 'center',
   },
   stepDotDone: { backgroundColor: '#16a34a', borderColor: '#16a34a' },
@@ -257,11 +258,11 @@ const styles = StyleSheet.create({
   stepLabel: { fontSize: 14, color: '#6B7280' },
   stepLabelCurrent: { color: '#111827', fontWeight: '700' },
   paymentCard: {
-    backgroundColor: '#FFFBEB', borderRadius: 10, padding: 12, marginBottom: 20,
+    backgroundColor: '#FFFBEB', borderRadius: radius.md, padding: 12, marginBottom: 20,
   },
   paymentLabel: { fontSize: 13, color: '#92400E', fontWeight: '600', textAlign: 'center' },
   actionBtn: {
-    backgroundColor: '#1669ef', borderRadius: 12, paddingVertical: 15, alignItems: 'center',
+    backgroundColor: '#1669ef', borderRadius: radius.md, paddingVertical: 15, alignItems: 'center',
   },
   btnDisabled: { opacity: 0.6 },
   actionBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },

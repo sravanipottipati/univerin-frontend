@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 export default function DPDeliveryOtpScreen({ route, navigation }) {
   const { t } = useLanguage();
   const { orderId } = route.params;
@@ -98,11 +99,11 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 14, color: '#6B7280', marginBottom: 28, textAlign: 'center' },
   otpRow: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginBottom: 28 },
   otpBox: {
-    width: 44, height: 52, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 10,
+    width: 44, height: 52, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
     textAlign: 'center', fontSize: 20, fontWeight: '700', color: '#111827',
   },
   primaryBtn: {
-    backgroundColor: '#1669ef', borderRadius: 12, paddingVertical: 14,
+    backgroundColor: '#1669ef', borderRadius: radius.md, paddingVertical: 14,
     alignItems: 'center', width: '100%',
   },
   btnDisabled: { opacity: 0.6 },

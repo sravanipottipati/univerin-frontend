@@ -12,6 +12,7 @@ import { globalStore } from '../../utils/globalStore';
 import { getDevicePosition, describePosition } from '../../utils/location';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 export default function TownSelectionScreen({ navigation }) {
   const { t } = useLanguage();
   const [detecting, setDetecting]     = useState(false);
@@ -216,19 +217,19 @@ const styles = StyleSheet.create({
   content: { flex: 1, paddingHorizontal: 20, paddingTop: 24 },
   detectingBox: {
     alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#F9FAFB', borderRadius: 16, padding: 32,
+    backgroundColor: '#F9FAFB', borderRadius: radius.lg, padding: 32,
     borderWidth: 1.5, borderColor: '#F3F4F6', marginBottom: 16,
   },
   detectingText: { fontSize: 14, color: '#6B7280', marginTop: 12, fontWeight: '500' },
   detectedBox: {
-    alignItems: 'center', backgroundColor: '#F0FDF4', borderRadius: 16,
+    alignItems: 'center', backgroundColor: '#F0FDF4', borderRadius: radius.lg,
     padding: 24, borderWidth: 1.5, borderColor: '#BBF7D0', marginBottom: 16,
   },
   detectedTitle:   { fontSize: 16, fontWeight: '700', color: '#15803D', marginTop: 8, marginBottom: 6 },
   detectedAddress: { fontSize: 13, color: '#4B5563', textAlign: 'center', lineHeight: 19 },
   secondaryBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: '#EFF6FF', borderRadius: 12, padding: 14,
+    backgroundColor: '#EFF6FF', borderRadius: radius.md, padding: 14,
     borderWidth: 1.5, borderColor: '#BFDBFE', marginBottom: 12,
   },
   secondaryBtnText: { fontSize: 14, color: '#1669ef', fontWeight: '600' },
@@ -237,7 +238,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0',
   },
   confirmBtn: {
-    backgroundColor: '#1669ef', borderRadius: 14,
+    backgroundColor: '#1669ef', borderRadius: radius.lg,
     padding: 16, alignItems: 'center',
   },
   confirmBtnDisabled: { backgroundColor: '#93c5fd' },

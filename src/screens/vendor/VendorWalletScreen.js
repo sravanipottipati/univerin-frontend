@@ -10,6 +10,7 @@ import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 export default function VendorWalletScreen({ navigation }) {
   const { t } = useLanguage();
   const [wallet, setWallet]         = useState(null);
@@ -225,7 +226,7 @@ export default function VendorWalletScreen({ navigation }) {
             const todayCommission = todayDelivered.reduce((sum, o) => sum + parseFloat(o.platform_fee || 0), 0);
             const todayNet = todayTotal - todayCommission;
             return (
-              <View style={{ marginHorizontal: 16, marginBottom: 12, backgroundColor: '#F0FDF4', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#BBF7D0' }}>
+              <View style={{ marginHorizontal: 16, marginBottom: 12, backgroundColor: '#F0FDF4', borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: '#BBF7D0' }}>
                 <Text style={{ fontSize: 13, fontWeight: '700', color: '#15803D', marginBottom: 10 }}>{t('vwallet.today_s_earnings')}</Text>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <View style={{ alignItems: 'center' }}>
@@ -484,14 +485,14 @@ const styles = StyleSheet.create({
 
   totalCard: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: '#1669ef', margin: 16, borderRadius: 20, padding: 24,
+    backgroundColor: '#1669ef', margin: 16, borderRadius: radius.lg, padding: 24,
   },
   totalCardLeft: {},
   totalLabel: { fontSize: 13, color: 'rgba(255,255,255,0.8)', marginBottom: 6 },
   totalValue: { fontSize: 32, fontWeight: 'bold', color: '#fff', marginBottom: 4 },
   lifetimeLabel: { fontSize: 12, color: 'rgba(255,255,255,0.7)' },
   totalCardIcon: {
-    width: 52, height: 52, borderRadius: 26,
+    width: 52, height: 52, borderRadius: radius.pill,
     backgroundColor: 'rgba(255,255,255,0.2)',
     justifyContent: 'center', alignItems: 'center',
   },
@@ -501,7 +502,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', paddingHorizontal: 16, gap: 12, marginBottom: 16,
   },
   statCard: {
-    flex: 1, borderRadius: 16, padding: 16,
+    flex: 1, borderRadius: radius.lg, padding: 16,
   },
   statIcon: { fontSize: 22, marginBottom: 8 },
   statLabel: { fontSize: 12, color: '#6B7280', marginBottom: 6 },
@@ -517,7 +518,7 @@ const styles = StyleSheet.create({
   txnCard: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: '#fff', marginHorizontal: 16, marginBottom: 10,
-    borderRadius: 14, padding: 16,
+    borderRadius: radius.lg, padding: 16,
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05, shadowRadius: 4, elevation: 2,
   },
@@ -526,7 +527,7 @@ const styles = StyleSheet.create({
   txnDate: { fontSize: 12, color: '#6B7280' },
   txnRight: { alignItems: 'flex-end', gap: 6 },
   txnAmount: { fontSize: 15, fontWeight: 'bold', color: '#111' },
-  txnBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 20 },
+  txnBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill },
   txnBadgeText: { fontSize: 12, fontWeight: '600' },
 
   emptyState: { alignItems: 'center', marginTop: 40 },
@@ -534,7 +535,7 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 16, fontWeight: 'bold', color: '#111', marginBottom: 6 },
   emptySubtitle: { fontSize: 13, color: '#6B7280' },
   downloadCard: {
-    backgroundColor: '#fff', margin: 16, borderRadius: 16, padding: 16,
+    backgroundColor: '#fff', margin: 16, borderRadius: radius.lg, padding: 16,
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08, shadowRadius: 8, elevation: 3,
     marginBottom: 8,
@@ -544,34 +545,34 @@ const styles = StyleSheet.create({
   downloadSubtitle: { fontSize: 12, color: '#6B7280' },
   monthSelector: { marginBottom: 12 },
   monthBtn: {
-    paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20,
+    paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill,
     backgroundColor: '#F3F4F6', marginRight: 8,
   },
   monthBtnActive: { backgroundColor: '#1669ef' },
   monthBtnText: { fontSize: 13, color: '#4B5563', fontWeight: '600' },
   monthBtnTextActive: { color: '#fff' },
   downloadBtn: {
-    backgroundColor: '#1669ef', padding: 14, borderRadius: 12,
+    backgroundColor: '#1669ef', padding: 14, borderRadius: radius.md,
     alignItems: 'center',
   },
   downloadBtnDisabled: { backgroundColor: '#93c5fd' },
   downloadBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
-  bankWarning: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FEF2F2', marginHorizontal: 16, marginBottom: 12, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#FECACA' },
+  bankWarning: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FEF2F2', marginHorizontal: 16, marginBottom: 12, padding: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: '#FECACA' },
   bankWarningTitle: { fontSize: 13, fontWeight: '700', color: '#DC2626', marginBottom: 2 },
   bankWarningText: { fontSize: 12, color: '#DC2626' },
-  bankCard: { backgroundColor: '#fff', marginHorizontal: 16, marginBottom: 12, padding: 16, borderRadius: 14, borderWidth: 1, borderColor: '#E5E7EB' },
+  bankCard: { backgroundColor: '#fff', marginHorizontal: 16, marginBottom: 12, padding: 16, borderRadius: radius.lg, borderWidth: 1, borderColor: '#E5E7EB' },
   bankCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   bankCardTitle: { fontSize: 15, fontWeight: '700', color: '#111' },
   bankRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   bankLabel: { fontSize: 13, color: '#6B7280' },
   bankValue: { fontSize: 13, color: '#111', fontWeight: '600' },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  modalBox: { backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 40 },
+  modalBox: { backgroundColor: '#fff', borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: 20, paddingBottom: 40 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   modalTitle: { fontSize: 17, fontWeight: 'bold', color: '#111' },
   modalSub: { fontSize: 13, color: '#6B7280', marginBottom: 16 },
   fieldLabel: { fontSize: 13, fontWeight: '600', color: '#4B5563', marginBottom: 6, marginTop: 10 },
-  input: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB' },
-  saveBtn: { backgroundColor: '#1669ef', borderRadius: 12, padding: 14, alignItems: 'center', marginTop: 20 },
+  input: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB' },
+  saveBtn: { backgroundColor: '#1669ef', borderRadius: radius.md, padding: 14, alignItems: 'center', marginTop: 20 },
   saveBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
 });

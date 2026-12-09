@@ -5,6 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const REASONS = [
   'Wrong item delivered',
   'Damaged / Spoiled product',
@@ -104,8 +105,8 @@ export default function ReturnOrderScreen({ navigation, route }) {
           </View>
           {photo && (
             <View style={{ marginBottom: 12 }}>
-              <Image source={{ uri: photo.uri }} style={{ width: '100%', height: 160, borderRadius: 12, resizeMode: 'cover' }} />
-              <TouchableOpacity onPress={() => setPhoto(null)} style={{ position: 'absolute', top: 8, right: 8, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 12, padding: 4 }}>
+              <Image source={{ uri: photo.uri }} style={{ width: '100%', height: 160, borderRadius: radius.md, resizeMode: 'cover' }} />
+              <TouchableOpacity onPress={() => setPhoto(null)} style={{ position: 'absolute', top: 8, right: 8, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: radius.md, padding: 4 }}>
                 <Ionicons name="close" size={16} color="#fff" />
               </TouchableOpacity>
             </View>
@@ -138,23 +139,23 @@ const styles = StyleSheet.create({
   header:           { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
   backBtn:          { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  card:             { backgroundColor: '#fff', borderRadius: 16, margin: 16, padding: 20 },
+  card:             { backgroundColor: '#fff', borderRadius: radius.lg, margin: 16, padding: 20 },
   shopName:         { fontSize: 18, fontWeight: '700', color: '#111', marginBottom: 4 },
   orderNum:         { fontSize: 13, color: '#6B7280', marginBottom: 16 },
-  refundBanner:     { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#EFF6FF', borderRadius: 10, padding: 12, marginBottom: 20 },
+  refundBanner:     { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#EFF6FF', borderRadius: radius.md, padding: 12, marginBottom: 20 },
   refundText:       { fontSize: 13, color: '#1669ef', flex: 1 },
   sectionLabel:     { fontSize: 14, fontWeight: '600', color: '#111', marginBottom: 10 },
-  reasonItem:       { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', marginBottom: 8, backgroundColor: '#F9FAFB' },
+  reasonItem:       { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.md, borderWidth: 1, borderColor: '#E5E7EB', marginBottom: 8, backgroundColor: '#F9FAFB' },
   reasonItemActive: { borderColor: '#1669ef', backgroundColor: '#EFF6FF' },
-  radio:            { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#D1D5DB', justifyContent: 'center', alignItems: 'center' },
+  radio:            { width: 20, height: 20, borderRadius: radius.md, borderWidth: 2, borderColor: '#D1D5DB', justifyContent: 'center', alignItems: 'center' },
   radioActive:      { borderColor: '#1669ef' },
-  radioDot:         { width: 10, height: 10, borderRadius: 5, backgroundColor: '#1669ef' },
+  radioDot:         { width: 10, height: 10, borderRadius: radius.sm, backgroundColor: '#1669ef' },
   reasonText:       { fontSize: 14, color: '#4B5563', flex: 1 },
   reasonTextActive: { color: '#1669ef', fontWeight: '600' },
-  commentInput:     { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB', height: 80, textAlignVertical: 'top' },
-  photoBtn:         { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderColor: '#1669ef', borderRadius: 10, padding: 10, backgroundColor: '#EFF6FF' },
+  commentInput:     { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB', height: 80, textAlignVertical: 'top' },
+  photoBtn:         { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1.5, borderColor: '#1669ef', borderRadius: radius.md, padding: 10, backgroundColor: '#EFF6FF' },
   photoBtnText:     { fontSize: 13, color: '#1669ef', fontWeight: '600' },
   footer:           { padding: 16, paddingBottom: 30, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0' },
-  submitBtn:        { backgroundColor: '#DC2626', borderRadius: 14, padding: 16, alignItems: 'center' },
+  submitBtn:        { backgroundColor: '#DC2626', borderRadius: radius.lg, padding: 16, alignItems: 'center' },
   submitBtnText:    { color: '#fff', fontSize: 16, fontWeight: 'bold' },
 });

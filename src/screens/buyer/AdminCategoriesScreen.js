@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
+import { radius } from '../../theme';
 
 const BLUE = '#1669EF';
 const TYPES = [
@@ -163,11 +164,11 @@ const st = StyleSheet.create({
   iconBtn:    { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   headerTitle:{ flex: 1, textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#111827' },
   tabs:       { flexDirection: 'row', gap: 6, paddingHorizontal: 12, paddingTop: 12 },
-  tab:        { flex: 1, paddingVertical: 9, borderRadius: 10, borderWidth: 1.5, borderColor: '#D1D5DB', alignItems: 'center', backgroundColor: '#fff' },
+  tab:        { flex: 1, paddingVertical: 9, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#D1D5DB', alignItems: 'center', backgroundColor: '#fff' },
   tabOn:      { backgroundColor: BLUE, borderColor: BLUE },
   tabText:    { fontSize: 12.5, fontWeight: '700', color: '#374151' },
   note:       { fontSize: 12, color: '#4B5563', paddingHorizontal: 16, marginTop: 10 },
-  card:       { backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', marginBottom: 10 },
+  card:       { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: '#E5E7EB', marginBottom: 10 },
   catRow:     { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, gap: 4 },
   catName:    { fontSize: 15, fontWeight: '700', color: '#111827' },
   catSub:     { fontSize: 12, color: '#4B5563', marginTop: 2 },
@@ -176,10 +177,10 @@ const st = StyleSheet.create({
   subRow:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
   subName:    { fontSize: 14, color: '#111827' },
   link:       { fontSize: 15, fontWeight: '700', color: BLUE },
-  addBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: BLUE, borderRadius: 12, paddingVertical: 14, marginTop: 6 },
+  addBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: BLUE, borderRadius: radius.md, paddingVertical: 14, marginTop: 6 },
   addText:    { color: '#fff', fontSize: 16, fontWeight: '700' },
   dialogBg:   { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 24 },
-  dialog:     { backgroundColor: '#fff', borderRadius: 14, padding: 20 },
+  dialog:     { backgroundColor: '#fff', borderRadius: radius.lg, padding: 20 },
   dialogTitle:{ fontSize: 17, fontWeight: '700', color: '#111827', marginBottom: 12 },
-  input:      { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: '#111827' },
+  input:      { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: '#111827' },
 });

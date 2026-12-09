@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../i18n';
 import LanguageToggle from '../../components/LanguageToggle';
+import { radius } from '../../theme';
 
 export default function RegisterScreen({ navigation }) {
   const { t } = useLanguage();
@@ -247,7 +248,7 @@ const styles = StyleSheet.create({
   },
   inner: { flexGrow: 1, alignItems: 'center', padding: 24, paddingTop: 60 },
   logoSection: {
-    backgroundColor: '#ffffff', borderRadius: 24, padding: 24,
+    backgroundColor: '#ffffff', borderRadius: radius.lg, padding: 24,
     alignItems: 'center', justifyContent: 'center',
     width: '100%', marginBottom: 24,
     borderWidth: 1.5, borderColor: '#dbeafe',
@@ -257,14 +258,14 @@ const styles = StyleSheet.create({
   logoImage: { width: 220, height: 70 },
   toggleContainer: {
     flexDirection: 'row', backgroundColor: '#E5E7EB',
-    borderRadius: 14, padding: 4, width: '100%', marginBottom: 20,
+    borderRadius: radius.lg, padding: 4, width: '100%', marginBottom: 20,
   },
-  toggleBtn: { flex: 1, paddingVertical: 12, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  toggleBtn: { flex: 1, paddingVertical: 12, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   toggleBtnActiveBuyer: { backgroundColor: '#fff', elevation: 2, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4 },
   toggleText: { fontSize: 15, fontWeight: '600', color: '#6B7280' },
   toggleTextActiveBuyer: { color: '#1669ef', fontWeight: '700' },
   card: {
-    backgroundColor: '#fff', borderRadius: 20, padding: 20,
+    backgroundColor: '#fff', borderRadius: radius.lg, padding: 20,
     width: '100%', shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06, shadowRadius: 12, elevation: 3, marginBottom: 16,
@@ -275,7 +276,7 @@ const styles = StyleSheet.create({
   inputWrapper: {
     flexDirection: 'row', alignItems: 'center',
     borderWidth: 1.5, borderColor: '#E5E7EB',
-    borderRadius: 12, backgroundColor: '#F9FAFB',
+    borderRadius: radius.md, backgroundColor: '#F9FAFB',
     marginBottom: 14, overflow: 'hidden',
   },
   inputPrefix: {
@@ -284,24 +285,24 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, padding: 14, fontSize: 15, color: '#111' },
   inputFull: {
-    borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: 12,
+    borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.md,
     padding: 14, fontSize: 15, marginBottom: 14,
     backgroundColor: '#F9FAFB', color: '#111',
   },
   otpRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 24, gap: 8 },
-  otpBox: { width: 46, height: 56, borderRadius: 12, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB', fontSize: 22, fontWeight: '700', color: '#111', textAlign: 'center' },
+  otpBox: { width: 46, height: 56, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB', fontSize: 22, fontWeight: '700', color: '#111', textAlign: 'center' },
   otpBoxFilled: { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
   resendRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 16, marginTop: 4 },
   resendText: { fontSize: 13, color: '#6B7280' },
   resendLink: { fontSize: 13, color: '#1669ef', fontWeight: '700' },
   resendTimer: { fontSize: 13, color: '#6B7280' },
   checkboxRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 16, gap: 10 },
-  checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: '#D1D5DB', justifyContent: 'center', alignItems: 'center', marginTop: 1, flexShrink: 0 },
+  checkbox: { width: 22, height: 22, borderRadius: radius.sm, borderWidth: 2, borderColor: '#D1D5DB', justifyContent: 'center', alignItems: 'center', marginTop: 1, flexShrink: 0 },
   checkboxChecked: { backgroundColor: '#1669ef', borderColor: '#1669ef' },
   checkmark: { color: '#fff', fontSize: 13, fontWeight: 'bold' },
   checkboxText: { flex: 1, fontSize: 13, color: '#4B5563', lineHeight: 20 },
   checkboxLink: { color: '#1669ef', fontWeight: '600' },
-  button: { backgroundColor: '#1669ef', padding: 16, borderRadius: 14, alignItems: 'center', marginBottom: 16, marginTop: 4 },
+  button: { backgroundColor: '#1669ef', padding: 16, borderRadius: radius.lg, alignItems: 'center', marginBottom: 16, marginTop: 4 },
   buttonDisabled: { backgroundColor: '#bfdbfe' },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   link: { textAlign: 'center', color: '#4B5563', fontSize: 14 },

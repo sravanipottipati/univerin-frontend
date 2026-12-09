@@ -11,6 +11,7 @@ import * as Location from 'expo-location';
 import { getDevicePosition } from '../../utils/location';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 
 const TEAL = '#1669ef';
 const GRAY = '#9CA3AF';
@@ -630,7 +631,7 @@ const styles = StyleSheet.create({
   backBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   searchBar: {
     flex: 1, flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#F3F4F6', borderRadius: 12,
+    backgroundColor: '#F3F4F6', borderRadius: radius.md,
     paddingHorizontal: 12, height: 44, gap: 8,
     borderWidth: 1.5, borderColor: 'transparent',
   },
@@ -641,14 +642,14 @@ const styles = StyleSheet.create({
   },
   clearBtn:     { padding: 2 },
   filterBtn: {
-    width: 44, height: 44, borderRadius: 12,
+    width: 44, height: 44, borderRadius: radius.md,
     backgroundColor: '#F3F4F6', justifyContent: 'center',
     alignItems: 'center', position: 'relative',
   },
   filterBtnActive: { backgroundColor: '#eff6ff', borderWidth: 1.5, borderColor: TEAL },
   filterBadge: {
     position: 'absolute', top: -4, right: -4, backgroundColor: TEAL,
-    borderRadius: 8, width: 16, height: 16,
+    borderRadius: radius.sm, width: 16, height: 16,
     justifyContent: 'center', alignItems: 'center',
     borderWidth: 1.5, borderColor: '#fff',
   },
@@ -659,12 +660,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: '#F0F0F0', maxHeight: 46,
   },
   activeFilterChip: {
-    backgroundColor: '#eff6ff', borderRadius: 20,
+    backgroundColor: '#eff6ff', borderRadius: radius.pill,
     paddingHorizontal: 12, paddingVertical: 5,
     borderWidth: 1, borderColor: '#bfdbfe',
   },
   activeFilterText:  { fontSize: 12, color: TEAL, fontWeight: '500' },
-  clearFiltersChip:  { backgroundColor: '#FEE2E2', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 5 },
+  clearFiltersChip:  { backgroundColor: '#FEE2E2', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 5 },
   clearFiltersText:  { fontSize: 12, color: '#EF4444', fontWeight: '500' },
 
   tabsRow: {
@@ -672,7 +673,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
     paddingHorizontal: 16, gap: 8, paddingVertical: 10,
   },
-  tab:           { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, backgroundColor: '#F3F4F6' },
+  tab:           { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: '#F3F4F6' },
   tabActive:     { backgroundColor: TEAL },
   tabText:       { fontSize: 13, color: '#4B5563', fontWeight: '500' },
   tabTextActive: { color: '#fff', fontWeight: 'bold' },
@@ -693,7 +694,7 @@ const styles = StyleSheet.create({
   quickGrid:         { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   quickChip: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#fff', borderRadius: 50,
+    backgroundColor: '#fff', borderRadius: radius.pill,
     paddingHorizontal: 14, paddingVertical: 10,
     borderWidth: 1, borderColor: '#E5E7EB',
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
@@ -704,14 +705,14 @@ const styles = StyleSheet.create({
 
   emptyState: { alignItems: 'center', marginTop: 60, paddingHorizontal: 32 },
   emptyIconBox: {
-    width: 80, height: 80, borderRadius: 40,
+    width: 80, height: 80, borderRadius: radius.pill,
     backgroundColor: '#F3F4F6', justifyContent: 'center',
     alignItems: 'center', marginBottom: 16,
   },
   emptyTitle:    { fontSize: 20, fontWeight: 'bold', color: '#111', marginBottom: 6 },
   emptySubtitle: { fontSize: 14, color: GRAY, textAlign: 'center', marginBottom: 8 },
   clearFiltersBtn: {
-    backgroundColor: TEAL, borderRadius: 12,
+    backgroundColor: TEAL, borderRadius: radius.md,
     paddingHorizontal: 24, paddingVertical: 12, marginTop: 8,
   },
   clearFiltersBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
@@ -725,23 +726,23 @@ const styles = StyleSheet.create({
   rollbackBadge: {
     position: 'absolute', top: 16, left: 16,
     flexDirection: 'row', alignItems: 'center', gap: 3,
-    backgroundColor: '#EF4444', borderRadius: 4,
+    backgroundColor: '#EF4444', borderRadius: radius.sm,
     paddingHorizontal: 7, paddingVertical: 3, zIndex: 2,
   },
   rollbackText: { color: '#fff', fontSize: 12, fontWeight: 'bold' },
   productImgBox: {
     width: 130, height: 130, backgroundColor: '#F8F8F8',
-    borderRadius: 12, justifyContent: 'center', alignItems: 'center',
+    borderRadius: radius.md, justifyContent: 'center', alignItems: 'center',
     marginRight: 14, flexShrink: 0, position: 'relative',
   },
   productImg:            { width: 120, height: 120 },
   productImgPlaceholder: {
     width: 130, height: 130, justifyContent: 'center', alignItems: 'center',
-    backgroundColor: '#F3F4F6', borderRadius: 12,
+    backgroundColor: '#F3F4F6', borderRadius: radius.md,
   },
   wishlistBtn: {
     position: 'absolute', top: 6, right: 6,
-    width: 28, height: 28, borderRadius: 14,
+    width: 28, height: 28, borderRadius: radius.lg,
     backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center',
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1, shadowRadius: 2, elevation: 2,
@@ -760,18 +761,18 @@ const styles = StyleSheet.create({
   deliveryRow:  { marginBottom: 10 },
   deliveryBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: '#1e3a8a', borderRadius: 6,
+    backgroundColor: '#1e3a8a', borderRadius: radius.sm,
     paddingHorizontal: 8, paddingVertical: 4, alignSelf: 'flex-start',
   },
   deliveryBadgeText: { color: '#fff', fontSize: 11, fontWeight: '600' },
   addToCartBtn: {
-    backgroundColor: TEAL, borderRadius: 50,
+    backgroundColor: TEAL, borderRadius: radius.pill,
     paddingVertical: 9, alignItems: 'center',
   },
   addToCartText: { color: '#fff', fontWeight: 'bold', fontSize: 13 },
   qtyControl: {
     flexDirection: 'row', alignItems: 'center',
-    borderRadius: 50, overflow: 'hidden', justifyContent: 'space-between',
+    borderRadius: radius.pill, overflow: 'hidden', justifyContent: 'space-between',
   },
   qtyBtn:     { paddingHorizontal: 16, paddingVertical: 9 },
   qtyBtnText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
@@ -779,14 +780,14 @@ const styles = StyleSheet.create({
 
   cartBar: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: TEAL, marginHorizontal: 16, borderRadius: 14,
+    backgroundColor: TEAL, marginHorizontal: 16, borderRadius: radius.lg,
     padding: 14, position: 'absolute', bottom: 16, left: 0, right: 0,
     shadowColor: TEAL, shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3, shadowRadius: 10, elevation: 8,
   },
   cartBarLeft:   { flexDirection: 'row', alignItems: 'center', gap: 10 },
   cartBadge: {
-    backgroundColor: 'rgba(255,255,255,0.25)', borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.25)', borderRadius: radius.sm,
     width: 28, height: 28, justifyContent: 'center', alignItems: 'center',
   },
   cartBadgeText: { color: '#fff', fontSize: 13, fontWeight: 'bold' },
@@ -797,19 +798,19 @@ const styles = StyleSheet.create({
 
   shopCard: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff',
-    borderRadius: 14, padding: 14, marginBottom: 10, gap: 12,
+    borderRadius: radius.lg, padding: 14, marginBottom: 10, gap: 12,
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05, shadowRadius: 4, elevation: 2,
   },
-  shopAvatar:     { width: 46, height: 46, borderRadius: 23, backgroundColor: TEAL, justifyContent: 'center', alignItems: 'center' },
+  shopAvatar:     { width: 46, height: 46, borderRadius: radius.pill, backgroundColor: TEAL, justifyContent: 'center', alignItems: 'center' },
   shopAvatarText: { color: '#fff', fontSize: 20, fontWeight: 'bold' },
   shopInfo:       { flex: 1 },
   shopName:       { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 3 },
   shopCategory:   { fontSize: 12, color: '#4B5563', marginBottom: 2 },
   shopTown:       { fontSize: 12, color: GRAY },
   shopRight:      { alignItems: 'flex-end', gap: 6 },
-  openBadge:      { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 20 },
-  openDot:        { width: 6, height: 6, borderRadius: 3 },
+  openBadge:      { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.pill },
+  openDot:        { width: 6, height: 6, borderRadius: radius.sm },
   openText:       { fontSize: 12, fontWeight: '600' },
 
   tabEmpty:     { alignItems: 'center', marginTop: 40 },
@@ -818,10 +819,10 @@ const styles = StyleSheet.create({
   modalOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.4)' },
   filterModal: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
-    backgroundColor: '#fff', borderTopLeftRadius: 24,
-    borderTopRightRadius: 24, padding: 20, maxHeight: '80%',
+    backgroundColor: '#fff', borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg, padding: 20, maxHeight: '80%',
   },
-  filterModalHandle:  { width: 40, height: 4, borderRadius: 2, backgroundColor: '#E5E7EB', alignSelf: 'center', marginBottom: 16 },
+  filterModalHandle:  { width: 40, height: 4, borderRadius: radius.sm, backgroundColor: '#E5E7EB', alignSelf: 'center', marginBottom: 16 },
   filterModalHeader:  { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
   filterModalTitle:   { fontSize: 17, fontWeight: 'bold', color: '#111' },
   resetText:          { fontSize: 14, color: '#EF4444', fontWeight: '500' },
@@ -829,7 +830,7 @@ const styles = StyleSheet.create({
   sortOptions:        { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
   sortChip: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
+    paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill,
     backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: '#E5E7EB',
   },
   sortChipActive:     { backgroundColor: TEAL, borderColor: TEAL },
@@ -839,16 +840,16 @@ const styles = StyleSheet.create({
   priceInput: { flex: 1 },
   priceLabel: { fontSize: 12, color: GRAY, marginBottom: 6 },
   priceTextInput: {
-    backgroundColor: '#F3F4F6', borderRadius: 10, padding: 12,
+    backgroundColor: '#F3F4F6', borderRadius: radius.md, padding: 12,
     fontSize: 14, color: '#111', borderWidth: 1, borderColor: '#E5E7EB',
   },
   priceDash:            { fontSize: 18, color: GRAY, marginTop: 20 },
   quickPriceRow:        { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 24 },
-  quickPriceChip:       { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 20, backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: '#E5E7EB' },
+  quickPriceChip:       { paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: '#E5E7EB' },
   quickPriceChipActive: { backgroundColor: '#eff6ff', borderColor: TEAL },
   quickPriceText:       { fontSize: 12, color: '#4B5563' },
   quickPriceTextActive: { color: TEAL, fontWeight: '600' },
-  applyBtn:     { backgroundColor: TEAL, borderRadius: 14, padding: 16, alignItems: 'center', marginTop: 8 },
+  applyBtn:     { backgroundColor: TEAL, borderRadius: radius.lg, padding: 16, alignItems: 'center', marginTop: 8 },
   applyBtnText: { color: '#fff', fontSize: 15, fontWeight: 'bold' },
 
   recentSection: { marginBottom: 24 },
@@ -860,7 +861,7 @@ const styles = StyleSheet.create({
   clearAllText:    { fontSize: 13, color: TEAL, fontWeight: '600' },
   recentRow: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#fff', borderRadius: 12,
+    backgroundColor: '#fff', borderRadius: radius.md,
     marginBottom: 8, paddingRight: 12,
     borderWidth: 1, borderColor: '#F0F0F0',
   },

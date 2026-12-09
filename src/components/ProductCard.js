@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import { radius } from '../theme';
 
 export default function ProductCard({ product, quantity, onAdd, onRemove }) {
   const [imgError, setImgError] = useState(false);
@@ -58,7 +59,7 @@ export default function ProductCard({ product, quantity, onAdd, onRemove }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#fff', borderRadius: 16, padding: 16,
+    backgroundColor: '#fff', borderRadius: radius.lg, padding: 16,
     marginBottom: 12, flexDirection: 'row',
     alignItems: 'center', elevation: 1,
     borderWidth: 1, borderColor: '#f0f0f0',
@@ -71,14 +72,14 @@ const styles = StyleSheet.create({
   price: { fontSize: 16, fontWeight: 'bold', color: '#111' },
   right: { alignItems: 'center', gap: 10 },
   imageContainer: {
-    width: 80, height: 80, borderRadius: 12,
+    width: 80, height: 80, borderRadius: radius.md,
     overflow: 'hidden', marginBottom: 8,
   },
   image: {
     width: '100%', height: '100%',
   },
   imagePlaceholder: {
-    width: 80, height: 80, borderRadius: 12,
+    width: 80, height: 80, borderRadius: radius.md,
     backgroundColor: '#f5f5f5', justifyContent: 'center', alignItems: 'center',
     marginBottom: 8,
   },
@@ -86,13 +87,13 @@ const styles = StyleSheet.create({
   qtyControl: { alignItems: 'center' },
   addBtn: {
     borderWidth: 1.5, borderColor: '#111',
-    borderRadius: 8, paddingHorizontal: 18, paddingVertical: 6,
+    borderRadius: radius.sm, paddingHorizontal: 18, paddingVertical: 6,
   },
   addBtnText: { color: '#111', fontWeight: 'bold', fontSize: 13 },
   qtyRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   qtyBtn: {
     backgroundColor: '#111', width: 28, height: 28,
-    borderRadius: 8, justifyContent: 'center', alignItems: 'center',
+    borderRadius: radius.sm, justifyContent: 'center', alignItems: 'center',
   },
   qtyBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
   qtyText: { fontSize: 16, fontWeight: 'bold', minWidth: 20, textAlign: 'center', color: '#111' },

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Animated, StyleSheet } from 'react-native';
+import { radius } from '../theme';
 
 export const SkeletonBox = ({ width, height, borderRadius = 8, style }) => {
   const opacity = useRef(new Animated.Value(0.3)).current;
@@ -41,14 +42,14 @@ export const ShopCardSkeleton = () => (
     <SkeletonBox width="100%" height={100} borderRadius={0} />
     <View style={styles.shopCardBody}>
       <View style={styles.shopCardTop}>
-        <SkeletonBox width="60%" height={18} borderRadius={6} />
-        <SkeletonBox width={60} height={22} borderRadius={20} />
+        <SkeletonBox width="60%" height={18} borderRadius={8} />
+        <SkeletonBox width={60} height={22} borderRadius={999} />
       </View>
-      <SkeletonBox width="40%" height={13} borderRadius={4} style={{ marginTop: 8 }} />
+      <SkeletonBox width="40%" height={13} borderRadius={8} style={{ marginTop: 8 }} />
       <View style={styles.metaRow}>
-        <SkeletonBox width={60} height={13} borderRadius={4} />
-        <SkeletonBox width={80} height={13} borderRadius={4} />
-        <SkeletonBox width={90} height={13} borderRadius={4} />
+        <SkeletonBox width={60} height={13} borderRadius={8} />
+        <SkeletonBox width={80} height={13} borderRadius={8} />
+        <SkeletonBox width={90} height={13} borderRadius={8} />
       </View>
     </View>
   </View>
@@ -58,10 +59,10 @@ export const ShopCardSkeleton = () => (
 export const ProductCardSkeleton = () => (
   <View style={styles.productCard}>
     <View style={styles.productLeft}>
-      <SkeletonBox width="70%" height={16} borderRadius={6} />
-      <SkeletonBox width="90%" height={12} borderRadius={4} style={{ marginTop: 8 }} />
-      <SkeletonBox width="90%" height={12} borderRadius={4} style={{ marginTop: 4 }} />
-      <SkeletonBox width="30%" height={16} borderRadius={6} style={{ marginTop: 10 }} />
+      <SkeletonBox width="70%" height={16} borderRadius={8} />
+      <SkeletonBox width="90%" height={12} borderRadius={8} style={{ marginTop: 8 }} />
+      <SkeletonBox width="90%" height={12} borderRadius={8} style={{ marginTop: 4 }} />
+      <SkeletonBox width="30%" height={16} borderRadius={8} style={{ marginTop: 10 }} />
     </View>
     <View style={styles.productRight}>
       <SkeletonBox width={80} height={80} borderRadius={12} />
@@ -74,19 +75,19 @@ export const ProductCardSkeleton = () => (
 export const OrderCardSkeleton = () => (
   <View style={styles.orderCard}>
     <View style={styles.orderTop}>
-      <SkeletonBox width={44} height={44} borderRadius={22} />
+      <SkeletonBox width={44} height={44} borderRadius={999} />
       <View style={styles.orderInfo}>
-        <SkeletonBox width="60%" height={16} borderRadius={6} />
-        <SkeletonBox width="40%" height={12} borderRadius={4} style={{ marginTop: 6 }} />
+        <SkeletonBox width="60%" height={16} borderRadius={8} />
+        <SkeletonBox width="40%" height={12} borderRadius={8} style={{ marginTop: 6 }} />
       </View>
-      <SkeletonBox width={80} height={28} borderRadius={20} />
+      <SkeletonBox width={80} height={28} borderRadius={999} />
     </View>
     <SkeletonBox width="100%" height={1} borderRadius={0} style={{ marginVertical: 10 }} />
-    <SkeletonBox width="80%" height={13} borderRadius={4} />
-    <SkeletonBox width="60%" height={13} borderRadius={4} style={{ marginTop: 6 }} />
+    <SkeletonBox width="80%" height={13} borderRadius={8} />
+    <SkeletonBox width="60%" height={13} borderRadius={8} style={{ marginTop: 6 }} />
     <View style={styles.orderBottom}>
-      <SkeletonBox width={80} height={16} borderRadius={6} />
-      <SkeletonBox width={100} height={36} borderRadius={10} />
+      <SkeletonBox width={80} height={16} borderRadius={8} />
+      <SkeletonBox width={100} height={36} borderRadius={12} />
     </View>
   </View>
 );
@@ -94,11 +95,11 @@ export const OrderCardSkeleton = () => (
 // Notification Card Skeleton
 export const NotificationSkeleton = () => (
   <View style={styles.notifCard}>
-    <SkeletonBox width={44} height={44} borderRadius={22} />
+    <SkeletonBox width={44} height={44} borderRadius={999} />
     <View style={styles.notifInfo}>
-      <SkeletonBox width="70%" height={14} borderRadius={6} />
-      <SkeletonBox width="90%" height={12} borderRadius={4} style={{ marginTop: 6 }} />
-      <SkeletonBox width="30%" height={10} borderRadius={4} style={{ marginTop: 6 }} />
+      <SkeletonBox width="70%" height={14} borderRadius={8} />
+      <SkeletonBox width="90%" height={12} borderRadius={8} style={{ marginTop: 6 }} />
+      <SkeletonBox width="30%" height={10} borderRadius={8} style={{ marginTop: 6 }} />
     </View>
   </View>
 );
@@ -107,7 +108,7 @@ const styles = StyleSheet.create({
   // Shop card
   shopCard: {
     backgroundColor: '#fff', marginHorizontal: 16,
-    marginBottom: 16, borderRadius: 16, overflow: 'hidden',
+    marginBottom: 16, borderRadius: radius.lg, overflow: 'hidden',
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07, shadowRadius: 8, elevation: 3,
   },
@@ -127,7 +128,7 @@ const styles = StyleSheet.create({
 
   // Order card
   orderCard: {
-    backgroundColor: '#fff', borderRadius: 16,
+    backgroundColor: '#fff', borderRadius: radius.lg,
     padding: 16, marginBottom: 12,
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06, shadowRadius: 6, elevation: 2,

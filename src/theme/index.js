@@ -22,7 +22,8 @@ export const type = {
   display:  { fontSize: 26, lineHeight: 32, fontWeight: '800' },
 };
 
-// Four corner sizes plus fully round.
+// Four corner sizes plus fully round (pill also makes circles). Use only these.
+// One exception: veg / non-veg marks stay square (borderRadius: 3), as the FSSAI symbol must be a square.
 export const radius = { sm: 8, md: 12, lg: 16, pill: 999 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 };

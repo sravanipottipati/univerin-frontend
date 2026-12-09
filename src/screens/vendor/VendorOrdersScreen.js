@@ -9,6 +9,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const TABS = [
   { key: 'all',        label: 'All',        icon: 'list-outline'           },
   { key: 'placed',     label: 'New',        icon: 'receipt-outline'        },
@@ -122,7 +123,7 @@ export default function VendorOrdersScreen({ navigation }) {
       {/* ── New Orders Alert ── */}
       {/* Shop Pending/Rejected Banner */}
       {shop?.status === 'pending' && (
-        <View style={{ margin: 16, backgroundColor: '#FEF3C7', borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#FDE68A' }}>
+        <View style={{ margin: 16, backgroundColor: '#FEF3C7', borderRadius: radius.md, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#FDE68A' }}>
           <Ionicons name="time-outline" size={22} color="#D97706" />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 14, fontWeight: '700', color: '#92400E' }}>{tr('vorders.shop_pending_approval')}</Text>
@@ -131,7 +132,7 @@ export default function VendorOrdersScreen({ navigation }) {
         </View>
       )}
       {shop?.status === 'rejected' && (
-        <View style={{ margin: 16, backgroundColor: '#FEE2E2', borderRadius: 12, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#FECACA' }}>
+        <View style={{ margin: 16, backgroundColor: '#FEE2E2', borderRadius: radius.md, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#FECACA' }}>
           <Ionicons name="close-circle-outline" size={22} color="#DC2626" />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 14, fontWeight: '700', color: '#991B1B' }}>{tr('vorders.shop_rejected')}</Text>
@@ -331,7 +332,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF7ED', paddingHorizontal: 16, paddingVertical: 12,
     borderBottomWidth: 1, borderBottomColor: '#FED7AA',
   },
-  newOrderAlertDot:  { width: 8, height: 8, borderRadius: 4, backgroundColor: '#EA580C' },
+  newOrderAlertDot:  { width: 8, height: 8, borderRadius: radius.sm, backgroundColor: '#EA580C' },
   newOrderAlertText: { flex: 1, fontSize: 13, color: '#EA580C' },
   newOrderAlertBold: { fontWeight: '800' },
 
@@ -343,14 +344,14 @@ const styles = StyleSheet.create({
   tab: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
     paddingHorizontal: 14, paddingVertical: 7,
-    borderRadius: 20, backgroundColor: '#F3F4F6',
+    borderRadius: radius.pill, backgroundColor: '#F3F4F6',
     borderWidth: 1, borderColor: 'transparent',
   },
   tabActive:     { backgroundColor: '#1669ef', borderColor: '#1669ef' },
   tabText:       { fontSize: 13, color: '#4B5563', fontWeight: '500' },
   tabTextActive: { color: '#fff', fontWeight: '700' },
   tabBadge: {
-    backgroundColor: '#E5E7EB', borderRadius: 10,
+    backgroundColor: '#E5E7EB', borderRadius: radius.md,
     paddingHorizontal: 6, paddingVertical: 1, minWidth: 18, alignItems: 'center',
   },
   tabBadgeActive:     { backgroundColor: 'rgba(255,255,255,0.3)' },
@@ -362,7 +363,7 @@ const styles = StyleSheet.create({
 
   // Order Card
   orderCard: {
-    backgroundColor: '#fff', borderRadius: 16,
+    backgroundColor: '#fff', borderRadius: radius.lg,
     marginBottom: 10, padding: 16,
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06, shadowRadius: 6, elevation: 2,
@@ -374,7 +375,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', marginBottom: 6,
   },
   orderIdRow:   { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  newDot:       { width: 8, height: 8, borderRadius: 4, backgroundColor: '#EA580C' },
+  newDot:       { width: 8, height: 8, borderRadius: radius.sm, backgroundColor: '#EA580C' },
   orderId:      { fontSize: 15, fontWeight: '800', color: '#111' },
   orderAmount:  { fontSize: 16, fontWeight: '900', color: '#111' },
 
@@ -386,7 +387,7 @@ const styles = StyleSheet.create({
 
   itemsPreview: {
     fontSize: 12, color: '#4B5563', marginBottom: 10,
-    backgroundColor: '#F6F7F9', borderRadius: 8,
+    backgroundColor: '#F6F7F9', borderRadius: radius.sm,
     paddingHorizontal: 10, paddingVertical: 6,
   },
 
@@ -396,13 +397,13 @@ const styles = StyleSheet.create({
   statusBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
     paddingHorizontal: 10, paddingVertical: 5,
-    borderRadius: 20, borderWidth: 1,
+    borderRadius: radius.pill, borderWidth: 1,
   },
   statusText: { fontSize: 12, fontWeight: '600' },
 
   emptyState: { alignItems: 'center', marginTop: 60, paddingHorizontal: 32 },
   emptyIconCircle: {
-    width: 90, height: 90, borderRadius: 45,
+    width: 90, height: 90, borderRadius: radius.pill,
     backgroundColor: '#F3F4F6', justifyContent: 'center',
     alignItems: 'center', marginBottom: 16,
     borderWidth: 2, borderColor: '#E5E7EB',

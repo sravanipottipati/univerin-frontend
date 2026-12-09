@@ -7,6 +7,7 @@ import {
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const TYPE_CONFIG = {
   order_placed:    { icon: '📋', bg: '#eff6ff' },
   order_accepted:  { icon: '✅', bg: '#DCFCE7' },
@@ -180,7 +181,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
   headerSub: { fontSize: 12, color: '#6B7280', marginTop: 2 },
   markAllBtn: {
-    width: 36, height: 36, borderRadius: 18,
+    width: 36, height: 36, borderRadius: radius.pill,
     backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center',
   },
   markAllIcon: { fontSize: 18, color: '#1669ef', fontWeight: 'bold' },
@@ -197,7 +198,7 @@ const styles = StyleSheet.create({
   },
   notifCardUnread: { backgroundColor: '#F8FAFF' },
   iconBox: {
-    width: 46, height: 46, borderRadius: 23,
+    width: 46, height: 46, borderRadius: radius.pill,
     justifyContent: 'center', alignItems: 'center', marginRight: 12,
   },
   iconText: { fontSize: 22 },
@@ -207,7 +208,7 @@ const styles = StyleSheet.create({
   notifMessage: { fontSize: 13, color: '#6B7280', lineHeight: 18, marginBottom: 4 },
   notifTime: { fontSize: 12, color: '#6B7280' },
   unreadDot: {
-    width: 10, height: 10, borderRadius: 5,
+    width: 10, height: 10, borderRadius: radius.sm,
     backgroundColor: '#1669ef', marginTop: 4,
   },
 });

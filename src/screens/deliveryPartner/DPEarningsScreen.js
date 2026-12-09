@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 export default function DPEarningsScreen({ navigation }) {
   const { t } = useLanguage();
   const [earnings, setEarnings] = useState(null);
@@ -76,13 +77,13 @@ const styles = StyleSheet.create({
   backBtnText: { fontSize: 16, color: '#1669ef', fontWeight: '600' },
   title: { fontSize: 22, fontWeight: '700', color: '#111827', marginBottom: 20 },
   todayCard: {
-    backgroundColor: '#1669ef', borderRadius: 16, padding: 20, marginBottom: 16,
+    backgroundColor: '#1669ef', borderRadius: radius.lg, padding: 20, marginBottom: 16,
   },
   todayLabel: { fontSize: 13, color: '#DBEAFE', fontWeight: '600' },
   todayAmount: { fontSize: 32, color: '#fff', fontWeight: '800', marginTop: 6 },
   todayDeliveries: { fontSize: 12, color: '#DBEAFE', marginTop: 6 },
   allTimeCard: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 16, padding: 20,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.lg, padding: 20,
   },
   allTimeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   allTimeLabel: { fontSize: 13, color: '#6B7280', fontWeight: '600' },

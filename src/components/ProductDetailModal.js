@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import client from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../i18n';
+import { radius } from '../theme';
 const TEAL = '#1669ef';
 const DEFAULT_PRODUCT_IMG = require('../../assets/default_product.png');
 export default function ProductDetailModal({ product, visible, onClose, navigation }) {
@@ -57,7 +58,7 @@ export default function ProductDetailModal({ product, visible, onClose, navigati
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
               {product.gst_percentage > 0 && (
-                <View style={{ backgroundColor: '#EFF6FF', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}>
+                <View style={{ backgroundColor: '#EFF6FF', paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.sm }}>
                   <Text style={{ fontSize: 12, color: '#1669ef', fontWeight: '600' }}>{t('pdm.gst')}{' '}{product.gst_percentage}%</Text>
                 </View>
               )}
@@ -173,30 +174,30 @@ export default function ProductDetailModal({ product, visible, onClose, navigati
 }
 const styles = StyleSheet.create({
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)' },
-  sheet: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '90%', paddingBottom: 20 },
-  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: '#E5E7EB', alignSelf: 'center', marginVertical: 12 },
-  imgBox: { height: 200, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F6F7F9', marginHorizontal: 16, borderRadius: 16, marginBottom: 16 },
+  sheet: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#fff', borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, maxHeight: '90%', paddingBottom: 20 },
+  handle: { width: 40, height: 4, borderRadius: radius.sm, backgroundColor: '#E5E7EB', alignSelf: 'center', marginVertical: 12 },
+  imgBox: { height: 200, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F6F7F9', marginHorizontal: 16, borderRadius: radius.lg, marginBottom: 16 },
   img: { width: 160, height: 160 },
   infoBox: { paddingHorizontal: 16, marginBottom: 16 },
   productName: { fontSize: 18, fontWeight: '800', color: '#111' },
   vegDot:      { width: 18, height: 18, borderRadius: 3, borderWidth: 1.5, borderColor: '#16A34A', backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center', marginBottom: 6 },
   nonVegDot:   { borderColor: '#dc2626' },
-  vegDotInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#16A34A' },
+  vegDotInner: { width: 10, height: 10, borderRadius: radius.sm, backgroundColor: '#16A34A' },
   nonVegDotInner: { backgroundColor: '#dc2626' },
   productDesc: { fontSize: 13, color: '#6B7280', lineHeight: 20, marginBottom: 10 },
   priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   price: { fontSize: 22, fontWeight: '900', color: '#111' },
-  shopTag: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#eff6ff', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
+  shopTag: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#eff6ff', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
   shopTagText: { fontSize: 12, color: TEAL, fontWeight: '600' },
-  detailsBox: { marginHorizontal: 16, marginBottom: 16, backgroundColor: '#F9FAFB', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14 },
+  detailsBox: { marginHorizontal: 16, marginBottom: 16, backgroundColor: '#F9FAFB', borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 14 },
   detailsTitle: { fontSize: 13, fontWeight: '800', color: '#111', marginBottom: 8 },
   detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
   detailLabel: { fontSize: 12, color: '#6B7280', fontWeight: '600', flex: 1 },
   detailValue: { fontSize: 12, color: '#333', flex: 1.5, textAlign: 'right' },
   cartSection: { paddingHorizontal: 16, marginBottom: 16 },
-  addBtn: { backgroundColor: TEAL, borderRadius: 14, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  addBtn: { backgroundColor: TEAL, borderRadius: radius.lg, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   addBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  qtyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: TEAL, borderRadius: 14, overflow: 'hidden' },
+  qtyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: TEAL, borderRadius: radius.lg, overflow: 'hidden' },
   qtyBtn: { paddingHorizontal: 28, paddingVertical: 14, backgroundColor: '#fff' },
   qtyBtnText: { fontSize: 22, fontWeight: 'bold', color: TEAL },
   qtyNum: { fontSize: 18, fontWeight: '900', color: '#111', minWidth: 50, textAlign: 'center' },
@@ -205,16 +206,16 @@ const styles = StyleSheet.create({
   moreHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   moreTitle: { fontSize: 15, fontWeight: '800', color: '#111' },
   viewShopText: { fontSize: 13, color: TEAL, fontWeight: '600' },
-  moreCard: { width: 120, backgroundColor: '#F6F7F9', borderRadius: 12, padding: 10, alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
+  moreCard: { width: 120, backgroundColor: '#F6F7F9', borderRadius: radius.md, padding: 10, alignItems: 'center', borderWidth: 1, borderColor: '#E5E7EB' },
   moreImgBox: { width: 70, height: 70, justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
   moreImg: { width: 65, height: 65 },
   moreName: { fontSize: 12, fontWeight: '600', color: '#111', textAlign: 'center', marginBottom: 4, lineHeight: 15 },
   morePrice: { fontSize: 13, fontWeight: '800', color: '#111', marginBottom: 8 },
-  moreAddBtn: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: TEAL, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 5 },
+  moreAddBtn: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: TEAL, borderRadius: radius.sm, paddingHorizontal: 16, paddingVertical: 5 },
   moreAddBtnText: { color: TEAL, fontSize: 12, fontWeight: '800' },
-  moreQtyControl: { flexDirection: 'row', alignItems: 'center', backgroundColor: TEAL, borderRadius: 8, overflow: 'hidden' },
+  moreQtyControl: { flexDirection: 'row', alignItems: 'center', backgroundColor: TEAL, borderRadius: radius.sm, overflow: 'hidden' },
   moreQtyBtn: { color: '#fff', fontSize: 16, fontWeight: 'bold', paddingHorizontal: 8, paddingVertical: 4 },
   moreQtyNum: { color: '#fff', fontSize: 13, fontWeight: '800', minWidth: 20, textAlign: 'center' },
-  viewShopBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginHorizontal: 16, padding: 14, backgroundColor: '#eff6ff', borderRadius: 14, borderWidth: 1, borderColor: '#bfdbfe' },
+  viewShopBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginHorizontal: 16, padding: 14, backgroundColor: '#eff6ff', borderRadius: radius.lg, borderWidth: 1, borderColor: '#bfdbfe' },
   viewShopBtnText: { color: TEAL, fontSize: 14, fontWeight: '700', flex: 1, textAlign: 'center' },
 });

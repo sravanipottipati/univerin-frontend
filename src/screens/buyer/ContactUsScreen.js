@@ -3,6 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView, Lin
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const SUPPORT_EMAIL = 'contact@univerin.in';
 const SUPPORT_PHONE = '9000869619';
 
@@ -74,21 +75,21 @@ const styles = StyleSheet.create({
   backBtn: { width: 36, height: 36, justifyContent: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
   scroll: { padding: 16 },
-  banner: { backgroundColor: '#1669ef', borderRadius: 16, padding: 24, alignItems: 'center', marginBottom: 16 },
+  banner: { backgroundColor: '#1669ef', borderRadius: radius.lg, padding: 24, alignItems: 'center', marginBottom: 16 },
   bannerIcon: { fontSize: 36, marginBottom: 8 },
   bannerTitle: { fontSize: 20, fontWeight: 'bold', color: '#fff', marginBottom: 4 },
   bannerSub: { fontSize: 14, color: 'rgba(255,255,255,0.85)' },
   sectionTitle: { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 12, marginTop: 4 },
-  contactCard: { backgroundColor: '#fff', borderRadius: 16, marginBottom: 16, overflow: 'hidden' },
+  contactCard: { backgroundColor: '#fff', borderRadius: radius.lg, marginBottom: 16, overflow: 'hidden' },
   contactItem: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
-  contactIconBox: { width: 48, height: 48, borderRadius: 24, justifyContent: 'center', alignItems: 'center' },
+  contactIconBox: { width: 48, height: 48, borderRadius: radius.pill, justifyContent: 'center', alignItems: 'center' },
   contactIcon: { fontSize: 24 },
   contactInfo: { flex: 1 },
   contactTitle: { fontSize: 14, fontWeight: '600', color: '#111', marginBottom: 2 },
   contactSub: { fontSize: 13, color: '#4B5563', marginBottom: 2 },
   contactHint: { fontSize: 12, color: '#6B7280' },
   divider: { height: 1, backgroundColor: '#F6F7F9', marginHorizontal: 16 },
-  infoCard: { backgroundColor: '#fff', borderRadius: 16, marginBottom: 16, overflow: 'hidden' },
+  infoCard: { backgroundColor: '#fff', borderRadius: radius.lg, marginBottom: 16, overflow: 'hidden' },
   infoRow: { flexDirection: 'row', padding: 16, gap: 12 },
   infoLabel: { fontSize: 13, color: '#6B7280', width: 100, flexShrink: 0 },
   infoValue: { fontSize: 13, color: '#111', flex: 1, fontWeight: '500' },

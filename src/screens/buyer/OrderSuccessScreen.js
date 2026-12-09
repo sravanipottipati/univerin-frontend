@@ -6,6 +6,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 export default function OrderSuccessScreen({ navigation, route }) {
   const { t } = useLanguage();
   const { order, calculatedTotal } = route.params || {};
@@ -59,7 +60,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
             </Text>
           </View>
           {/* Estimated Delivery Time */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, backgroundColor: '#EFF6FF', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, backgroundColor: '#EFF6FF', paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill }}>
             <Ionicons name="time-outline" size={16} color="#1669ef" />
             <Text style={{ fontSize: 13, color: '#1669ef', fontWeight: '700' }}>
               {t('succ.estimated_delivery')}{' '}{order?.estimated_delivery_time || 30}-{(order?.estimated_delivery_time || 30) + 15}{' '}{t('succ.mins')}
@@ -192,7 +193,7 @@ const styles = StyleSheet.create({
     paddingBottom: 30, paddingHorizontal: 24,
   },
   successCircle: {
-    width: 100, height: 100, borderRadius: 50,
+    width: 100, height: 100, borderRadius: radius.pill,
     backgroundColor: '#1669ef', justifyContent: 'center',
     alignItems: 'center', marginBottom: 24,
     shadowColor: '#1669ef', shadowOffset: { width: 0, height: 8 },
@@ -208,14 +209,14 @@ const styles = StyleSheet.create({
   },
   orderIdPill: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: '#eff6ff', borderRadius: 20,
+    backgroundColor: '#eff6ff', borderRadius: radius.pill,
     paddingHorizontal: 16, paddingVertical: 8,
     borderWidth: 1, borderColor: '#dbeafe',
   },
   orderIdText: { fontSize: 13, color: '#1669ef', fontWeight: '700' },
 
   card: {
-    backgroundColor: '#fff', borderRadius: 16,
+    backgroundColor: '#fff', borderRadius: radius.lg,
     marginHorizontal: 16, marginBottom: 12, padding: 16,
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05, shadowRadius: 6, elevation: 2,
@@ -233,7 +234,7 @@ const styles = StyleSheet.create({
 
   shopRow:       { flexDirection: 'row', alignItems: 'center', gap: 12 },
   shopAvatar: {
-    width: 48, height: 48, borderRadius: 24,
+    width: 48, height: 48, borderRadius: radius.pill,
     backgroundColor: '#1669ef', justifyContent: 'center', alignItems: 'center',
   },
   shopAvatarText: { color: '#fff', fontSize: 20, fontWeight: 'bold' },
@@ -242,10 +243,10 @@ const styles = StyleSheet.create({
   shopLocation:   { fontSize: 12, color: '#6B7280' },
   statusBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: '#eff6ff', borderRadius: 20,
+    backgroundColor: '#eff6ff', borderRadius: radius.pill,
     paddingHorizontal: 12, paddingVertical: 6,
   },
-  statusDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#1669ef' },
+  statusDot: { width: 6, height: 6, borderRadius: radius.sm, backgroundColor: '#1669ef' },
   statusText: { fontSize: 12, color: '#1669ef', fontWeight: '600' },
 
   addressRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
@@ -255,7 +256,7 @@ const styles = StyleSheet.create({
   stepText: { fontSize: 13, color: '#6B7280' },
 
   trackBtn: {
-    backgroundColor: '#1669ef', borderRadius: 14,
+    backgroundColor: '#1669ef', borderRadius: radius.lg,
     marginHorizontal: 16, marginBottom: 12,
     padding: 16, alignItems: 'center',
     flexDirection: 'row', justifyContent: 'center', gap: 8,
@@ -265,7 +266,7 @@ const styles = StyleSheet.create({
   trackBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
 
   homeBtn: {
-    backgroundColor: '#fff', borderRadius: 14,
+    backgroundColor: '#fff', borderRadius: radius.lg,
     borderWidth: 1.5, borderColor: '#dbeafe',
     marginHorizontal: 16, marginBottom: 12,
     padding: 16, alignItems: 'center',

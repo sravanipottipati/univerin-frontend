@@ -9,6 +9,7 @@ import * as ImagePicker from 'expo-image-picker';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const DOC_TYPES = [
   { key: 'aadhaar_document',         label: 'Aadhaar Card',        required: true,  useCamera: false },
   { key: 'driving_licence_document', label: 'Driving Licence',     required: true,  useCamera: false },
@@ -121,18 +122,18 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 14, color: '#6B7280', marginBottom: 24 },
   docCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
     padding: 12, marginBottom: 12,
   },
-  docThumb: { width: 48, height: 48, borderRadius: 8 },
+  docThumb: { width: 48, height: 48, borderRadius: radius.sm },
   docPlaceholder: {
-    width: 48, height: 48, borderRadius: 8, backgroundColor: '#F3F4F6',
+    width: 48, height: 48, borderRadius: radius.sm, backgroundColor: '#F3F4F6',
     alignItems: 'center', justifyContent: 'center',
   },
   docLabel: { fontSize: 14, fontWeight: '600', color: '#111827' },
   docStatus: { fontSize: 12, color: '#6B7280', marginTop: 2 },
   primaryBtn: {
-    backgroundColor: '#1669ef', borderRadius: 12, paddingVertical: 14,
+    backgroundColor: '#1669ef', borderRadius: radius.md, paddingVertical: 14,
     alignItems: 'center', marginTop: 20,
   },
   btnDisabled: { opacity: 0.5 },

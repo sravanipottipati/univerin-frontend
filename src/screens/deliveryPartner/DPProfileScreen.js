@@ -9,6 +9,7 @@ import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import { radius } from '../../theme';
 const STATUS_LABELS = {
   pending_kyc:          { label: 'Documents Pending',   color: '#92400E', bg: '#FFFBEB' },
   pending_verification: { label: 'Under Review',        color: '#92400E', bg: '#FFFBEB' },
@@ -189,39 +190,39 @@ const styles = StyleSheet.create({
   backBtnText: { fontSize: 16, color: '#1669ef', fontWeight: '600' },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 20 },
   avatar: {
-    width: 56, height: 56, borderRadius: 28, backgroundColor: '#1669ef',
+    width: 56, height: 56, borderRadius: radius.pill, backgroundColor: '#1669ef',
     alignItems: 'center', justifyContent: 'center',
   },
   avatarText: { color: '#fff', fontSize: 20, fontWeight: '700' },
   name: { fontSize: 18, fontWeight: '700', color: '#111827' },
   phone: { fontSize: 14, color: '#6B7280', marginTop: 2 },
   card: {
-    backgroundColor: '#fff', borderRadius: 14, padding: 16, marginBottom: 16,
+    backgroundColor: '#fff', borderRadius: radius.lg, padding: 16, marginBottom: 16,
     borderWidth: 1, borderColor: '#E5E7EB',
   },
   cardTitle: { fontSize: 14, fontWeight: '700', color: '#111827', marginBottom: 12 },
   statusRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   statusLabel: { fontSize: 13, color: '#6B7280' },
   statusValue: { fontSize: 13, color: '#111827', fontWeight: '600' },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
+  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
   statusBadgeText: { fontSize: 12, fontWeight: '700' },
   rejectionText: { fontSize: 12, color: '#991B1B', marginTop: 4, fontStyle: 'italic' },
   menuCard: {
-    backgroundColor: '#fff', borderRadius: 14, marginBottom: 20,
+    backgroundColor: '#fff', borderRadius: radius.lg, marginBottom: 20,
     borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden',
   },
   menuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
   menuText: { flex: 1, fontSize: 14, color: '#111827', fontWeight: '500' },
   menuDivider: { height: 1, backgroundColor: '#F0EFEA', marginLeft: 48 },
   logoutBtn: {
-    borderWidth: 1, borderColor: '#1669ef', borderRadius: 10,
+    borderWidth: 1, borderColor: '#1669ef', borderRadius: radius.md,
     paddingVertical: 13, alignItems: 'center', marginBottom: 20,
   },
   logoutText: { color: '#1669ef', fontSize: 15, fontWeight: '700' },
   deleteAccountBtn: {
     borderWidth: 1,
     borderColor: '#ef4444',
-    borderRadius: 10,
+    borderRadius: radius.md,
     paddingVertical: 13,
     alignItems: 'center',
     marginBottom: 30,
