@@ -1306,6 +1306,7 @@ export default {
   "search.above200": "₹200 పైన",
 
   // Shop page: product card
+  "shop.startsAt": "ప్రారంభ ధర",
   "shop.fromPrice": "{price} నుండి",
 
   // Shop card

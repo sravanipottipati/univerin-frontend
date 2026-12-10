@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../../i18n';
 import { DEFAULT_PRODUCT_IMG, getDiscount, formatPrice } from './data';
 import { styles } from './styles';
+import { colors } from '../../../theme';
 
 // ─── GRID PRODUCT CARD ────────────────────────────────────────────────────────
 export default function ShopProductCard({ product, cart, onAdd, onRemove, shopColor, wishlistedIds, handleWishlist, onViewDetail }) {
@@ -49,7 +50,7 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
         price: selectedVariant ? selectedVariant.price : product.price,
         mrp: selectedVariant ? selectedVariant.mrp : product.mrp,
         name: selectedVariant ? `${product.name} (${selectedVariant.name})` : product.name,
-      })} style={[styles.gridImageBox, { backgroundColor: shopColor + '15' }]}>
+      })} style={styles.gridImageBox}>
         {product.image_url ? (
           <Image source={{ uri: product.image_url }} onError={(e) => console.log('Image error:', e.nativeEvent.error)}
             style={[styles.gridImage, isOutOfStock && { opacity: 0.4 }]}
@@ -71,10 +72,6 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
             <Text style={styles.gridOOSOverlayText}>{t('shop.outOfStock')}</Text>
           </View>
         )}
-        {/* Veg/Non-veg dot — top left */}
-        <View style={[styles.gridVegDot, product.is_veg === false && styles.gridNonVegDot]}>
-          <View style={[styles.gridVegInner, product.is_veg === false && styles.gridNonVegInner]} />
-        </View>
         {/* Heart/Wishlist button */}
         <TouchableOpacity
           style={styles.gridHeartBtn}
@@ -90,9 +87,14 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
 
       {/* ── Info ── */}
       <View style={styles.gridInfo}>
-        <Text style={[styles.gridName, isOutOfStock && { color: '#6B7280' }]} numberOfLines={2}>
-          {product.name}
-        </Text>
+        <View style={styles.gridNameRow}>
+          <View style={[styles.gridVegDot, product.is_veg === false && styles.gridNonVegDot]}>
+            <View style={[styles.gridVegInner, product.is_veg === false && styles.gridNonVegInner]} />
+          </View>
+          <Text style={[styles.gridName, isOutOfStock && { color: '#6B7280' }]} numberOfLines={2}>
+            {product.name}
+          </Text>
+        </View>
         {product.description ? (
           <Text style={styles.gridDesc} numberOfLines={1}>{product.description}</Text>
         ) : null}
@@ -108,7 +110,7 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
                 <TouchableOpacity key={v.id}
                   style={[
                     styles.gridVariantPill,
-                    isActive && { backgroundColor: shopColor, borderColor: shopColor },
+                    isActive && styles.gridVariantPillActive,
                     isVarOOS && { opacity: 0.5 },
                   ]}
                   onPress={() => {
@@ -118,7 +120,7 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
                   disabled={isVarOOS}>
                   <Text style={[
                     styles.gridVariantText,
-                    isActive && { color: '#fff' },
+                    isActive && styles.gridVariantTextActive,
                     isVarOOS && { textDecorationLine: 'line-through', color: '#6B7280' },
                   ]}>
                     {v.name}
@@ -129,41 +131,36 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
           </ScrollView>
         )}
 
-        {/* Price */}
-        <View style={styles.gridPriceRow}>
-          <Text style={[styles.gridPrice, isOutOfStock && { color: '#6B7280' }]}>
-            {hasVariants ? t('shop.fromPrice', { price: formatPrice(activePrice) }) : formatPrice(activePrice)}
-          </Text>
-          {!isOutOfStock && activeMrp && parseFloat(activeMrp) > parseFloat(activePrice) && (
-            <Text style={styles.gridMrp}>{formatPrice(activeMrp)}</Text>
+        {/* Price and add button on one row */}
+        <View style={styles.gridBottomRow}>
+          <View style={{ flex: 1 }}>
+            {hasVariants && !isOutOfStock ? <Text style={styles.gridFrom}>{t('shop.startsAt')}</Text> : null}
+            <Text style={[styles.gridPrice, isOutOfStock && { color: '#6B7280' }]}>{formatPrice(activePrice)}</Text>
+            {!isOutOfStock && activeMrp && parseFloat(activeMrp) > parseFloat(activePrice) ? (
+              <Text style={styles.gridMrp}>{formatPrice(activeMrp)}</Text>
+            ) : null}
+          </View>
+          {isOutOfStock ? (
+            <View style={styles.gridOOSBtn}>
+              <Text style={styles.gridOOSBtnText}>{t('shop.outOfStockLower')}</Text>
+            </View>
+          ) : variantQty === 0 ? (
+            <TouchableOpacity style={styles.gridAddBtn} onPress={handleAddPress} accessibilityLabel={t('shop.add')}>
+              <Text style={styles.gridAddBtnText}>{t('shop.add')}</Text>
+              <Ionicons name={hasVariants && !selectedVariant ? 'chevron-down' : 'add'} size={14} color={colors.brand600} />
+            </TouchableOpacity>
+          ) : (
+            <View style={styles.gridQtyControl}>
+              <TouchableOpacity style={styles.gridQtyBtn} onPress={() => onRemove(selectedVariant ? {...product, id: `${product.id}_${selectedVariant.id}`, variant_id: selectedVariant.id, base_product_id: product.id} : product)}>
+                <Ionicons name="remove" size={16} color="#fff" />
+              </TouchableOpacity>
+              <Text style={styles.gridQtyText}>{variantQty}</Text>
+              <TouchableOpacity style={styles.gridQtyBtn} onPress={handleAddPress}>
+                <Ionicons name="add" size={16} color="#fff" />
+              </TouchableOpacity>
+            </View>
           )}
         </View>
-        {!isOutOfStock && discount && (
-          <Text style={styles.gridOffText}>{t('shop.offMrp', { pct: discount })}</Text>
-        )}
-
-        {/* Button */}
-        {isOutOfStock ? (
-          <View style={styles.gridOOSBtn}>
-            <Text style={styles.gridOOSBtnText}>{t('shop.outOfStock')}</Text>
-          </View>
-        ) : variantQty === 0 ? (
-          <TouchableOpacity style={[styles.gridAddBtn, { backgroundColor: shopColor }]} onPress={handleAddPress}>
-            <Text style={styles.gridAddBtnText}>
-              {hasVariants && !selectedVariant ? `${t('shop.add')}  ▾` : t('shop.add')}
-            </Text>
-          </TouchableOpacity>
-        ) : (
-          <View style={[styles.gridQtyControl, { borderColor: shopColor }]}>
-            <TouchableOpacity style={styles.gridQtyBtn} onPress={() => onRemove(selectedVariant ? {...product, id: `${product.id}_${selectedVariant.id}`, variant_id: selectedVariant.id, base_product_id: product.id} : product)}>
-              <Text style={[styles.gridQtyBtnText, { color: shopColor }]}>−</Text>
-            </TouchableOpacity>
-            <Text style={[styles.gridQtyText, { color: shopColor }]}>{variantQty}</Text>
-            <TouchableOpacity style={styles.gridQtyBtn} onPress={handleAddPress}>
-              <Text style={[styles.gridQtyBtnText, { color: shopColor }]}>+</Text>
-            </TouchableOpacity>
-          </View>
-        )}
       </View>
 
       {/* ── Variant Modal ── */}

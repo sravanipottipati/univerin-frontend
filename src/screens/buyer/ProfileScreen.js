@@ -20,12 +20,6 @@ export default function ProfileScreen({ navigation }) {
   const { t, lang, setLang, canChoose } = useLanguage();
   const isFocused = useIsFocused();
   const [uploading, setUploading] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
-  useEffect(() => {
-    if (isFocused) {
-      client.get('/orders/notifications/').then(res => setUnreadCount(res.data.unread || 0)).catch(() => {});
-    }
-  }, [isFocused]);
 
   const initials = user?.full_name
     ? user.full_name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
@@ -256,14 +250,6 @@ export default function ProfileScreen({ navigation }) {
           <Ionicons name="arrow-back" size={22} color="#111827" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('profile.title')}</Text>
-        <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Notifications')} accessibilityLabel={t('profile.notifications')}>
-          <Ionicons name="notifications-outline" size={22} color="#111827" />
-          {unreadCount > 0 && (
-            <View style={styles.notifBadge}>
-              <Text style={styles.notifBadgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
-            </View>
-          )}
-        </TouchableOpacity>
         <TouchableOpacity style={styles.logoutTop} onPress={handleLogout}>
           <Ionicons name="log-out-outline" size={20} color="#1669EF" />
           <Text style={styles.logoutTopText}>{t('profile.logout')}</Text>

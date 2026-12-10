@@ -1,6 +1,6 @@
 // Part of ShopDetailScreen (split out of ShopDetailScreen.js, no change in behaviour).
 import { StyleSheet, Modal } from 'react-native';
-import { radius } from '../../../theme';
+import { radius, colors, type } from '../../../theme';
 import { CARD_WIDTH } from './data';
 
 export const styles = StyleSheet.create({
@@ -25,48 +25,49 @@ export const styles = StyleSheet.create({
 
   // ── Grid Card ──
   gridCard: {
-    width: CARD_WIDTH, backgroundColor: '#fff', borderRadius: radius.lg,
-    overflow: 'hidden', shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.07,
-    shadowRadius: 8, elevation: 3,
+    width: CARD_WIDTH, backgroundColor: colors.surface, borderRadius: radius.lg,
+    overflow: 'hidden', borderWidth: 1, borderColor: colors.line,
   },
-  gridImageBox: { width: '100%', height: CARD_WIDTH * 0.85, justifyContent: 'center', alignItems: 'center', position: 'relative' },
+  gridImageBox: { width: '100%', height: CARD_WIDTH * 0.8, justifyContent: 'center', alignItems: 'center', position: 'relative', backgroundColor: colors.page },
   gridImage:    { width: '100%', height: '100%' },
   gridEmoji:    { fontSize: 52 },
 
   gridHeartBtn: {
     position: 'absolute', top: 8, right: 8,
-    width: 30, height: 30, borderRadius: radius.lg,
-    backgroundColor: 'rgba(255,255,255,0.9)',
+    width: 32, height: 32, borderRadius: radius.pill,
+    backgroundColor: 'rgba(255,255,255,0.95)',
     justifyContent: 'center', alignItems: 'center',
   },
-  gridDiscountBadge:  { position: 'absolute', top: 8, left: 8, backgroundColor: '#16A34A', borderRadius: radius.sm, paddingHorizontal: 6, paddingVertical: 3 },
+  gridDiscountBadge:  { position: 'absolute', top: 8, left: 8, backgroundColor: colors.success700, borderRadius: radius.sm, paddingHorizontal: 6, paddingVertical: 3 },
   gridDiscountText:   { fontSize: 12, color: '#fff', fontWeight: '800' },
   gridOOSOverlay:     { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', alignItems: 'center' },
   gridOOSOverlayText: { color: '#fff', fontSize: 12, fontWeight: '800', textAlign: 'center', lineHeight: 16 },
-  gridVegDot:         { position: 'absolute', bottom: 8, left: 8, width: 18, height: 18, borderRadius: 3, borderWidth: 1.5, borderColor: '#16A34A', backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center' },
+  gridVegDot:         { width: 14, height: 14, borderRadius: 3, borderWidth: 1.5, borderColor: '#16A34A', backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center', marginTop: 2 },
   gridNonVegDot:      { borderColor: '#dc2626' },
-  gridVegInner:       { width: 10, height: 10, borderRadius: radius.sm, backgroundColor: '#16A34A' },
+  gridVegInner:       { width: 6, height: 6, borderRadius: 3, backgroundColor: '#16A34A' },
   gridNonVegInner:    { backgroundColor: '#dc2626' },
 
-  gridInfo:     { padding: 10 },
-  gridName:     { fontSize: 13, fontWeight: '700', color: '#111', marginBottom: 2, lineHeight: 18 },
-  gridDesc:     { fontSize: 12, color: '#6B7280', marginBottom: 6 },
-  gridPriceRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 8 },
-  gridPrice:    { fontSize: 15, fontWeight: '800', color: '#111' },
-  gridMrp:      { fontSize: 12, color: '#6B7280', textDecorationLine: 'line-through' },
-  gridOffText:  { fontSize: 12, color: '#15803D', fontWeight: '700', marginBottom: 4 },
+  gridInfo:     { padding: 10, flex: 1 },
+  gridNameRow:  { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginBottom: 2 },
+  gridName:     { ...type.bodyBold, color: colors.ink, flex: 1, fontSize: 14, lineHeight: 19 },
+  gridDesc:     { ...type.small, color: colors.muted, marginBottom: 8 },
 
-  gridVariantPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.sm, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' },
-  gridVariantText: { fontSize: 12, fontWeight: '600', color: '#374151' },
+  gridVariantPill:       { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  gridVariantPillActive: { backgroundColor: colors.brand50, borderColor: colors.brand600 },
+  gridVariantText:       { fontSize: 12, fontWeight: '600', color: colors.ink2 },
+  gridVariantTextActive: { color: colors.brand700 },
 
-  gridAddBtn:     { borderRadius: radius.md, paddingVertical: 9, alignItems: 'center', justifyContent: 'center' },
-  gridAddBtnText: { color: '#fff', fontSize: 13, fontWeight: '800', letterSpacing: 0.5 },
-  gridQtyControl: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderRadius: radius.md, justifyContent: 'space-between' },
-  gridQtyBtn:     { paddingHorizontal: 12, paddingVertical: 6 },
-  gridQtyBtnText: { fontSize: 18, fontWeight: 'bold' },
-  gridQtyText:    { fontSize: 14, fontWeight: 'bold', minWidth: 20, textAlign: 'center' },
-  gridOOSBtn:     { borderRadius: radius.md, paddingVertical: 8, alignItems: 'center', backgroundColor: '#F3F4F6' },
+  gridBottomRow:  { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 6, marginTop: 'auto', paddingTop: 4 },
+  gridFrom:       { fontSize: 12, color: colors.muted, fontWeight: '600' },
+  gridPrice:      { fontSize: 16, fontWeight: '800', color: colors.ink },
+  gridMrp:        { fontSize: 12, color: colors.muted, textDecorationLine: 'line-through' },
+
+  gridAddBtn:     { flexDirection: 'row', alignItems: 'center', gap: 2, borderWidth: 1.5, borderColor: colors.brand600, backgroundColor: colors.brand50, borderRadius: radius.md, paddingHorizontal: 12, minHeight: 36 },
+  gridAddBtnText: { color: colors.brand600, fontSize: 13, fontWeight: '800', letterSpacing: 0.5 },
+  gridQtyControl: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.brand600, borderRadius: radius.md, minHeight: 36 },
+  gridQtyBtn:     { paddingHorizontal: 8, minHeight: 36, justifyContent: 'center' },
+  gridQtyText:    { fontSize: 14, fontWeight: '800', color: '#fff', minWidth: 18, textAlign: 'center' },
+  gridOOSBtn:     { borderRadius: radius.md, paddingHorizontal: 8, minHeight: 36, justifyContent: 'center', backgroundColor: '#F3F4F6' },
   gridOOSBtnText: { fontSize: 12, color: '#6B7280', fontWeight: '600' },
 
   emptyState:    { alignItems: 'center', marginTop: 60, paddingHorizontal: 32 },
