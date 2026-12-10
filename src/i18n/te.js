@@ -229,7 +229,7 @@ export default {
   "orders.noActiveSub": "ఏదైనా లోకల్ షాప్ నుండి ఆర్డర్ చేయండి!",
   "orders.noPastSub": "పూర్తయిన ఆర్డర్లు ఇక్కడ కనిపిస్తాయి",
   "orders.moreItems": "+ఇంకా {count} ఐటమ్స్",
-  "orders.details": "వివరాలు ›",
+  "orders.details": "వివరాలు",
   "orders.clearCartTitle": "కార్ట్ ఖాళీ చేయాలా?",
   "orders.clearCartMsg": "మీ కార్ట్‌లో \"{shop}\" ఐటమ్స్ ఉన్నాయి. మళ్ళీ ఆర్డర్ చేస్తే అవి తీసేయబడతాయి.",
   "orders.reorder": "మళ్ళీ ఆర్డర్ చేయండి",

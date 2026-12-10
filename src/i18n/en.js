@@ -227,7 +227,7 @@ export default {
   "orders.noActiveSub": "Place an order from any local shop!",
   "orders.noPastSub": "Your completed orders will appear here",
   "orders.moreItems": "+{count} more items",
-  "orders.details": "Details ›",
+  "orders.details": "Details",
   "orders.clearCartTitle": "Clear Cart?",
   "orders.clearCartMsg": "Your cart has items from \"{shop}\". Reordering will clear it.",
   "orders.reorder": "Reorder",

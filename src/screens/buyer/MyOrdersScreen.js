@@ -179,23 +179,32 @@ export default function MyOrdersScreen({ navigation }) {
           </View>
         ) : null}
 
-        {/* Progress (active orders) and Details */}
-        <View style={styles.orderBottom}>
-          {!isPast && stepIndex >= 0 ? (
-            <View style={styles.miniSteps}>
-              {STEPS.map((st, i) => {
-                const done = i <= stepIndex;
-                return (
-                  <React.Fragment key={st}>
-                    {i > 0 && <View style={[styles.miniLine, i <= stepIndex && styles.miniLineDone]} />}
+        {/* Progress with a name under each step (active orders) */}
+        {!isPast && stepIndex >= 0 ? (
+          <View style={styles.stepsRow}>
+            {STEPS.map((st, i) => {
+              const done = i <= stepIndex;
+              return (
+                <View key={st} style={styles.stepCol}>
+                  <View style={styles.stepDotRow}>
+                    <View style={[styles.miniLine, i === 0 && styles.lineHidden, i <= stepIndex && styles.miniLineDone]} />
                     <View style={[styles.miniDot, done && styles.miniDotDone, i === stepIndex && styles.miniDotNow]}>
-                      {done && <Ionicons name="checkmark" size={10} color="#fff" />}
+                      {done && <Ionicons name="checkmark" size={11} color="#fff" />}
                     </View>
-                  </React.Fragment>
-                );
-              })}
-            </View>
-          ) : <View style={{ flex: 1 }} />}
+                    <View style={[styles.miniLine, i === STEPS.length - 1 && styles.lineHidden, i < stepIndex && styles.miniLineDone]} />
+                  </View>
+                  <Text style={[styles.stepLabel, done && styles.stepLabelDone, i === stepIndex && styles.stepLabelNow]} numberOfLines={2}>
+                    {t(`status.${st}`)}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
+
+        {/* Details */}
+        <View style={styles.orderBottom}>
+          <View style={{ flex: 1 }} />
           <TouchableOpacity style={styles.detailBtn} onPress={open}>
             <Text style={styles.detailBtnText}>{t('orders.details')}</Text>
             <Ionicons name="chevron-forward" size={15} color={colors.brand600} />
@@ -361,4 +370,11 @@ const styles = StyleSheet.create({
   miniDotNow:  { width: 22, height: 22 },
   miniLine:  { flex: 1, height: 2, backgroundColor: colors.lineStrong },
   miniLineDone: { backgroundColor: colors.brand600 },
+  stepsRow:   { flexDirection: 'row', marginTop: 14 },
+  stepCol:    { flex: 1, alignItems: 'center' },
+  stepDotRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', height: 24 },
+  lineHidden: { backgroundColor: 'transparent' },
+  stepLabel:  { fontSize: 12, lineHeight: 15, color: colors.muted, textAlign: 'center', marginTop: 6, paddingHorizontal: 2 },
+  stepLabelDone: { color: colors.ink2, fontWeight: '600' },
+  stepLabelNow:  { color: colors.brand700, fontWeight: '800' },
 });
