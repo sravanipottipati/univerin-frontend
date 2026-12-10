@@ -4,8 +4,9 @@ import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
+import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
+import ScreenHeader from '../../components/ScreenHeader';
 export default function RateOrderScreen({ navigation, route }) {
   const { t: tr } = useLanguage();
   const { order } = route.params || {};
@@ -31,13 +32,7 @@ export default function RateOrderScreen({ navigation, route }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#111" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>{tr('rate.rate_your_order')}</Text>
-        <View style={{ width: 36 }} />
-      </View>
+      <ScreenHeader title={tr('rate.rate_your_order')} onBack={() => navigation.goBack()} />
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.card}>
           <Text style={styles.shopName}>{order?.shop_name}</Text>
@@ -103,11 +98,11 @@ export default function RateOrderScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container:     { flex: 1, backgroundColor: '#F6F7F9' },
+  container:     { flex: 1, backgroundColor: colors.page },
   header:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
   backBtn:       { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  card:          { backgroundColor: '#fff', borderRadius: radius.lg, margin: 16, padding: 20 },
+  card:          { backgroundColor: colors.surface, borderRadius: radius.lg, margin: 16, padding: 20, borderWidth: 1, borderColor: colors.line },
   shopName:      { fontSize: 18, fontWeight: '700', color: '#111', marginBottom: 4 },
   orderNum:      { fontSize: 13, color: '#6B7280', marginBottom: 20 },
   rateLabel:     { fontSize: 15, fontWeight: '600', color: '#111', marginBottom: 12, textAlign: 'center' },

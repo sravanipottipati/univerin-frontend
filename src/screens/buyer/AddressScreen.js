@@ -10,8 +10,9 @@ import * as Location from 'expo-location';
 import { getDevicePosition } from '../../utils/location';
 
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
+import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
+import ScreenHeader, { HeaderIcon } from '../../components/ScreenHeader';
 const LABELS = ['Home', 'Work', 'Other'];
 
 export default function AddressScreen({ navigation, route }) {
@@ -153,21 +154,13 @@ export default function AddressScreen({ navigation, route }) {
     }
   };
 
-  const labelIcon = (l) => l === 'Home' ? '🏠' : l === 'Work' ? '💼' : '📍';
+  const labelIcon = (l) => (l === 'Home' ? 'home-outline' : l === 'Work' ? 'briefcase-outline' : 'location-outline');
 
   return (
     <View style={styles.container}>
 
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#111" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('addr.my_addresses')}</Text>
-        <TouchableOpacity style={styles.addBtn} onPress={openAdd}>
-          <Text style={styles.addBtnText}>{t('addr.add')}</Text>
-        </TouchableOpacity>
-      </View>
+      <ScreenHeader title={t('addr.my_addresses')} onBack={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })} right={<HeaderIcon icon="add-circle-outline" color="#1669EF" onPress={openAdd} label={t('addr.add')} />} />
 
       {loading ? (
         <ActivityIndicator size="large" color="#1669ef" style={{ marginTop: 40 }} />
@@ -176,7 +169,7 @@ export default function AddressScreen({ navigation, route }) {
 
           {addresses.length === 0 ? (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyEmoji}>📍</Text>
+              <Ionicons name="location-outline" size={56} color="#1669EF" style={{ marginBottom: 12 }} />
               <Text style={styles.emptyTitle}>{t('addr.no_addresses_saved')}</Text>
               <Text style={styles.emptySubtitle}>{t('addr.add_your_delivery_address')}</Text>
               <Button onPress={openAdd} style={styles.addFirstBtn}>{t('addr.add_address')}</Button>
@@ -186,7 +179,7 @@ export default function AddressScreen({ navigation, route }) {
               <View key={addr.id} style={[styles.addressCard, addr.is_default && styles.addressCardDefault]}>
                 <View style={styles.cardTop}>
                   <View style={styles.labelRow}>
-                    <Text style={styles.labelIcon}>{labelIcon(addr.label)}</Text>
+                    <Ionicons name={labelIcon(addr.label)} size={20} color="#1669EF" />
                     <Text style={styles.labelText}>{addr.label}</Text>
                     {addr.is_default && (
                       <View style={styles.defaultBadge}>
@@ -196,10 +189,10 @@ export default function AddressScreen({ navigation, route }) {
                   </View>
                   <View style={styles.cardActions}>
                     <TouchableOpacity onPress={() => openEdit(addr)} style={styles.editBtn}>
-                      <Text style={styles.editBtnText}>✏️</Text>
+                      <Ionicons name="create-outline" size={20} color="#1669EF" />
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => handleDelete(addr)} style={styles.deleteBtn}>
-                      <Text style={styles.deleteBtnText}>🗑</Text>
+                      <Ionicons name="trash-outline" size={20} color="#DC2626" />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -230,7 +223,7 @@ export default function AddressScreen({ navigation, route }) {
                 {editAddress ? t('addr.editTitle') : t('addr.addTitle')}
               </Text>
               <TouchableOpacity onPress={() => setModal(false)}>
-                <Text style={styles.modalClose}>✕</Text>
+                <Ionicons name="close" size={24} color="#111827" />
               </TouchableOpacity>
             </View>
 
@@ -244,7 +237,7 @@ export default function AddressScreen({ navigation, route }) {
                   onPress={() => setLabel(l)}
                 >
                   <Text style={[styles.labelChipText, label === l && styles.labelChipTextActive]}>
-                    {labelIcon(l)} {l}
+                    <Ionicons name={labelIcon(l)} size={14} color={label === l ? "#1669EF" : "#4B5563"} /> {l}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -331,7 +324,7 @@ export default function AddressScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
+  container: { flex: 1, backgroundColor: colors.page },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -354,11 +347,8 @@ const styles = StyleSheet.create({
   addFirstBtn: { },
 
   addressCard: {
-    backgroundColor: '#fff', borderRadius: radius.lg,
-    padding: 16, marginBottom: 12,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05, shadowRadius: 4, elevation: 2,
-  },
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    padding: 16, marginBottom: 12, borderWidth: 1, borderColor: colors.line },
   addressCardDefault: { borderWidth: 1.5, borderColor: '#1669ef' },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },

@@ -6,7 +6,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage, translate } from '../../i18n';
-import { radius } from '../../theme';
+import { colors, radius } from '../../theme';
+import ScreenHeader from '../../components/ScreenHeader';
 const QUICK_HELP = [
   { icon: 'location-outline', label: 'Track Order', key: 'help.topicTrack', msg: 'Hi, I need help tracking my order.', useIonicon: true },
   { icon: 'refresh-outline', label: 'Return & Refund', key: 'help.topicReturn', msg: 'Hi, I want to request a return or refund.', useIonicon: true },
@@ -97,13 +98,7 @@ export default function HelpSupportScreen({ navigation }) {
     <View style={styles.container}>
 
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#111" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('help.help_support')}</Text>
-        <View style={{ width: 36 }} />
-      </View>
+      <ScreenHeader title={t('help.help_support')} onBack={() => navigation.goBack()} />
 
       <ScrollView showsVerticalScrollIndicator={false}>
 
@@ -111,7 +106,7 @@ export default function HelpSupportScreen({ navigation }) {
 
         {/* Search */}
         <View style={styles.searchBar}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Ionicons name="search" size={18} color="#6B7280" />
           <TextInput
             style={styles.searchInput}
             placeholder={t('help.search_help_topics')}
@@ -175,7 +170,7 @@ export default function HelpSupportScreen({ navigation }) {
           {/* Email */}
           <TouchableOpacity style={styles.contactItem} onPress={openEmail}>
             <View style={[styles.contactIconBox, { backgroundColor: '#eff6ff' }]}>
-              <Text style={styles.contactIcon}>📧</Text>
+              <Ionicons name="mail-outline" size={24} color="#1669EF" />
             </View>
             <View style={styles.contactInfo}>
               <Text style={styles.contactTitle}>{t('help.email')}</Text>
@@ -189,7 +184,7 @@ export default function HelpSupportScreen({ navigation }) {
           {/* Call */}
           <TouchableOpacity style={styles.contactItem} onPress={openCall}>
             <View style={[styles.contactIconBox, { backgroundColor: '#fef9c3' }]}>
-              <Text style={styles.contactIcon}>📞</Text>
+              <Ionicons name="call-outline" size={24} color="#15803D" />
             </View>
             <View style={styles.contactInfo}>
               <Text style={styles.contactTitle}>{t('help.call_us')}</Text>
@@ -236,7 +231,7 @@ export default function HelpSupportScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
+  container: { flex: 1, backgroundColor: colors.page },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -278,16 +273,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12, marginBottom: 8,
   },
   quickCard: {
-    width: '45%', backgroundColor: '#fff', borderRadius: radius.lg,
-    margin: '2.5%', padding: 16, alignItems: 'center',
-  },
+    width: '45%', backgroundColor: colors.surface, borderRadius: radius.lg,
+    margin: '2.5%', padding: 16, alignItems: 'center', borderWidth: 1, borderColor: colors.line },
   quickIcon:  { fontSize: 28, marginBottom: 8 },
   quickLabel: { fontSize: 13, fontWeight: '600', color: '#111', textAlign: 'center' },
 
   faqCard: {
-    backgroundColor: '#fff', borderRadius: radius.lg,
-    marginHorizontal: 16, marginBottom: 16, overflow: 'hidden',
-  },
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    marginHorizontal: 16, marginBottom: 16, overflow: 'hidden', borderWidth: 1, borderColor: colors.line },
   faqItem:       { padding: 16 },
   faqItemBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   faqRow:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -300,9 +293,8 @@ const styles = StyleSheet.create({
   noResultLink: { fontSize: 14, color: '#25D366', fontWeight: '600' },
 
   contactCard: {
-    backgroundColor: '#fff', borderRadius: radius.lg,
-    marginHorizontal: 16, marginBottom: 16, overflow: 'hidden',
-  },
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    marginHorizontal: 16, marginBottom: 16, overflow: 'hidden', borderWidth: 1, borderColor: colors.line },
   contactItem:    { flexDirection: 'row', alignItems: 'center', padding: 16 },
   contactDivider: { height: 1, backgroundColor: '#F6F7F9', marginHorizontal: 16 },
   contactIconBox: {
@@ -316,9 +308,8 @@ const styles = StyleSheet.create({
   contactArrow: { fontSize: 20, color: '#6B7280' },
 
   addressCard: {
-    backgroundColor: '#fff', borderRadius: radius.lg,
-    marginHorizontal: 16, marginBottom: 16, padding: 16,
-  },
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    marginHorizontal: 16, marginBottom: 16, padding: 16, borderWidth: 1, borderColor: colors.line },
   addressTitle: { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 10 },
   addressText:  { fontSize: 13, color: '#4B5563', lineHeight: 22 },
 });

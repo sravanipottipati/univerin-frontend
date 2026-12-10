@@ -9,8 +9,9 @@ import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
+import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
+import ScreenHeader from '../../components/ScreenHeader';
 export default function EditProfileScreen({ navigation }) {
   const { t } = useLanguage();
   const { user, setUser } = useAuth();
@@ -48,13 +49,7 @@ export default function EditProfileScreen({ navigation }) {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{flex:1}}>
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Text style={styles.backText}>←</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('editp.edit_profile')}</Text>
-        <View style={{ width: 36 }} />
-      </View>
+      <ScreenHeader title={t('editp.edit_profile')} onBack={() => navigation.goBack()} />
 
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Avatar */}
@@ -80,7 +75,7 @@ export default function EditProfileScreen({ navigation }) {
           <Text style={styles.fieldLabel}>{t('editp.phone_number')}</Text>
           <View style={styles.inputDisabled}>
             <Text style={styles.inputDisabledText}>+91 {user?.phone_number}</Text>
-            <Text style={styles.lockedIcon}>🔒</Text>
+            <Ionicons name="lock-closed-outline" size={16} color="#6B7280" />
           </View>
           <Text style={styles.fieldHint}>{t('editp.phone_number_cannot_be_changed')}</Text>
 
@@ -101,7 +96,7 @@ export default function EditProfileScreen({ navigation }) {
             onPress={() => navigation.navigate('TownSelection')}
           >
             <Text style={styles.townBtnText}>
-              📍 {user?.town || t('editp.selectTown')}
+              {user?.town || t('editp.selectTown')}
             </Text>
             <Text style={styles.townBtnArrow}>›</Text>
           </TouchableOpacity>
@@ -144,7 +139,7 @@ export default function EditProfileScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
+  container: { flex: 1, backgroundColor: colors.page },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
@@ -166,9 +161,8 @@ const styles = StyleSheet.create({
   avatarName:  { fontSize: 16, fontWeight: 'bold', color: '#111', marginBottom: 4 },
   avatarPhone: { fontSize: 13, color: '#6B7280' },
   formCard: {
-    backgroundColor: '#fff', borderRadius: radius.lg,
-    marginHorizontal: 16, padding: 16, marginBottom: 16,
-  },
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    marginHorizontal: 16, padding: 16, marginBottom: 16, borderWidth: 1, borderColor: colors.line },
   fieldLabel: {
     fontSize: 13, fontWeight: '600', color: '#4B5563',
     marginBottom: 8, marginTop: 14,

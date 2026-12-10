@@ -11,7 +11,7 @@ import * as Location from 'expo-location';
 import { getDevicePosition } from '../../utils/location';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
+import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
 
 const TEAL = '#1669ef';
@@ -615,7 +615,7 @@ export default function SearchScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
+  container: { flex: 1, backgroundColor: colors.page },
 
   header: {
     flexDirection: 'row', alignItems: 'center',
@@ -709,9 +709,9 @@ const styles = StyleSheet.create({
   clearFiltersBtn: { marginTop: 8 },
 
   productCard: {
-    flexDirection: 'row', backgroundColor: '#fff',
+    flexDirection: 'row', backgroundColor: colors.surface,
     paddingHorizontal: 16, paddingVertical: 16,
-    borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
+    borderBottomWidth: 1, borderBottomColor: colors.line,
     position: 'relative',
   },
   rollbackBadge: {
@@ -788,11 +788,8 @@ const styles = StyleSheet.create({
   cartBarTotal:  { color: '#fff', fontSize: 15, fontWeight: 'bold' },
 
   shopCard: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff',
-    borderRadius: radius.lg, padding: 14, marginBottom: 10, gap: 12,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05, shadowRadius: 4, elevation: 2,
-  },
+    flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface,
+    borderRadius: radius.lg, padding: 14, marginBottom: 10, gap: 12, borderWidth: 1, borderColor: colors.line },
   shopAvatar:     { width: 46, height: 46, borderRadius: radius.pill, backgroundColor: TEAL, justifyContent: 'center', alignItems: 'center' },
   shopAvatarText: { color: '#fff', fontSize: 20, fontWeight: 'bold' },
   shopInfo:       { flex: 1 },

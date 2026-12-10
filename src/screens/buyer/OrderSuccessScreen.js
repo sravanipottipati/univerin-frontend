@@ -6,7 +6,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
+import { colors, radius } from '../../theme';
+import CardHead from '../../components/CardHead';
 import { Button } from '../../components/ui';
 export default function OrderSuccessScreen({ navigation, route }) {
   const { t } = useLanguage();
@@ -71,7 +72,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
 
         {/* ── Order Details ── */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>{t('succ.order_details')}</Text>
+          <CardHead icon="receipt-outline" title={t('succ.order_details')} />
 
           <View style={styles.detailRow}>
             <View style={styles.detailLeft}>
@@ -89,7 +90,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
               <Ionicons name="wallet-outline" size={16} color="#888" />
               <Text style={styles.detailLabel}>{t('succ.payment')}</Text>
             </View>
-            <Text style={styles.detailValue}>{t('succ.cash_on_delivery')}</Text>
+            <Text style={styles.detailValue}>{order?.payment_mode === 'online' ? t('order.online') : t('succ.cash_on_delivery')}</Text>
           </View>
           <View style={styles.divider} />
 
@@ -108,7 +109,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
               <Text style={styles.detailLabel}>{t('succ.est_delivery')}</Text>
             </View>
             <Text style={[styles.detailValue, { color: '#15803D', fontWeight: '700' }]}>
-              {t('succ.30_minutes')}
+              {order?.estimated_delivery_time || 30}-{(order?.estimated_delivery_time || 30) + 15} {t('succ.mins')}
             </Text>
           </View>
         </View>
@@ -118,7 +119,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
         {/* ── Delivery Address ── */}
         {order?.delivery_address && (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t('succ.delivering_to')}</Text>
+            <CardHead icon="location-outline" title={t('succ.delivering_to')} />
             <View style={styles.addressRow}>
               <Ionicons name="location-outline" size={18} color="#1669ef" />
               <Text style={styles.addressText}>{order.delivery_address}</Text>
@@ -128,7 +129,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
 
         {/* ── What Happens Next ── */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>{t('succ.what_happens_next')}</Text>
+          <CardHead icon="list-outline" title={t('succ.what_happens_next')} />
           {[
             { icon: 'checkmark-circle', color: '#1669ef', text: t('succ.step1') },
             { icon: 'storefront-outline', color: '#F59E0B', text: t('statusDesc.preparing') },
@@ -217,11 +218,8 @@ const styles = StyleSheet.create({
   orderIdText: { fontSize: 13, color: '#1669ef', fontWeight: '700' },
 
   card: {
-    backgroundColor: '#fff', borderRadius: radius.lg,
-    marginHorizontal: 16, marginBottom: 12, padding: 16,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05, shadowRadius: 6, elevation: 2,
-  },
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    marginHorizontal: 16, marginBottom: 12, padding: 16, borderWidth: 1, borderColor: colors.line },
   cardTitle: { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 14 },
   divider:   { height: 1, backgroundColor: '#F6F7F9', marginVertical: 4 },
 

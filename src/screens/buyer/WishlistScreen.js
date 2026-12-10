@@ -8,8 +8,9 @@ import client from '../../api/client';
 import { useCart } from '../../context/CartContext';
 
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
+import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
+import ScreenHeader from '../../components/ScreenHeader';
 export default function WishlistScreen({ navigation }) {
   const { t } = useLanguage();
   const [wishlist, setWishlist]     = useState([]);
@@ -76,16 +77,7 @@ export default function WishlistScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#111" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('wish.my_wishlist')}</Text>
-        <View style={{ width: 36 }} />
-        <View style={styles.countBadge}>
-          <Text style={styles.countText}>{wishlist.length}</Text>
-        </View>
-      </View>
+      <ScreenHeader title={t('wish.my_wishlist')} subtitle={wishlist.length ? t('common.items', { count: wishlist.length }) : null} onBack={() => navigation.goBack()} />
 
       {loading ? (
         <ActivityIndicator size="large" color="#1669ef" style={{ marginTop: 40 }} />
@@ -97,7 +89,7 @@ export default function WishlistScreen({ navigation }) {
         >
           {wishlist.length === 0 ? (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyEmoji}>❤️</Text>
+              <Ionicons name="heart-outline" size={56} color="#1669EF" style={{ marginBottom: 12 }} />
               <Text style={styles.emptyTitle}>{t('wish.your_wishlist_is_empty')}</Text>
               <Text style={styles.emptySubtitle}>
                 {t('wish.save_products_you_love_by')}
@@ -129,7 +121,7 @@ export default function WishlistScreen({ navigation }) {
                       />
                     ) : (
                       <View style={[styles.productImage, { backgroundColor: '#f3f4f6', justifyContent: 'center', alignItems: 'center' }]}>
-                        <Text style={{ fontSize: 28 }}>🛍️</Text>
+                        <Ionicons name="fast-food-outline" size={28} color="#6B7280" />
                       </View>
                     )}
                   </View>
@@ -137,8 +129,8 @@ export default function WishlistScreen({ navigation }) {
                   {/* Info */}
                   <View style={styles.productInfo}>
                     <Text style={styles.productName} numberOfLines={1}>{item.name}</Text>
-                    <Text style={styles.shopName}>🏪 {item.shop_name}</Text>
-                    <Text style={styles.townName}>📍 {item.town}</Text>
+                    <Text style={styles.shopName}><Ionicons name="storefront-outline" size={13} color="#6B7280" /> {item.shop_name}</Text>
+                    <Text style={styles.townName}><Ionicons name="location-outline" size={13} color="#6B7280" /> {item.town}</Text>
                     <View style={[styles.availBadge, { backgroundColor: item.is_available ? '#DCFCE7' : '#F3F4F6' }]}>
                       <Text style={[styles.availText, { color: item.is_available ? '#16A34A' : '#9CA3AF' }]}>
                         {item.is_available ? t('wish.inStock') : t('wish.outOfStockDot')}
@@ -210,7 +202,7 @@ export default function WishlistScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container:   { flex: 1, backgroundColor: '#F6F7F9' },
+  container:   { flex: 1, backgroundColor: colors.page },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
@@ -228,11 +220,8 @@ const styles = StyleSheet.create({
   shopBtn:       { },
 
   productCard: {
-    backgroundColor: '#fff', borderRadius: radius.lg,
-    marginBottom: 12, overflow: 'hidden',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06, shadowRadius: 6, elevation: 2,
-  },
+    backgroundColor: colors.surface, borderRadius: radius.lg,
+    marginBottom: 12, overflow: 'hidden', borderWidth: 1, borderColor: colors.line },
   productTop:      { flexDirection: 'row', alignItems: 'center', padding: 14, gap: 12 },
   productImageBox: {
     width: 60, height: 60, borderRadius: radius.md,
