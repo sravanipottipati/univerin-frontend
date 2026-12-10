@@ -470,7 +470,7 @@ export default function HomeScreen({ navigation, route }) {
             return (
               <TouchableOpacity key={bt.id} activeOpacity={0.85} onPress={() => handleCategorySelect(bt.id)}
                 style={[hs.typeCard, { backgroundColor: bt.bg }, on && hs.typeCardOn]}>
-                <Text style={hs.typeEmoji}>{bt.emoji}</Text>
+                {bt.img ? <Image source={bt.img} style={hs.typeImg} resizeMode="contain" /> : <Text style={hs.typeEmoji}>{bt.emoji}</Text>}
                 <Text style={hs.typeLabel} numberOfLines={1} adjustsFontSizeToFit>{t(`home.type.${bt.id}`)}</Text>
                 <Text style={hs.typeSub} numberOfLines={3}>{t(`home.type.${bt.id}.sub`)}</Text>
               </TouchableOpacity>
@@ -489,7 +489,7 @@ export default function HomeScreen({ navigation, route }) {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12 }}>
           {EXPLORE.map(e => (
             <TouchableOpacity key={e.label} style={hs.exploreItem} onPress={() => navigation.navigate('Search', { query: e.q })}>
-              <View style={[hs.exploreCircle, { backgroundColor: e.bg }]}><Text style={{ fontSize: 30 }}>{e.emoji}</Text></View>
+              <View style={[hs.exploreCircle, { backgroundColor: e.bg }]}>{e.img ? <Image source={e.img} style={hs.exploreImg} resizeMode="contain" /> : <Text style={{ fontSize: 30 }}>{e.emoji}</Text>}</View>
               <Text style={hs.exploreLabel} numberOfLines={1}>{t(e.label)}</Text>
             </TouchableOpacity>
           ))}

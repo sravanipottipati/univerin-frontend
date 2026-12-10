@@ -11,20 +11,20 @@ export const DARK       = '#111827';
 
 // Home page (Dec 2026, sir's design): the four food business types.
 export const BUSINESS_TYPES = [
-  { id: 'restaurant', label: 'Restaurants', sub: 'Meals, Biryani, Curries & More',   emoji: '🍛', bg: '#FFF1E6' },
-  { id: 'bakery',     label: 'Bakeries',    sub: 'Cakes, Breads, Puffs & More',      emoji: '🍰', bg: '#FDECF2' },
-  { id: 'cafe',       label: 'Cafes',       sub: 'Coffee, Snacks, Burgers & More',   emoji: '☕', bg: '#EEEBFB' },
-  { id: 'juice_shop', label: 'Juice Shops', sub: 'Fresh Juices, Milkshakes & More',  emoji: '🥤', bg: '#EAF7E6' },
+  { id: 'restaurant', label: 'Restaurants', sub: 'Meals, Biryani, Curries & More',   img: require('../../../../assets/categories/restaurant.webp'), emoji: '🍛', bg: '#FFF1E6' },
+  { id: 'bakery',     label: 'Bakeries',    sub: 'Cakes, Breads, Puffs & More',      img: require('../../../../assets/categories/bakery.webp'), emoji: '🍰', bg: '#FDECF2' },
+  { id: 'cafe',       label: 'Cafes',       sub: 'Coffee, Snacks, Burgers & More',   img: require('../../../../assets/categories/cafe.webp'), emoji: '☕', bg: '#EEEBFB' },
+  { id: 'juice_shop', label: 'Juice Shops', sub: 'Fresh Juices, Milkshakes & More',  img: require('../../../../assets/categories/juice_shop.webp'), emoji: '🥤', bg: '#EAF7E6' },
 ];
 
 // "Explore by Category": each opens search for that kind of food.
 export const EXPLORE = [
-  { label: 'home.explore.biryani', q: 'Biryani',   emoji: '🍗', bg: '#FFF1E6' },
-  { label: 'home.explore.meals', q: 'Meals',     emoji: '🍱', bg: '#FFF1E6' },
-  { label: 'home.explore.fastFood', q: 'Fast Food', emoji: '🍔', bg: '#FFF7E0' },
-  { label: 'home.explore.cakes', q: 'Cakes',     emoji: '🎂', bg: '#FDECF2' },
-  { label: 'home.explore.coffee', q: 'Coffee',    emoji: '☕', bg: '#EEEBFB' },
-  { label: 'home.explore.juices', q: 'Juice',     emoji: '🧃', bg: '#EAF7E6' },
+  { label: 'home.explore.biryani', q: 'Biryani',   img: require('../../../../assets/categories/biryani.webp'), emoji: '🍗', bg: '#FFF1E6' },
+  { label: 'home.explore.meals', q: 'Meals',     img: require('../../../../assets/categories/meals.webp'), emoji: '🍱', bg: '#FFF1E6' },
+  { label: 'home.explore.fastFood', q: 'Fast Food', img: require('../../../../assets/categories/fast_food.webp'), emoji: '🍔', bg: '#FFF7E0' },
+  { label: 'home.explore.cakes', q: 'Cakes',     img: require('../../../../assets/categories/cakes.webp'), emoji: '🎂', bg: '#FDECF2' },
+  { label: 'home.explore.coffee', q: 'Coffee',    img: require('../../../../assets/categories/coffee.webp'), emoji: '☕', bg: '#EEEBFB' },
+  { label: 'home.explore.juices', q: 'Juice',     img: require('../../../../assets/categories/juices.webp'), emoji: '🧃', bg: '#EAF7E6' },
 ];
 
 export const CATEGORIES = [
