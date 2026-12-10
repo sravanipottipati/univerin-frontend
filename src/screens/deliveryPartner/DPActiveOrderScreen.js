@@ -152,6 +152,26 @@ export default function DPActiveOrderScreen({ route, navigation }) {
           <Ionicons name="navigate-outline" size={17} color="#1669ef" />
           <Text style={styles.navigateText}>{t('dpact.navigate_to_buyer')}</Text>
         </TouchableOpacity>
+        {order.contact_phone ? (
+          <>
+            <View style={styles.divider} />
+            <View style={styles.contactRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.contactLabel}>{order.is_receiver_phone ? t('dpo.receiver') : t('dpo.customer')}</Text>
+                {order.customer_name && !order.is_receiver_phone ? <Text style={styles.contactName}>{order.customer_name}</Text> : null}
+                <Text style={styles.contactPhone}>+91 {order.contact_phone}</Text>
+              </View>
+              <TouchableOpacity
+                style={styles.callBtn}
+                accessibilityLabel={t('dpo.call')}
+                onPress={() => Linking.openURL(`tel:${order.contact_phone}`).catch(() => Alert.alert(t('dpo.call'), t('dpo.callFailed')))}
+              >
+                <Ionicons name="call" size={16} color="#fff" />
+                <Text style={styles.callText}>{t('dpo.call')}</Text>
+              </TouchableOpacity>
+            </View>
+          </>
+        ) : null}
       </View>
 
       <View style={styles.itemsCard}>
@@ -218,6 +238,12 @@ const styles = StyleSheet.create({
   },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
   infoText: { fontSize: 14, fontWeight: '600', color: '#111827' },
+  contactRow:   { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  contactLabel: { fontSize: 12, color: '#6B7280', fontWeight: '600' },
+  contactName:  { fontSize: 15, color: '#111827', fontWeight: '700', marginTop: 2 },
+  contactPhone: { fontSize: 14, color: '#374151', marginTop: 2 },
+  callBtn:      { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#16A34A', borderRadius: radius.pill, paddingHorizontal: 16, minHeight: 44 },
+  callText:     { color: '#fff', fontSize: 14, fontWeight: '800' },
   addressText: { fontSize: 13, color: '#6B7280', marginLeft: 26, marginBottom: 8 },
   divider: { height: 1, backgroundColor: '#F0EFEA', marginVertical: 8 },
   navigateButton: {

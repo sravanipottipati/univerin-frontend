@@ -13,6 +13,7 @@ const ADDR_ICON = { Home: 'home-outline', Work: 'briefcase-outline' };
 export default function DeliveryAddressCard({
   navigation, addresses, selectedAddr, address, locatingCurrent,
   onPickAddress, onUseCurrentLocation, onChangeAddress,
+  receiverPhone, onChangeReceiverPhone,
 }) {
   const { t } = useLanguage();
   return (
@@ -62,6 +63,24 @@ export default function DeliveryAddressCard({
         multiline
         numberOfLines={3}
       />
+
+      {/* Optional number of the person receiving the order */}
+      <Text style={[styles.fieldLabel, { marginTop: 14 }]}>
+        {t('checkout.receiverPhone')} <Text style={styles.optionalText}>({t('checkout.optional')})</Text>
+      </Text>
+      <View style={styles.phoneBox}>
+        <Text style={styles.phonePrefix}>+91</Text>
+        <TextInput
+          style={styles.phoneInput}
+          placeholder={t('checkout.receiverPhonePlaceholder')}
+          placeholderTextColor={colors.muted}
+          value={receiverPhone}
+          onChangeText={onChangeReceiverPhone}
+          keyboardType="phone-pad"
+          maxLength={10}
+        />
+      </View>
+      <Text style={styles.phoneHint}>{t('checkout.receiverPhoneHint')}</Text>
     </View>
   );
 }

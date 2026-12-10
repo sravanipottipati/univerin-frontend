@@ -423,6 +423,12 @@ export default function OrderDetailScreen({ navigation, route }) {
         <View style={styles.card}>
           <CardHead icon="location-outline" title={t('order.deliveringTo')} />
           <Text style={styles.addressText}>{order.delivery_address}</Text>
+          {order.receiver_phone ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
+              <Ionicons name="call-outline" size={15} color={colors.muted} />
+              <Text style={styles.addressText}>{t('order.receiverPhone', { phone: order.receiver_phone })}</Text>
+            </View>
+          ) : null}
           {order.instructions ? (
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 10 }}>
               <Ionicons name="chatbubble-outline" size={18} color="#f59e0b" />

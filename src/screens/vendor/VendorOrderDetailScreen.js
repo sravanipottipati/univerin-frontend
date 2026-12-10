@@ -237,7 +237,7 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
 ━━━━━━━━━━━━━━━
 📦 Order ID: #${order.order_number || order.id?.slice(0, 8).toUpperCase()}
 👤 Customer: ${order.buyer_name || 'Customer'}
-📞 Phone: ${order.buyer_phone || 'N/A'}
+📞 Phone: ${order.receiver_phone || order.buyer_phone || 'N/A'}${order.receiver_phone ? ' (receiver)' : ''}
 
 🛍️ *Items:*
 ${items}
@@ -461,6 +461,12 @@ ${order.delivery_address}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{t('vorder.delivery_address')}</Text>
           {order.buyer_name && <View style={styles.buyerRow}><Ionicons name="person-outline" size={16} color="#888" /><Text style={styles.buyerName}>{order.buyer_name}</Text></View>}
+          {order.receiver_phone ? (
+            <TouchableOpacity style={styles.buyerRow} onPress={() => Linking.openURL(`tel:${order.receiver_phone}`).catch(() => {})}>
+              <Ionicons name="call-outline" size={16} color="#16A34A" />
+              <Text style={[styles.buyerName, { color: '#15803D' }]}>{t('order.receiverPhone', { phone: order.receiver_phone })}</Text>
+            </TouchableOpacity>
+          ) : null}
           <Text style={styles.addressText}>{order.delivery_address}</Text>
           {order.instructions ? (
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 12, backgroundColor: '#FFFBEB', padding: 10, borderRadius: radius.md, borderWidth: 1, borderColor: '#FDE68A' }}>

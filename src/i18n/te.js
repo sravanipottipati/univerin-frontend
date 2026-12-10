@@ -1628,4 +1628,13 @@ export default {
   "notif.earlier": "ఇంతకు ముందు",
   "notif.noOffers": "ఇంకా ఆఫర్లు లేవు",
   "notif.noOffersSub": "మీ దగ్గరలోని షాపుల ఆఫర్లు ఇక్కడ కనిపిస్తాయి",
+  "checkout.receiverPhone": "తీసుకునే వారి ఫోన్ నంబర్",
+  "checkout.receiverPhonePlaceholder": "10 అంకెల మొబైల్ నంబర్",
+  "checkout.receiverPhoneHint": "వేరే వాళ్లు ఆర్డర్ తీసుకుంటే మాత్రమే. డెలివరీ పార్ట్నర్ ఈ నంబర్‌కు కాల్ చేస్తారు.",
+  "checkout.receiverPhoneInvalid": "తీసుకునే వారి సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి, లేదా ఖాళీగా వదిలేయండి.",
+  "dpo.customer": "కస్టమర్",
+  "dpo.receiver": "తీసుకునే వారు",
+  "dpo.call": "కాల్",
+  "dpo.callFailed": "ఫోన్ యాప్ తెరవలేకపోయాం.",
+  "order.receiverPhone": "తీసుకునే వారు: +91 {phone}",
 };

@@ -41,6 +41,7 @@ export default function CheckoutScreen({ navigation, route }) {
   const [address, setAddress]           = useState('');
   const [calcDistance, setCalcDistance] = useState(null);
   const [note, setNote]                 = useState('');
+  const [receiverPhone, setReceiverPhone] = useState('');
   const [loading, setLoading]           = useState(false);
   const [locatingCurrent, setLocatingCurrent] = useState(false);
   const [payment, setPayment]           = useState('online');
@@ -546,6 +547,11 @@ export default function CheckoutScreen({ navigation, route }) {
       Alert.alert(t('common.error'), t('checkout.enterAddress'));
       return;
     }
+    const receiver = receiverPhone.replace(/\D/g, '');
+    if (receiver && !/^[6-9]\d{9}$/.test(receiver)) {
+      Alert.alert(t('common.error'), t('checkout.receiverPhoneInvalid'));
+      return;
+    }
     const lat = Number(deliveryCoords?.lat);
     const lng = Number(deliveryCoords?.lng);
     if (
@@ -583,6 +589,7 @@ export default function CheckoutScreen({ navigation, route }) {
           delivery_latitude: lat,
           delivery_longitude: lng,
           notes: note,
+          receiver_phone: receiver,
         });
         // Verify the server-confirmed amount before opening Razorpay.
         const backendAmountPaise = Number(payRes.data?.amount);
@@ -648,6 +655,7 @@ export default function CheckoutScreen({ navigation, route }) {
           delivery_latitude: lat,
           delivery_longitude: lng,
           notes: note,
+          receiver_phone: receiver,
           delivery_fee: deliveryFeeGST,
           total: Math.round(total),
         });
@@ -671,6 +679,7 @@ export default function CheckoutScreen({ navigation, route }) {
           delivery_longitude: lng,
           payment_mode: 'cod',
           instructions: note,
+          receiver_phone: receiver,
           delivery_fee: deliveryFeeGST,
           total: Math.round(total),
         };
@@ -779,6 +788,7 @@ export default function CheckoutScreen({ navigation, route }) {
         delivery_latitude: placedOrder.delivery_latitude,
         delivery_longitude: placedOrder.delivery_longitude,
         notes: placedOrder.notes,
+        receiver_phone: placedOrder.receiver_phone,
         delivery_fee: placedOrder.delivery_fee,
         total: placedOrder.total,
       };
@@ -912,6 +922,8 @@ export default function CheckoutScreen({ navigation, route }) {
             onPickAddress={pickSavedAddress}
             onUseCurrentLocation={useCurrentLocation}
             onChangeAddress={onChangeAddress}
+            receiverPhone={receiverPhone}
+            onChangeReceiverPhone={(v) => setReceiverPhone(v.replace(/\D/g, '').slice(0, 10))}
           />
 
           {deliveryInfo.outOfRange && (

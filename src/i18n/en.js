@@ -1626,4 +1626,13 @@ export default {
   "notif.earlier": "Earlier",
   "notif.noOffers": "No offers yet",
   "notif.noOffersSub": "Offers from shops near you will appear here",
+  "checkout.receiverPhone": "Receiver's phone number",
+  "checkout.receiverPhonePlaceholder": "10 digit mobile number",
+  "checkout.receiverPhoneHint": "Only if someone else will receive the order. The delivery partner will call this number.",
+  "checkout.receiverPhoneInvalid": "Please enter a valid 10 digit mobile number for the receiver, or leave it empty.",
+  "dpo.customer": "Customer",
+  "dpo.receiver": "Receiver",
+  "dpo.call": "Call",
+  "dpo.callFailed": "Could not open the phone app.",
+  "order.receiverPhone": "Receiver: +91 {phone}",
 };
