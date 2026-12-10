@@ -1,43 +1,43 @@
-// Part of the Checkout screen (split out of CheckoutScreen.js, no change in behaviour).
+// Checkout: choose online payment (Razorpay) or cash on delivery.
+// Phase 2 removes COD: delete the 'cod' entry in OPTIONS.
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../../i18n';
+import { colors } from '../../../theme';
+import CardHead from '../../../components/CardHead';
 import { styles } from './styles';
 
-// Choose cash on delivery or online payment (Razorpay).
+const OPTIONS = [
+  { id: 'cod',    icon: 'cash-outline', tint: colors.success50, color: colors.success700, title: 'checkout.cod',    sub: 'checkout.codSub' },
+  { id: 'online', icon: 'card-outline', tint: colors.warning50, color: colors.warning700, title: 'checkout.online', sub: 'checkout.onlineSub' },
+];
+
 export default function PaymentMethodCard({ payment, setPayment }) {
   const { t } = useLanguage();
   return (
     <View style={styles.card}>
-      <Text style={styles.cardTitle}>{t('checkout.paymentMethod')}</Text>
-      <TouchableOpacity style={[styles.paymentOption, payment === 'cod' && styles.paymentOptionActive]} onPress={() => setPayment('cod')}>
-        <View style={styles.paymentLeft}>
-          <Text style={styles.paymentEmoji}>💵</Text>
-          <View>
-            <Text style={styles.paymentName}>{t('checkout.cod')}</Text>
-            <Text style={styles.paymentDesc}>{t('checkout.codSub')}</Text>
-          </View>
-        </View>
-        <View style={[styles.radio, payment === 'cod' && styles.radioActive]}>
-          {payment === 'cod' && <View style={styles.radioDot} />}
-        </View>
-      </TouchableOpacity>
-      <View style={{ height: 10 }} />
-      <TouchableOpacity style={[styles.paymentOption, payment === 'online' && styles.paymentOptionOnline]} onPress={() => setPayment('online')}>
-        <View style={styles.paymentLeft}>
-          <Text style={styles.paymentEmoji}>💳</Text>
-          <View>
-            <Text style={styles.paymentName}>{t('checkout.online')}</Text>
-            <Text style={styles.paymentDesc}>{t('checkout.onlineSub')}</Text>
-          </View>
-        </View>
-        <View style={[styles.radio, payment === 'online' && styles.radioActiveOnline]}>
-          {payment === 'online' && <View style={styles.radioDotOnline} />}
-        </View>
-      </TouchableOpacity>
+      <CardHead icon="wallet-outline" title={t('checkout.paymentMethod')} subtitle={t('checkout.paymentSub')} />
+      {OPTIONS.map(o => {
+        const on = payment === o.id;
+        return (
+          <TouchableOpacity key={o.id} style={[styles.payOption, on && styles.payOptionOn]} onPress={() => setPayment(o.id)}
+            accessibilityRole="radio" accessibilityState={{ checked: on }}>
+            <View style={[styles.payIcon, { backgroundColor: o.tint }]}>
+              <Ionicons name={o.icon} size={22} color={o.color} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.payTitle}>{t(o.title)}</Text>
+              <Text style={styles.paySub}>{t(o.sub)}</Text>
+            </View>
+            <View style={[styles.radio, on && styles.radioOn]}>{on && <View style={styles.radioDot} />}</View>
+          </TouchableOpacity>
+        );
+      })}
       {payment === 'online' && (
-        <View style={styles.onlineBadge}>
-          <Text style={styles.onlineBadgeText}>{t('checkout.razorpay')}</Text>
+        <View style={styles.secureNote}>
+          <Ionicons name="shield-checkmark-outline" size={16} color={colors.brand700} />
+          <Text style={styles.secureText}>{t('checkout.razorpay')}</Text>
         </View>
       )}
     </View>

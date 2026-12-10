@@ -1,11 +1,15 @@
-// Part of the Checkout screen (split out of CheckoutScreen.js, no change in behaviour).
+// Checkout: "Deliver to" — saved addresses as selectable rows, current
+// location, pick on map, add new address, and the address box.
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../../i18n';
+import { colors } from '../../../theme';
+import CardHead from '../../../components/CardHead';
 import { styles } from './styles';
 
-// "Deliver to": saved address chips, current location, pick on map, and the address box.
+const ADDR_ICON = { Home: 'home-outline', Work: 'briefcase-outline' };
+
 export default function DeliveryAddressCard({
   navigation, addresses, selectedAddr, address, locatingCurrent,
   onPickAddress, onUseCurrentLocation, onChangeAddress,
@@ -13,47 +17,46 @@ export default function DeliveryAddressCard({
   const { t } = useLanguage();
   return (
     <View style={styles.card}>
-      <View style={styles.cardHeader}>
-        <Text style={styles.cardTitle}>{t('checkout.deliverTo')}</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('Address')}>
-          <Text style={styles.changeBtn}>{t('checkout.addAddress')}</Text>
-        </TouchableOpacity>
-      </View>
-      {addresses.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.addrRow}>
-          {addresses.map(addr => (
-            <TouchableOpacity
-              key={addr.id}
-              style={[styles.addrChip, selectedAddr?.id === addr.id && styles.addrChipActive]}
-              onPress={() => onPickAddress(addr)}
-            >
-              <Text style={styles.addrChipIcon}>
-                {addr.label === 'Home' ? '🏠' : addr.label === 'Work' ? '💼' : '📍'}
-              </Text>
-              <Text style={[styles.addrChipText, selectedAddr?.id === addr.id && styles.addrChipTextActive]}>
-                {addr.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      )}
-      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
-        <TouchableOpacity style={styles.locationQuickBtn} onPress={onUseCurrentLocation} disabled={locatingCurrent}>
+      <CardHead icon="location-outline" title={t('checkout.deliverTo')} subtitle={t('checkout.deliverToSub')} />
+
+      {addresses.map(addr => {
+        const on = selectedAddr?.id === addr.id;
+        return (
+          <TouchableOpacity key={addr.id} style={[styles.addrOption, on && styles.addrOptionOn]} onPress={() => onPickAddress(addr)}
+            accessibilityRole="radio" accessibilityState={{ checked: on }}>
+            <View style={[styles.addrIcon, on && styles.addrIconOn]}>
+              <Ionicons name={ADDR_ICON[addr.label] || 'location-outline'} size={20} color={on ? colors.brand600 : colors.ink2} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.addrLabel}>{addr.label}</Text>
+              <Text style={styles.addrText} numberOfLines={2}>{addr.full_address}</Text>
+            </View>
+            <View style={[styles.radio, on && styles.radioOn]}>{on && <View style={styles.radioDot} />}</View>
+          </TouchableOpacity>
+        );
+      })}
+
+      <View style={styles.locRow}>
+        <TouchableOpacity style={styles.locBtn} onPress={onUseCurrentLocation} disabled={locatingCurrent}>
           {locatingCurrent
-            ? <ActivityIndicator size="small" color="#1669ef" />
-            : <Ionicons name="locate-outline" size={16} color="#1669ef" />
-          }
-          <Text style={styles.locationQuickText}>{locatingCurrent ? t('checkout.locating') : t('checkout.currentLocation')}</Text>
+            ? <ActivityIndicator size="small" color={colors.brand600} />
+            : <Ionicons name="locate-outline" size={18} color={colors.brand600} />}
+          <Text style={styles.locText}>{locatingCurrent ? t('checkout.locating') : t('checkout.currentLocation')}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.locationQuickBtn} onPress={() => navigation.navigate('MapPicker', { isCheckout: true, onLocationSelected: null })}>
-          <Ionicons name="map-outline" size={16} color="#1669ef" />
-          <Text style={styles.locationQuickText}>{t('checkout.pickOnMap')}</Text>
+        <TouchableOpacity style={styles.locBtn} onPress={() => navigation.navigate('MapPicker', { isCheckout: true, onLocationSelected: null })}>
+          <Ionicons name="map-outline" size={18} color={colors.brand600} />
+          <Text style={styles.locText}>{t('checkout.pickOnMap')}</Text>
         </TouchableOpacity>
       </View>
+      <TouchableOpacity style={styles.addNew} onPress={() => navigation.navigate('Address')}>
+        <Text style={styles.addNewText}>{t('checkout.addAddress')}</Text>
+      </TouchableOpacity>
+
+      <Text style={styles.fieldLabel}>{t('checkout.addressDetails')}</Text>
       <TextInput
         style={styles.addressInput}
         placeholder={t('checkout.addressPlaceholder')}
-        placeholderTextColor="#6B7280"
+        placeholderTextColor={colors.muted}
         value={address}
         onChangeText={onChangeAddress}
         multiline

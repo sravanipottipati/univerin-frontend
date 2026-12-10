@@ -11,7 +11,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage, LANGUAGES } from '../../i18n';
 import { useIsFocused } from '@react-navigation/native';
 import client from '../../api/client';
-import { radius } from '../../theme';
+import { colors, radius, type } from '../../theme';
 import Constants from 'expo-constants';
 
 export default function ProfileScreen({ navigation }) {
@@ -217,144 +217,114 @@ export default function ProfileScreen({ navigation }) {
     }
   };
 
-  const menuItems = [
-    { icon: '👤', label: t('profile.edit'),      screen: 'EditProfile' },
-    { icon: '📍', label: t('profile.addresses'), screen: 'Address'     },
-    { icon: '❤️',  label: t('profile.wishlist'),  screen: 'Wishlist'    },
-    ...(canChoose ? [{ icon: '🌐', label: `${t('lang.title')} · ${lang === 'te' ? 'తెలుగు' : 'English'}`, onPress: () =>
-      Alert.alert(t('lang.title'), t('lang.choose'), [
-        ...LANGUAGES.map(l => ({ text: l.native, onPress: () => setLang(l.id) })),
-        { text: t('common.cancel'), style: 'cancel' },
-      ]) }] : []),
-    { icon: '❓', label: t('profile.help'),      screen: 'HelpSupport' },
-    { icon: '🔒', label: t('profile.privacy'),   screen: 'PrivacyPolicy' },
-    { icon: '📋', label: t('profile.terms'),     screen: 'TermsAndConditions' },
-    { icon: '↩️', label: t('profile.refund'),    screen: 'RefundPolicy' },
-    { icon: '📞', label: t('profile.contact'),   screen: 'ContactUs' },
-    ...(user && (user.user_type === 'admin' || user.is_staff) ? [{ icon: '🛠️', label: t('menu.admin'), screen: 'Admin' }] : []),
+  const isAdmin = !!(user && (user.user_type === 'admin' || user.is_staff));
+  const chooseLanguage = () => Alert.alert(t('lang.title'), t('lang.choose'), [
+    ...LANGUAGES.map(l => ({ text: l.native, onPress: () => setLang(l.id) })),
+    { text: t('common.cancel'), style: 'cancel' },
+  ]);
 
+  // Grouped menu (buyer redesign, Dec 2026). Each row: icon tile, title, one-line description.
+  const sections = [
+    { title: t('profile.sec.account'), rows: [
+      { icon: 'location-outline', tint: '#EFF6FF', color: '#1257C7', label: t('profile.addresses'), sub: t('profile.addressesSub'), screen: 'Address' },
+    ] },
+    { title: t('profile.sec.orders'), rows: [
+      { icon: 'receipt-outline', tint: '#EFF6FF', color: '#1257C7', label: t('orders.title'), sub: t('profile.ordersSub'), screen: 'MyOrders' },
+      { icon: 'heart-outline', tint: '#FEF2F2', color: '#DC2626', label: t('profile.wishlist'), sub: t('profile.wishlistSub'), screen: 'Wishlist' },
+    ] },
+    { title: t('profile.sec.support'), rows: [
+      { icon: 'headset-outline', tint: '#EFF6FF', color: '#1257C7', label: t('profile.help'), sub: t('profile.helpSub'), screen: 'HelpSupport' },
+      { icon: 'call-outline', tint: '#F0FDF4', color: '#15803D', label: t('profile.contact'), sub: t('profile.contactSub'), screen: 'ContactUs' },
+      ...(canChoose ? [{ icon: 'language-outline', tint: '#F5F3FF', color: '#6D28D9', label: t('lang.title'),
+        value: lang === 'te' ? 'తెలుగు' : 'English', onPress: chooseLanguage }] : []),
+    ] },
+    { title: t('profile.sec.policies'), rows: [
+      { icon: 'lock-closed-outline', tint: '#FFF7ED', color: '#B45309', label: t('profile.privacy'), screen: 'PrivacyPolicy' },
+      { icon: 'document-text-outline', tint: '#F5F3FF', color: '#6D28D9', label: t('profile.terms'), screen: 'TermsAndConditions' },
+      { icon: 'refresh-outline', tint: '#EFF6FF', color: '#1257C7', label: t('profile.refund'), screen: 'RefundPolicy' },
+    ] },
+    ...(isAdmin ? [{ title: t('menu.admin'), rows: [
+      { icon: 'construct-outline', tint: '#F3F4F6', color: '#374151', label: t('menu.admin'), screen: 'Admin' },
+    ] }] : []),
   ];
 
   return (
     <View style={styles.container}>
-
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#111" />
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} accessibilityLabel={t('shop.back')}>
+          <Ionicons name="arrow-back" size={22} color="#111827" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('profile.title')}</Text>
-        <View style={{ width: 36 }} />
-        <TouchableOpacity
-          style={styles.bellBtn}
-          onPress={() => navigation.navigate('Notifications')}
-        >
-          <Ionicons name="notifications-outline" size={19} color="#111" />
+        <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Notifications')} accessibilityLabel={t('profile.notifications')}>
+          <Ionicons name="notifications-outline" size={22} color="#111827" />
           {unreadCount > 0 && (
             <View style={styles.notifBadge}>
               <Text style={styles.notifBadgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
             </View>
           )}
         </TouchableOpacity>
+        <TouchableOpacity style={styles.logoutTop} onPress={handleLogout}>
+          <Ionicons name="log-out-outline" size={20} color="#1669EF" />
+          <Text style={styles.logoutTopText}>{t('profile.logout')}</Text>
+        </TouchableOpacity>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
-
-        {/* Profile Card */}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+        {/* Profile card */}
         <View style={styles.profileCard}>
-          <View style={styles.avatarRow}>
-
-            {/* Avatar — photo or initials */}
-            <TouchableOpacity onPress={handlePhotoUpload} disabled={uploading}>
-              {user?.photo_url ? (
-                <View style={styles.avatarWrapper}>
-                  <Image
-                    source={{ uri: user.photo_url }}
-                    style={styles.avatarImage}
-                  />
-                  {uploading && (
-                    <View style={styles.uploadingOverlay}>
-                      <ActivityIndicator color="#fff" />
-                    </View>
-                  )}
-                  <View style={styles.cameraIcon}>
-                    <Text style={styles.cameraIconText}>📷</Text>
-                  </View>
-                </View>
-              ) : (
-                <View style={styles.avatarWrapper}>
-                  <View style={styles.avatar}>
-                    {uploading
-                      ? <ActivityIndicator color="#fff" />
-                      : <Text style={styles.avatarText}>{initials}</Text>
-                    }
-                  </View>
-                  <View style={styles.cameraIcon}>
-                    <Text style={styles.cameraIconText}>📷</Text>
-                  </View>
-                </View>
-              )}
-            </TouchableOpacity>
-
-            {/* Edit button */}
-            <TouchableOpacity
-              style={styles.editIconBtn}
-              onPress={() => navigation.navigate('EditProfile')}
-            >
-              <Text style={styles.editIcon}>✏️</Text>
-            </TouchableOpacity>
-          </View>
-
-          <Text style={styles.tapPhotoHint}>{t('profile.tapPhoto')}</Text>
-          <Text style={styles.userName}>{user?.full_name || t('profile.user')}</Text>
-          <Text style={styles.userPhone}>+91 {user?.phone_number || ''}</Text>
-          {user?.email ? <Text style={styles.userEmail}>{user.email}</Text> : null}
-          {user?.town  ? (
-            <View style={styles.townBadge}>
-              <Text style={styles.townBadgeText}>📍 {user.town}</Text>
+          <TouchableOpacity onPress={handlePhotoUpload} disabled={uploading} accessibilityLabel={t('profile.tapPhoto')}>
+            <View style={styles.avatarWrapper}>
+              {user?.photo_url
+                ? <Image source={{ uri: user.photo_url }} style={styles.avatarImage} />
+                : <View style={styles.avatar}><Text style={styles.avatarText}>{initials}</Text></View>}
+              {uploading && <View style={styles.uploadingOverlay}><ActivityIndicator color="#fff" /></View>}
+              <View style={styles.cameraBadge}><Ionicons name="camera" size={13} color="#fff" /></View>
             </View>
-          ) : null}
-        </View>
-
-        {/* Menu Items */}
-        <View style={styles.menuCard}>
-          {menuItems.map((item, index) => (
-            <TouchableOpacity
-              key={index}
-              style={[
-                styles.menuItem,
-                index < menuItems.length - 1 && styles.menuItemBorder,
-              ]}
-              onPress={() => (item.onPress ? item.onPress() : item.screen && navigation.navigate(item.screen))}
-            >
-              <View style={styles.menuLeft}>
-                <View style={styles.menuIconBox}>
-                  <Text style={styles.menuIcon}>{item.icon}</Text>
-                </View>
-                <Text style={styles.menuLabel}>{item.label}</Text>
+          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.userName} numberOfLines={1}>{user?.full_name || t('profile.user')}</Text>
+            <Text style={styles.userPhone}>+91 {user?.phone_number || ''}</Text>
+            {user?.town ? (
+              <View style={styles.townChip}>
+                <Ionicons name="location" size={13} color="#DC2626" />
+                <Text style={styles.townChipText} numberOfLines={1}>{user.town}</Text>
               </View>
-              <Text style={styles.menuArrow}>›</Text>
-            </TouchableOpacity>
-          ))}
+            ) : null}
+          </View>
+          <TouchableOpacity style={styles.editBtn} onPress={() => navigation.navigate('EditProfile')}>
+            <Ionicons name="create-outline" size={16} color="#1669EF" />
+            <Text style={styles.editBtnText}>{t('profile.editShort')}</Text>
+          </TouchableOpacity>
         </View>
 
-        {/* Logout */}
-        <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-          <Ionicons name="log-out-outline" size={20} color="#1669ef" />
-          <Text style={styles.logoutText}>{t('profile.logout')}</Text>
-        </TouchableOpacity>
+        {/* Grouped menu */}
+        {sections.map(sec => (
+          <View key={sec.title} style={styles.section}>
+            <Text style={styles.sectionTitle}>{sec.title}</Text>
+            {sec.rows.map((row, i) => (
+              <TouchableOpacity key={row.label} style={[styles.row, i < sec.rows.length - 1 && styles.rowBorder]}
+                onPress={() => (row.onPress ? row.onPress() : navigation.navigate(row.screen))}>
+                <View style={[styles.rowIcon, { backgroundColor: row.tint }]}>
+                  <Ionicons name={row.icon} size={20} color={row.color} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.rowLabel}>{row.label}</Text>
+                  {row.sub ? <Text style={styles.rowSub}>{row.sub}</Text> : null}
+                </View>
+                {row.value ? <Text style={styles.rowValue}>{row.value}</Text> : null}
+                <Ionicons name="chevron-forward" size={18} color="#6B7280" />
+              </TouchableOpacity>
+            ))}
+          </View>
+        ))}
 
-        <TouchableOpacity style={[styles.logoutBtn, { borderColor: '#ef4444', marginTop: 8 }]} onPress={handleDeleteAccount}>
-          <Ionicons name="trash-outline" size={20} color="#ef4444" />
-          <Text style={[styles.logoutText, { color: '#ef4444' }]}>{t('profile.deleteAccount')}</Text>
+        <TouchableOpacity style={styles.deleteBtn} onPress={handleDeleteAccount}>
+          <Ionicons name="trash-outline" size={20} color="#DC2626" />
+          <Text style={styles.deleteText}>{t('profile.deleteAccount')}</Text>
         </TouchableOpacity>
         <Text style={styles.version}>Univerin v{Constants.expoConfig?.version ?? ''}</Text>
-        <View style={{ height: 100 }} />
       </ScrollView>
-
-      {/* Bottom Tab */}
-
-
     </View>
   );
 }
@@ -362,33 +332,20 @@ export default function ProfileScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F6F7F9' },
 
-  header: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
-  },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center', marginLeft: 36 },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 8, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line },
+  headerTitle: { ...type.title, color: colors.ink, flex: 1, marginLeft: 4 },
   bellBtn:     { width: 30, height: 30, justifyContent: 'center', alignItems: 'center', position: 'relative' },
   notifBadge:     { position: 'absolute', top: -4, right: -4, backgroundColor: '#EF4444', borderRadius: radius.md, minWidth: 16, height: 16, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3, borderWidth: 1.5, borderColor: '#fff' },
   notifBadgeText: { color: '#fff', fontSize: 12, fontWeight: '800' },
   bellIcon:    { fontSize: 22 },
 
-  profileCard: {
-    backgroundColor: '#fff', margin: 16, borderRadius: radius.lg,
-    padding: 20, alignItems: 'center',
-  },
+  profileCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.brand50, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.brand100, padding: 14 },
   avatarRow: {
     width: '100%', alignItems: 'center', marginBottom: 8, position: 'relative',
   },
   avatarWrapper: { position: 'relative' },
-  avatar: {
-    width: 80, height: 80, borderRadius: radius.pill,
-    backgroundColor: '#1669ef', justifyContent: 'center', alignItems: 'center',
-  },
-  avatarImage: {
-    width: 80, height: 80, borderRadius: radius.pill,
-    borderWidth: 3, borderColor: '#E0E7FF',
-  },
+  avatar: { width: 72, height: 72, borderRadius: radius.pill, backgroundColor: colors.brand600, alignItems: 'center', justifyContent: 'center' },
+  avatarImage: { width: 72, height: 72, borderRadius: radius.pill },
   uploadingOverlay: {
     position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
     borderRadius: radius.pill, backgroundColor: 'rgba(0,0,0,0.4)',
@@ -409,8 +366,8 @@ const styles = StyleSheet.create({
   },
   editIcon:     { fontSize: 14 },
   tapPhotoHint: { fontSize: 12, color: '#6B7280', marginBottom: 8, textAlign: 'center' },
-  userName:     { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 4, textAlign: 'center' },
-  userPhone:    { fontSize: 14, color: '#6B7280', marginBottom: 2, textAlign: 'center' },
+  userName: { ...type.title, color: colors.ink },
+  userPhone: { ...type.small, color: colors.ink2, marginTop: 2 },
   userEmail:    { fontSize: 13, color: '#6B7280', marginBottom: 6, textAlign: 'center' },
   townBadge: {
     backgroundColor: '#eff6ff', borderRadius: radius.pill,
@@ -443,7 +400,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5, borderColor: '#1669ef',
   },
   logoutText: { fontSize: 15, color: '#1669ef', fontWeight: '700' },
-  version:    { textAlign: 'center', fontSize: 12, color: '#6B7280', marginBottom: 8 },
+  version: { ...type.caption, color: colors.muted, textAlign: 'center', marginTop: 12 },
 
   bottomTab: {
     flexDirection: 'row', backgroundColor: '#fff',
@@ -455,4 +412,28 @@ const styles = StyleSheet.create({
   tabIcon:        { fontSize: 22, marginBottom: 2, color: '#6B7280' },
   tabLabel:       { fontSize: 12, color: '#6B7280' },
   tabLabelActive: { fontSize: 12, color: '#1669ef', fontWeight: 'bold' },
+
+  // Buyer redesign (Dec 2026)
+  headerBtn:     { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  logoutTop:     { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 6 },
+  logoutTopText: { ...type.small, fontWeight: '700', color: colors.brand600 },
+  cameraBadge:   { position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: radius.pill, backgroundColor: colors.brand600,
+                   borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  townChip:      { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginTop: 6, backgroundColor: colors.surface,
+                   borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 10, paddingVertical: 3, maxWidth: '100%' },
+  townChipText:  { ...type.caption, fontWeight: '700', color: colors.brand700, flexShrink: 1 },
+  editBtn:       { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 40, paddingHorizontal: 12, borderRadius: radius.pill,
+                   borderWidth: 1.5, borderColor: colors.brand600, backgroundColor: colors.surface },
+  editBtnText:   { ...type.small, fontWeight: '700', color: colors.brand600 },
+  section:       { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, paddingTop: 12, marginTop: 12 },
+  sectionTitle:  { ...type.bodyBold, color: colors.ink, marginBottom: 4 },
+  row:           { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 8 },
+  rowBorder:     { borderBottomWidth: 1, borderBottomColor: colors.line },
+  rowIcon:       { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  rowLabel:      { ...type.bodyBold, color: colors.ink },
+  rowSub:        { ...type.caption, color: colors.muted, marginTop: 1 },
+  rowValue:      { ...type.small, fontWeight: '700', color: colors.brand600 },
+  deleteBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, marginTop: 20,
+                   borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.danger600, backgroundColor: colors.surface },
+  deleteText:    { ...type.bodyBold, fontWeight: '700', color: colors.danger600 },
 });

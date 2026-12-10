@@ -3,6 +3,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../../i18n';
+import CardHead from '../../../components/CardHead';
 import { styles } from './styles';
 
 // Bill details: items, delivery fee, platform fee, savings and total.
@@ -13,7 +14,7 @@ export default function BillCard({
   const { t } = useLanguage();
   return (
     <View style={styles.card}>
-      <Text style={styles.cardTitle}>{t('checkout.bill')}</Text>
+      <CardHead icon="document-text-outline" title={t('checkout.bill')} />
       {shopHasGST && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
           <Ionicons name="checkmark-circle" size={14} color="#16A34A" />
@@ -22,7 +23,7 @@ export default function BillCard({
       )}
       <View style={styles.billRow}>
         <Text style={styles.billLabel}>{t('checkout.itemsTotal')}{shopHasGST ? t('checkout.inclGst') : ''}</Text>
-        <Text style={styles.billValue}>Rs.{subtotal % 1 === 0 ? subtotal.toFixed(0) : subtotal.toFixed(1)}</Text>
+        <Text style={styles.billValue}>₹{subtotal % 1 === 0 ? subtotal.toFixed(0) : subtotal.toFixed(1)}</Text>
       </View>
       <View style={styles.billRow}>
         <View>
@@ -31,12 +32,12 @@ export default function BillCard({
         </View>
         {deliveryInfo.isFree
           ? <Text style={styles.billValueFree}>{t('checkout.free')}</Text>
-          : <Text style={styles.billValue}>Rs.{deliveryFeeGST}</Text>
+          : <Text style={styles.billValue}>₹{deliveryFeeGST}</Text>
         }
       </View>
       <View style={styles.billRow}>
         <Text style={styles.billLabel}>{t('checkout.platformFee')}</Text>
-        <Text style={styles.billValue}>Rs.{platformFeeGST}</Text>
+        <Text style={styles.billValue}>₹{platformFeeGST}</Text>
       </View>
       <View style={styles.divider} />
       {totalSavings > 0 && (
@@ -44,9 +45,9 @@ export default function BillCard({
           <Text style={styles.savingsText}>{t('checkout.saved', { amount: totalSavings })}</Text>
         </View>
       )}
-      <View style={styles.billRow}>
+      <View style={styles.billTotalRow}>
         <Text style={styles.billTotalLabel}>{t('checkout.totalAmount')}</Text>
-        <Text style={styles.billTotalValue}>Rs.{total % 1 === 0 ? total.toFixed(0) : total.toFixed(1)}</Text>
+        <Text style={styles.billTotalValue}>₹{total % 1 === 0 ? total.toFixed(0) : total.toFixed(1)}</Text>
       </View>
     </View>
   );

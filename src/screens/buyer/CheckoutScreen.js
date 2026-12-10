@@ -30,6 +30,7 @@ import DeliveryAddressCard from './checkout/DeliveryAddressCard';
 import OrderSummaryCard from './checkout/OrderSummaryCard';
 import BillCard from './checkout/BillCard';
 import PaymentMethodCard from './checkout/PaymentMethodCard';
+import CardHead from '../../components/CardHead';
 
 export default function CheckoutScreen({ navigation, route }) {
   const { t } = useLanguage();
@@ -948,7 +949,7 @@ export default function CheckoutScreen({ navigation, route }) {
           <PaymentMethodCard payment={payment} setPayment={setPayment} />
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t('checkout.instructions')} <Text style={styles.optional}>{t('checkout.optional')}</Text></Text>
+            <CardHead icon="create-outline" title={t('checkout.instructions')} optional={t('checkout.optional')} />
             <TextInput style={styles.noteInput} placeholder={t('checkout.instructionsPlaceholder')} placeholderTextColor="#6B7280" value={note} onChangeText={setNote} multiline numberOfLines={2} />
           </View>
 
@@ -956,14 +957,11 @@ export default function CheckoutScreen({ navigation, route }) {
         </ScrollView>
 
         <View style={styles.footer}>
-          <View style={styles.footerTop}>
-            <Text style={styles.footerTotal}>Rs.{total.toFixed(0)}</Text>
-            <Text style={styles.footerTotalLabel}>{t('checkout.total')}</Text>
-          </View>
           <Button
             onPress={handlePlaceOrder}
             disabled={loading}
             loading={loading}
+            icon={<Ionicons name={payment === 'online' ? 'card-outline' : 'bag-check-outline'} size={20} color="#fff" />}
             style={styles.placeOrderBtn}
           >
             {payment === 'online' ? t('checkout.payBtn', { amount: total.toFixed(0) }) : t('checkout.placeBtn', { amount: total.toFixed(0) })}

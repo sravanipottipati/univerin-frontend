@@ -1,42 +1,59 @@
-import React, { useState, useEffect, useCallback } from 'react';
+// Notifications (buyer redesign, Dec 2026): filter chips, "Unread" and
+// "Earlier" sections, icon tiles per type.
+import React, { useState, useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import {
-  View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, RefreshControl,
-} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, RefreshControl, Alert } from 'react-native';
 import client from '../../api/client';
-
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
-const TYPE_CONFIG = {
-  order_placed:    { icon: '📋', bg: '#eff6ff' },
-  order_accepted:  { icon: '✅', bg: '#DCFCE7' },
-  order_rejected:  { icon: '❌', bg: '#FEF2F2' },
-  order_preparing: { icon: '👨‍🍳', bg: '#FFF7ED' },
-  order_dispatched:{ icon: '🛵', bg: '#F0FDF4' },
-  order_delivered: { icon: '🎉', bg: '#DCFCE7' },
-  order_cancelled: { icon: '❌', bg: '#FEF2F2' },
-  new_order:       { icon: '📦', bg: '#eff6ff' },
-  settlement:      { icon: '💰', bg: '#DCFCE7' },
-};
+import { colors, radius, type } from '../../theme';
 
-const getTimeAgo = (dateStr) => {
-  const diff = Math.floor((new Date() - new Date(dateStr)) / 60000);
-  if (diff < 1)    return 'just now';
-  if (diff < 60)   return `${diff} mins ago`;
-  if (diff < 1440) return `${Math.floor(diff / 60)} hrs ago`;
-  return `${Math.floor(diff / 1440)} days ago`;
+const TYPE_STYLE = {
+  order_placed:     { icon: 'receipt-outline',          tint: colors.brand50,   color: colors.brand700 },
+  order_accepted:   { icon: 'checkmark-circle-outline', tint: colors.success50, color: colors.success700 },
+  order_preparing:  { icon: 'restaurant-outline',       tint: colors.warning50, color: colors.warning700 },
+  order_dispatched: { icon: 'bicycle-outline',          tint: colors.brand50,   color: colors.brand700 },
+  order_delivered:  { icon: 'checkmark-done-outline',   tint: colors.success50, color: colors.success700 },
+  order_rejected:   { icon: 'close-circle-outline',     tint: colors.danger50,  color: colors.danger600 },
+  order_cancelled:  { icon: 'close-circle-outline',     tint: colors.danger50,  color: colors.danger600 },
+  new_order:        { icon: 'bag-handle-outline',       tint: colors.brand50,   color: colors.brand700 },
+  delivery_offer:   { icon: 'bicycle-outline',          tint: colors.brand50,   color: colors.brand700 },
+  settlement:       { icon: 'cash-outline',             tint: colors.success50, color: colors.success700 },
+  welcome:          { icon: 'megaphone-outline',        tint: '#F5F3FF',        color: '#6D28D9' },
 };
+const FALLBACK = { icon: 'notifications-outline', tint: '#F3F4F6', color: colors.ink2 };
+
+const groupOf = (n) => {
+  if (/^(order_|new_order|delivery_offer)/.test(n.type)) return 'orders';
+  if (/^(offer|promo|coupon)/.test(n.type)) return 'offers';
+  return 'updates';
+};
+const FILTERS = [
+  { id: 'all', icon: null },
+  { id: 'orders', icon: 'receipt-outline' },
+  { id: 'offers', icon: 'pricetag-outline' },
+  { id: 'updates', icon: 'notifications-outline' },
+];
 
 export default function NotificationsScreen({ navigation }) {
   const { t } = useLanguage();
+  const insets = useSafeAreaInsets();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading]             = useState(true);
   const [refreshing, setRefreshing]       = useState(false);
+  const [filter, setFilter]               = useState('all');
+
+  const timeAgo = (dateStr) => {
+    const mins = Math.floor((new Date() - new Date(dateStr)) / 60000);
+    if (mins < 1) return t('notif.justNow');
+    if (mins < 60) return t('notif.minsAgo', { n: mins });
+    if (mins < 1440) return t('notif.hrsAgo', { n: Math.floor(mins / 60) });
+    return t('notif.daysAgo', { n: Math.floor(mins / 1440) });
+  };
 
   const fetchNotifications = async () => {
     try {
-      const res  = await client.get('/orders/notifications/');
+      const res = await client.get('/orders/notifications/');
       setNotifications(res.data.notifications || []);
     } catch (e) {
       console.log('Error:', e.message);
@@ -49,166 +66,170 @@ export default function NotificationsScreen({ navigation }) {
   useEffect(() => { fetchNotifications(); }, []);
   const onRefresh = () => { setRefreshing(true); fetchNotifications(); };
 
-  const clearAll = async () => {
-    try {
-      await client.delete('/orders/notifications/clear/');
-      setNotifications([]);
-    } catch (e) { console.log('Error:', e.message); }
-  };
+  const clearAll = () => Alert.alert(t('notif.clearTitle'), t('notif.clearMsg'), [
+    { text: t('common.cancel'), style: 'cancel' },
+    { text: t('notif.clear'), style: 'destructive', onPress: async () => {
+      try {
+        await client.delete('/orders/notifications/clear/');
+        setNotifications([]);
+      } catch (e) { console.log('Error:', e.message); }
+    } },
+  ]);
 
   const markAllRead = async () => {
     try {
       await client.post('/orders/notifications/read/');
       fetchNotifications();
-    } catch (e) {
-      console.log('Error:', e.message);
-    }
+    } catch (e) { console.log('Error:', e.message); }
   };
 
-  const markRead = async (id, orderId) => {
+  const open = async (item) => {
     try {
-      await client.post(`/orders/notifications/${id}/read/`);
-      setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
-      if (orderId) navigation.navigate('OrderDetail', { orderId: orderId.toString() });
-    } catch (e) {
-      console.log('Error:', e.message);
-    }
+      if (!item.is_read) {
+        await client.post(`/orders/notifications/${item.id}/read/`);
+        setNotifications(prev => prev.map(n => (n.id === item.id ? { ...n, is_read: true } : n)));
+      }
+      if (item.order_id) navigation.navigate('OrderDetail', { orderId: item.order_id.toString() });
+    } catch (e) { console.log('Error:', e.message); }
   };
 
-  const unreadCount = notifications.filter(n => !n.is_read).length;
+  const shown = notifications.filter(n => filter === 'all' || groupOf(n) === filter);
+  const unread = shown.filter(n => !n.is_read);
+  const earlier = shown.filter(n => n.is_read);
+  const anyUnread = notifications.some(n => !n.is_read);
+
+  const Card = ({ item }) => {
+    const st = TYPE_STYLE[item.type] || FALLBACK;
+    return (
+      <TouchableOpacity style={[s.card, !item.is_read && s.cardUnread]} onPress={() => open(item)} activeOpacity={0.85}>
+        <View style={[s.iconBox, { backgroundColor: st.tint }]}>
+          <Ionicons name={st.icon} size={22} color={st.color} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={[s.title, !item.is_read && s.titleUnread]}>{item.title}</Text>
+          {item.message ? <Text style={s.message}>{item.message}</Text> : null}
+          <Text style={s.time}>{timeAgo(item.created_at)}</Text>
+        </View>
+        {!item.is_read
+          ? <View style={s.dot} />
+          : item.order_id ? <Ionicons name="chevron-forward" size={18} color={colors.muted} /> : null}
+      </TouchableOpacity>
+    );
+  };
 
   return (
-    <View style={styles.container}>
-
+    <View style={s.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Text style={styles.backText}>←</Text>
+      <View style={[s.header, { paddingTop: insets.top + 8 }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={s.headerBtn} accessibilityLabel={t('shop.back')}>
+          <Ionicons name="arrow-back" size={22} color={colors.ink} />
         </TouchableOpacity>
-        <View>
-          <Text style={styles.headerTitle}>{t('notif.notifications')}</Text>
-          {unreadCount > 0 && (
-            <Text style={styles.headerSub}>{unreadCount}{' '}{t('notif.unread')}</Text>
-          )}
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {unreadCount > 0 && (
-            <TouchableOpacity onPress={markAllRead} style={styles.markAllBtn}>
-              <Text style={styles.markAllIcon}>✓</Text>
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity onPress={clearAll} style={[styles.markAllBtn, { backgroundColor: '#FEE2E2' }]}>
-            <Text style={{ color: '#EF4444', fontSize: 12, fontWeight: '700' }}>{t('notif.clear')}</Text>
+        <Text style={s.headerTitle}>{t('notif.notifications')}</Text>
+        {anyUnread && (
+          <TouchableOpacity onPress={markAllRead} style={s.markAll}>
+            <Ionicons name="checkmark" size={18} color={colors.brand600} />
+            <Text style={s.markAllText}>{t('notif.markAllRead')}</Text>
           </TouchableOpacity>
-        </View>
+        )}
+        {notifications.length > 0 && (
+          <TouchableOpacity onPress={clearAll} style={s.headerBtn} accessibilityLabel={t('notif.clearTitle')}>
+            <Ionicons name="trash-outline" size={20} color={colors.danger600} />
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* Filter chips */}
+      <View style={s.chipsWrap}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
+          {FILTERS.map(f => {
+            const on = filter === f.id;
+            return (
+              <TouchableOpacity key={f.id} style={[s.chip, on && s.chipOn]} onPress={() => setFilter(f.id)}>
+                {f.icon && <Ionicons name={f.icon} size={15} color={on ? '#fff' : colors.brand700} />}
+                <Text style={[s.chipText, on && s.chipTextOn]}>{t(`notif.filter.${f.id}`)}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color="#1669ef" style={{ marginTop: 40 }} />
+        <ActivityIndicator size="large" color={colors.brand600} style={{ marginTop: 40 }} />
       ) : (
         <ScrollView
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 100 }}
         >
-          {notifications.length === 0 ? (
-            <View style={styles.emptyState}>
-              <Ionicons name="notifications-outline" size={60} color="#1669ef" />
-              <Text style={styles.emptyTitle}>{t('notif.no_notifications_yet')}</Text>
-              <Text style={styles.emptySubtitle}>
-                {t('notif.order_updates_will_appear_here')}
-              </Text>
+          {shown.length === 0 ? (
+            <View style={s.empty}>
+              <View style={s.emptyIcon}><Ionicons name={filter === 'offers' ? 'pricetag-outline' : 'notifications-outline'} size={40} color={colors.brand600} /></View>
+              <Text style={s.emptyTitle}>{filter === 'offers' ? t('notif.noOffers') : t('notif.no_notifications_yet')}</Text>
+              <Text style={s.emptySub}>{filter === 'offers' ? t('notif.noOffersSub') : t('notif.order_updates_will_appear_here')}</Text>
             </View>
           ) : (
-            notifications.map(item => {
-              const config = TYPE_CONFIG[item.type] || { icon: '🔔', bg: '#F3F4F6' };
-              return (
-                <TouchableOpacity
-                  key={item.id}
-                  style={[styles.notifCard, !item.is_read && styles.notifCardUnread]}
-                  onPress={() => markRead(item.id, item.order_id)}
-                >
-                  <View style={[styles.iconBox, { backgroundColor: config.bg }]}>
-                    <Text style={styles.iconText}>{config.icon}</Text>
-                  </View>
-                  <View style={styles.notifInfo}>
-                    <Text style={[styles.notifTitle, !item.is_read && styles.notifTitleUnread]}>
-                      {item.title}
-                    </Text>
-                    <Text style={styles.notifMessage}>{item.message}</Text>
-                    <Text style={styles.notifTime}>{getTimeAgo(item.created_at)}</Text>
-                  </View>
-                  {!item.is_read && <View style={styles.unreadDot} />}
-                </TouchableOpacity>
-              );
-            })
+            <>
+              {unread.length > 0 && <Text style={s.section}>{t('notif.unreadCount', { count: unread.length })}</Text>}
+              {unread.map(item => <Card key={item.id} item={item} />)}
+              {earlier.length > 0 && <Text style={s.section}>{t('notif.earlier')}</Text>}
+              {earlier.map(item => <Card key={item.id} item={item} />)}
+            </>
           )}
-          <View style={{ height: 80 }} />
         </ScrollView>
       )}
-      {/* Bottom Tab */}
-      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 }}>
-        <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
-          <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('notif.home')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
-          <Ionicons name="cart-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('notif.cart')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
-          <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('notif.orders')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
-          <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('notif.profile')}</Text>
-        </TouchableOpacity>
+
+      {/* Bottom tabs (this screen sits outside the tab bar) */}
+      <View style={[s.tabs, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+        {[
+          ['Home', 'home-outline', 'notif.home'],
+          ['Cart', 'cart-outline', 'notif.cart'],
+          ['MyOrders', 'receipt-outline', 'notif.orders'],
+          ['Profile', 'person-outline', 'notif.profile'],
+        ].map(([screen, icon, label]) => (
+          <TouchableOpacity key={screen} style={s.tab} onPress={() => navigation.navigate('BuyerTabs', { screen })}>
+            <Ionicons name={icon} size={24} color={colors.muted} />
+            <Text style={s.tabLabel}>{t(label)}</Text>
+          </TouchableOpacity>
+        ))}
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
+const s = StyleSheet.create({
+  container:   { flex: 1, backgroundColor: colors.page },
+  header:      { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 8, backgroundColor: colors.surface },
+  headerBtn:   { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { ...type.title, color: colors.ink, flex: 1, marginLeft: 4 },
+  markAll:     { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 6 },
+  markAllText: { ...type.small, fontWeight: '700', color: colors.brand600 },
 
-  header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
-  },
-  backBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
-  backText: { fontSize: 24, color: '#111' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  headerSub: { fontSize: 12, color: '#6B7280', marginTop: 2 },
-  markAllBtn: {
-    width: 36, height: 36, borderRadius: radius.pill,
-    backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center',
-  },
-  markAllIcon: { fontSize: 18, color: '#1669ef', fontWeight: 'bold' },
+  chipsWrap:   { backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line },
+  chips:       { paddingHorizontal: 16, paddingVertical: 10, gap: 8 },
+  chip:        { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 16, borderRadius: radius.pill,
+                 backgroundColor: colors.brand50, borderWidth: 1, borderColor: colors.brand100 },
+  chipOn:      { backgroundColor: colors.brand600, borderColor: colors.brand600 },
+  chipText:    { ...type.small, fontWeight: '700', color: colors.brand700 },
+  chipTextOn:  { color: '#fff' },
 
-  emptyState: { alignItems: 'center', marginTop: 80 },
-  emptyEmoji: { fontSize: 52, marginBottom: 12 },
-  emptyTitle: { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 6 },
-  emptySubtitle: { fontSize: 14, color: '#6B7280', textAlign: 'center' },
+  section:     { ...type.bodyBold, color: colors.ink, marginTop: 16, marginBottom: 8 },
+  card:        { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: radius.lg,
+                 borderWidth: 1, borderColor: colors.line, padding: 12, marginBottom: 10 },
+  cardUnread:  { backgroundColor: colors.brand50, borderColor: colors.brand100 },
+  iconBox:     { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  title:       { ...type.bodyBold, color: colors.ink },
+  titleUnread: { fontWeight: '800' },
+  message:     { ...type.small, color: colors.ink2, marginTop: 2 },
+  time:        { ...type.caption, color: colors.muted, marginTop: 4 },
+  dot:         { width: 10, height: 10, borderRadius: radius.pill, backgroundColor: colors.brand600 },
 
-  notifCard: {
-    flexDirection: 'row', alignItems: 'flex-start',
-    backgroundColor: '#fff', padding: 16,
-    borderBottomWidth: 1, borderBottomColor: '#F5F5F5',
-  },
-  notifCardUnread: { backgroundColor: '#F8FAFF' },
-  iconBox: {
-    width: 46, height: 46, borderRadius: radius.pill,
-    justifyContent: 'center', alignItems: 'center', marginRight: 12,
-  },
-  iconText: { fontSize: 22 },
-  notifInfo: { flex: 1 },
-  notifTitle: { fontSize: 14, fontWeight: '500', color: '#4B5563', marginBottom: 4 },
-  notifTitleUnread: { fontWeight: 'bold', color: '#111' },
-  notifMessage: { fontSize: 13, color: '#6B7280', lineHeight: 18, marginBottom: 4 },
-  notifTime: { fontSize: 12, color: '#6B7280' },
-  unreadDot: {
-    width: 10, height: 10, borderRadius: radius.sm,
-    backgroundColor: '#1669ef', marginTop: 4,
-  },
+  empty:       { alignItems: 'center', paddingTop: 64, paddingHorizontal: 24 },
+  emptyIcon:   { width: 84, height: 84, borderRadius: radius.pill, backgroundColor: colors.brand50, alignItems: 'center', justifyContent: 'center' },
+  emptyTitle:  { ...type.title, color: colors.ink, marginTop: 14, textAlign: 'center' },
+  emptySub:    { ...type.small, color: colors.muted, marginTop: 6, textAlign: 'center' },
+
+  tabs:        { flexDirection: 'row', backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8,
+                 position: 'absolute', bottom: 0, left: 0, right: 0 },
+  tab:         { flex: 1, alignItems: 'center', minHeight: 44 },
+  tabLabel:    { ...type.caption, color: colors.muted },
 });

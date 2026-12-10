@@ -4,13 +4,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { useIsFocused } from '@react-navigation/native';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, RefreshControl, Alert,
+  ScrollView, ActivityIndicator, RefreshControl, Alert, Image,
 } from 'react-native';
 import client from '../../api/client';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
 import { selectionFromLines } from '../../utils/customisation';
-import { radius, statusColors } from '../../theme';
+import { colors, radius, type, statusColors } from '../../theme';
 import { Button, StatusBadge } from '../../components/ui';
 
 const STATUS_LABELS = {
@@ -23,15 +23,19 @@ const STATUS_LABELS = {
   rejected:   'Rejected',
 };
 
-const STATUS_EMOJI = {
-  placed:     '📋',
-  accepted:   '✅',
-  preparing:  '👨‍🍳',
-  dispatched: '🛵',
-  delivered:  '🎉',
-  cancelled:  '❌',
-  rejected:   '❌',
+const STATUS_ICON = {
+  placed:     'receipt-outline',
+  accepted:   'checkmark-circle-outline',
+  preparing:  'restaurant-outline',
+  dispatched: 'bicycle-outline',
+  delivered:  'home-outline',
+  cancelled:  'close-circle-outline',
+  rejected:   'close-circle-outline',
 };
+
+// Mini progress bar on active order cards.
+const STEPS = ['placed', 'accepted', 'preparing', 'dispatched', 'delivered'];
+const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
 
 export default function MyOrdersScreen({ navigation }) {
   const { t } = useLanguage();
@@ -132,64 +136,70 @@ export default function MyOrdersScreen({ navigation }) {
   const OrderCard = ({ order }) => {
     const statusColor = statusColors[order.status] || statusColors.placed;
     const statusLabel = STATUS_LABELS[order.status] ? t(`status.${order.status}`) : order.status;
-    const statusEmoji = STATUS_EMOJI[order.status] || '📋';
     const isPast      = pastStatuses.includes(order.status);
-    const date        = new Date(order.created_at).toLocaleDateString('en-IN', {
-      day: 'numeric', month: 'short', year: 'numeric',
-    });
+    const created     = new Date(order.created_at);
+    const when        = `${created.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}, ${created.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`;
+    const shopName    = order.shop_name || order.vendor_name || t('order.shop');
+    const first       = order.items?.[0];
+    const more        = (order.items?.length || 0) - 1;
+    const stepIndex   = STEPS.indexOf(order.status);
+    const total       = parseFloat(order.total_amount || 0);
+    const open        = () => navigation.navigate('OrderDetail', { orderId: order.id });
 
     return (
-      <TouchableOpacity
-        style={[styles.orderCard, { borderLeftColor: statusColor.bg }]}
-        onPress={() => navigation.navigate('OrderDetail', { orderId: order.id })}
-        activeOpacity={0.9}
-      >
-        {/* Shop row */}
+      <TouchableOpacity style={styles.orderCard} onPress={open} activeOpacity={0.9}>
+        {/* Shop and status */}
         <View style={styles.orderTop}>
-          <View style={styles.shopIconBox}>
-            <Ionicons name="storefront-outline" size={22} color="#fff" />
-          </View>
+          <View style={styles.logo}><Text style={styles.logoText}>{shopName.trim().charAt(0).toUpperCase()}</Text></View>
           <View style={styles.orderInfo}>
-            <Text style={styles.shopName}>{order.shop_name || order.vendor_name || t('order.shop')}</Text>
-            <Text style={styles.orderDate}>{date}</Text>
+            <Text style={styles.shopName} numberOfLines={1}>{shopName}</Text>
+            <Text style={styles.orderDate}>{when}</Text>
+            <Text style={styles.orderDate}>{t('order.id')}: #{order.order_number}</Text>
           </View>
-          <StatusBadge status={order.status} label={`${statusEmoji} ${statusLabel}`} />
+          <StatusBadge status={order.status} label={statusLabel}
+            icon={<Ionicons name={STATUS_ICON[order.status] || 'receipt-outline'} size={13} color={statusColor.text} />} />
         </View>
 
-        <View style={styles.divider} />
-
-        {/* Items */}
-        {order.items?.slice(0, 3).map((item, i) => (
-          <View key={i} style={styles.itemRow}>
-            <View style={styles.itemDot} />
-            <Text style={styles.itemText}>
-              {item.quantity}x {item.product_name || item.name}{item.variant_name ? ` (${item.variant_name})` : ''}
-            </Text>
-            <Text style={styles.itemPrice}>
-              ₹{(item.quantity * parseFloat(item.price)).toFixed(0)}
-            </Text>
+        {/* First item */}
+        {first ? (
+          <View style={styles.itemRow}>
+            <View style={styles.itemImg}>
+              {first.product_image
+                ? <Image source={{ uri: first.product_image }} style={StyleSheet.absoluteFill} resizeMode="cover" resizeMethod="resize" />
+                : <Image source={DEFAULT_PRODUCT_IMG} style={styles.itemPlaceholder} resizeMode="contain" />}
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.itemName} numberOfLines={1}>{first.product_name || first.name}</Text>
+              <Text style={styles.itemQty}>
+                {t('order.qty', { count: first.quantity })}
+                {more > 0 ? `  ·  ${t('orders.moreItems', { count: more })}` : ''}
+              </Text>
+            </View>
+            <Text style={styles.totalText}>₹{total % 1 === 0 ? total.toFixed(0) : total.toFixed(2)}</Text>
           </View>
-        ))}
-        {order.items?.length > 3 && (
-          <Text style={styles.moreItems}>{t('orders.moreItems', { count: order.items.length - 3 })}</Text>
-        )}
+        ) : null}
 
-        {/* Bottom row */}
+        {/* Progress (active orders) and Details */}
         <View style={styles.orderBottom}>
-          <View>
-            <Text style={styles.totalText}>₹{order.total_amount}</Text>
-            <Text style={styles.itemCount}>{order.items?.length === 1 ? t('common.item') : t('common.items', { count: order.items?.length })}</Text>
-          </View>
-          <View style={styles.actionBtns}>
-
-
-            <TouchableOpacity
-              style={styles.detailBtn}
-              onPress={() => navigation.navigate('OrderDetail', { orderId: order.id })}
-            >
-              <Text style={styles.detailBtnText}>{t('orders.details')}</Text>
-            </TouchableOpacity>
-          </View>
+          {!isPast && stepIndex >= 0 ? (
+            <View style={styles.miniSteps}>
+              {STEPS.map((st, i) => {
+                const done = i <= stepIndex;
+                return (
+                  <React.Fragment key={st}>
+                    {i > 0 && <View style={[styles.miniLine, i <= stepIndex && styles.miniLineDone]} />}
+                    <View style={[styles.miniDot, done && styles.miniDotDone, i === stepIndex && styles.miniDotNow]}>
+                      {done && <Ionicons name="checkmark" size={10} color="#fff" />}
+                    </View>
+                  </React.Fragment>
+                );
+              })}
+            </View>
+          ) : <View style={{ flex: 1 }} />}
+          <TouchableOpacity style={styles.detailBtn} onPress={open}>
+            <Text style={styles.detailBtnText}>{t('orders.details')}</Text>
+            <Ionicons name="chevron-forward" size={15} color={colors.brand600} />
+          </TouchableOpacity>
         </View>
       </TouchableOpacity>
     );
@@ -281,26 +291,14 @@ const styles = StyleSheet.create({
   backText:    { fontSize: 24, color: '#111' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
 
-  tabs: {
-    flexDirection: 'row', backgroundColor: '#fff',
-    borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
-  },
-  tab: {
-    flex: 1, paddingVertical: 14, alignItems: 'center',
-    borderBottomWidth: 2, borderBottomColor: 'transparent',
-  },
-  tabActive:     { borderBottomColor: '#1669ef' },
-  tabText:       { fontSize: 14, color: '#6B7280', fontWeight: '500' },
-  tabTextActive: { color: '#1669ef', fontWeight: 'bold' },
+  tabs: { flexDirection: 'row', backgroundColor: colors.surface, margin: 16, marginBottom: 0, borderRadius: radius.pill, padding: 4, borderWidth: 1, borderColor: colors.line },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: radius.pill },
+  tabActive: { backgroundColor: colors.brand600 },
+  tabText: { ...type.small, fontWeight: '600', color: colors.ink2 },
+  tabTextActive: { color: '#fff', fontWeight: '700' },
 
-  orderCard: {
-    backgroundColor: '#fff', borderRadius: radius.lg,
-    padding: 16, marginBottom: 12,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06, shadowRadius: 6, elevation: 2,
-    borderLeftWidth: 4, borderLeftColor: '#1669ef',
-  },
-  orderTop:    { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
+  orderCard: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14, marginBottom: 12 },
+  orderTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   shopIconBox: {
     width: 48, height: 48, borderRadius: radius.pill,
     backgroundColor: '#1669ef', justifyContent: 'center',
@@ -308,26 +306,19 @@ const styles = StyleSheet.create({
   },
   shopIconText: { fontSize: 22 },
   orderInfo:    { flex: 1 },
-  shopName:     { fontSize: 15, fontWeight: 'bold', color: '#111' },
-  orderDate:    { fontSize: 12, color: '#6B7280', marginTop: 2 },
+  shopName: { ...type.bodyBold, color: colors.ink },
+  orderDate: { ...type.caption, color: colors.muted, marginTop: 2 },
 
   divider: { height: 1, backgroundColor: '#F6F7F9', marginBottom: 10 },
 
-  itemRow: {
-    flexDirection: 'row', alignItems: 'center',
-    marginBottom: 6, gap: 8,
-  },
+  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, padding: 10, backgroundColor: colors.page, borderRadius: radius.md },
   itemDot:  { width: 6, height: 6, borderRadius: radius.sm, backgroundColor: '#D1D5DB' },
   itemText: { flex: 1, fontSize: 13, color: '#4B5563' },
   itemPrice:{ fontSize: 13, color: '#111', fontWeight: '500' },
   moreItems:{ fontSize: 12, color: '#6B7280', marginBottom: 6 },
 
-  orderBottom: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'center', marginTop: 10,
-    paddingTop: 10, borderTopWidth: 1, borderTopColor: '#F5F5F5',
-  },
-  totalText: { fontSize: 16, fontWeight: 'bold', color: '#111' },
+  orderBottom: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
+  totalText: { ...type.title, color: colors.ink },
   itemCount: { fontSize: 12, color: '#6B7280', marginTop: 2 },
 
   actionBtns:  { flexDirection: 'row', gap: 8, alignItems: 'center' },
@@ -337,12 +328,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5, borderColor: '#1669ef',
   },
   reorderBtnText: { fontSize: 13, color: '#1669ef', fontWeight: '700' },
-  detailBtn: {
-    backgroundColor: '#F9FAFB', borderRadius: radius.md,
-    paddingHorizontal: 12, paddingVertical: 8,
-    borderWidth: 1.5, borderColor: '#E5E7EB',
-  },
-  detailBtnText: { fontSize: 13, color: '#4B5563', fontWeight: '600' },
+  detailBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 40, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.brand600 },
+  detailBtnText: { ...type.small, fontWeight: '700', color: colors.brand600 },
 
   emptyState:   { alignItems: 'center', marginTop: 60, paddingHorizontal: 32 },
   emptyEmoji:   { fontSize: 60, marginBottom: 16 },
@@ -360,4 +347,18 @@ const styles = StyleSheet.create({
   tabIcon:       { fontSize: 22, marginBottom: 2, color: '#6B7280' },
   tabLabel:      { fontSize: 12, color: '#6B7280' },
   tabLabelActive:{ fontSize: 12, color: '#1669ef', fontWeight: 'bold' },
+
+  // Buyer redesign (Dec 2026)
+  logo:      { width: 48, height: 48, borderRadius: radius.md, backgroundColor: colors.brand50, borderWidth: 1, borderColor: colors.brand100, alignItems: 'center', justifyContent: 'center' },
+  logoText:  { fontSize: 22, fontWeight: '800', color: colors.brand700 },
+  itemImg:   { width: 52, height: 52, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  itemPlaceholder: { width: 34, height: 34, opacity: 0.65 },
+  itemName:  { ...type.bodyBold, color: colors.ink },
+  itemQty:   { ...type.caption, color: colors.muted, marginTop: 2 },
+  miniSteps: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  miniDot:   { width: 18, height: 18, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.lineStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  miniDotDone: { backgroundColor: colors.brand600, borderColor: colors.brand600 },
+  miniDotNow:  { width: 22, height: 22 },
+  miniLine:  { flex: 1, height: 2, backgroundColor: colors.lineStrong },
+  miniLineDone: { backgroundColor: colors.brand600 },
 });

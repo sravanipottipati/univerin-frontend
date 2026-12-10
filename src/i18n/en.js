@@ -193,7 +193,7 @@ export default {
   "checkout.optional": "(optional)",
   "checkout.instructionsPlaceholder": "e.g. Please pack carefully",
   "checkout.total": "Total",
-  "checkout.payBtn": "💳 Pay ₹{amount}",
+  "checkout.payBtn": "Pay ₹{amount}",
   "checkout.placeBtn": "Place Order • ₹{amount}",
   "checkout.outsideTitle": "Outside Delivery Area",
   "checkout.outsideMsg": "Sorry, this shop does not deliver to your location. Maximum delivery range is 6 km.",
@@ -1561,4 +1561,68 @@ export default {
   "vreg.row.weeklyOff": "Weekly Off",
   "vreg.row.fssai": "FSSAI Number",
   "vreg.row.certificate": "Certificate",
+
+  // Buyer redesign: shop page header
+  "shop.back": "Back",
+  "shop.share": "Share shop",
+  "shop.ratingsCount": "({count} ratings)",
+  "shop.shareMsg": "Order from {name} on Univerin: {link}",
+
+  // Buyer redesign: product sheet
+  "pdm.off": "{pct}% OFF",
+  "pdm.viewInCart": "View in Cart ({count})",
+  "pdm.wishlist": "Save to wishlist",
+  "pdm.less": "One less",
+  "pdm.more": "One more",
+  "common.close": "Close",
+
+  // Buyer redesign: cart
+  "cart.freeDeliveryUnlocked": "Yay! You get FREE delivery",
+  "cart.billSummary": "Bill summary",
+  "cart.itemTotal": "Item total ({count} items)",
+  "cart.itemDiscount": "Item discount",
+  "cart.deliveryFee": "Delivery fee",
+  "cart.deliveryAtCheckout": "Calculated at checkout",
+  "cart.toPay": "To pay",
+  "cart.toPayPlusDelivery": "To pay (+ delivery)",
+  "cart.continueCheckout": "Continue to checkout",
+
+  // Buyer redesign: checkout
+  "checkout.deliverToSub": "Select or add a delivery address",
+  "checkout.paymentSub": "Choose how you'd like to pay",
+  "checkout.addressDetails": "Address details (house no., landmark)",
+
+  // Buyer redesign: order details
+  "order.detailsTitle": "Order Details",
+  "order.qty": "Qty: {count}",
+
+  // Buyer redesign: profile
+  "profile.sec.account": "My account",
+  "profile.sec.orders": "Orders & favourites",
+  "profile.sec.support": "Support & information",
+  "profile.sec.policies": "Policies",
+  "profile.addressesSub": "Manage delivery addresses",
+  "profile.ordersSub": "Track and manage your orders",
+  "profile.wishlistSub": "Your saved items",
+  "profile.helpSub": "Get help, raise a request",
+  "profile.contactSub": "Call, email or WhatsApp",
+  "profile.editShort": "Edit Profile",
+  "profile.notifications": "Notifications",
+
+  // Buyer redesign: notifications
+  "notif.justNow": "just now",
+  "notif.minsAgo": "{n} mins ago",
+  "notif.hrsAgo": "{n} hrs ago",
+  "notif.daysAgo": "{n} days ago",
+  "notif.markAllRead": "Mark all as read",
+  "notif.clearTitle": "Clear all notifications?",
+  "notif.clearMsg": "This removes all your notifications.",
+  "notif.filter.all": "All",
+  "notif.filter.orders": "Orders",
+  "notif.filter.offers": "Offers",
+  "notif.filter.updates": "Updates",
+  "notif.unreadCount": "Unread ({count})",
+  "notif.earlier": "Earlier",
+  "notif.noOffers": "No offers yet",
+  "notif.noOffersSub": "Offers from shops near you will appear here",
 };

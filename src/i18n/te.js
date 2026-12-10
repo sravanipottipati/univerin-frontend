@@ -195,7 +195,7 @@ export default {
   "checkout.optional": "(ఐచ్ఛికం)",
   "checkout.instructionsPlaceholder": "ఉదా. జాగ్రత్తగా ప్యాక్ చేయండి",
   "checkout.total": "మొత్తం",
-  "checkout.payBtn": "💳 ₹{amount} చెల్లించండి",
+  "checkout.payBtn": "₹{amount} చెల్లించండి",
   "checkout.placeBtn": "ఆర్డర్ చేయండి • ₹{amount}",
   "checkout.outsideTitle": "డెలివరీ పరిధి బయట",
   "checkout.outsideMsg": "క్షమించండి, ఈ షాప్ మీ లొకేషన్‌కి డెలివరీ చేయదు. గరిష్ట డెలివరీ దూరం 6 కి.మీ.",
@@ -1563,4 +1563,68 @@ export default {
   "vreg.row.weeklyOff": "వారపు సెలవు",
   "vreg.row.fssai": "FSSAI నంబర్",
   "vreg.row.certificate": "సర్టిఫికెట్",
+
+  // Buyer redesign: shop page header
+  "shop.back": "వెనక్కి",
+  "shop.share": "షాప్ షేర్ చేయండి",
+  "shop.ratingsCount": "({count} రేటింగ్స్)",
+  "shop.shareMsg": "Univerin లో {name} నుండి ఆర్డర్ చేయండి: {link}",
+
+  // Buyer redesign: product sheet
+  "pdm.off": "{pct}% తగ్గింపు",
+  "pdm.viewInCart": "కార్ట్‌లో చూడండి ({count})",
+  "pdm.wishlist": "విష్‌లిస్ట్‌లో సేవ్ చేయండి",
+  "pdm.less": "ఒకటి తగ్గించండి",
+  "pdm.more": "ఒకటి పెంచండి",
+  "common.close": "మూసివేయండి",
+
+  // Buyer redesign: cart
+  "cart.freeDeliveryUnlocked": "మీకు ఉచిత డెలివరీ!",
+  "cart.billSummary": "బిల్ వివరాలు",
+  "cart.itemTotal": "ఐటమ్స్ మొత్తం ({count} ఐటమ్స్)",
+  "cart.itemDiscount": "ఐటమ్ తగ్గింపు",
+  "cart.deliveryFee": "డెలివరీ ఫీ",
+  "cart.deliveryAtCheckout": "చెక్అవుట్‌లో లెక్కిస్తాం",
+  "cart.toPay": "చెల్లించాల్సింది",
+  "cart.toPayPlusDelivery": "చెల్లించాల్సింది (+ డెలివరీ)",
+  "cart.continueCheckout": "చెక్అవుట్‌కి వెళ్ళండి",
+
+  // Buyer redesign: checkout
+  "checkout.deliverToSub": "డెలివరీ చిరునామా ఎంచుకోండి లేదా జోడించండి",
+  "checkout.paymentSub": "ఎలా చెల్లించాలో ఎంచుకోండి",
+  "checkout.addressDetails": "చిరునామా వివరాలు (ఇంటి నం., గుర్తు)",
+
+  // Buyer redesign: order details
+  "order.detailsTitle": "ఆర్డర్ వివరాలు",
+  "order.qty": "పరిమాణం: {count}",
+
+  // Buyer redesign: profile
+  "profile.sec.account": "నా అకౌంట్",
+  "profile.sec.orders": "ఆర్డర్లు & ఇష్టమైనవి",
+  "profile.sec.support": "సహాయం & సమాచారం",
+  "profile.sec.policies": "పాలసీలు",
+  "profile.addressesSub": "డెలివరీ చిరునామాలు నిర్వహించండి",
+  "profile.ordersSub": "మీ ఆర్డర్లు ట్రాక్ చేయండి",
+  "profile.wishlistSub": "మీరు సేవ్ చేసిన ఐటమ్స్",
+  "profile.helpSub": "సహాయం పొందండి, అభ్యర్థన పంపండి",
+  "profile.contactSub": "కాల్, ఈమెయిల్ లేదా WhatsApp",
+  "profile.editShort": "ప్రొఫైల్ మార్చండి",
+  "profile.notifications": "నోటిఫికేషన్లు",
+
+  // Buyer redesign: notifications
+  "notif.justNow": "ఇప్పుడే",
+  "notif.minsAgo": "{n} నిమిషాల క్రితం",
+  "notif.hrsAgo": "{n} గంటల క్రితం",
+  "notif.daysAgo": "{n} రోజుల క్రితం",
+  "notif.markAllRead": "అన్నీ చదివినట్లు",
+  "notif.clearTitle": "అన్ని నోటిఫికేషన్లు తీసేయాలా?",
+  "notif.clearMsg": "ఇది మీ అన్ని నోటిఫికేషన్లను తీసేస్తుంది.",
+  "notif.filter.all": "అన్నీ",
+  "notif.filter.orders": "ఆర్డర్లు",
+  "notif.filter.offers": "ఆఫర్లు",
+  "notif.filter.updates": "అప్‌డేట్స్",
+  "notif.unreadCount": "చదవనివి ({count})",
+  "notif.earlier": "ఇంతకు ముందు",
+  "notif.noOffers": "ఇంకా ఆఫర్లు లేవు",
+  "notif.noOffersSub": "మీ దగ్గరలోని షాపుల ఆఫర్లు ఇక్కడ కనిపిస్తాయి",
 };

@@ -3,7 +3,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import MapView, { Marker } from 'react-native-maps';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, Alert,
+  ScrollView, ActivityIndicator, Alert, Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Sharing from 'expo-sharing';
@@ -13,7 +13,10 @@ import client from '../../api/client';
 import { API_BASE_URL } from '../../config';
 import { useLanguage } from '../../i18n';
 import CustomisationLines from '../../components/CustomisationLines';
-import { radius } from '../../theme';
+import { colors, radius, type } from '../../theme';
+import CardHead from '../../components/CardHead';
+
+const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
 import { Button } from '../../components/ui';
 
 const STATUS_INFO = {
@@ -261,10 +264,14 @@ export default function OrderDetailScreen({ navigation, route }) {
     const price = parseFloat(i.price || 0);
     return sum + (mrp > price ? (mrp - price) * i.quantity : 0);
   }, 0) || 0;
-  const date          = new Date(order.created_at).toLocaleString('en-IN', {
+  const created       = new Date(order.created_at);
+  const date          = created.toLocaleString('en-IN', {
     day: 'numeric', month: 'short', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
   });
+  const dateOnly      = created.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const timeOnly      = created.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  const money         = (v) => `₹${v % 1 === 0 ? v.toFixed(0) : v.toFixed(1)}`;
 
   return (
     <View style={styles.container}>
@@ -272,10 +279,7 @@ export default function OrderDetailScreen({ navigation, route }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#111" />
         </TouchableOpacity>
-        <View style={{ alignItems: 'center' }}>
-          <Text style={styles.headerTitle}>#{order.order_number}</Text>
-          <Text style={styles.headerSub}>{date}</Text>
-        </View>
+        <Text style={styles.headerTitle}>{t('order.detailsTitle')}</Text>
         <View style={{ width: 36 }} />
       </View>
 
@@ -290,6 +294,25 @@ export default function OrderDetailScreen({ navigation, route }) {
             <Text style={styles.statusDesc}>{STATUS_INFO[order.status] ? t(`statusDesc.${order.status}`) : statusInfo.desc}</Text>
           </View>
           <Text style={styles.statusAmount}>₹{total % 1 === 0 ? total.toFixed(0) : total.toFixed(1)}</Text>
+        </View>
+
+        {/* Shop, order number and date */}
+        <View style={[styles.card, styles.shopRow]}>
+          <View style={styles.shopIcon}><Ionicons name="storefront-outline" size={22} color={colors.brand600} /></View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.shopName} numberOfLines={1}>{order.vendor_name || order.shop_name || t('order.shop')}</Text>
+            <Text style={styles.orderId}>{t('order.id')}: #{order.order_number}</Text>
+          </View>
+          <View style={styles.dateBox}>
+            <View style={styles.dateRow}>
+              <Ionicons name="calendar-outline" size={14} color={colors.muted} />
+              <Text style={styles.dateText}>{dateOnly}</Text>
+            </View>
+            <View style={styles.dateRow}>
+              <Ionicons name="time-outline" size={14} color={colors.muted} />
+              <Text style={styles.dateText}>{timeOnly}</Text>
+            </View>
+          </View>
         </View>
         {order.delivery_otp && ['picked_up', 'arrived_at_buyer'].includes(order.dp_status) && (
           <View style={styles.deliveryOtpCard}>
@@ -310,7 +333,7 @@ export default function OrderDetailScreen({ navigation, route }) {
 
         {!isCancelled && (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{t('order.progress')}</Text>
+            <CardHead icon="bicycle-outline" title={t('order.progress')} />
             <View style={styles.stepperContainer}>
               <View style={styles.stepperLine} />
               <View style={[styles.stepperLineFill, { width: `${Math.min((currentIndex / (STEPS.length - 1)) * 100, 100)}%` }]} />
@@ -354,53 +377,52 @@ export default function OrderDetailScreen({ navigation, route }) {
           )}
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>{t('order.items', { count: order.items?.length || 0 })}</Text>
+          <CardHead icon="fast-food-outline" title={t('order.items', { count: order.items?.length || 0 })} />
           {order.items?.map((item, i) => (
             <View key={i} style={[styles.itemRow, i < order.items.length - 1 && styles.itemRowBorder]}>
-              <View style={styles.itemQtyBox}>
-                <Text style={styles.itemQtyText}>{item.quantity}</Text>
+              <View style={styles.itemImg}>
+                {item.product_image
+                  ? <Image source={{ uri: item.product_image }} style={StyleSheet.absoluteFill} resizeMode="cover" resizeMethod="resize" />
+                  : <Image source={DEFAULT_PRODUCT_IMG} style={styles.itemPlaceholder} resizeMode="contain" />}
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.itemName}>{item.product_name || item.name}{item.variant_name ? ` (${item.variant_name})` : ''}</Text>
                 <CustomisationLines lines={item.customisation} />
-                <Text style={styles.itemUnit}>{t('order.each', { price: parseFloat(item.price).toFixed(0) })}</Text>
+                <Text style={styles.itemPrice}>₹{(item.quantity * parseFloat(item.price)).toFixed(0)}</Text>
               </View>
-              <Text style={styles.itemPrice}>₹{(item.quantity * parseFloat(item.price)).toFixed(0)}</Text>
+              <Text style={styles.qtyChip}>{t('order.qty', { count: item.quantity })}</Text>
             </View>
           ))}
-          <View style={styles.divider} />
+        </View>
+
+        <View style={styles.card}>
+          <CardHead icon="document-text-outline" title={t('checkout.bill')} />
           <View style={styles.billRow}>
             <Text style={styles.billLabel}>{t('checkout.itemsTotal')}{shopHasGST ? t('checkout.inclGst') : ''}</Text>
-            <Text style={styles.billValue}>₹{subtotal % 1 === 0 ? subtotal.toFixed(0) : subtotal.toFixed(1)}</Text>
+            <Text style={styles.billValue}>{money(subtotal)}</Text>
           </View>
           <View style={styles.billRow}>
             <Text style={styles.billLabel}>{t('checkout.deliveryFee')}</Text>
             {deliveryFee === 0
-              ? <Text style={[styles.billValue, { color: '#15803D' }]}>{t('checkout.free')}</Text>
-              : <Text style={styles.billValue}>₹{deliveryFee % 1 === 0 ? deliveryFee.toFixed(0) : deliveryFee.toFixed(1)}</Text>
-            }
+              ? <Text style={[styles.billValue, { color: colors.success700, fontWeight: '700' }]}>{t('checkout.free')}</Text>
+              : <Text style={styles.billValue}>{money(deliveryFee)}</Text>}
           </View>
           <View style={styles.billRow}>
             <Text style={styles.billLabel}>{t('checkout.platformFee')}</Text>
-            <Text style={styles.billValue}>₹{platformFee % 1 === 0 ? platformFee.toFixed(0) : platformFee.toFixed(1)}</Text>
+            <Text style={styles.billValue}>{money(platformFee)}</Text>
           </View>
-          <View style={[styles.billRow, styles.billTotal]}>
+          <View style={styles.billTotal}>
             <Text style={styles.billTotalLabel}>{t('checkout.totalAmount')}</Text>
-            <Text style={styles.billTotalValue}>₹{total % 1 === 0 ? total.toFixed(0) : total.toFixed(1)}</Text>
+            <Text style={styles.billTotalValue}>{money(total)}</Text>
           </View>
           {totalSavings > 0 && (
-            <View style={{ backgroundColor: '#F0FDF4', borderRadius: radius.sm, padding: 10, marginTop: 8, alignItems: 'center' }}>
-              <Text style={{ color: '#15803D', fontWeight: '700', fontSize: 13 }}>{t('checkout.saved', { amount: Math.round(totalSavings) })}</Text>
-            </View>
+            <Text style={styles.savings}>{t('checkout.saved', { amount: Math.round(totalSavings) })}</Text>
           )}
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>{t('order.deliveringTo')}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-            <Ionicons name="location-outline" size={18} color="#1669ef" />
-            <Text style={styles.addressText}>{order.delivery_address}</Text>
-          </View>
+          <CardHead icon="location-outline" title={t('order.deliveringTo')} />
+          <Text style={styles.addressText}>{order.delivery_address}</Text>
           {order.instructions ? (
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 10 }}>
               <Ionicons name="chatbubble-outline" size={18} color="#f59e0b" />
@@ -411,28 +433,10 @@ export default function OrderDetailScreen({ navigation, route }) {
           ) : null}
         </View>
 
-        <View style={styles.card}>
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>{t('order.id')}</Text>
-            <Text style={styles.infoValue}>#{order.order_number}</Text>
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>{t('order.dateTime')}</Text>
-            <Text style={styles.infoValue}>{date}</Text>
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>{t('order.payment')}</Text>
-            <Text style={[styles.infoValue, { color: '#15803D' }]}>
-              {order.payment_mode === 'online' ? t('order.online') : t('order.cod')}
-            </Text>
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>{t('order.shop')}</Text>
-            <Text style={styles.infoValue}>{order.vendor_name || order.shop_name || t('order.shop')}</Text>
-          </View>
+        <View style={[styles.card, styles.payRow]}>
+          <View style={styles.shopIcon}><Ionicons name="card-outline" size={22} color={colors.brand600} /></View>
+          <Text style={[styles.shopName, { flex: 1 }]}>{t('order.payment')}</Text>
+          <Text style={styles.payBadge}>{order.payment_mode === 'online' ? t('order.online') : t('order.cod')}</Text>
         </View>
 
         {canCancel && (
@@ -487,7 +491,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
   },
   backBtn:     { width: 36, height: 36, justifyContent: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
+  headerTitle: { ...type.title, color: colors.ink, flex: 1, textAlign: 'center' },
   headerSub:   { fontSize: 12, color: '#6B7280', marginTop: 2 },
   deliveryOtpCard: {
     marginHorizontal: 16,
@@ -526,7 +530,7 @@ const styles = StyleSheet.create({
   statusLabel:   { fontSize: 16, fontWeight: '800', marginBottom: 2 },
   statusDesc:    { fontSize: 12, color: '#6B7280' },
   statusAmount:  { fontSize: 18, fontWeight: '900', color: '#111' },
-  card:      { backgroundColor: '#fff', borderRadius: radius.lg, marginHorizontal: 16, marginBottom: 12, padding: 16 },
+  card:      { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, marginHorizontal: 16, marginBottom: 12, padding: 14 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: '#111', marginBottom: 16 },
   divider:   { height: 1, backgroundColor: '#F6F7F9', marginVertical: 8 },
   stepperContainer: { position: 'relative', paddingVertical: 4 },
@@ -546,10 +550,10 @@ const styles = StyleSheet.create({
   billRow:        { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
   billLabel:      { fontSize: 13, color: '#6B7280' },
   billValue:      { fontSize: 13, color: '#111' },
-  billTotal:      { borderTopWidth: 1, borderTopColor: '#F5F5F5', marginTop: 8, paddingTop: 10 },
-  billTotalLabel: { fontSize: 15, fontWeight: '800', color: '#111' },
-  billTotalValue: { fontSize: 16, fontWeight: '900', color: '#1669ef' },
-  addressText: { fontSize: 14, color: '#4B5563', lineHeight: 20, flex: 1 },
+  billTotal:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.brand50, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, marginTop: 8 },
+  billTotalLabel: { ...type.bodyBold, color: colors.ink },
+  billTotalValue: { ...type.heading, color: colors.brand700 },
+  addressText: { ...type.body, color: colors.ink2, flexShrink: 1 },
   infoRow:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6 },
   infoLabel: { fontSize: 13, color: '#6B7280' },
   infoValue: { fontSize: 13, color: '#111', fontWeight: '500' },
@@ -575,4 +579,19 @@ const styles = StyleSheet.create({
   },
   deliveredText: { fontSize: 16, fontWeight: '700', color: '#15803D' },
   deliveredSub:  { fontSize: 13, color: '#6B7280' },
+
+  // Buyer redesign (Dec 2026)
+  shopRow:   { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  shopIcon:  { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.brand50, alignItems: 'center', justifyContent: 'center' },
+  shopName:  { ...type.bodyBold, color: colors.ink },
+  orderId:   { ...type.small, color: colors.muted, marginTop: 2 },
+  dateBox:   { gap: 4, paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: colors.line },
+  dateRow:   { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  dateText:  { ...type.caption, color: colors.ink2 },
+  itemImg:   { width: 60, height: 60, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },
+  itemPlaceholder: { width: 40, height: 40, opacity: 0.65 },
+  qtyChip:   { ...type.caption, fontWeight: '700', color: colors.ink2, backgroundColor: colors.page, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
+  savings:   { ...type.small, fontWeight: '700', color: colors.success700, textAlign: 'center', backgroundColor: colors.success50, borderRadius: radius.sm, padding: 8, marginTop: 8, overflow: 'hidden' },
+  payRow:    { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  payBadge:  { ...type.caption, fontWeight: '700', color: colors.success700, backgroundColor: colors.success50, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
 });

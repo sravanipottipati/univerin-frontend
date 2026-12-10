@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, Modal, Image, Dimensions, Alert,
+  ScrollView, ActivityIndicator, Modal, Image, Dimensions, Alert, Share,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';
@@ -13,6 +14,9 @@ import { radius } from '../../theme';
 import { CARD_WIDTH, getCatLabel } from './shopDetail/data';
 import { styles } from './shopDetail/styles';
 import ProductCard from './shopDetail/ShopProductCard';
+import ShopHeader from './shopDetail/ShopHeader';
+
+const PLAY_STORE_LINK = 'https://play.google.com/store/apps/details?id=com.univerin.app';
 
 // ─── MAIN SCREEN ──────────────────────────────────────────────────────────────
 export default function ShopDetailScreen({ navigation, route }) {
@@ -29,6 +33,18 @@ export default function ShopDetailScreen({ navigation, route }) {
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [reviews, setReviews] = useState([]);
   const [reviewsLoading, setReviewsLoading] = useState(false);
+  const insets = useSafeAreaInsets();
+  // The category tabs stick to the top once the header has scrolled away;
+  // only then do they need room for the phone's status bar.
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const [tabsStuck, setTabsStuck] = useState(false);
+  const onScroll = (e) => {
+    const stuck = headerHeight > 0 && e.nativeEvent.contentOffset.y >= headerHeight;
+    if (stuck !== tabsStuck) setTabsStuck(stuck);
+  };
+  const shareShop = () => {
+    Share.share({ message: t('shop.shareMsg', { name: shop?.shop_name || shopName, link: PLAY_STORE_LINK }) }).catch(() => {});
+  };
   const fetchReviews = async () => {
     setReviewsLoading(true);
     try {
@@ -125,71 +141,20 @@ export default function ShopDetailScreen({ navigation, route }) {
 
   return (
     <View style={styles.container}>
-      {/* Shop Banner */}
-      <View style={[styles.shopBanner, { backgroundColor: shopColor }]}>
-        {shop?.banner_image ? (
-          <Image source={{ uri: shop.banner_image }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} resizeMode="cover" />
-        ) : null}
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={20} color="#fff" />
-        </TouchableOpacity>
-
-        <View style={styles.shopLogoCircle}>
-          {shop?.banner_image ? (
-            <Image source={{ uri: shop.banner_image }} style={{ width: 80, height: 80, borderRadius: radius.pill }} resizeMode="cover" />
-          ) : (
-            <Ionicons name="storefront-outline" size={40} color="#fff" />
-          )}
+      <ScrollView style={styles.productsList} showsVerticalScrollIndicator={false}
+        stickyHeaderIndices={[1]} onScroll={onScroll} scrollEventThrottle={32}>
+        <View onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>
+          <ShopHeader
+            shop={shop}
+            shopName={shopName}
+            distance={distance}
+            onBack={() => navigation.goBack()}
+            onShare={shareShop}
+            onOpenReviews={() => { setShowReviews(true); fetchReviews(); }}
+          />
         </View>
-      </View>
 
-      {/* Shop Info Card */}
-      <View style={styles.shopInfoCard}>
-        <View style={styles.shopInfoTop}>
-          <View style={styles.shopInfoLeft}>
-            <Text style={styles.shopInfoName}>{shop?.shop_name || shopName}</Text>
-            <Text style={styles.shopInfoCategory}>
-              {(['restaurant', 'bakery', 'cafe', 'juice_shop'].includes(shop?.category) ? t(`vreg.cat.${shop.category}`) : shop?.category)} • {shop?.town}
-            </Text>
-            {shop?.fssai_number ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6, backgroundColor: '#F0FDF4', alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.sm, borderWidth: 1, borderColor: '#BBF7D0' }}>
-                <Ionicons name="shield-checkmark" size={12} color="#16A34A" />
-                <Text style={{ fontSize: 12, color: '#15803D', fontWeight: '600' }}>FSSAI: {shop.fssai_number}</Text>
-              </View>
-            ) : null}
-            {shop?.description ? (
-              <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 6, lineHeight: 18 }}>{shop.description}</Text>
-            ) : null}
-          </View>
-          <View style={[styles.shopOpenBadge, { backgroundColor: shop?.is_open ? '#DCFCE7' : '#F3F4F6' }]}>
-            <View style={[styles.shopOpenDot, { backgroundColor: shop?.is_open ? '#16A34A' : '#9CA3AF' }]} />
-            <Text style={[styles.shopOpenText, { color: shop?.is_open ? '#16A34A' : '#9CA3AF' }]}>
-              {shop?.is_open ? t('search.open') : t('home.closed')}
-            </Text>
-          </View>
-        </View>
-        <View style={styles.shopMeta}>
-          {shop?.rating > 0 ? (
-            <TouchableOpacity style={styles.ratingBox} onPress={() => { setShowReviews(true); fetchReviews(); }}>
-              <Text style={styles.ratingStars}>★</Text>
-              <Text style={styles.ratingText}>{parseFloat(shop.rating).toFixed(1)}</Text>
-              {shop?.total_reviews > 0 && <Text style={styles.reviewCount}>({shop.total_reviews})</Text>}
-            </TouchableOpacity>
-          ) : (
-            <View style={styles.ratingBox}>
-              <Text style={styles.ratingStars}>★</Text>
-              <Text style={styles.ratingNew}>{t('home.new')}</Text>
-            </View>
-          )}
-          <Text style={styles.metaDot}>•</Text>
-          <Text style={styles.shopMetaText}>⏱ {shop?.estimated_delivery_time || 30} {t('common.mins')}</Text>
-          <Text style={styles.metaDot}>•</Text>
-          {(distance !== null && distance !== undefined) && (
-            <Text style={styles.shopDistance}>📍 {distance === 0 ? '0.1' : distance} {t('common.km')}</Text>
-          )}
-        </View>
-      </View>
-
+        <View style={[styles.stickyTabs, tabsStuck && { paddingTop: insets.top }]}>
       {/* Category Tabs */}
       {productCategories.length > 1 && (
         <View style={styles.categoryTabsWrapper}>
@@ -231,9 +196,10 @@ export default function ShopDetailScreen({ navigation, route }) {
         </ScrollView>
       )}
 
-      {/* Products Grid */}
-      <ScrollView style={styles.productsList} showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8 }}>
+        </View>
+
+        {/* Products Grid */}
+        <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
         <Text style={styles.itemsCount}>
           {filteredProducts.length === 1 ? t('common.item') : t('common.items', { count: filteredProducts.length })}
         </Text>
@@ -262,6 +228,7 @@ export default function ShopDetailScreen({ navigation, route }) {
           ))
         )}
         <View style={{ height: 160 }} />
+        </View>
       </ScrollView>
 
       {/* Cart Footer */}
@@ -358,6 +325,8 @@ export default function ShopDetailScreen({ navigation, route }) {
         visible={showDetailModal}
         onClose={() => setShowDetailModal(false)}
         navigation={navigation}
+        wishlisted={!!detailProduct && wishlistedIds.includes(detailProduct.id)}
+        onToggleWishlist={handleWishlist}
       />
     </View>
   );

@@ -1,397 +1,257 @@
+// Cart (buyer redesign, Dec 2026): one card per shop with its items, a
+// free-delivery nudge and a bill summary that uses the same sums as Checkout.
+import React, { useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import React, { useEffect, useCallback } from 'react';
-import { useFocusEffect, useIsFocused } from '@react-navigation/native';
-import {
-  View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, Image, Alert,
-} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Image, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
 import CustomisationLines from '../../components/CustomisationLines';
-import { radius } from '../../theme';
-import { Button } from '../../components/ui';
+import { colors, radius, type } from '../../theme';
+import { Button, EmptyState } from '../../components/ui';
 
-const TEAL = '#1669ef';
+const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
+// Same as Checkout: ₹10 platform fee plus 18% GST.
+const PLATFORM_FEE_GST = parseFloat((10 * 1.18).toFixed(1));
+const rupees = (v) => `₹${(Math.round(v * 10) / 10).toFixed(v % 1 === 0 ? 0 : 1)}`;
+
+// Line total as Checkout works it out (GST added for GST shops when prices exclude it).
+const lineTotal = (p, qty, hasGST) => {
+  const base = Math.round((parseFloat(p.price) || 0) * qty * 100) / 100;
+  const gst = parseFloat(p.gst_percentage) || 0;
+  return hasGST && p.gst_pricing_mode !== 'inclusive' ? Math.round(base * (1 + gst / 100) * 100) / 100 : base;
+};
+
+const imageOf = (p) => (p.image
+  ? (p.image.startsWith('http') ? p.image : `https://res.cloudinary.com/dxavm870k/image/upload/v1/${p.image}`)
+  : null);
 
 export default function CartScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  const isFocused = useIsFocused();
   const { carts, addToCart, removeFromCart, cartCount, fetchCartFromDb, clearShopCart } = useCart();
   const { t } = useLanguage();
 
-  useFocusEffect(
-    useCallback(() => {
-      fetchCartFromDb();
-    }, [])
-  );
+  useFocusEffect(useCallback(() => { fetchCartFromDb(); }, []));
 
   const shopIds = Object.keys(carts);
-  console.log('CartScreen carts:', JSON.stringify(Object.keys(carts)));
 
-  // ── Empty cart ────────────────────────────────────────────────────────────
+  const Header = (
+    <View style={[s.header, { paddingTop: insets.top + 8 }]}>
+      <TouchableOpacity onPress={() => navigation.goBack()} style={s.headerBtn} accessibilityLabel={t('shop.back')}>
+        <Ionicons name="arrow-back" size={22} color={colors.ink} />
+      </TouchableOpacity>
+      <Text style={s.headerTitle}>{cartCount > 0 ? `${t('cart.title')} (${cartCount})` : t('cart.title')}</Text>
+      <View style={s.headerBtn} />
+    </View>
+  );
+
   if (cartCount === 0) {
     return (
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>{t('cart.title')}</Text>
-        </View>
-        <View style={styles.emptyBox}>
-          <View style={styles.emptyIconCircle}>
-            <Ionicons name="cart-outline" size={60} color="#9CA3AF" />
-          </View>
-          <Text style={styles.emptyTitle}>{t('cart.empty')}</Text>
-          <Text style={styles.emptySubtitle}>{t('cart.emptySub')}</Text>
-          <Button
-            onPress={() => navigation.navigate('Home')}
-            icon={<Ionicons name="storefront-outline" size={18} color="#fff" />}
-            style={styles.shopBtn}
-          >
-            {t('cart.browse')}
-          </Button>
-        </View>
-
+      <View style={s.container}>
+        {Header}
+        <EmptyState
+          emoji="🛒"
+          title={t('cart.empty')}
+          subtitle={t('cart.emptySub')}
+          action={(
+            <Button onPress={() => navigation.navigate('Home')} icon={<Ionicons name="storefront-outline" size={18} color="#fff" />} style={{ marginTop: 20 }}>
+              {t('cart.browse')}
+            </Button>
+          )}
+        />
       </View>
     );
   }
 
-  const totalItems  = cartCount;
-  const totalAmount = Object.values(carts).reduce((total, shopCart) => {
-    return total + shopCart.products.reduce((sum, p) => {
-      const qty = shopCart.items[p.id] || 0;
-      const price = parseFloat(p.price) || 0;
-      const gstRate = parseFloat(p.gst_percentage) || 0;
-      const baseTotal = Math.round(price * qty * 100) / 100;
-      const hasGST = !!shopCart.shop?.gstin?.trim();
-      return sum + (hasGST && p.gst_pricing_mode !== 'inclusive'
-        ? Math.round(baseTotal * (1 + gstRate / 100) * 100) / 100
-        : baseTotal);
-    }, 0);
-  }, 0);
+  const confirmClear = (vid, shopName) => Alert.alert(
+    t('cart.clearTitle'),
+    t('cart.clearMsg', { shop: shopName }),
+    [{ text: t('common.cancel'), style: 'cancel' }, { text: t('common.clear'), style: 'destructive', onPress: () => clearShopCart(vid) }],
+  );
 
   return (
-    <View style={styles.container}>
-
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#111" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('cart.title')}</Text>
-        {shopIds.length > 1 ? (
-          <View style={styles.shopCountBadge}>
-            <Text style={styles.shopCountText}>{t('cart.shops', { count: shopIds.length })}</Text>
-          </View>
-        ) : <View style={{ width: 36 }} />}
-      </View>
-
-      {/* Multi-shop notice */}
+    <View style={s.container}>
+      {Header}
       {shopIds.length > 1 && (
-        <View style={styles.noticeBar}>
-          <Ionicons name="information-circle-outline" size={16} color="#7B6000" />
-          <Text style={styles.noticeText}>
-            {t('cart.multiShop', { count: shopIds.length })}
-          </Text>
+        <View style={s.notice}>
+          <Ionicons name="information-circle-outline" size={18} color={colors.warning700} />
+          <Text style={s.noticeText}>{t('cart.multiShop', { count: shopIds.length })}</Text>
         </View>
       )}
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingBottom: 120 }}>
-
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingBottom: 32, gap: 16 }}>
         {shopIds.map(vid => {
-          const shopCart  = carts[vid];
-          const shop      = shopCart.shop;
-          const items     = shopCart.items;
-          const products  = shopCart.products;
-          const itemCount = Object.values(items).reduce((a, b) => a + b, 0);
-          const subtotal  = products.reduce((sum, p) => {
-            const qty = items[p.id] || 0;
+          const { shop, items, products } = carts[vid];
+          const hasGST = !!shop?.gstin?.trim();
+          const lines = products.filter(p => (items[p.id] || 0) > 0);
+          const itemCount = lines.reduce((n, p) => n + items[p.id], 0);
+          const subtotal = lines.reduce((sum, p) => sum + lineTotal(p, items[p.id], hasGST), 0);
+          const mrpTotal = lines.reduce((sum, p) => {
             const price = parseFloat(p.price) || 0;
-            const gstRate = parseFloat(p.gst_percentage) || 0;
-            const baseTotal = Math.round(price * qty * 100) / 100;
-            const hasGST = !!shop?.gstin?.trim();
-            return sum + (hasGST && p.gst_pricing_mode !== 'inclusive'
-              ? Math.round(baseTotal * (1 + gstRate / 100) * 100) / 100
-              : baseTotal);
+            const mrp = parseFloat(p.mrp) || 0;
+            return sum + (mrp > price ? mrp : price) * items[p.id];
           }, 0);
+          const discount = Math.max(0, Math.round(mrpTotal - lines.reduce((sum, p) => sum + (parseFloat(p.price) || 0) * items[p.id], 0)));
           const mov = parseFloat(shop?.min_order_value || 0);
-          const isFreeDelivery = mov > 0 && subtotal >= mov;
-          const amountLeft = mov > 0 ? Math.max(0, mov - subtotal) : 0;
+          const freeDelivery = mov > 0 && subtotal >= mov;
+          const amountLeft = mov > 0 ? Math.max(0, Math.ceil(mov - subtotal)) : 0;
+          const toPay = subtotal + PLATFORM_FEE_GST;
+          const name = shop?.shop_name || '';
 
           return (
-            <View key={vid} style={styles.shopCard}>
-
-              {/* Shop Header */}
-              <View style={styles.shopHeader}>
-                <Ionicons name="storefront-outline" size={22} color="#1669ef" />
-                <View style={styles.shopInfo}>
-                  <Text style={styles.shopName}>{shop.shop_name}</Text>
-                  <Text style={styles.shopMeta}>{itemCount === 1 ? t('common.item') : t('common.items', { count: itemCount })}</Text>
+            <View key={vid} style={s.card}>
+              {/* Shop */}
+              <View style={s.shopRow}>
+                <View style={s.logo}><Text style={s.logoText}>{name.trim().charAt(0).toUpperCase() || '🏪'}</Text></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.shopName} numberOfLines={1}>{name}</Text>
+                  <Text style={s.shopSub}>{itemCount === 1 ? t('common.item') : t('common.items', { count: itemCount })}</Text>
                 </View>
-                <TouchableOpacity
-                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                  onPress={() => {
-                    Alert.alert(
-                      t('cart.clearTitle'),
-                      t('cart.clearMsg', { shop: shop.shop_name }),
-                      [
-                        { text: t('common.cancel'), style: 'cancel' },
-                        { text: t('common.clear'), style: 'destructive', onPress: () => clearShopCart(vid) },
-                      ]
-                    );
-                  }}
-                >
-                  <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                <TouchableOpacity onPress={() => confirmClear(vid, name)} style={s.iconBtn} accessibilityLabel={t('cart.clearTitle')}>
+                  <Ionicons name="trash-outline" size={20} color={colors.danger600} />
                 </TouchableOpacity>
               </View>
 
               {/* Items */}
-              {products.map((product, i) => {
-                const qty      = items[product.id] || 0;
-                const imgUrl   = product.image
-                  ? product.image.startsWith('http')
-                    ? product.image
-                    : `https://res.cloudinary.com/dxavm870k/image/upload/v1/${product.image}`
-                  : null;
-                if (qty === 0) return null;
+              {lines.map(p => {
+                const qty = items[p.id];
+                const price = parseFloat(p.price) || 0;
+                const mrp = parseFloat(p.mrp) || 0;
+                const off = mrp > price ? Math.round((1 - price / mrp) * 100) : 0;
+                const img = imageOf(p);
                 return (
-                  <View key={product.id} style={[styles.itemRow, i < products.length - 1 && styles.itemRowBorder]}>
-                    {/* Image */}
-                    <View style={styles.itemImg}>
-                      <Image source={imgUrl ? { uri: imgUrl } : DEFAULT_PRODUCT_IMG} style={styles.itemImgImg} resizeMode="contain" />
+                  <View key={p.id} style={s.item}>
+                    <View style={s.itemImg}>
+                      {img
+                        ? <Image source={{ uri: img }} style={StyleSheet.absoluteFill} resizeMode="cover" resizeMethod="resize" />
+                        : <Image source={DEFAULT_PRODUCT_IMG} style={s.itemPlaceholder} resizeMode="contain" />}
+                      {off > 0 && <Text style={s.itemOffTag}>{t('pdm.off', { pct: off })}</Text>}
                     </View>
-
-                    {/* Info */}
-                    <View style={styles.itemInfo}>
-                      <Text style={styles.itemName} numberOfLines={2}>{product.name}</Text>
-                      <CustomisationLines lines={product.customisation} />
-                      {product.mrp && parseFloat(product.mrp) > parseFloat(product.price) && (
-                        <Text style={styles.itemMrp}>MRP: <Text style={{textDecorationLine: 'line-through'}}>₹{parseFloat(product.mrp).toFixed(0)}</Text></Text>
-                      )}
-                      <Text style={styles.itemPrice}>₹{parseFloat(product.price).toFixed(0)}</Text>
+                    <View style={s.itemInfo}>
+                      <Text style={s.itemName} numberOfLines={2}>{p.name}</Text>
+                      <CustomisationLines lines={p.customisation} />
+                      <View style={s.itemPriceRow}>
+                        <Text style={s.itemPrice}>{rupees(price)}</Text>
+                        {off > 0 && <Text style={s.itemMrp}>{rupees(mrp)}</Text>}
+                      </View>
                     </View>
-
-                    {/* Qty control */}
-                    <View style={styles.qtyControl}>
-                      <TouchableOpacity style={styles.qtyBtn} onPress={() => removeFromCart(product, vid)}>
-                        <Text style={styles.qtyBtnText}>−</Text>
+                    <View style={s.stepper}>
+                      <TouchableOpacity style={s.stepBtn} onPress={() => removeFromCart(p, vid)} accessibilityLabel={t('pdm.less')}>
+                        <Ionicons name={qty === 1 ? 'trash-outline' : 'remove'} size={18} color={colors.brand600} />
                       </TouchableOpacity>
-                      <Text style={styles.qtyNum}>{qty}</Text>
-                      <TouchableOpacity style={styles.qtyBtn} onPress={() => addToCart(product, shop)}>
-                        <Text style={styles.qtyBtnText}>+</Text>
+                      <Text style={s.stepNum}>{qty}</Text>
+                      <TouchableOpacity style={s.stepBtn} onPress={() => addToCart(p, shop)} accessibilityLabel={t('pdm.more')}>
+                        <Ionicons name="add" size={18} color={colors.brand600} />
                       </TouchableOpacity>
                     </View>
                   </View>
                 );
               })}
 
-              {/* Shop Footer */}
-              <View style={styles.shopFooter}>
-                <View style={styles.shopSummary}>
-                  <Text style={styles.summaryText}>
-                    {t('common.items', { count: itemCount })} · {t('cart.subtotal')} <Text style={styles.summaryAmount}>₹{subtotal.toFixed(0)}</Text>
-                  </Text>
-                  {isFreeDelivery ? (
-                    <View style={styles.deliveryTag}>
-                      <Ionicons name="bicycle-outline" size={12} color="#16A34A" />
-                      <Text style={styles.deliveryTagText}>{t('cart.freeDelivery')}</Text>
-                    </View>
-                  ) : (
-                    <View style={[styles.deliveryTag, {backgroundColor: '#FEF3C7'}]}>
-                      <Ionicons name="bicycle-outline" size={12} color="#92400e" />
-                      <Text style={[styles.deliveryTagText, {color: '#92400e'}]}>{t('cart.addMore', { amount: amountLeft.toFixed(0) })}</Text>
-                    </View>
-                  )}
-                </View>
-
-                <TouchableOpacity
-                  style={styles.orderBtn}
-                  onPress={() => navigation.navigate('Checkout', {
-                    cart: items,
-                    products: products,
-                    shop: shop,
-                    cartTotal: subtotal,
-                    distance: null,
-                  })}
-                >
-                  <View style={styles.orderBtnLeft}>
-                    <View style={styles.itemPill}>
-                      <Text style={styles.itemPillText}>{t('common.items', { count: itemCount })}</Text>
-                    </View>
-                    <Text style={styles.orderBtnText}>{t('cart.placeOrder', { amount: subtotal.toFixed(0) })}</Text>
+              {/* Free delivery nudge */}
+              {mov > 0 && (
+                freeDelivery ? (
+                  <View style={[s.nudge, s.nudgeDone]}>
+                    <Ionicons name="bicycle" size={20} color={colors.success700} />
+                    <Text style={[s.nudgeText, { color: colors.success700 }]}>{t('cart.freeDeliveryUnlocked')}</Text>
                   </View>
-                  <Ionicons name="arrow-forward" size={18} color="#fff" />
-                </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity style={s.nudge} onPress={() => navigation.navigate('ShopDetail', { vendorId: vid, shopName: name })}>
+                    <Ionicons name="bicycle" size={20} color={colors.brand600} />
+                    <Text style={s.nudgeText}>{t('cart.addMore', { amount: amountLeft })}</Text>
+                    <Ionicons name="chevron-forward" size={18} color={colors.brand600} />
+                  </TouchableOpacity>
+                )
+              )}
+
+              {/* Bill summary */}
+              <View style={s.bill}>
+                <Text style={s.billTitle}>{t('cart.billSummary')}</Text>
+                {discount > 0 && (
+                  <>
+                    <Row label={t('cart.itemTotal', { count: itemCount })} value={rupees(mrpTotal)} />
+                    <Row label={t('cart.itemDiscount')} value={`− ${rupees(discount)}`} tone="success" />
+                  </>
+                )}
+                <Row label={hasGST ? `${t('cart.subtotal')}${t('checkout.inclGst')}` : t('cart.subtotal')} value={rupees(subtotal)} />
+                <Row label={t('checkout.platformFee')} value={rupees(PLATFORM_FEE_GST)} />
+                <Row label={t('cart.deliveryFee')} value={freeDelivery ? t('checkout.free') : t('cart.deliveryAtCheckout')} tone={freeDelivery ? 'success' : 'muted'} />
+                <View style={s.totalRow}>
+                  <Text style={s.totalLabel}>{freeDelivery ? t('cart.toPay') : t('cart.toPayPlusDelivery')}</Text>
+                  <Text style={s.totalValue}>{rupees(toPay)}</Text>
+                </View>
               </View>
 
+              <Button
+                onPress={() => navigation.navigate('Checkout', { cart: items, products, shop, cartTotal: subtotal, distance: null })}
+                style={s.checkoutBtn}
+              >
+                {t('cart.continueCheckout')}  →
+              </Button>
             </View>
           );
         })}
-
       </ScrollView>
-
-      {/* Bottom total bar */}
-      {shopIds.length > 1 && (
-        <View style={styles.totalBar}>
-          <Text style={styles.totalBarText}>
-            {t('cart.total', { shops: shopIds.length, items: totalItems })}
-          </Text>
-          <Text style={styles.totalBarAmount}>{t('cart.estimate', { amount: totalAmount.toFixed(0) })}</Text>
-        </View>
-      )}
-
-      {/* Bottom Tab */}
-
-
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F0F2F5' },
+function Row({ label, value, tone }) {
+  const c = tone === 'success' ? colors.success700 : tone === 'muted' ? colors.muted : colors.ink;
+  return (
+    <View style={s.row}>
+      <Text style={[s.rowLabel, tone === 'success' && { color: c }]}>{label}</Text>
+      <Text style={[s.rowValue, { color: c }]}>{value}</Text>
+    </View>
+  );
+}
 
-  header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
-  },
-  backBtn:     { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  shopCountBadge: { backgroundColor: TEAL, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 4 },
-  shopCountText:  { color: '#fff', fontSize: 12, fontWeight: '700' },
+const s = StyleSheet.create({
+  container:   { flex: 1, backgroundColor: colors.page },
+  header:      { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 8, backgroundColor: colors.surface,
+                 borderBottomWidth: 1, borderBottomColor: colors.line },
+  headerBtn:   { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { ...type.title, color: colors.ink, flex: 1, textAlign: 'center' },
+  notice:      { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.warning50, paddingHorizontal: 16, paddingVertical: 10 },
+  noticeText:  { ...type.small, color: colors.warning700, flex: 1 },
 
-  noticeBar: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#FFF8E1', borderLeftWidth: 4, borderLeftColor: '#FFC107',
-    paddingHorizontal: 16, paddingVertical: 10,
-  },
-  noticeText: { fontSize: 12, color: '#7B6000', flex: 1 },
-  noticeBold: { fontWeight: '800' },
+  card:        { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14 },
+  shopRow:     { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
+  logo:        { width: 48, height: 48, borderRadius: radius.md, backgroundColor: colors.brand50, borderWidth: 1, borderColor: colors.brand100,
+                 alignItems: 'center', justifyContent: 'center' },
+  logoText:    { fontSize: 22, fontWeight: '800', color: colors.brand700 },
+  shopName:    { ...type.title, color: colors.ink },
+  shopSub:     { ...type.small, color: colors.muted, marginTop: 2 },
+  iconBtn:     { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 
-  // Empty state
-  emptyBox: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32 },
-  emptyIconCircle: {
-    width: 120, height: 120, borderRadius: radius.pill,
-    backgroundColor: '#F3F4F6', justifyContent: 'center',
-    alignItems: 'center', marginBottom: 24,
-    borderWidth: 2, borderColor: '#E5E7EB',
-  },
-  emptyTitle:    { fontSize: 22, fontWeight: '800', color: '#111', marginBottom: 10, textAlign: 'center' },
-  emptySubtitle: { fontSize: 14, color: '#6B7280', textAlign: 'center', marginBottom: 32, lineHeight: 22 },
-  shopBtn: { },
+  item:        { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
+  itemImg:     { width: 76, height: 76, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },
+  itemPlaceholder: { width: 48, height: 48, opacity: 0.65 },
+  itemOffTag:  { position: 'absolute', top: 4, left: 4, backgroundColor: colors.danger600, color: '#fff', ...type.caption, fontWeight: '700',
+                 borderRadius: radius.sm, paddingHorizontal: 5, overflow: 'hidden' },
+  itemInfo:    { flex: 1 },
+  itemName:    { ...type.bodyBold, color: colors.ink },
+  itemPriceRow:{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 },
+  itemPrice:   { ...type.title, color: colors.brand700 },
+  itemMrp:     { ...type.small, color: colors.muted, textDecorationLine: 'line-through' },
+  stepper:     { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: colors.brand600, borderRadius: radius.pill },
+  stepBtn:     { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
+  stepNum:     { ...type.bodyBold, color: colors.ink, minWidth: 20, textAlign: 'center' },
 
-  // Shop card
-  shopCard: {
-    backgroundColor: '#fff', borderRadius: radius.lg,
-    marginBottom: 16, overflow: 'hidden',
-    borderWidth: 1.5, borderColor: '#E8E8E8',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07, shadowRadius: 8, elevation: 3,
-  },
-  shopHeader: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    padding: 14, borderBottomWidth: 1, borderBottomColor: '#F5F5F5',
-  },
-  shopAvatar: {
-    width: 44, height: 44, borderRadius: radius.md,
-    backgroundColor: TEAL, justifyContent: 'center', alignItems: 'center',
-  },
-  shopAvatarText:  { color: '#fff', fontSize: 20, fontWeight: 'bold' },
-  shopInfo:        { flex: 1 },
-  shopName:        { fontSize: 15, fontWeight: '800', color: '#111' },
-  shopMeta:        { fontSize: 12, color: '#6B7280', marginTop: 2 },
-  itemCountBadge:  { backgroundColor: '#FFF0EB', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
-  itemCountText:   { color: '#1669EF', fontSize: 12, fontWeight: '800' },
+  nudge:       { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, backgroundColor: colors.brand50, borderRadius: radius.md,
+                 paddingHorizontal: 12, minHeight: 48 },
+  nudgeDone:   { backgroundColor: colors.success50 },
+  nudgeText:   { ...type.small, fontWeight: '600', color: colors.brand700, flex: 1 },
 
-  // Item rows
-  itemRow: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 14, paddingVertical: 12, gap: 12,
-  },
-  itemRowBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
-  itemImg: {
-    width: 72, height: 72, borderRadius: radius.lg,
-    backgroundColor: '#F6F7F9', justifyContent: 'center',
-    alignItems: 'center', borderWidth: 1, borderColor: '#E8E8E8',
-    flexShrink: 0,
-  },
-  itemImgImg: { width: 72, height: 72 },
-  itemInfo:   { flex: 1 },
-  itemName:   { fontSize: 13, fontWeight: '600', color: '#111', marginBottom: 4, lineHeight: 18 },
-  itemMrp: { fontSize: 12, color: '#6B7280', marginBottom: 2 },
-  itemPrice:  { fontSize: 14, fontWeight: '800', color: '#111' },
-
-  qtyControl: {
-    flexDirection: 'row', alignItems: 'center',
-    borderWidth: 1.5, borderColor: TEAL,
-    borderRadius: radius.md, overflow: 'hidden', flexShrink: 0,
-  },
-  qtyBtn:     { width: 30, height: 30, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' },
-  qtyBtnText: { fontSize: 18, fontWeight: '700', color: TEAL, lineHeight: 22 },
-  qtyNum:     { minWidth: 28, textAlign: 'center', fontSize: 14, fontWeight: '800', color: '#111' },
-
-  // Shop footer
-  shopFooter: {
-    backgroundColor: '#FAFAFA', borderTopWidth: 1,
-    borderTopColor: '#F0F0F0', padding: 14,
-  },
-  shopSummary: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'center', marginBottom: 10,
-  },
-  summaryText:    { fontSize: 13, color: '#6B7280' },
-  summaryAmount:  { fontWeight: '800', fontSize: 15, color: '#111' },
-  deliveryTag: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: '#EAFAF1', borderRadius: radius.pill,
-    paddingHorizontal: 8, paddingVertical: 3,
-  },
-  deliveryTagText: { fontSize: 12, color: '#15803D', fontWeight: '600' },
-
-  orderBtn: {
-    backgroundColor: TEAL, borderRadius: radius.md,
-    padding: 13, flexDirection: 'row',
-    alignItems: 'center', justifyContent: 'space-between',
-    shadowColor: TEAL, shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
-  },
-  orderBtnLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  itemPill: {
-    backgroundColor: 'rgba(255,255,255,0.25)',
-    borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3,
-  },
-  itemPillText: { color: '#fff', fontSize: 12, fontWeight: '700' },
-  orderBtnText: { color: '#fff', fontSize: 15, fontWeight: '800' },
-
-  // Total bar
-  totalBar: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: '#fff', paddingHorizontal: 16, paddingVertical: 12,
-    borderTopWidth: 1, borderTopColor: '#F0F0F0',
-    position: 'absolute', bottom: 70, left: 0, right: 0,
-  },
-  totalBarText:   { fontSize: 13, color: '#4B5563' },
-  totalBarBold:   { fontWeight: '800', color: '#111' },
-  totalBarAmount: { fontSize: 15, fontWeight: '900', color: TEAL },
-
-  // Bottom tab
-  bottomTab: {
-    flexDirection: 'row', backgroundColor: '#fff',
-    borderTopWidth: 1, borderTopColor: '#F0F0F0',
-    paddingBottom: 24, paddingTop: 10,
-    position: 'absolute', bottom: 0, left: 0, right: 0,
-    shadowColor: '#000', shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.05, shadowRadius: 8, elevation: 10,
-  },
-  tabItem:        { flex: 1, alignItems: 'center', gap: 3 },
-  tabLabel:       { fontSize: 12, color: '#6B7280' },
-  tabLabelActive: { fontSize: 12, color: TEAL, fontWeight: 'bold' },
-  cartTabBadge: {
-    position: 'absolute', top: -5, right: -8,
-    backgroundColor: '#EF4444', borderRadius: radius.md,
-    minWidth: 16, height: 16, justifyContent: 'center',
-    alignItems: 'center', paddingHorizontal: 3,
-    borderWidth: 1.5, borderColor: '#fff',
-  },
-  cartTabBadgeText: { color: '#fff', fontSize: 12, fontWeight: 'bold' },
+  bill:        { marginTop: 12, backgroundColor: colors.page, borderRadius: radius.md, padding: 12 },
+  billTitle:   { ...type.bodyBold, color: colors.ink, marginBottom: 6 },
+  row:         { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 4 },
+  rowLabel:    { ...type.small, color: colors.ink2, flex: 1 },
+  rowValue:    { ...type.small, fontWeight: '600' },
+  totalRow:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginTop: 8, paddingTop: 10,
+                 borderTopWidth: 1, borderTopColor: colors.lineStrong },
+  totalLabel:  { ...type.bodyBold, color: colors.ink, flex: 1 },
+  totalValue:  { ...type.heading, color: colors.brand700 },
+  checkoutBtn: { marginTop: 14 },
 });
