@@ -156,8 +156,14 @@ export default function MyOrdersScreen({ navigation }) {
             <Text style={styles.orderDate}>{when}</Text>
             <Text style={styles.orderDate}>{t('order.id')}: #{order.order_number}</Text>
           </View>
-          <StatusBadge status={order.status} label={statusLabel}
-            icon={<Ionicons name={STATUS_ICON[order.status] || 'receipt-outline'} size={13} color={statusColor.text} />} />
+          <View style={styles.topRight}>
+            <StatusBadge status={order.status} label={statusLabel}
+              icon={<Ionicons name={STATUS_ICON[order.status] || 'receipt-outline'} size={13} color={statusColor.text} />} />
+            <TouchableOpacity style={styles.detailBtn} onPress={open}>
+              <Text style={styles.detailBtnText}>{t('orders.details')}</Text>
+              <Ionicons name="chevron-forward" size={15} color={colors.brand600} />
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* First item */}
@@ -202,14 +208,6 @@ export default function MyOrdersScreen({ navigation }) {
           </View>
         ) : null}
 
-        {/* Details */}
-        <View style={styles.orderBottom}>
-          <View style={{ flex: 1 }} />
-          <TouchableOpacity style={styles.detailBtn} onPress={open}>
-            <Text style={styles.detailBtnText}>{t('orders.details')}</Text>
-            <Ionicons name="chevron-forward" size={15} color={colors.brand600} />
-          </TouchableOpacity>
-        </View>
       </TouchableOpacity>
     );
   };
@@ -337,7 +335,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5, borderColor: '#1669ef',
   },
   reorderBtnText: { fontSize: 13, color: '#1669ef', fontWeight: '700' },
-  detailBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 40, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.brand600 },
+  detailBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.brand600 },
   detailBtnText: { ...type.small, fontWeight: '700', color: colors.brand600 },
 
   emptyState:   { alignItems: 'center', marginTop: 60, paddingHorizontal: 32 },
@@ -370,6 +368,7 @@ const styles = StyleSheet.create({
   miniDotNow:  { width: 22, height: 22 },
   miniLine:  { flex: 1, height: 2, backgroundColor: colors.lineStrong },
   miniLineDone: { backgroundColor: colors.brand600 },
+  topRight:   { alignItems: 'flex-end', gap: 10 },
   stepsRow:   { flexDirection: 'row', marginTop: 14 },
   stepCol:    { flex: 1, alignItems: 'center' },
   stepDotRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', height: 24 },
