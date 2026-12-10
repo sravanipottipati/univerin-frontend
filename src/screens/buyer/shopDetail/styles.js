@@ -107,7 +107,7 @@ export const styles = StyleSheet.create({
   // ── Bottom Tab ──
   bottomTab:    { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 24, paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 },
   tabItem:      { flex: 1, alignItems: 'center', gap: 3 },
-  tabBadge:     { position: 'absolute', top: -4, right: -8, backgroundColor: '#EF4444', borderRadius: radius.sm, minWidth: 16, height: 16, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3, borderWidth: 1.5, borderColor: '#fff' },
-  tabBadgeText: { color: '#fff', fontSize: 12, fontWeight: '800' },
+  tabBadge:     { position: 'absolute', top: -7, right: -10, backgroundColor: '#EF4444', borderRadius: 10, minWidth: 20, height: 20, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 4, borderWidth: 1.5, borderColor: '#fff' },
+  tabBadgeText: { color: '#fff', fontSize: 11, lineHeight: 13, fontWeight: '800', textAlign: 'center', includeFontPadding: false, textAlignVertical: 'center' },
   tabLabel:     { fontSize: 12, color: '#6B7280' },
 });
