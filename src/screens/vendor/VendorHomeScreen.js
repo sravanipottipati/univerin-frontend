@@ -16,6 +16,7 @@ import client from '../../api/client';
 import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import { StatusBadge } from '../../components/ui';
+import SellerTabs from '../../components/SellerTabs';
 
 const ACCEPT_MINUTES = 10;   // sellers must respond within 10 minutes (founder rule)
 const CHART_HOURS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
@@ -347,25 +348,7 @@ export default function VendorHomeScreen({ navigation }) {
         <View style={{ height: 110 }} />
       </ScrollView>
 
-      {/* Bottom tabs */}
-      <View style={[styles.tabs, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-        {[
-          { icon: 'home', label: t('vhome.dashboard'), active: true },
-          { icon: 'receipt-outline', label: t('vhome.orders'), go: 'VendorOrders', badge: newOrders.length },
-          { icon: 'restaurant-outline', label: t('vhome.menu'), go: 'VendorProducts' },
-          { icon: 'wallet-outline', label: t('vhome.earnings'), go: 'VendorWallet' },
-          { icon: 'person-outline', label: t('vhome.profile'), go: 'VendorProfile' },
-        ].map(tab => (
-          <TouchableOpacity key={tab.icon} style={styles.tab} onPress={() => tab.go && navigation.navigate(tab.go)}
-            accessibilityRole="tab" accessibilityState={{ selected: !!tab.active }}>
-            <View>
-              <Ionicons name={tab.icon} size={22} color={tab.active ? colors.brand600 : colors.muted} />
-              {tab.badge > 0 && <View style={styles.tabBadge}><Text style={styles.badgeText}>{tab.badge}</Text></View>}
-            </View>
-            <Text style={[styles.tabLabel, tab.active && { color: colors.brand600, fontWeight: '700' }]} numberOfLines={1}>{tab.label}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      <SellerTabs navigation={navigation} active="home" newCount={newOrders.length} />
     </View>
   );
 }
@@ -444,8 +427,4 @@ const styles = StyleSheet.create({
   kBtn: { marginTop: 10, height: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.brand600, backgroundColor: colors.brand50, alignItems: 'center', justifyContent: 'center' },
   kBtnText: { fontSize: 14, fontWeight: '700', color: colors.brand700 },
 
-  tabs: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 },
-  tab: { flex: 1, alignItems: 'center', gap: 3, minHeight: 48 },
-  tabLabel: { fontSize: 12, color: colors.muted, fontWeight: '500' },
-  tabBadge: { position: 'absolute', top: -6, right: -12, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: '#DC2626', borderWidth: 1.5, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
 });

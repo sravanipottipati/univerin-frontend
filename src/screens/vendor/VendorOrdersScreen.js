@@ -1,62 +1,41 @@
-import React, { useState, useEffect, useCallback } from 'react';
+// Seller orders (redesign, Dec 2026): tabs by what the kitchen has to do,
+// with the next step as a button on every order.
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, RefreshControl,
+  View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator,
+  RefreshControl, TextInput, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
-
 import { useLanguage } from '../../i18n';
-import { radius, statusColors } from '../../theme';
+import { colors, radius } from '../../theme';
 import { StatusBadge } from '../../components/ui';
+import SellerTabs from '../../components/SellerTabs';
+import { money, sellerShare, acceptTimer, minutesAgo, itemsLine, orderLabel } from './sellerShared';
+
 const TABS = [
-  { key: 'all',        label: 'All',        icon: 'list-outline'           },
-  { key: 'placed',     label: 'New',        icon: 'receipt-outline'        },
-  { key: 'accepted',   label: 'Accepted',   icon: 'checkmark-circle-outline'},
-  { key: 'preparing',  label: 'Preparing',  icon: 'restaurant-outline'     },
-  { key: 'dispatched', label: 'Ready',      icon: 'bicycle-outline'        },
-  { key: 'delivered',  label: 'Delivered',  icon: 'home-outline'           },
-  { key: 'cancelled',  label: 'Cancelled',  icon: 'close-circle-outline'   },
+  { key: 'new',     statuses: ['placed'],                 label: 'vorders.tabNew' },
+  { key: 'kitchen', statuses: ['accepted', 'preparing'],  label: 'vorders.tabKitchen' },
+  { key: 'onway',   statuses: ['dispatched'],             label: 'vorders.tabOnWay' },
+  { key: 'done',    statuses: ['delivered'],              label: 'vorders.tabDone' },
+  { key: 'closed',  statuses: ['cancelled', 'rejected'],  label: 'vorders.tabCancelled' },
 ];
 
-const STATUS_LABELS = {
-  placed:     'New Order',
-  accepted:   'Accepted',
-  preparing:  'Preparing',
-  dispatched: 'Out for Delivery',
-  delivered:  'Delivered',
-  cancelled:  'Cancelled',
-  rejected:   'Rejected',
-};
-
-const STATUS_ICONS = {
-  placed:     'receipt-outline',
-  accepted:   'checkmark-circle-outline',
-  preparing:  'restaurant-outline',
-  dispatched: 'bicycle-outline',
-  delivered:  'home-outline',
-  cancelled:  'close-circle-outline',
-  rejected:   'close-circle-outline',
-};
-
-const getTimeAgo = (dateStr) => {
-  const diff = Math.floor((new Date() - new Date(dateStr)) / 60000);
-  if (diff < 1)    return 'Just now';
-  if (diff < 60)   return `${diff} min ago`;
-  if (diff < 1440) return `${Math.floor(diff / 60)} hr ago`;
-  return `${Math.floor(diff / 1440)} days ago`;
-};
-
-export default function VendorOrdersScreen({ navigation }) {
-  const { t: tr } = useLanguage();
+export default function VendorOrdersScreen({ navigation, route }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
-  const [orders, setOrders]         = useState([]);
-  const [loading, setLoading]       = useState(true);
+  const [orders, setOrders] = useState([]);
+  const [shop, setShop] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [activeTab, setActiveTab]   = useState('placed');
-  const [shop, setShop]             = useState(null);
+  const [tab, setTab] = useState(route?.params?.tab || 'new');
+  const [search, setSearch] = useState('');
+  const [busyId, setBusyId] = useState(null);
+  const [now, setNow] = useState(Date.now());
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
 
   const fetchOrders = async () => {
     try {
@@ -64,115 +43,176 @@ export default function VendorOrdersScreen({ navigation }) {
         client.get('/orders/vendor/'),
         client.get('/vendors/myshop/'),
       ]);
-      const data = Array.isArray(res.data) ? res.data : res.data.orders || [];
-      setOrders(data);
+      if (!mounted.current) return;
+      setOrders(Array.isArray(res.data) ? res.data : res.data.orders || []);
       setShop(shopRes.data);
     } catch (e) {
-      console.log('Error:', e.message);
+      // keep what is on screen
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (mounted.current) { setLoading(false); setRefreshing(false); }
     }
   };
 
-  useEffect(() => { fetchOrders(); }, []);
-  useFocusEffect(useCallback(() => { fetchOrders(); }, []));
+  useFocusEffect(
+    useCallback(() => {
+      fetchOrders();
+      const poll = setInterval(fetchOrders, 20000);
+      const tick = setInterval(() => setNow(Date.now()), 1000);
+      return () => { clearInterval(poll); clearInterval(tick); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+  );
 
-  const onRefresh = () => { setRefreshing(true); fetchOrders(); };
+  const setStatus = async (o, status) => {
+    setBusyId(o.id);
+    try {
+      await client.post(`/orders/${o.id}/status/`, { status });
+      await fetchOrders();
+    } catch (e) {
+      Alert.alert(t('vorder.error'), e.response?.data?.error || t('vorder.updateFailed'));
+    } finally { setBusyId(null); }
+  };
 
-  const getTabCount = (key) => key === 'all'
-    ? orders.length
-    : orders.filter(o => o.status === key).length;
+  const findPartner = async (o) => {
+    setBusyId(o.id);
+    try {
+      const res = await client.post(`/orders/${o.id}/request-delivery/`);
+      await fetchOrders();
+      Alert.alert(t('vorder.delivery_partner'), res.data?.message || t('vorder.deliveryRequested'));
+    } catch (e) {
+      Alert.alert(t('vorder.delivery_request_failed'), e.response?.data?.error || t('vorder.noPartner'));
+    } finally { setBusyId(null); }
+  };
 
-  const filteredOrders = activeTab === 'all'
-    ? orders
-    : orders.filter(o => o.status === activeTab);
+  const q = search.trim().toLowerCase();
+  const matches = (o) => !q
+    || (o.order_number || o.id || '').toLowerCase().includes(q)
+    || (o.buyer_name || '').toLowerCase().includes(q);
+  const inTab = (key) => {
+    const def = TABS.find(x => x.key === key);
+    return orders.filter(o => def.statuses.includes(o.status));
+  };
+  const list = inTab(tab).filter(matches).sort((a, b) =>
+    tab === 'new' || tab === 'kitchen'
+      ? new Date(a.created_at) - new Date(b.created_at)   // oldest first: most urgent on top
+      : new Date(b.created_at) - new Date(a.created_at));
+  const newCount = inTab('new').length;
+  const todayStr = new Date().toDateString();
+  const todayCount = orders.filter(o => new Date(o.created_at).toDateString() === todayStr).length;
 
-  const todayOrders   = orders.filter(o => new Date(o.created_at).toDateString() === new Date().toDateString());
-  const pendingOrders = orders.filter(o => o.status === 'placed');
-  const todayRevenue  = todayOrders.reduce((sum, o) => sum + parseFloat(o.subtotal || 0), 0);
+  const open = (o) => navigation.navigate('VendorOrderDetail', { orderId: o.id });
+
+  const renderOrder = (o) => {
+    const busy = busyId === o.id;
+    const paid = o.payment_mode === 'online';
+    const header = (
+      <>
+        <View style={styles.rowBetween}>
+          <Text style={styles.orderNo} numberOfLines={1}>{orderLabel(o)}</Text>
+          <Text style={styles.amount}>{money(o.subtotal)}</Text>
+        </View>
+        <View style={[styles.rowBetween, { marginTop: 2 }]}>
+          <Text style={styles.meta} numberOfLines={1}>{[o.buyer_name, minutesAgo(o, now, t)].filter(Boolean).join('  ·  ')}</Text>
+          <Text style={[styles.pay, { color: paid ? colors.success700 : colors.warning700 }]}>
+            {paid ? t('vhome.paidOnline') : t('vhome.cashOnDelivery')}
+          </Text>
+        </View>
+        {!!itemsLine(o) && <Text style={styles.items} numberOfLines={2}>{itemsLine(o)}</Text>}
+        {!!o.instructions && (
+          <View style={styles.note}>
+            <Ionicons name="chatbox-ellipses-outline" size={14} color={colors.warning700} />
+            <Text style={styles.noteText} numberOfLines={2}>{o.instructions}</Text>
+          </View>
+        )}
+      </>
+    );
+
+    if (o.status === 'placed') {
+      const timer = acceptTimer(o, now, t);
+      const hot = timer.late || timer.urgent;
+      return (
+        <View key={o.id} style={[styles.card, hot && { borderColor: '#FCA5A5' }]}>
+          <View style={[styles.timerBar, { backgroundColor: hot ? colors.danger50 : colors.brand50 }]}>
+            <Ionicons name="timer-outline" size={16} color={hot ? colors.danger600 : colors.brand700} />
+            <Text style={[styles.timerText, { color: hot ? colors.danger600 : colors.brand700 }]}>
+              {timer.late ? t('vorders.lateAccept') : t('vorders.acceptWithin', { time: timer.text })}
+            </Text>
+          </View>
+          <TouchableOpacity activeOpacity={0.85} onPress={() => open(o)}>{header}</TouchableOpacity>
+          <View style={styles.actions}>
+            <TouchableOpacity style={styles.rejectBtn} onPress={() => open(o)}>
+              <Text style={styles.rejectText}>{t('vhome.reject')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.primaryBtn} disabled={busy} onPress={() => setStatus(o, 'accepted')}>
+              {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>{t('vhome.accept')}</Text>}
+            </TouchableOpacity>
+          </View>
+        </View>
+      );
+    }
+
+    if (o.status === 'accepted' || o.status === 'preparing') {
+      const hasPartner = !!(o.delivery_partner || o.delivery_partner_id);
+      const next = o.status === 'accepted'
+        ? { label: t('vhome.startPreparing'), run: () => setStatus(o, 'preparing') }
+        : !hasPartner ? { label: t('vhome.findPartner'), run: () => findPartner(o) } : null;
+      return (
+        <View key={o.id} style={styles.card}>
+          <View style={[styles.rowBetween, { marginBottom: 8 }]}>
+            <StatusBadge status={o.status} label={t(`vorder.status.${o.status}`)} />
+            {hasPartner && <Text style={styles.partner}>{t('vhome.partnerComing')}</Text>}
+          </View>
+          <TouchableOpacity activeOpacity={0.85} onPress={() => open(o)}>{header}</TouchableOpacity>
+          {next && (
+            <TouchableOpacity style={styles.secondaryBtn} disabled={busy} onPress={next.run}>
+              {busy ? <ActivityIndicator color={colors.brand700} /> : <Text style={styles.secondaryText}>{next.label}</Text>}
+            </TouchableOpacity>
+          )}
+        </View>
+      );
+    }
+
+    // On the way, done, cancelled
+    return (
+      <TouchableOpacity key={o.id} style={styles.card} activeOpacity={0.85} onPress={() => open(o)}>
+        <View style={[styles.rowBetween, { marginBottom: 8 }]}>
+          <StatusBadge status={o.status} label={t(`vorder.status.${o.status}`)} />
+          {o.status === 'delivered' && (
+            <Text style={styles.earned}>{t('vorders.youEarned', { amount: money(sellerShare(o)) })}</Text>
+          )}
+        </View>
+        {header}
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <View style={styles.container}>
-
-      {/* ── Header ── */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.headerTitle}>{tr('vorders.orders')}</Text>
-          <Text style={styles.headerSub}>
-            {todayOrders.length}{' '}{tr('vorders.orders_today')}{todayRevenue.toFixed(0)}{' '}{tr('vorders.revenue')}
-          </Text>
-        </View>
-        <TouchableOpacity
-          style={styles.bellBtn}
-          onPress={() => navigation.navigate('VendorNotifications')}
-        >
-          <Ionicons name="notifications-outline" size={24} color="#444" />
-        </TouchableOpacity>
-      </View>
-
-      {/* ── New Orders Alert ── */}
-      {/* Shop Pending/Rejected Banner */}
-      {shop?.status === 'pending' && (
-        <View style={{ margin: 16, backgroundColor: '#FEF3C7', borderRadius: radius.md, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#FDE68A' }}>
-          <Ionicons name="time-outline" size={22} color="#D97706" />
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 14, fontWeight: '700', color: '#92400E' }}>{tr('vorders.shop_pending_approval')}</Text>
-            <Text style={{ fontSize: 12, color: '#92400E', marginTop: 2 }}>{tr('vorders.you_cannot_accept_orders_until')}</Text>
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+        <View style={styles.rowBetween}>
+          <Text style={styles.title}>{t('vorders.orders')}</Text>
+          <View style={[styles.todayPill, { backgroundColor: shop?.is_open === false ? colors.danger50 : colors.success50 }]}>
+            <Text style={[styles.todayText, { color: shop?.is_open === false ? colors.danger600 : colors.success700 }]}>
+              {t('vorders.todayCount', { n: todayCount })}
+            </Text>
           </View>
         </View>
-      )}
-      {shop?.status === 'rejected' && (
-        <View style={{ margin: 16, backgroundColor: '#FEE2E2', borderRadius: radius.md, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#FECACA' }}>
-          <Ionicons name="close-circle-outline" size={22} color="#DC2626" />
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 14, fontWeight: '700', color: '#991B1B' }}>{tr('vorders.shop_rejected')}</Text>
-            <Text style={{ fontSize: 12, color: '#991B1B', marginTop: 2 }}>{tr('vorders.your_shop_has_been_rejected')}</Text>
-          </View>
+        <View style={styles.search}>
+          <Ionicons name="search-outline" size={18} color={colors.muted} />
+          <TextInput style={styles.searchInput} value={search} onChangeText={setSearch}
+            placeholder={t('vhome.search_orders_by_id_or')} placeholderTextColor={colors.muted} />
         </View>
-      )}
-      {pendingOrders.length > 0 && shop?.status === 'approved' && (
-        <TouchableOpacity
-          style={styles.newOrderAlert}
-          onPress={() => setActiveTab('placed')}
-        >
-          <View style={styles.newOrderAlertDot} />
-          <Text style={styles.newOrderAlertText}>
-            <Text style={styles.newOrderAlertBold}>{pendingOrders.length}{' '}{tr('vorders.new_order')}{pendingOrders.length > 1 ? 's' : ''}</Text>{' '}{tr('vorders.waiting_for_acceptance')}
-          </Text>
-          <Ionicons name="chevron-forward" size={16} color="#EA580C" />
-        </TouchableOpacity>
-      )}
-
-      {/* ── Filter Tabs ── */}
-      <View style={styles.tabsWrapper}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
-        >
-          {TABS.map(tab => {
-            const count    = getTabCount(tab.key);
-            const isActive = activeTab === tab.key;
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
+          {TABS.map(x => {
+            const on = x.key === tab;
+            const n = inTab(x.key).length;
             return (
-              <TouchableOpacity
-                key={tab.key}
-                style={[styles.tab, isActive && styles.tabActive]}
-                onPress={() => setActiveTab(tab.key)}
-              >
-                <Ionicons
-                  name={tab.icon}
-                  size={13}
-                  color={isActive ? '#fff' : '#555'}
-                />
-                <Text style={[styles.tabText, isActive && styles.tabTextActive]}>
-                  {tr(`vorders.tab.${tab.key}`)}
-                </Text>
-                {count > 0 && (
-                  <View style={[styles.tabBadge, isActive && styles.tabBadgeActive]}>
-                    <Text style={[styles.tabBadgeText, isActive && styles.tabBadgeTextActive]}>
-                      {count}
-                    </Text>
+              <TouchableOpacity key={x.key} style={[styles.tab, on && styles.tabOn]} onPress={() => setTab(x.key)}
+                accessibilityRole="tab" accessibilityState={{ selected: on }}>
+                <Text style={[styles.tabText, on && styles.tabTextOn]}>{t(x.label)}</Text>
+                {n > 0 && (
+                  <View style={[styles.count, on && styles.countOn, x.key === 'new' && !on && styles.countNew]}>
+                    <Text style={[styles.countText, on && styles.countTextOn, x.key === 'new' && !on && { color: '#fff' }]}>{n}</Text>
                   </View>
                 )}
               </TouchableOpacity>
@@ -181,225 +221,79 @@ export default function VendorOrdersScreen({ navigation }) {
         </ScrollView>
       </View>
 
-      {/* ── Orders List ── */}
-      {loading ? (
-        <View style={styles.loadingBox}>
-          <ActivityIndicator size="large" color="#1669ef" />
-          <Text style={styles.loadingText}>{tr('vorders.loading_orders')}</Text>
+      {shop?.status === 'pending' && (
+        <View style={[styles.notice, { backgroundColor: colors.warning50 }]}>
+          <Ionicons name="time-outline" size={20} color={colors.warning700} />
+          <Text style={[styles.noticeText, { color: colors.warning700 }]}>{t('vorders.you_cannot_accept_orders_until')}</Text>
         </View>
+      )}
+
+      {loading ? (
+        <View style={styles.loading}><ActivityIndicator size="large" color={colors.brand600} /></View>
       ) : (
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#1669ef" colors={['#1669ef']} />
-          }
-          contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
-        >
-          {filteredOrders.length === 0 ? (
-            <View style={styles.emptyState}>
-              <View style={styles.emptyIconCircle}>
-                <Ionicons name="receipt-outline" size={40} color="#9CA3AF" />
-              </View>
-              <Text style={styles.emptyTitle}>
-                {tr('vorders.no')}{' '}{tr(`vorders.tab.${activeTab}`)}{' '}{tr('vorders.orders_2')}
-              </Text>
-              <Text style={styles.emptySubtitle}>{tr('vorders.orders_will_appear_here')}</Text>
+        <ScrollView showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchOrders(); }} tintColor={colors.brand600} colors={[colors.brand600]} />}
+          contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 12 }}>
+          {list.length === 0 ? (
+            <View style={styles.empty}>
+              <Ionicons name="receipt-outline" size={34} color={colors.muted} />
+              <Text style={styles.emptyTitle}>{t('vorders.emptyTab', { tab: t(TABS.find(x => x.key === tab).label) })}</Text>
+              <Text style={styles.emptySub}>{t('vorders.orders_will_appear_here')}</Text>
             </View>
-          ) : (
-            filteredOrders.map(order => {
-              const statusColor = statusColors[order.status] || statusColors.placed;
-              const statusLabel = STATUS_LABELS[order.status] || order.status;
-              const statusIcon  = STATUS_ICONS[order.status]  || 'receipt-outline';
-              const itemCount   = order.items?.length || 0;
-              const isNew       = order.status === 'placed';
-
-              return (
-                <TouchableOpacity
-                  key={order.id}
-                  style={[styles.orderCard, isNew && styles.orderCardNew]}
-                  onPress={() => navigation.navigate('VendorOrderDetail', { orderId: order.id })}
-                  activeOpacity={0.75}
-                >
-                  {/* Top row — ID + amount */}
-                  <View style={styles.orderTopRow}>
-                    <View style={styles.orderIdRow}>
-                      {isNew && <View style={styles.newDot} />}
-                      <Text style={styles.orderId}>
-                        #{order?.order_number || order?.id?.slice(0, 8).toUpperCase()}
-                      </Text>
-                    </View>
-                    <Text style={styles.orderAmount}>
-                      ₹{parseFloat(order.subtotal || 0).toFixed(0)}
-                    </Text>
-                  </View>
-
-                  {/* Middle row — items + time */}
-                  <View style={styles.orderMidRow}>
-                    <Text style={styles.orderMeta}>
-                      {itemCount}{' '}{tr('vorders.item')}{itemCount !== 1 ? 's' : ''}
-                    </Text>
-                    <Text style={styles.orderDot}>•</Text>
-                    <Text style={styles.orderMeta}>{getTimeAgo(order.created_at)}</Text>
-                    {order.buyer_name && (
-                      <>
-                        <Text style={styles.orderDot}>•</Text>
-                        <Ionicons name="person-outline" size={11} color="#888" />
-                        <Text style={styles.orderMeta}>{order.buyer_name}</Text>
-                      </>
-                    )}
-                  </View>
-
-                  {/* Items preview */}
-                  {order.items && order.items.length > 0 && (
-                    <Text style={styles.itemsPreview} numberOfLines={1}>
-                      {order.items.map(i => `${i.quantity}× ${i.product_name || i.name}`).join('  ·  ')}
-                    </Text>
-                  )}
-
-                  {/* Special Instructions */}
-                  {order.instructions && (
-                    <View style={{flexDirection:'row', alignItems:'center', gap:4, marginTop:4}}>
-                      <Ionicons name="chatbubble-outline" size={11} color="#888" />
-                      <Text style={[styles.orderMeta, {color:'#f59e0b', fontStyle:'italic'}]} numberOfLines={1}>
-                        {order.instructions}
-                      </Text>
-                    </View>
-                  )}
-                  {/* Bottom row — status + arrow */}
-                  <View style={styles.orderBottomRow}>
-                    <StatusBadge status={order.status} label={statusLabel} icon={<Ionicons name={statusIcon} size={12} color={statusColor.text} />} />
-                    <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
-                  </View>
-                </TouchableOpacity>
-              );
-            })
-          )}
+          ) : list.map(renderOrder)}
         </ScrollView>
       )}
 
-      {/* ── Bottom Tab ── */}
-      <View style={[styles.bottomTab, { paddingBottom: Math.max(insets.bottom, 24) }]}>
-        <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorHome')}>
-          <Ionicons name="grid-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>{tr('vorders.dashboard')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.tabItem}>
-          <Ionicons name="receipt" size={22} color="#1669ef" />
-          <Text style={styles.tabLabelActive}>{tr('vorders.orders')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorProducts')}>
-          <Ionicons name="cube-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>{tr('vorders.products')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorProfile')}>
-          <Ionicons name="person-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>{tr('vorders.profile')}</Text>
-        </TouchableOpacity>
-      </View>
-
+      <SellerTabs navigation={navigation} active="orders" newCount={newCount} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F0F2F5' },
+  container: { flex: 1, backgroundColor: colors.page },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  header: { backgroundColor: colors.surface, paddingHorizontal: 16, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.line },
+  title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.ink },
+  todayPill: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  todayText: { fontSize: 12, fontWeight: '600' },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm, paddingHorizontal: 12, marginTop: 12 },
+  searchInput: { flex: 1, fontSize: 14, color: colors.ink, paddingVertical: 0 },
+  tabs: { gap: 8, paddingTop: 12 },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface },
+  tabOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  tabText: { fontSize: 13, fontWeight: '600', color: colors.ink2 },
+  tabTextOn: { color: '#fff' },
+  count: { minWidth: 20, height: 20, borderRadius: 10, backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  countOn: { backgroundColor: '#fff' },
+  countNew: { backgroundColor: '#DC2626' },
+  countText: { fontSize: 11, lineHeight: 13, fontWeight: '800', color: colors.ink2, includeFontPadding: false },
+  countTextOn: { color: colors.ink },
 
-  header: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    paddingTop: 52, paddingHorizontal: 16, paddingBottom: 14,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
-  },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  headerSub:   { fontSize: 12, color: '#6B7280', marginTop: 2 },
-  bellBtn:     { width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 12, padding: 12, borderRadius: radius.md },
+  noticeText: { flex: 1, fontSize: 13, fontWeight: '600' },
 
-  newOrderAlert: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#FFF7ED', paddingHorizontal: 16, paddingVertical: 12,
-    borderBottomWidth: 1, borderBottomColor: '#FED7AA',
-  },
-  newOrderAlertDot:  { width: 8, height: 8, borderRadius: radius.sm, backgroundColor: '#EA580C' },
-  newOrderAlertText: { flex: 1, fontSize: 13, color: '#EA580C' },
-  newOrderAlertBold: { fontWeight: '800' },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14 },
+  timerBar: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 10 },
+  timerText: { fontSize: 13, fontWeight: '700' },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  orderNo: { fontSize: 15, fontWeight: '700', color: colors.ink, flexShrink: 1 },
+  amount: { fontSize: 17, fontWeight: '800', color: colors.ink },
+  meta: { fontSize: 12, color: colors.muted, flexShrink: 1 },
+  pay: { fontSize: 12, fontWeight: '600' },
+  items: { fontSize: 13, lineHeight: 20, color: colors.ink2, marginTop: 8 },
+  note: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 8, backgroundColor: colors.warning50, borderRadius: radius.sm, padding: 8 },
+  noteText: { flex: 1, fontSize: 13, color: colors.warning700 },
+  partner: { fontSize: 12, fontWeight: '600', color: colors.brand700, flexShrink: 1, textAlign: 'right' },
+  earned: { fontSize: 13, fontWeight: '700', color: colors.success700 },
+  actions: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  rejectBtn: { flex: 1, height: 46, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
+  rejectText: { fontSize: 14, fontWeight: '600', color: colors.danger600 },
+  primaryBtn: { flex: 2, height: 46, borderRadius: radius.md, backgroundColor: colors.brand600, alignItems: 'center', justifyContent: 'center' },
+  primaryText: { fontSize: 15, fontWeight: '700', color: '#fff' },
+  secondaryBtn: { marginTop: 12, height: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.brand600, backgroundColor: colors.brand50, alignItems: 'center', justifyContent: 'center' },
+  secondaryText: { fontSize: 14, fontWeight: '700', color: colors.brand700 },
 
-  tabsWrapper: {
-    backgroundColor: '#fff',
-    borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
-    paddingVertical: 12,
-  },
-  tab: {
-    flexDirection: 'row', alignItems: 'center', gap: 5,
-    paddingHorizontal: 14, paddingVertical: 7,
-    borderRadius: radius.pill, backgroundColor: '#F3F4F6',
-    borderWidth: 1, borderColor: 'transparent',
-  },
-  tabActive:     { backgroundColor: '#1669ef', borderColor: '#1669ef' },
-  tabText:       { fontSize: 13, color: '#4B5563', fontWeight: '500' },
-  tabTextActive: { color: '#fff', fontWeight: '700' },
-  tabBadge: {
-    backgroundColor: '#E5E7EB', borderRadius: radius.md,
-    paddingHorizontal: 6, paddingVertical: 1, minWidth: 18, alignItems: 'center',
-  },
-  tabBadgeActive:     { backgroundColor: 'rgba(255,255,255,0.3)' },
-  tabBadgeText:       { fontSize: 12, color: '#4B5563', fontWeight: '700' },
-  tabBadgeTextActive: { color: '#fff' },
-
-  loadingBox:  { alignItems: 'center', marginTop: 60, gap: 12 },
-  loadingText: { fontSize: 14, color: '#6B7280' },
-
-  // Order Card
-  orderCard: {
-    backgroundColor: '#fff', borderRadius: radius.lg,
-    marginBottom: 10, padding: 16,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06, shadowRadius: 6, elevation: 2,
-  },
-  orderCardNew: { borderLeftWidth: 3, borderLeftColor: '#EA580C' },
-
-  orderTopRow: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'center', marginBottom: 6,
-  },
-  orderIdRow:   { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  newDot:       { width: 8, height: 8, borderRadius: radius.sm, backgroundColor: '#EA580C' },
-  orderId:      { fontSize: 15, fontWeight: '800', color: '#111' },
-  orderAmount:  { fontSize: 16, fontWeight: '900', color: '#111' },
-
-  orderMidRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 8,
-  },
-  orderMeta: { fontSize: 12, color: '#6B7280' },
-  orderDot:  { fontSize: 12, color: '#D1D5DB' },
-
-  itemsPreview: {
-    fontSize: 12, color: '#4B5563', marginBottom: 10,
-    backgroundColor: '#F6F7F9', borderRadius: radius.sm,
-    paddingHorizontal: 10, paddingVertical: 6,
-  },
-
-  orderBottomRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-  },
-
-  emptyState: { alignItems: 'center', marginTop: 60, paddingHorizontal: 32 },
-  emptyIconCircle: {
-    width: 90, height: 90, borderRadius: radius.pill,
-    backgroundColor: '#F3F4F6', justifyContent: 'center',
-    alignItems: 'center', marginBottom: 16,
-    borderWidth: 2, borderColor: '#E5E7EB',
-  },
-  emptyTitle:    { fontSize: 17, fontWeight: 'bold', color: '#111', marginBottom: 6 },
-  emptySubtitle: { fontSize: 13, color: '#6B7280' },
-
-  bottomTab: {
-    flexDirection: 'row', backgroundColor: '#fff',
-    borderTopWidth: 1, borderTopColor: '#F0F0F0',
-    paddingBottom: 24, paddingTop: 10,
-    position: 'absolute', bottom: 0, left: 0, right: 0,
-    shadowColor: '#000', shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.05, shadowRadius: 8, elevation: 10,
-  },
-  tabItem:        { flex: 1, alignItems: 'center', gap: 3 },
-  tabLabel:       { fontSize: 12, color: '#6B7280' },
-  tabLabelActive: { fontSize: 12, color: '#1669ef', fontWeight: 'bold' },
+  empty: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, alignItems: 'center', padding: 28, gap: 6 },
+  emptyTitle: { fontSize: 15, fontWeight: '700', color: colors.ink, textAlign: 'center' },
+  emptySub: { fontSize: 13, color: colors.muted, textAlign: 'center' },
 });
