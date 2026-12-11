@@ -391,7 +391,45 @@ export default function CheckoutScreen({ navigation, route }) {
   const platformFee   = 10;
   const platformFeeGST = parseFloat((platformFee * 1.18).toFixed(1));
   const deliveryFeeGST = deliveryInfo.deliveryFee;
-  const total          = Math.round(subtotal + deliveryFeeGST + platformFeeGST);
+  const legacyTotal    = Math.round(subtotal + deliveryFeeGST + platformFeeGST);
+
+  // Billing phase 1 (Dec 2026): when the new billing is switched on at the
+  // server, the bill comes from the server and the app only shows it.
+  const [quote, setQuote] = useState(null);
+  const quoteItems = cartItems.map(item => ({
+    product_id: item.base_product_id || item.id,
+    variant_id: item.variant_id || null,
+    quantity:   item.qty,
+    ...(item.selection ? { customisation: item.selection } : {}),
+  }));
+  const quoteKey = JSON.stringify([shop?.id, deliveryCoords?.lat, deliveryCoords?.lng, quoteItems]);
+  useEffect(() => {
+    if (!shop?.id || quoteItems.length === 0 || deliveryCoords?.lat == null || deliveryCoords?.lng == null) {
+      setQuote(null);
+      return;
+    }
+    let active = true;
+    client.post('/billing/quote/', {
+      vendor_id: shop.id,
+      items: quoteItems,
+      delivery_latitude: Number(deliveryCoords.lat),
+      delivery_longitude: Number(deliveryCoords.lng),
+    }).then(res => {
+      if (active) setQuote(res.data?.enabled ? res.data.breakdown : null);
+    }).catch(err => {
+      if (!active) return;
+      const d = err.response?.data;
+      setQuote(d?.enabled && d?.serviceable === false ? { notServiceable: true } : null);
+    });
+    return () => { active = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quoteKey]);
+  const v2 = quote && !quote.notServiceable ? quote : null;
+  const total = v2 ? Number(v2.customer_total) : legacyTotal;
+  // Cash on delivery is switched off together with the new billing.
+  useEffect(() => {
+    if (quote && payment === 'cod') setPayment('online');
+  }, [quote, payment]);
 
   useFocusEffect(useCallback(() => {
     if (globalStore.checkoutAddress) {
@@ -593,7 +631,7 @@ export default function CheckoutScreen({ navigation, route }) {
         });
         // Verify the server-confirmed amount before opening Razorpay.
         const backendAmountPaise = Number(payRes.data?.amount);
-        const displayedAmountPaise = Math.round(total) * 100;
+        const displayedAmountPaise = v2 ? Math.round(total * 100) : Math.round(total) * 100;
 
         if (
           !Number.isSafeInteger(backendAmountPaise) ||
@@ -609,7 +647,7 @@ export default function CheckoutScreen({ navigation, route }) {
         if (backendAmountPaise !== displayedAmountPaise) {
           Alert.alert(
             t('checkout.totalChanged'),
-            t('checkout.totalChangedMsg', { shown: Math.round(total), verified: (backendAmountPaise / 100).toFixed(2) })
+            t('checkout.totalChangedMsg', { shown: v2 ? total.toFixed(2) : Math.round(total), verified: (backendAmountPaise / 100).toFixed(2) })
           );
           return;
         }
@@ -956,9 +994,10 @@ export default function CheckoutScreen({ navigation, route }) {
             platformFeeGST={platformFeeGST}
             totalSavings={totalSavings}
             total={total}
+            quote={v2}
           />
 
-          <PaymentMethodCard payment={payment} setPayment={setPayment} />
+          <PaymentMethodCard payment={payment} setPayment={setPayment} hideCod={!!quote} />
 
           <View style={styles.card}>
             <CardHead icon="create-outline" title={t('checkout.instructions')} optional={t('checkout.optional')} />

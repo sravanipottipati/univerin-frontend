@@ -9,9 +9,10 @@ import { styles } from './styles';
 // Bill details: items, delivery fee, platform fee, savings and total.
 export default function BillCard({
   shop, shopHasGST, subtotal, calcDistance, distance, deliveryInfo,
-  deliveryFeeGST, platformFeeGST, totalSavings, total,
+  deliveryFeeGST, platformFeeGST, totalSavings, total, quote,
 }) {
   const { t } = useLanguage();
+  if (quote) return <ServerBill quote={quote} calcDistance={calcDistance} distance={distance} />;
   return (
     <View style={styles.card}>
       <CardHead icon="document-text-outline" title={t('checkout.bill')} />
@@ -48,6 +49,54 @@ export default function BillCard({
       <View style={styles.billTotalRow}>
         <Text style={styles.billTotalLabel}>{t('checkout.totalAmount')}</Text>
         <Text style={styles.billTotalValue}>₹{total % 1 === 0 ? total.toFixed(0) : total.toFixed(1)}</Text>
+      </View>
+    </View>
+  );
+}
+
+// Billing phase 1: the bill exactly as the server worked it out.
+const rupees = (v) => `₹${Number(v).toFixed(2)}`;
+
+function ServerBill({ quote, calcDistance, distance }) {
+  const { t } = useLanguage();
+  const km = calcDistance || distance;
+  const Row = ({ label, sub, value, free }) => (
+    <View style={styles.billRow}>
+      <View>
+        <Text style={styles.billLabel}>{label}</Text>
+        {sub ? <Text style={styles.billLabelSub}>{sub}</Text> : null}
+      </View>
+      {free
+        ? <Text style={styles.billValueFree}>{t('checkout.free')}</Text>
+        : <Text style={styles.billValue}>{value}</Text>}
+    </View>
+  );
+  return (
+    <View style={styles.card}>
+      <CardHead icon="document-text-outline" title={t('checkout.bill')} />
+      <Row label={t('checkout.itemsTotal')} value={rupees(quote.food_value)} />
+      {Number(quote.restaurant_discount) > 0 && (
+        <Row label={t('checkout.discount')} value={`−${rupees(quote.restaurant_discount)}`} />
+      )}
+      <Row label={t('checkout.foodGst')} value={rupees(quote.restaurant_gst)} />
+      <Row
+        label={t('checkout.deliveryFee')}
+        sub={km ? t('checkout.kmAway', { km }) : ''}
+        free={quote.free_delivery}
+        value={rupees(quote.customer_delivery_fee)}
+      />
+      {Number(quote.delivery_gst) > 0 && (
+        <Row label={t('checkout.deliveryGst')} value={rupees(quote.delivery_gst)} />
+      )}
+      <Row label={t('checkout.platformFee')} value={rupees(quote.platform_fee)} />
+      <Row label={t('checkout.platformGst')} value={rupees(quote.platform_gst)} />
+      {Number(quote.univerin_discount) > 0 && (
+        <Row label={t('checkout.discount')} value={`−${rupees(quote.univerin_discount)}`} />
+      )}
+      <View style={styles.divider} />
+      <View style={styles.billTotalRow}>
+        <Text style={styles.billTotalLabel}>{t('checkout.totalAmount')}</Text>
+        <Text style={styles.billTotalValue}>{rupees(quote.customer_total)}</Text>
       </View>
     </View>
   );

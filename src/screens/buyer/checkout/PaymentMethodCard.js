@@ -13,12 +13,12 @@ const OPTIONS = [
   { id: 'online', icon: 'card-outline', tint: colors.warning50, color: colors.warning700, title: 'checkout.online', sub: 'checkout.onlineSub' },
 ];
 
-export default function PaymentMethodCard({ payment, setPayment }) {
+export default function PaymentMethodCard({ payment, setPayment, hideCod }) {
   const { t } = useLanguage();
   return (
     <View style={styles.card}>
       <CardHead icon="wallet-outline" title={t('checkout.paymentMethod')} subtitle={t('checkout.paymentSub')} />
-      {OPTIONS.map(o => {
+      {OPTIONS.filter(o => !(hideCod && o.id === 'cod')).map(o => {
         const on = payment === o.id;
         return (
           <TouchableOpacity key={o.id} style={[styles.payOption, on && styles.payOptionOn]} onPress={() => setPayment(o.id)}

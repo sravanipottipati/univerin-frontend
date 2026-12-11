@@ -1637,4 +1637,8 @@ export default {
   "dpo.call": "కాల్",
   "dpo.callFailed": "ఫోన్ యాప్ తెరవలేకపోయాం.",
   "order.receiverPhone": "తీసుకునే వారు: +91 {phone}",
+  "checkout.foodGst": "ఆహారంపై GST",
+  "checkout.deliveryGst": "డెలివరీపై GST",
+  "checkout.platformGst": "ప్లాట్‌ఫామ్ ఫీజుపై GST",
+  "checkout.discount": "డిస్కౌంట్",
 };
