@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '../../../i18n';
 import { colors, radius, type } from '../../../theme';
+import { thumb } from '../../../utils/imageSize';
 
 const TYPE_EMOJI = { restaurant: '🍛', bakery: '🍰', cafe: '☕', juice_shop: '🥤' };
 const FOOD_TYPES = ['restaurant', 'bakery', 'cafe', 'juice_shop'];
@@ -25,7 +26,7 @@ export default function ShopHeader({ shop, shopName, distance, onBack, onShare, 
       {/* Photo banner */}
       <View style={s.banner}>
         {shop?.banner_image ? (
-          <Image source={{ uri: shop.banner_image }} style={StyleSheet.absoluteFill} resizeMode="cover" resizeMethod="resize" />
+          <Image source={{ uri: thumb(shop.banner_image, 1000) }} style={StyleSheet.absoluteFill} resizeMode="cover" resizeMethod="resize" />
         ) : (
           <Text style={s.bannerEmoji}>{TYPE_EMOJI[shop?.category] || '🏪'}</Text>
         )}

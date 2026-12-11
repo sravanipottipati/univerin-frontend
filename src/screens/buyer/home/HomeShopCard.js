@@ -6,6 +6,7 @@ import { useLanguage } from '../../../i18n';
 import { foodName } from '../../../i18n/foodNames';
 import { TYPE_EMOJI, shopTags } from './data';
 import { hs } from './styles';
+import { thumb } from '../../../utils/imageSize';
 
 // One shop in the Home list: picture, name, tags, rating, time, open or closed, distance.
 export default function HomeShopCard({ shop, onPress }) {
@@ -16,7 +17,7 @@ export default function HomeShopCard({ shop, onPress }) {
     <TouchableOpacity style={hs.shopCard} activeOpacity={0.9} onPress={() => onPress(shop)}>
       <View style={hs.shopImgBox}>
         {shop.banner_image
-          ? <Image source={{ uri: shop.banner_image }} style={hs.shopImg} resizeMode="cover" resizeMethod="resize" />
+          ? <Image source={{ uri: thumb(shop.banner_image, 700) }} style={hs.shopImg} resizeMode="cover" resizeMethod="resize" />
           : <Text style={{ fontSize: 46 }}>{TYPE_EMOJI[shop.category] || '🏪'}</Text>}
       </View>
       <View style={hs.shopBody}>

@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import * as Location from 'expo-location';
-import { getDevicePosition, describePosition } from '../../utils/location';
+import { getDevicePosition, describePosition, locationPermission } from '../../utils/location';
 import { useAutoLocation, distanceMetres } from '../../hooks/useAutoLocation';
 import { Ionicons } from '@expo/vector-icons';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
@@ -27,6 +27,9 @@ import { hs, styles } from './home/styles';
 import { DEFAULT_RADIUS, TEAL, BUSINESS_TYPES, EXPLORE, getTownCoords, isCoordInIndia } from './home/data';
 import HomeShopCard from './home/HomeShopCard';
 import HomeEmptyState from './home/HomeEmptyState';
+
+// Shown at most once per app session (see the location check below).
+let servicesAlertShown = false;
 
 export default function HomeScreen({ navigation, route }) {
   const { t, lang } = useLanguage();
@@ -146,7 +149,8 @@ export default function HomeScreen({ navigation, route }) {
       if (isLatest()) setLocationDenied(false);
     } else {
       try {
-        const { status } = await Location.requestForegroundPermissionsAsync();
+        // Ask once per app session; after that use location only if allowed.
+        const status = await locationPermission({ ask: true });
         if (!isLatest()) return;
 
         if (status !== 'granted') {
@@ -244,9 +248,12 @@ export default function HomeScreen({ navigation, route }) {
       // Check device location services whenever Buyer Home opens.
       (async () => {
         try {
+          // Phone GPS off: remind once per app session, not on every visit.
+          if (servicesAlertShown) return;
           const enabled = await Location.hasServicesEnabledAsync();
 
           if (!enabled) {
+            servicesAlertShown = true;
             Alert.alert(
               t('home.turnOnLocation'),
               t('home.locationOffMsg'),

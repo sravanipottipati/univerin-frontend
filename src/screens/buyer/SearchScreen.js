@@ -8,7 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import * as Location from 'expo-location';
-import { getDevicePosition } from '../../utils/location';
+import { getDevicePosition, locationPermission } from '../../utils/location';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
@@ -70,7 +70,8 @@ export default function SearchScreen({ navigation, route }) {
   React.useEffect(() => {
     const getGPS = async () => {
       try {
-        const { status } = await Location.requestForegroundPermissionsAsync();
+        // Only use location if already allowed; never prompt when search opens.
+        const status = await locationPermission();
         if (status === 'granted') {
           const position = await getDevicePosition();
           if (position) setGpsCoords({ lat: position.latitude, lng: position.longitude });

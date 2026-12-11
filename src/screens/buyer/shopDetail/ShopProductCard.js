@@ -7,6 +7,7 @@ import { useLanguage } from '../../../i18n';
 import { DEFAULT_PRODUCT_IMG, getDiscount, formatPrice } from './data';
 import { styles } from './styles';
 import { colors } from '../../../theme';
+import { thumb } from '../../../utils/imageSize';
 
 // ─── GRID PRODUCT CARD ────────────────────────────────────────────────────────
 export default function ShopProductCard({ product, cart, onAdd, onRemove, shopColor, wishlistedIds, handleWishlist, onViewDetail }) {
@@ -52,7 +53,7 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
         name: selectedVariant ? `${product.name} (${selectedVariant.name})` : product.name,
       })} style={styles.gridImageBox}>
         {product.image_url ? (
-          <Image source={{ uri: product.image_url }} onError={(e) => console.log('Image error:', e.nativeEvent.error)}
+          <Image source={{ uri: thumb(product.image_url, 400) }} onError={(e) => console.log('Image error:', e.nativeEvent.error)}
             style={[styles.gridImage, isOutOfStock && { opacity: 0.4 }]}
             resizeMode="cover" />
         ) : (

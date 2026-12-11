@@ -18,13 +18,18 @@ import ShopHeader from './shopDetail/ShopHeader';
 
 const PLAY_STORE_LINK = 'https://play.google.com/store/apps/details?id=com.univerin.app';
 
+// Shops opened in this app session, so going back to one is instant.
+const shopCache = new Map();
+
 // ─── MAIN SCREEN ──────────────────────────────────────────────────────────────
 export default function ShopDetailScreen({ navigation, route }) {
   const { t, lang } = useLanguage();
   const { vendorId, shopName, distance } = route.params;
-  const [shop, setShop]                     = useState(null);
-  const [products, setProducts]             = useState([]);
-  const [loading, setLoading]               = useState(true);
+  // A shop opened before shows straight away; fresh data replaces it.
+  const cached = shopCache.get(vendorId);
+  const [shop, setShop]                     = useState(cached?.shop || null);
+  const [products, setProducts]             = useState(cached?.products || []);
+  const [loading, setLoading]               = useState(!cached);
   const [activeCategory, setActiveCategory] = useState('all');
   const [activeSubcategory, setActiveSubcategory] = useState('all');
   const [wishlistedIds, setWishlistedIds] = useState([]);
@@ -92,14 +97,12 @@ export default function ShopDetailScreen({ navigation, route }) {
 
   const fetchShopData = async () => {
     try {
-      const [shopRes, productsRes] = await Promise.all([
-        client.get(`/vendors/${vendorId}/`),
-        client.get(`/vendors/${vendorId}/products/`),
-      ]);
-      setShop(shopRes.data);
-      if (Array.isArray(productsRes.data)) setProducts(productsRes.data);
-      else if (productsRes.data.products) setProducts(productsRes.data.products);
-      else setProducts([]);
+      // The shop endpoint already includes its products: one call, not two.
+      const res = await client.get(`/vendors/${vendorId}/`);
+      const items = Array.isArray(res.data.products) ? res.data.products : [];
+      setShop(res.data);
+      setProducts(items);
+      shopCache.set(vendorId, { shop: res.data, products: items });
     } catch (e) { console.log('Error:', e.message); }
     finally { setLoading(false); }
   };

@@ -1,5 +1,31 @@
 import * as Location from 'expo-location';
 
+// The location prompt is shown at most once per app session. Android shows
+// it again whenever the app asks while permission is not granted (for
+// example after "Only this time" or "Don't allow"), so screens that load
+// on their own must not ask repeatedly. Buttons the buyer taps ("Use my
+// location") may still ask; they pass { ask: true, force: true }.
+let askedThisSession = false;
+
+/**
+ * Returns 'granted' | 'denied' | 'undetermined'.
+ *  ask:   may show the system prompt (once per session unless force)
+ *  force: the buyer tapped a location button, so asking is expected
+ */
+export async function locationPermission({ ask = false, force = false } = {}) {
+  try {
+    const current = await Location.getForegroundPermissionsAsync();
+    if (current.status === 'granted') return 'granted';
+    if (!ask || !current.canAskAgain) return current.status;
+    if (askedThisSession && !force) return current.status;
+    askedThisSession = true;
+    const asked = await Location.requestForegroundPermissionsAsync();
+    return asked.status;
+  } catch (e) {
+    return 'denied';
+  }
+}
+
 // Reject a promise that takes too long (GPS can hang indoors).
 const withTimeout = (promise, ms) =>
   Promise.race([

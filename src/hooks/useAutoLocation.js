@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { AppState } from 'react-native';
 import * as Location from 'expo-location';
-import { getDevicePosition, describePosition } from '../utils/location';
+import { getDevicePosition, describePosition, locationPermission } from '../utils/location';
 
 // Straight-line distance between two points in metres.
 export function distanceMetres(a, b) {
@@ -40,11 +40,8 @@ export function useAutoLocation({
     if (busyRef.current) return;
     busyRef.current = true;
     try {
-      let { status } = await Location.getForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        const asked = await Location.requestForegroundPermissionsAsync();
-        status = asked.status;
-      }
+      // Background refresh never shows the prompt; the home screen asks once.
+      const status = await locationPermission();
       if (status !== 'granted') return;
       if (!(await Location.hasServicesEnabledAsync())) return;
 
