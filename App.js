@@ -107,7 +107,7 @@ import VendorHelpScreen from './src/screens/vendor/VendorHelpScreen';
 const Stack = createNativeStackNavigator();
 
 function AppNavigator() {
-  const { user, loading } = useAuth();
+  const { user, loading, sessionKey } = useAuth();
   console.log('[NAV] Current user:', user?.user_type ?? 'GUEST');
 
   useEffect(() => {
@@ -122,8 +122,8 @@ function AppNavigator() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#0d9488" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' }}>
+        <ActivityIndicator size="large" color="#1669EF" />
       </View>
     );
   }
@@ -137,7 +137,7 @@ function AppNavigator() {
   };
 
   return (
-    <NavigationContainer>
+    <NavigationContainer key={`session-${sessionKey}`}>
       <Stack.Navigator
         initialRouteName={getInitialRoute()}
         screenOptions={{ headerShown: false, animation: 'fade' }}

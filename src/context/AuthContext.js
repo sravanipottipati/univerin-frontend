@@ -7,10 +7,23 @@ const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [user, setUser]       = useState(null);
   const [loading, setLoading] = useState(true);
+  // Goes up when the background check signs the user out, so the app
+  // restarts its screens on the login page.
+  const [sessionKey, setSessionKey] = useState(0);
 
   useEffect(() => { loadUser(); }, []);
 
+  // Open the app straight away with the user saved on this phone, and check
+  // the session with the server in the background. Before Dec 2026 the app
+  // waited for the server on every start, which showed a blank screen for
+  // several seconds whenever the server or the network was slow.
+  const clearSession = async () => {
+    await AsyncStorage.multiRemove(['user', 'access_token', 'refresh_token']);
+    setUser(null);
+  };
+
   const loadUser = async () => {
+    let savedUser = null;
     try {
       const [userData, accessToken, refreshToken] = await Promise.all([
         AsyncStorage.getItem('user'),
@@ -19,54 +32,41 @@ export const AuthProvider = ({ children }) => {
       ]);
 
       if (!userData || (!accessToken && !refreshToken)) {
-        await AsyncStorage.multiRemove([
-          'user',
-          'access_token',
-          'refresh_token',
-        ]);
-        setUser(null);
+        await clearSession();
         return;
       }
-
-      try {
-        const response = await client.get('/users/profile/');
-        const currentUser = response.data;
-
-        if (currentUser.is_active === false) {
-          await AsyncStorage.multiRemove([
-            'user',
-            'access_token',
-            'refresh_token',
-          ]);
-          setUser(null);
-          return;
-        }
-
-        await AsyncStorage.setItem('user', JSON.stringify(currentUser));
-        setUser(currentUser);
-      } catch (error) {
-        const status = error.response?.status;
-
-        if (status === 401 || status === 403) {
-          await AsyncStorage.multiRemove([
-            'user',
-            'access_token',
-            'refresh_token',
-          ]);
-          setUser(null);
-        } else {
-          console.warn(
-            '[AUTH] Unable to validate saved session:',
-            error.message
-          );
-          setUser(null);
-        }
-      }
+      try { savedUser = JSON.parse(userData); } catch { savedUser = null; }
+      if (savedUser) setUser(savedUser);
     } catch (e) {
       console.error('[AUTH] Session restoration failed:', e);
       setUser(null);
+      return;
     } finally {
       setLoading(false);
+    }
+
+    // Background check: refresh the saved user, or sign out if the server
+    // says the session is no longer valid. A network error keeps the user
+    // signed in; every API call is still checked by the server.
+    try {
+      const response = await client.get('/users/profile/');
+      const currentUser = response.data;
+      if (currentUser.is_active === false) {
+        await clearSession();
+        if (savedUser) setSessionKey(k => k + 1);
+        return;
+      }
+      await AsyncStorage.setItem('user', JSON.stringify(currentUser));
+      setUser(currentUser);
+    } catch (error) {
+      const status = error.response?.status;
+      if (status === 401 || status === 403) {
+        await clearSession();
+        if (savedUser) setSessionKey(k => k + 1);
+      } else {
+        console.warn('[AUTH] Unable to validate saved session:', error.message);
+        if (!savedUser) setUser(null);
+      }
     }
   };
 
@@ -123,7 +123,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, setUser, loading, login, loginWithTokens, register, logout }}>
+    <AuthContext.Provider value={{ user, setUser, loading, sessionKey, login, loginWithTokens, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

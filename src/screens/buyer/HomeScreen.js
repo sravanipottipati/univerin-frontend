@@ -63,6 +63,20 @@ export default function HomeScreen({ navigation, route }) {
   );
   const [town, setTown]                          = useState(globalStore.hasCustomLocation && globalStore.lastPickedLocation ? (globalStore.lastPickedLocation.address?.split(',').slice(0, 2).join(',') || 'Selected Location') : (user?.town || 'Nellore'));
 
+  // Show the shops from the last visit straight away while fresh ones load.
+  useEffect(() => {
+    AsyncStorage.getItem('home_shops_cache').then(saved => {
+      if (!saved) return;
+      try {
+        const cached = JSON.parse(saved);
+        if (Array.isArray(cached?.shops) && cached.shops.length > 0) {
+          setShops(prev => (prev.length === 0 ? cached.shops : prev));
+          setLoading(false);
+        }
+      } catch (e) {}
+    }).catch(() => {});
+  }, []);
+
   // Load saved location on app start
   useEffect(() => {
     AsyncStorage.getItem('lastPickedLocation').then(saved => {
@@ -205,10 +219,12 @@ export default function HomeScreen({ navigation, route }) {
       if (!isLatest()) return;
 
       setIsOffline(false);
-      if (Array.isArray(res.data)) setShops(res.data);
-      else if (Array.isArray(res.data?.shops)) setShops(res.data.shops);
-      else if (Array.isArray(res.data?.results)) setShops(res.data.results);
-      else setShops([]);
+      const list = Array.isArray(res.data) ? res.data
+        : Array.isArray(res.data?.shops) ? res.data.shops
+        : Array.isArray(res.data?.results) ? res.data.results
+        : [];
+      setShops(list);
+      AsyncStorage.setItem('home_shops_cache', JSON.stringify({ shops: list.slice(0, 30) })).catch(() => {});
     } catch (e) {
       if (!isLatest()) return;
       setShops([]);
