@@ -9,11 +9,12 @@ import client from '../../api/client';
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
+import ScreenHeader from '../../components/ScreenHeader';
 const CATEGORIES = [
-  { key: 'restaurant', emoji: '🍽' },
-  { key: 'bakery',     emoji: '🥐' },
-  { key: 'cafe',       emoji: '☕' },
-  { key: 'juice_shop', emoji: '🥤' },
+  { key: 'restaurant', icon: 'restaurant-outline' },
+  { key: 'bakery',     icon: 'pizza-outline' },
+  { key: 'cafe',       icon: 'cafe-outline' },
+  { key: 'juice_shop', icon: 'beer-outline' },
 ];
 
 const DELIVERY_TIMES = ['15 mins', '30 mins', '45 mins', '60 mins', '90 mins', '120 mins'];
@@ -138,13 +139,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#111" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>{tr('vshop.edit_shop_details')}</Text>
-        <View style={{ width: 36 }} />
-      </View>
+      <ScreenHeader title={tr('vshop.edit_shop_details')} onBack={() => navigation.goBack()} />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Basic Info */}
         <View style={styles.card}>
@@ -194,7 +189,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
           <Text style={styles.sectionTitle}>{tr('vshop.shop_category')}</Text>
           <View style={[styles.dropdown, { backgroundColor: '#F0FDF4' }]}>
             <Text style={[styles.dropdownText, { color: '#16a34a', fontWeight: '600' }]}>
-              {selectedCat ? `${selectedCat.emoji} ${tr(`vreg.cat.${selectedCat.key}`)}` : category}
+              {selectedCat ? tr(`vreg.cat.${selectedCat.key}`) : category}
             </Text>
             <Ionicons name="lock-closed-outline" size={16} color="#16a34a" />
           </View>
@@ -285,7 +280,7 @@ const styles = StyleSheet.create({
   header:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
   backBtn:        { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  card:           { backgroundColor: '#fff', borderRadius: radius.lg, margin: 16, marginBottom: 0, padding: 16 },
+  card:           { backgroundColor: '#fff', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.lg, margin: 16, marginBottom: 0, padding: 16 },
   sectionTitle:   { fontSize: 15, fontWeight: '700', color: '#111', marginBottom: 8 },
   label:          { fontSize: 13, fontWeight: '600', color: '#4B5563', marginBottom: 6, marginTop: 12 },
   input:          { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB' },

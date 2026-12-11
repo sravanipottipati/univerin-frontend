@@ -7,6 +7,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';
 import { colors, radius, type } from '../../theme';
+import SellerTabs from '../../components/SellerTabs';
 
 const TYPE_STYLE = {
   order_placed:     { icon: 'receipt-outline',          tint: colors.brand50,   color: colors.brand700 },
@@ -35,7 +36,8 @@ const FILTERS = [
   { id: 'updates', icon: 'notifications-outline' },
 ];
 
-export default function NotificationsScreen({ navigation }) {
+// `seller`: the same screen for the seller app (opens seller orders, seller tabs).
+export default function NotificationsScreen({ navigation, seller = false }) {
   const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [notifications, setNotifications] = useState([]);
@@ -89,7 +91,7 @@ export default function NotificationsScreen({ navigation }) {
         await client.post(`/orders/notifications/${item.id}/read/`);
         setNotifications(prev => prev.map(n => (n.id === item.id ? { ...n, is_read: true } : n)));
       }
-      if (item.order_id) navigation.navigate('OrderDetail', { orderId: item.order_id.toString() });
+      if (item.order_id) navigation.navigate(seller ? 'VendorOrderDetail' : 'OrderDetail', { orderId: item.order_id.toString() });
     } catch (e) { console.log('Error:', e.message); }
   };
 
@@ -141,7 +143,7 @@ export default function NotificationsScreen({ navigation }) {
       {/* Filter chips */}
       <View style={s.chipsWrap}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-          {FILTERS.map(f => {
+          {FILTERS.filter(f => !(seller && f.id === 'offers')).map(f => {
             const on = filter === f.id;
             return (
               <TouchableOpacity key={f.id} style={[s.chip, on && s.chipOn]} onPress={() => setFilter(f.id)}>
@@ -179,6 +181,7 @@ export default function NotificationsScreen({ navigation }) {
       )}
 
       {/* Bottom tabs (this screen sits outside the tab bar) */}
+      {seller ? <SellerTabs navigation={navigation} active="" /> : (
       <View style={[s.tabs, { paddingBottom: Math.max(insets.bottom, 10) }]}>
         {[
           ['Home', 'home-outline', 'notif.home'],
@@ -192,6 +195,7 @@ export default function NotificationsScreen({ navigation }) {
           </TouchableOpacity>
         ))}
       </View>
+      )}
     </View>
   );
 }

@@ -7,6 +7,8 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage, translate } from '../../i18n';
 import { radius } from '../../theme';
+import ScreenHeader from '../../components/ScreenHeader';
+import SellerTabs from '../../components/SellerTabs';
 const QUICK_HELP = [
   { icon: 'wallet-outline',        color: '#1669ef', id: 'payment', label: 'Payment & Settlement', bg: '#eff6ff', msg: 'Hi, I have a query about my payment or settlement.' },
   { icon: 'receipt-outline',       color: '#EA580C', id: 'order', label: 'Order Issues',         bg: '#FFF7ED', msg: 'Hi, I have an issue with an order.' },
@@ -94,13 +96,7 @@ export default function VendorHelpScreen({ navigation }) {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#111" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('vhelp.help_support')}</Text>
-        <View style={{ width: 36 }} />
-      </View>
+      <ScreenHeader title={t('vhelp.help_support')} onBack={() => navigation.goBack()} />
 
       <ScrollView showsVerticalScrollIndicator={false}>
 
@@ -176,25 +172,25 @@ export default function VendorHelpScreen({ navigation }) {
           {/* Email */}
           <TouchableOpacity style={[styles.contactItem, styles.contactItemBorder]} onPress={openEmail}>
             <View style={[styles.contactIconBox, { backgroundColor: '#eff6ff' }]}>
-              <Text style={styles.contactIcon}>📧</Text>
+              <Ionicons name="mail-outline" size={22} color="#1257C7" />
             </View>
             <View style={styles.contactInfo}>
               <Text style={styles.contactTitle}>{t('vhelp.email')}</Text>
               <Text style={styles.contactSub}>{SUPPORT_EMAIL}</Text>
             </View>
-            <Text style={styles.contactArrow}>›</Text>
+            <Ionicons name="chevron-forward" size={18} color="#6B7280" />
           </TouchableOpacity>
 
           {/* Call */}
           <TouchableOpacity style={styles.contactItem} onPress={openCall}>
-            <View style={[styles.contactIconBox, { backgroundColor: '#fef9c3' }]}>
-              <Text style={styles.contactIcon}>📞</Text>
+            <View style={[styles.contactIconBox, { backgroundColor: '#FFF7ED' }]}>
+              <Ionicons name="call-outline" size={22} color="#B45309" />
             </View>
             <View style={styles.contactInfo}>
               <Text style={styles.contactTitle}>{t('vhelp.call_us')}</Text>
               <Text style={styles.contactSub}>{t('vhelp.mon_sat_9am_6pm')}</Text>
             </View>
-            <Text style={styles.contactArrow}>›</Text>
+            <Ionicons name="chevron-forward" size={18} color="#6B7280" />
           </TouchableOpacity>
 
         </View>
@@ -209,27 +205,9 @@ export default function VendorHelpScreen({ navigation }) {
           <Text style={styles.addressText}>{t('vhelp.gstin_37aadcu8846j1zp')}</Text>
         </View>
 
-        <View style={{ height: 80 }} />
+        <View style={{ height: 110 }} />
       </ScrollView>
-      {/* Bottom Tab */}
-      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10 }}>
-        <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorHome')}>
-          <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vhelp.home')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorOrders')}>
-          <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vhelp.orders')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorProducts')}>
-          <Ionicons name="cube-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vhelp.products')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorProfile')}>
-          <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vhelp.profile')}</Text>
-        </TouchableOpacity>
-      </View>
+      <SellerTabs navigation={navigation} active="" />
     </View>
   );
 }
@@ -268,7 +246,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16, marginBottom: 10, marginTop: 4,
   },
 
-  quickList:       { backgroundColor: '#fff', borderRadius: radius.lg, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
+  quickList:       { backgroundColor: '#fff', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.lg, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
   quickItem:       { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
   quickItemBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   quickIconBox:    { width: 40, height: 40, borderRadius: radius.pill, justifyContent: 'center', alignItems: 'center' },
@@ -276,7 +254,7 @@ const styles = StyleSheet.create({
   quickLabel:      { flex: 1, fontSize: 14, fontWeight: '500', color: '#111' },
   quickArrow:      { fontSize: 20, color: '#6B7280' },
 
-  faqCard:       { backgroundColor: '#fff', borderRadius: radius.lg, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
+  faqCard:       { backgroundColor: '#fff', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.lg, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
   faqItem:       { padding: 16 },
   faqItemBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   faqRow:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -288,7 +266,7 @@ const styles = StyleSheet.create({
   noResultText: { fontSize: 14, color: '#6B7280', marginBottom: 8 },
   noResultLink: { fontSize: 14, color: '#25D366', fontWeight: '600' },
 
-  contactCard:       { backgroundColor: '#fff', borderRadius: radius.lg, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
+  contactCard:       { backgroundColor: '#fff', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.lg, marginHorizontal: 16, marginBottom: 16, overflow: 'hidden' },
   contactItem:       { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
   contactItemBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
   contactIconBox:    { width: 44, height: 44, borderRadius: radius.pill, justifyContent: 'center', alignItems: 'center' },
@@ -298,7 +276,7 @@ const styles = StyleSheet.create({
   contactSub:        { fontSize: 12, color: '#6B7280' },
   contactArrow:      { fontSize: 20, color: '#6B7280' },
 
-  addressCard:  { backgroundColor: '#fff', borderRadius: radius.lg, marginHorizontal: 16, marginBottom: 16, padding: 16 },
+  addressCard:  { backgroundColor: '#fff', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.lg, marginHorizontal: 16, marginBottom: 16, padding: 16 },
   addressTitle: { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 10 },
   addressText:  { fontSize: 13, color: '#4B5563', lineHeight: 22 },
 });
