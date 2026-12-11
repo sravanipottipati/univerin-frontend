@@ -13,15 +13,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { useLanguage } from '../../i18n';
 import { foodName } from '../../i18n/foodNames';
-import { radius } from '../../theme';
-const BLUE = '#1669EF';
+import { colors, radius } from '../../theme';
+import SellerTabs from '../../components/SellerTabs';
+const BLUE = colors.brand600;
 const FOOD_DOT = {
   veg:     { color: '#15803D', label: 'Veg' },
   vegan:   { color: '#15803D', label: 'Vegan' },
   egg:     { color: '#D97706', label: 'Egg' },
   non_veg: { color: '#DC2626', label: 'Non-Veg' },
 };
-const TYPE_EMOJI = { restaurant: '🍛', bakery: '🍰', cafe: '☕', juice_shop: '🥤' };
+const TYPE_ICON = { restaurant: 'restaurant-outline', bakery: 'pizza-outline', cafe: 'cafe-outline', juice_shop: 'beer-outline' };
 
 const rupees = (v) => {
   const n = parseFloat(v) || 0;
@@ -49,6 +50,8 @@ export default function VendorProductsScreen({ navigation }) {
   const [loading, setLoading]       = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [shop, setShop] = useState(null);
+  const [best, setBest] = useState(null);   // { name, count } best seller in the last 7 days
+  const [newCount, setNewCount] = useState(0);
 
   const fetchProducts = async () => {
     try {
@@ -56,9 +59,25 @@ export default function VendorProductsScreen({ navigation }) {
       const shopData = shopRes.data;
       setShop(shopData);
       await AsyncStorage.setItem('shop_category', shopData.category || '');
-      const res  = await client.get(`/vendors/${shopData.id}/products/`);
+      const [res, ordersRes] = await Promise.all([
+        client.get(`/vendors/${shopData.id}/products/`),
+        client.get('/orders/vendor/').catch(() => null),
+      ]);
       const data = Array.isArray(res.data) ? res.data : res.data.products || [];
       setProducts(data);
+      if (ordersRes) {
+        const list = Array.isArray(ordersRes.data) ? ordersRes.data : ordersRes.data.orders || [];
+        setNewCount(list.filter(o => o.status === 'placed').length);
+        const since = Date.now() - 7 * 86400000;
+        const tally = {};
+        list.filter(o => o.status === 'delivered' && new Date(o.created_at).getTime() >= since)
+          .forEach(o => (o.items || []).forEach(i => {
+            const n = i.product_name || i.name;
+            if (n) tally[n] = (tally[n] || 0) + (i.quantity || 1);
+          }));
+        const top = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+        setBest(top && top[1] >= 3 ? { name: top[0], count: top[1] } : null);
+      }
     } catch (e) {
       console.log('Error:', e.message);
     } finally {
@@ -137,7 +156,10 @@ export default function VendorProductsScreen({ navigation }) {
           <View style={st.thumb}>
             {product.image_url
               ? <Image source={{ uri: product.image_url }} style={st.thumbImg} resizeMode="cover" />
-              : <Text style={{ fontSize: 34 }}>{TYPE_EMOJI[shop?.category] || '🍽️'}</Text>}
+              : <View style={{ alignItems: 'center', gap: 4 }}>
+                  <Ionicons name={TYPE_ICON[shop?.category] || 'restaurant-outline'} size={30} color={colors.brand600} />
+                  <Text style={st.noPhoto}>{t('vprod.noPhoto')}</Text>
+                </View>}
             {dim && <View style={st.soldOut}><Text style={st.soldOutText}>{t('vprod.out_of_stock')}</Text></View>}
           </View>
           <View style={{ flex: 1 }}>
@@ -147,14 +169,14 @@ export default function VendorProductsScreen({ navigation }) {
             </View>
             {!!where && <Text style={st.where} numberOfLines={1}>{where}</Text>}
             <View style={st.priceRow}>
-              <Text style={st.price}>{price.from ? 'from ' : ''}{rupees(price.price)}</Text>
+              <Text style={st.price}>{price.from ? t('shop.fromPrice', { price: rupees(price.price) }) : rupees(price.price)}</Text>
               {off > 0 && <Text style={st.mrp}>{rupees(price.mrp)}</Text>}
               {off > 0 && <Text style={st.off}>{off}{t('vprod.off')}</Text>}
             </View>
             <View style={st.badges}>
               {variants.length > 0 && (
                 <Text style={st.badge} numberOfLines={1}>
-                  {variants.length} {variants.length === 1 ? 'size' : 'sizes'}: {variants.map(v => v.name).join(' · ')}
+                  {t('vprod.sizes', { n: variants.length })}: {variants.map(v => v.name).join(' · ')}
                 </Text>
               )}
               {custom > 0 && <Text style={[st.badge, st.badgeCustom]}>{t('vprod.customisable')}</Text>}
@@ -197,14 +219,17 @@ export default function VendorProductsScreen({ navigation }) {
 
   return (
     <View style={st.container}>
-      <View style={st.header}>
-        <View>
+      <View style={[st.header, { paddingTop: insets.top + 12 }]}>
+        <View style={{ flex: 1 }}>
           <Text style={st.headerTitle}>{t('vprod.my_menu')}</Text>
           <Text style={st.headerSub}>{counts.all}{' '}{t('vprod.items')}{' '}{counts.available}{' '}{t('vprod.available')}</Text>
         </View>
-        <TouchableOpacity style={st.bellBtn} onPress={() => navigation.navigate('VendorNotifications')}>
-          <Ionicons name="notifications-outline" size={23} color="#374151" />
-        </TouchableOpacity>
+        {products.length > 0 && (
+          <TouchableOpacity style={st.addBtn} onPress={openAdd} activeOpacity={0.9}>
+            <Ionicons name="add" size={20} color="#fff" />
+            <Text style={st.addText}>{t('vprod.add_item')}</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       <View style={st.toolbar}>
@@ -236,11 +261,17 @@ export default function VendorProductsScreen({ navigation }) {
         <View style={st.center}><ActivityIndicator size="large" color={BLUE} /></View>
       ) : (
         <ScrollView
-          contentContainerStyle={{ padding: 16, paddingBottom: 170 + insets.bottom }}
+          contentContainerStyle={{ padding: 16, paddingBottom: 110 + insets.bottom }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[BLUE]} />}>
+          {best && products.length > 0 && (
+            <View style={st.bestCard}>
+              <Ionicons name="trending-up" size={20} color={colors.brand700} />
+              <Text style={st.bestText}>{t('vprod.bestSeller', { name: best.name, n: best.count })}</Text>
+            </View>
+          )}
           {products.length === 0 ? (
             <View style={st.empty}>
-              <Text style={{ fontSize: 48 }}>{TYPE_EMOJI[shop?.category] || '🍽️'}</Text>
+              <Ionicons name={TYPE_ICON[shop?.category] || 'restaurant-outline'} size={48} color={colors.brand600} />
               <Text style={st.emptyTitle}>{t('vprod.your_menu_is_empty')}</Text>
               <Text style={st.emptySub}>{t('vprod.add_your_first_item_so')}</Text>
               <TouchableOpacity style={st.emptyBtn} onPress={openAdd}><Text style={st.emptyBtnText}>{t('vprod.add_first_item')}</Text></TouchableOpacity>
@@ -257,41 +288,21 @@ export default function VendorProductsScreen({ navigation }) {
         </ScrollView>
       )}
 
-      {products.length > 0 && (
-        <TouchableOpacity style={[st.fab, { bottom: 86 + Math.max(insets.bottom, 24) - 24 }]} onPress={openAdd} activeOpacity={0.9}>
-          <Ionicons name="add" size={22} color="#fff" />
-          <Text style={st.fabText}>{t('vprod.add_item')}</Text>
-        </TouchableOpacity>
-      )}
-
-      <View style={[st.bottomTab, { paddingBottom: Math.max(insets.bottom, 24) }]}>
-        <TouchableOpacity style={st.tabItem} onPress={() => navigation.navigate('VendorHome')}>
-          <Ionicons name="grid-outline" size={22} color="#9CA3AF" />
-          <Text style={st.tabLabel}>{t('vprod.dashboard')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={st.tabItem} onPress={() => navigation.navigate('VendorOrders')}>
-          <Ionicons name="receipt-outline" size={22} color="#9CA3AF" />
-          <Text style={st.tabLabel}>{t('vprod.orders')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={st.tabItem}>
-          <Ionicons name="cube" size={22} color={BLUE} />
-          <Text style={st.tabLabelActive}>{t('vprod.products')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={st.tabItem} onPress={() => navigation.navigate('VendorProfile')}>
-          <Ionicons name="person-outline" size={22} color="#9CA3AF" />
-          <Text style={st.tabLabel}>{t('vprod.profile')}</Text>
-        </TouchableOpacity>
-      </View>
+      <SellerTabs navigation={navigation} active="menu" newCount={newCount} />
     </View>
   );
 }
 
 const st = StyleSheet.create({
-  container:   { flex: 1, backgroundColor: '#F3F5F8' },
-  header:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 10, backgroundColor: '#fff' },
-  headerTitle: { fontSize: 22, fontWeight: '800', color: '#111827' },
+  container:   { flex: 1, backgroundColor: colors.page },
+  header:      { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 10, backgroundColor: colors.surface },
+  addBtn:      { flexDirection: 'row', alignItems: 'center', gap: 4, height: 44, paddingHorizontal: 14, borderRadius: radius.md, backgroundColor: BLUE },
+  addText:     { color: '#fff', fontSize: 14, fontWeight: '700' },
+  bestCard:    { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.brand50, borderWidth: 1, borderColor: colors.brand100, borderRadius: radius.md, padding: 12, marginBottom: 12 },
+  bestText:    { flex: 1, fontSize: 13, color: colors.brand700, fontWeight: '600' },
+  noPhoto:     { fontSize: 11, fontWeight: '600', color: colors.warning700 },
+  headerTitle: { fontSize: 20, fontWeight: '700', color: colors.ink },
   headerSub:   { fontSize: 13, color: '#4B5563', marginTop: 2 },
-  bellBtn:     { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' },
   toolbar:     { backgroundColor: '#fff', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
   searchBox:   { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F3F4F6', borderRadius: radius.md, paddingHorizontal: 12 },
   searchInput: { flex: 1, paddingVertical: 10, fontSize: 15, color: '#111827' },
@@ -299,7 +310,7 @@ const st = StyleSheet.create({
   chip:        { borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.lg, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: '#fff' },
   chipOn:      { borderColor: BLUE, backgroundColor: '#EFF6FF' },
   chipRed:     { borderColor: '#DC2626', backgroundColor: '#FEF2F2' },
-  chipText:    { fontSize: 12.5, fontWeight: '600', color: '#4B5563' },
+  chipText:    { fontSize: 12, fontWeight: '600', color: '#4B5563' },
   section:     { borderRadius: radius.lg, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#F3F4F6' },
   sectionOn:   { backgroundColor: BLUE },
   sectionText: { fontSize: 13, fontWeight: '600', color: '#374151' },
@@ -309,37 +320,31 @@ const st = StyleSheet.create({
   thumb:       { width: 92, height: 92, borderRadius: radius.md, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbImg:    { width: '100%', height: '100%' },
   soldOut:     { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(17,24,39,0.72)', paddingVertical: 3 },
-  soldOutText: { color: '#fff', fontSize: 12.5, fontWeight: '700', textAlign: 'center' },
+  soldOutText: { color: '#fff', fontSize: 12, fontWeight: '700', textAlign: 'center' },
   nameRow:     { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   dotBox:      { width: 14, height: 14, borderWidth: 1.5, borderRadius: 3, alignItems: 'center', justifyContent: 'center', marginTop: 3 },
   dot:         { width: 6, height: 6, borderRadius: radius.sm },
   name:        { flex: 1, fontSize: 16, fontWeight: '700', color: '#111827' },
-  where:       { fontSize: 12.5, color: '#4B5563', marginTop: 3 },
+  where:       { fontSize: 12, color: '#4B5563', marginTop: 3 },
   priceRow:    { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
   price:       { fontSize: 16, fontWeight: '800', color: '#111827' },
   mrp:         { fontSize: 13, color: '#6B7280', textDecorationLine: 'line-through' },
-  off:         { fontSize: 12.5, fontWeight: '700', color: '#15803D', backgroundColor: '#DCFCE7', borderRadius: radius.sm, paddingHorizontal: 5, paddingVertical: 1 },
+  off:         { fontSize: 12, fontWeight: '700', color: '#15803D', backgroundColor: '#DCFCE7', borderRadius: radius.sm, paddingHorizontal: 5, paddingVertical: 1 },
   badges:      { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 7 },
   badge:       { fontSize: 12, color: '#1257C7', backgroundColor: '#EFF6FF', borderRadius: radius.sm, paddingHorizontal: 7, paddingVertical: 2, maxWidth: '100%' },
   badgeCustom: { color: '#92400E', backgroundColor: '#FFFBEB' },
   badgeDraft:  { color: '#4B5563', backgroundColor: '#F3F4F6' },
   cardBottom:  { flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingHorizontal: 12, paddingVertical: 6 },
   stockRow:    { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  stockText:   { fontSize: 13.5, fontWeight: '700' },
+  stockText:   { fontSize: 14, fontWeight: '700' },
   publishBtn:  { backgroundColor: '#16A34A', borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 7 },
   publishText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   actionBtn:   { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EFF6FF', borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 7 },
-  actionText:  { color: BLUE, fontWeight: '700', fontSize: 13.5 },
+  actionText:  { color: BLUE, fontWeight: '700', fontSize: 14 },
   deleteBtn:   { backgroundColor: '#FEF2F2', paddingHorizontal: 10 },
   empty:       { alignItems: 'center', paddingVertical: 60, paddingHorizontal: 24 },
   emptyTitle:  { fontSize: 18, fontWeight: '700', color: '#111827', marginTop: 12 },
   emptySub:    { fontSize: 14, color: '#4B5563', textAlign: 'center', marginTop: 6 },
   emptyBtn:    { backgroundColor: BLUE, borderRadius: radius.md, paddingHorizontal: 24, paddingVertical: 12, marginTop: 18 },
   emptyBtnText:{ color: '#fff', fontWeight: '700', fontSize: 15 },
-  fab:         { position: 'absolute', right: 16, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: BLUE, borderRadius: radius.pill, paddingHorizontal: 18, paddingVertical: 13, elevation: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
-  fabText:     { color: '#fff', fontWeight: '700', fontSize: 15 },
-  bottomTab:   { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 },
-  tabItem:     { flex: 1, alignItems: 'center' },
-  tabLabel:    { fontSize: 12, color: '#6B7280' },
-  tabLabelActive: { fontSize: 12, color: BLUE, fontWeight: 'bold' },
 });

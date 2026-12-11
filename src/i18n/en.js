@@ -1679,4 +1679,7 @@ export default {
   "vorder.yourEarnings": "Your earnings",
   "vorder.youReceive": "You receive",
   "vorder.paidAfterDelivery": "Paid to your bank after delivery",
+  "vprod.noPhoto": "No photo",
+  "vprod.sizes": "{n} sizes",
+  "vprod.bestSeller": "{name} is your best seller this week: {n} sold",
 };

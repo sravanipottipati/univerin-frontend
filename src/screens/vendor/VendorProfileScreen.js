@@ -10,6 +10,7 @@ import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
+import SellerTabs from '../../components/SellerTabs';
 export default function VendorProfileScreen({ navigation }) {
   const { t } = useLanguage();
   const insets = useSafeAreaInsets();
@@ -280,24 +281,7 @@ export default function VendorProfileScreen({ navigation }) {
       </ScrollView>
 
       {/* Bottom Tab */}
-      <View style={[styles.bottomTab, { paddingBottom: Math.max(insets.bottom, 24) }]}>
-        <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorHome')}>
-          <Ionicons name="grid-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>{t('vprof.dashboard')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorOrders')}>
-          <Ionicons name="receipt-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>{t('vprof.orders')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('VendorProducts')}>
-          <Ionicons name="cube-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>{t('vprof.products')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.tabItem}>
-          <Ionicons name="person" size={22} color="#1669ef" />
-          <Text style={styles.tabLabelActive}>{t('vprof.profile')}</Text>
-        </TouchableOpacity>
-      </View>
+      <SellerTabs navigation={navigation} active="profile" />
 
     </View>
   );

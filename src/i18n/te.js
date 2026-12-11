@@ -1681,4 +1681,7 @@ export default {
   "vorder.yourEarnings": "మీ సంపాదన",
   "vorder.youReceive": "మీకు వచ్చేది",
   "vorder.paidAfterDelivery": "డెలివరీ తర్వాత మీ బ్యాంక్‌కు జమ అవుతుంది",
+  "vprod.noPhoto": "ఫోటో లేదు",
+  "vprod.sizes": "{n} సైజులు",
+  "vprod.bestSeller": "ఈ వారం మీ బెస్ట్ సెల్లర్ {name}: {n} అమ్ముడయ్యాయి",
 };
