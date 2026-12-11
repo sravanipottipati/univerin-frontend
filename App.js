@@ -45,7 +45,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import BuyerTabNavigator from './src/navigation/BuyerTabNavigator';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { CartProvider } from './src/context/CartContext';
-import { ActivityIndicator, View, Platform } from 'react-native';
+import { ActivityIndicator, View, Platform, Image } from 'react-native';
 
 import LoginScreen from './src/screens/auth/LoginScreen';
 import RegisterScreen from './src/screens/auth/RegisterScreen';
@@ -123,7 +123,7 @@ function AppNavigator() {
   if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' }}>
-        <ActivityIndicator size="large" color="#1669EF" />
+        <Image source={require('./assets/app-logo-full.png')} style={{ width: 220, height: 66 }} resizeMode="contain" />
       </View>
     );
   }
