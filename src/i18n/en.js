@@ -1682,4 +1682,6 @@ export default {
   "vprod.noPhoto": "No photo",
   "vprod.sizes": "{n} sizes",
   "vprod.bestSeller": "{name} is your best seller this week: {n} sold",
+  "vhome.hrsAgo": "{n} hr ago",
+  "vhome.noOrdersToday": "No orders yet today. They will show here by the hour.",
 };

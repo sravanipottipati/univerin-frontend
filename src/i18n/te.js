@@ -1684,4 +1684,6 @@ export default {
   "vprod.noPhoto": "ఫోటో లేదు",
   "vprod.sizes": "{n} సైజులు",
   "vprod.bestSeller": "ఈ వారం మీ బెస్ట్ సెల్లర్ {name}: {n} అమ్ముడయ్యాయి",
+  "vhome.hrsAgo": "{n} గం. క్రితం",
+  "vhome.noOrdersToday": "ఈరోజు ఇంకా ఆర్డర్లు లేవు. వచ్చినప్పుడు గంటల వారీగా ఇక్కడ కనిపిస్తాయి.",
 };

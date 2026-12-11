@@ -22,6 +22,7 @@ export const minutesAgo = (o, now, t) => {
   const m = Math.floor((now - new Date(o.created_at).getTime()) / 60000);
   if (m < 1) return t('vhome.justNow');
   if (m < 60) return t('vhome.minsAgo', { n: m });
+  if (m < 24 * 60) return t('vhome.hrsAgo', { n: Math.floor(m / 60) });
   const d = new Date(o.created_at);
   return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 };

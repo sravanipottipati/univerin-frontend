@@ -17,6 +17,7 @@ import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import { StatusBadge } from '../../components/ui';
 import SellerTabs from '../../components/SellerTabs';
+import { minutesAgo } from './sellerShared';
 
 const ACCEPT_MINUTES = 10;   // sellers must respond within 10 minutes (founder rule)
 const CHART_HOURS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
@@ -157,10 +158,7 @@ export default function VendorHomeScreen({ navigation }) {
     const s = Math.floor(ms / 1000);
     return { late: false, text: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, frac: ms / (ACCEPT_MINUTES * 60000) };
   };
-  const ago = (o) => {
-    const m = Math.floor((now - new Date(o.created_at).getTime()) / 60000);
-    return m < 1 ? t('vhome.justNow') : t('vhome.minsAgo', { n: m });
-  };
+  const ago = (o) => minutesAgo(o, now, t);
   const itemsLine = (o) => (o.items || []).slice(0, 3)
     .map(i => `${i.quantity} × ${i.product_name || i.name}`).join('  ·  ');
 
@@ -230,6 +228,12 @@ export default function VendorHomeScreen({ navigation }) {
           <Text style={styles.heroLabel}>{t('vhome.earnedToday')}</Text>
           <Text style={styles.heroValue}>{money(earnedToday)}</Text>
           <Text style={styles.heroSub}>{t('vhome.afterCommission')}</Text>
+          {today.length === 0 ? (
+            <View style={styles.chartEmpty}>
+              <Ionicons name="bar-chart-outline" size={18} color="#9CA3AF" />
+              <Text style={styles.chartEmptyText}>{t('vhome.noOrdersToday')}</Text>
+            </View>
+          ) : (
           <View style={styles.chart} accessibilityLabel={t('vhome.ordersByHour')}>
             {counts.map((c, i) => (
               <View key={CHART_HOURS[i]} style={[styles.bar, {
@@ -238,10 +242,13 @@ export default function VendorHomeScreen({ navigation }) {
               }]} />
             ))}
           </View>
+          )}
+          {today.length > 0 && (
           <View style={styles.chartAxis}>
             <Text style={styles.axisText}>10 AM</Text><Text style={styles.axisText}>1 PM</Text>
             <Text style={styles.axisText}>4 PM</Text><Text style={styles.axisText}>7 PM</Text><Text style={styles.axisText}>9 PM</Text>
           </View>
+          )}
           <View style={styles.tiles}>
             <TouchableOpacity style={styles.tile} onPress={() => navigation.navigate('VendorOrders')}>
               <Text style={styles.tileValue}>{today.length}</Text>
@@ -386,6 +393,8 @@ const styles = StyleSheet.create({
   heroSub: { fontSize: 12, color: '#D1D5DB', marginTop: 2 },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, height: 56, marginTop: 16 },
   bar: { flex: 1, borderRadius: 4 },
+  chartEmpty: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, backgroundColor: '#1F2937', borderRadius: radius.md, padding: 12 },
+  chartEmptyText: { fontSize: 13, color: '#D1D5DB' },
   chartAxis: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
   axisText: { fontSize: 11, color: '#9CA3AF' },
   tiles: { flexDirection: 'row', gap: 8, marginTop: 14 },
