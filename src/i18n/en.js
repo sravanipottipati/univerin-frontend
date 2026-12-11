@@ -1671,4 +1671,12 @@ export default {
   "vorders.youEarned": "You earned {amount}",
   "vorders.todayCount": "{n} orders today",
   "vorders.emptyTab": "No orders in {tab}",
+  "vorder.shareShort": "Share details",
+  "vorder.toPrepare": "To prepare · {n} items",
+  "vorder.customer": "Customer",
+  "vorder.callCustomer": "Call customer",
+  "vorder.openMap": "Open map",
+  "vorder.yourEarnings": "Your earnings",
+  "vorder.youReceive": "You receive",
+  "vorder.paidAfterDelivery": "Paid to your bank after delivery",
 };

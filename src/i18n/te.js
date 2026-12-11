@@ -1673,4 +1673,12 @@ export default {
   "vorders.youEarned": "మీకు {amount}",
   "vorders.todayCount": "ఈరోజు {n} ఆర్డర్లు",
   "vorders.emptyTab": "{tab} లో ఆర్డర్లు లేవు",
+  "vorder.shareShort": "వివరాలు పంపు",
+  "vorder.toPrepare": "తయారు చేయాల్సినవి · {n} ఐటమ్స్",
+  "vorder.customer": "కస్టమర్",
+  "vorder.callCustomer": "కస్టమర్‌కు కాల్ చేయండి",
+  "vorder.openMap": "మ్యాప్ తెరువు",
+  "vorder.yourEarnings": "మీ సంపాదన",
+  "vorder.youReceive": "మీకు వచ్చేది",
+  "vorder.paidAfterDelivery": "డెలివరీ తర్వాత మీ బ్యాంక్‌కు జమ అవుతుంది",
 };
