@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
@@ -45,7 +45,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import BuyerTabNavigator from './src/navigation/BuyerTabNavigator';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { CartProvider } from './src/context/CartContext';
-import { ActivityIndicator, View, Platform, Image } from 'react-native';
+import { ActivityIndicator, View, Platform, Image, Text } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 
 // Keep the Univerin opening screen up until the app knows who is signed in,
@@ -112,12 +112,30 @@ import VendorHelpScreen from './src/screens/vendor/VendorHelpScreen';
 
 const Stack = createNativeStackNavigator();
 
+// Opening screen: Univerin logo with the company line under it (founder, Dec 2026).
+function BrandScreen() {
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' }}>
+      <Image source={require('./assets/app-logo-full.png')} style={{ width: 240, height: 72 }} resizeMode="contain" />
+      <View style={{ width: 180, height: 1, backgroundColor: '#E5E7EB', marginTop: 22, marginBottom: 14 }} />
+      <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 2.4, color: '#4B5563' }}>
+        A UNIVERIN PRIVATE LIMITED COMPANY
+      </Text>
+    </View>
+  );
+}
+
 function AppNavigator() {
   const { user, loading, sessionKey } = useAuth();
+  const [brandDone, setBrandDone] = useState(false);
 
+  // The phone's own splash (the round U) hands over to the Univerin brand
+  // screen below, which stays about a second, like other food apps.
   useEffect(() => {
-    if (!loading) SplashScreen.hideAsync().catch(() => {});
-  }, [loading]);
+    SplashScreen.hideAsync().catch(() => {});
+    const timer = setTimeout(() => setBrandDone(true), 1000);
+    return () => clearTimeout(timer);
+  }, []);
   console.log('[NAV] Current user:', user?.user_type ?? 'GUEST');
 
   useEffect(() => {
@@ -130,13 +148,7 @@ function AppNavigator() {
     });
   }, [user?.id]);
 
-  if (loading) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' }}>
-        <Image source={require('./assets/app-logo-full.png')} style={{ width: 220, height: 66 }} resizeMode="contain" />
-      </View>
-    );
-  }
+  if (loading || !brandDone) return <BrandScreen />;
 
   const getInitialRoute = () => {
     if (!user) return 'Login';
