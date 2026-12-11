@@ -1684,4 +1684,18 @@ export default {
   "vprod.bestSeller": "{name} is your best seller this week: {n} sold",
   "vhome.hrsAgo": "{n} hr ago",
   "vhome.noOrdersToday": "No orders yet today. They will show here by the hour.",
+  // Refund status on the order screen (Dec 2026)
+  "refund.requested": "Refund request received",
+  "refund.requestedSub": "Our team is checking it. You will get a notification when it is decided.",
+  "refund.approved": "Refund of {amount} approved",
+  "refund.approvedOnline": "It will reach your original payment method in 5–7 working days.",
+  "refund.approvedCash": "Our team will contact you to send it by UPI.",
+  "refund.paid": "Refund of {amount} paid",
+  "refund.paidSub": "The money has been sent to you.",
+  "refund.not_approved": "Refund not approved",
+  "refund.not_approvedSub": "If you have questions, contact UNIVERIN support from Help.",
+  "refund.started": "Refund of {amount} started",
+  "refund.startedSub": "Your order was cancelled. The money returns to your original payment method in 5–7 working days.",
+  "refund.completed": "Refund of {amount} completed",
+  "refund.completedSub": "The money has been returned to your original payment method.",
 };

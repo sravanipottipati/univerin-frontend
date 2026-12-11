@@ -459,6 +459,8 @@ export default function OrderDetailScreen({ navigation, route }) {
 
 
 
+        {order.refund && <RefundStatusCard refund={order.refund} t={t} />}
+
         <View style={styles.actionBtnsCard}>
           {isDelivered && (
             <Button
@@ -483,6 +485,35 @@ export default function OrderDetailScreen({ navigation, route }) {
         </View>
         <View style={{ height: 20 }} />
       </ScrollView>
+    </View>
+  );
+}
+
+
+// Refund status (Dec 2026): the buyer sees where their refund is; admins'
+// internal reasons are never shown.
+const REFUND_LOOK = {
+  requested:    { icon: 'time-outline',             bg: colors.warning50, fg: colors.warning700 },
+  approved:     { icon: 'checkmark-circle-outline', bg: colors.brand50,   fg: colors.brand700 },
+  started:      { icon: 'sync-outline',             bg: colors.brand50,   fg: colors.brand700 },
+  paid:         { icon: 'wallet-outline',           bg: colors.success50, fg: colors.success700 },
+  completed:    { icon: 'wallet-outline',           bg: colors.success50, fg: colors.success700 },
+  not_approved: { icon: 'close-circle-outline',     bg: colors.danger50,  fg: colors.danger600 },
+};
+
+function RefundStatusCard({ refund, t }) {
+  const look = REFUND_LOOK[refund.stage] || REFUND_LOOK.requested;
+  const amount = refund.amount ? `₹${Math.round(Number(refund.amount))}` : '';
+  const sub = refund.stage === 'approved'
+    ? t(refund.payment_mode === 'online' ? 'refund.approvedOnline' : 'refund.approvedCash')
+    : t(`refund.${refund.stage}Sub`);
+  return (
+    <View style={[styles.refundCard, { backgroundColor: look.bg }]}>
+      <Ionicons name={look.icon} size={22} color={look.fg} />
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.refundTitle, { color: look.fg }]}>{t(`refund.${refund.stage}`, { amount })}</Text>
+        <Text style={styles.refundSub}>{sub}</Text>
+      </View>
     </View>
   );
 }
@@ -569,6 +600,9 @@ const styles = StyleSheet.create({
   reorderBtnFullText:{ fontSize: 15, fontWeight: '700', color: '#1669ef' },
   rateBtnFull:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 14, borderRadius: radius.md, backgroundColor: '#FEF3C7' },
   rateBtnFullText:   { fontSize: 15, fontWeight: '700', color: '#92400e' },
+  refundCard:        { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginHorizontal: 16, marginTop: 12, padding: 14, borderRadius: radius.md },
+  refundTitle:       { ...type.bodyBold },
+  refundSub:         { ...type.small, color: colors.ink2, marginTop: 2 },
   returnBtnFull:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 14, borderRadius: radius.md, backgroundColor: '#FEF2F2' },
   returnBtnFullText: { fontSize: 15, fontWeight: '700', color: '#DC2626' },
   cancelBtn: {

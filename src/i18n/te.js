@@ -1686,4 +1686,18 @@ export default {
   "vprod.bestSeller": "ఈ వారం మీ బెస్ట్ సెల్లర్ {name}: {n} అమ్ముడయ్యాయి",
   "vhome.hrsAgo": "{n} గం. క్రితం",
   "vhome.noOrdersToday": "ఈరోజు ఇంకా ఆర్డర్లు లేవు. వచ్చినప్పుడు గంటల వారీగా ఇక్కడ కనిపిస్తాయి.",
+  // Refund status on the order screen (Dec 2026)
+  "refund.requested": "రీఫండ్ అభ్యర్థన అందింది",
+  "refund.requestedSub": "మా టీమ్ పరిశీలిస్తోంది. నిర్ణయం అయ్యాక మీకు నోటిఫికేషన్ వస్తుంది.",
+  "refund.approved": "{amount} రీఫండ్ ఆమోదించబడింది",
+  "refund.approvedOnline": "5–7 పని దినాల్లో మీరు చెల్లించిన పద్ధతికే తిరిగి వస్తుంది.",
+  "refund.approvedCash": "UPI ద్వారా పంపడానికి మా టీమ్ మిమ్మల్ని సంప్రదిస్తుంది.",
+  "refund.paid": "{amount} రీఫండ్ చెల్లించబడింది",
+  "refund.paidSub": "డబ్బు మీకు పంపబడింది.",
+  "refund.not_approved": "రీఫండ్ ఆమోదించబడలేదు",
+  "refund.not_approvedSub": "ప్రశ్నలు ఉంటే, Help నుండి UNIVERIN సపోర్ట్‌ను సంప్రదించండి.",
+  "refund.started": "{amount} రీఫండ్ ప్రారంభమైంది",
+  "refund.startedSub": "మీ ఆర్డర్ రద్దయింది. 5–7 పని దినాల్లో మీరు చెల్లించిన పద్ధతికే డబ్బు తిరిగి వస్తుంది.",
+  "refund.completed": "{amount} రీఫండ్ పూర్తయింది",
+  "refund.completedSub": "డబ్బు మీరు చెల్లించిన పద్ధతికే తిరిగి వచ్చింది.",
 };

@@ -20,12 +20,13 @@ const TYPE_STYLE = {
   new_order:        { icon: 'bag-handle-outline',       tint: colors.brand50,   color: colors.brand700 },
   delivery_offer:   { icon: 'bicycle-outline',          tint: colors.brand50,   color: colors.brand700 },
   settlement:       { icon: 'cash-outline',             tint: colors.success50, color: colors.success700 },
+  refund:           { icon: 'wallet-outline',           tint: colors.success50, color: colors.success700 },
   welcome:          { icon: 'megaphone-outline',        tint: '#F5F3FF',        color: '#6D28D9' },
 };
 const FALLBACK = { icon: 'notifications-outline', tint: '#F3F4F6', color: colors.ink2 };
 
 const groupOf = (n) => {
-  if (/^(order_|new_order|delivery_offer)/.test(n.type)) return 'orders';
+  if (/^(order_|new_order|delivery_offer|refund)/.test(n.type)) return 'orders';
   if (/^(offer|promo|coupon)/.test(n.type)) return 'offers';
   return 'updates';
 };
