@@ -2,15 +2,10 @@
   "expo": {
     "name": "Univerin",
     "slug": "univerin",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/app-icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/app-splash.png",
-      "resizeMode": "cover",
-      "backgroundColor": "#1669ef"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.univerin.app",
@@ -89,12 +84,22 @@
           "isAndroidForegroundServiceEnabled": true
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff"
+        }
+      ]
     ],
     "extra": {
       "eas": {
         "projectId": "0685df21-5304-446c-b78b-1387b0c5abb9"
       }
-    }
+    },
+    "backgroundColor": "#ffffff"
   }
 }

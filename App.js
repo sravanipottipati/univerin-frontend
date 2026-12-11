@@ -46,6 +46,12 @@ import BuyerTabNavigator from './src/navigation/BuyerTabNavigator';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { CartProvider } from './src/context/CartContext';
 import { ActivityIndicator, View, Platform, Image } from 'react-native';
+import * as SplashScreen from 'expo-splash-screen';
+
+// Keep the Univerin opening screen up until the app knows who is signed in,
+// so users never see a blank screen while it starts (Dec 2026, version 1.0.2).
+SplashScreen.preventAutoHideAsync().catch(() => {});
+try { SplashScreen.setOptions({ duration: 250, fade: true }); } catch (e) {}
 
 import LoginScreen from './src/screens/auth/LoginScreen';
 import RegisterScreen from './src/screens/auth/RegisterScreen';
@@ -108,6 +114,10 @@ const Stack = createNativeStackNavigator();
 
 function AppNavigator() {
   const { user, loading, sessionKey } = useAuth();
+
+  useEffect(() => {
+    if (!loading) SplashScreen.hideAsync().catch(() => {});
+  }, [loading]);
   console.log('[NAV] Current user:', user?.user_type ?? 'GUEST');
 
   useEffect(() => {
