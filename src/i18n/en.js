@@ -1708,6 +1708,10 @@ export default {
   // Edit shop: FSSAI certificate upload (Dec 2026)
   "shop.onBreakTill": "On break · till {time}",
   "shop.closedOpens": "Closed · opens {time}",
+  "vorder.print": "Print",
+  "vorder.printFailed": "Could not print. Check that the printer is on and its print app is installed.",
+  "vprof.autoPrint": "Print kitchen ticket on accept",
+  "vprof.autoPrintHint": "Opens the printer as soon as you accept an order. For a Bluetooth thermal printer, install its print app (e.g. RawBT) once.",
   "vshop.alsoSells": "Also sells",
   "vshop.alsoSellsHint": "Buyers will find your shop under each category you tick.",
   "vshop.timings": "Shop timings",

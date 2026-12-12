@@ -1,5 +1,6 @@
 // Seller orders (redesign, Dec 2026): tabs by what the kitchen has to do,
 // with the next step as a button on every order.
+import { getAutoPrint, printOrderTicket } from '../../utils/printOrder';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator,
@@ -68,6 +69,7 @@ export default function VendorOrdersScreen({ navigation, route }) {
     try {
       await client.post(`/orders/${o.id}/status/`, { status });
       await fetchOrders();
+      if (status === 'accepted' && (await getAutoPrint())) printOrderTicket(o).catch(() => {});
     } catch (e) {
       Alert.alert(t('vorder.error'), e.response?.data?.error || t('vorder.updateFailed'));
     } finally { setBusyId(null); }

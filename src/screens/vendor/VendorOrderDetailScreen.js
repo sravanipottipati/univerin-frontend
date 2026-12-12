@@ -12,6 +12,7 @@ import { Share } from 'react-native';
 import client from '../../api/client';
 import { API_BASE_URL } from '../../config';
 import CustomisationLines from '../../components/CustomisationLines';
+import { getAutoPrint, printOrderTicket } from '../../utils/printOrder';
 import { customisationRows } from '../../utils/customisation';
 
 import { useLanguage } from '../../i18n';
@@ -140,6 +141,11 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
     }, [orderId])
   );
 
+  const handlePrint = async () => {
+    try { await printOrderTicket(order); }
+    catch (e) { Alert.alert(t('vorder.error'), t('vorder.printFailed')); }
+  };
+
   const handleUpdateStatus = async (newStatus) => {
     Alert.alert(t('vorder.confirm'), t('vorder.markAs', { status: t(`vorder.status.${newStatus}`) }), [
       { text: t('vorder.cancel'), style: 'cancel' },
@@ -148,6 +154,7 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
         try {
           await client.post(`/orders/${orderId}/status/`, { status: newStatus });
           await fetchOrder();
+          if (newStatus === 'accepted' && order && (await getAutoPrint())) handlePrint();
         } catch (e) {
           console.log('Status update error:', JSON.stringify(e.response?.data), e.message);
           Alert.alert(t('vorder.error'), JSON.stringify(e.response?.data) || e.message || t('vorder.updateFailed'));
@@ -414,6 +421,10 @@ ${order.delivery_address}
             <TouchableOpacity style={styles.linkBtn} onPress={handleOpenMaps}>
               <Ionicons name="map-outline" size={16} color={colors.brand700} />
               <Text style={styles.linkText}>{t('vorder.openMap')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.linkBtn} onPress={handlePrint}>
+              <Ionicons name="print-outline" size={16} color={colors.brand700} />
+              <Text style={styles.linkText}>{t('vorder.print')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.linkBtn} onPress={handleShareOrder}>
               <Ionicons name="share-social-outline" size={16} color={colors.brand700} />

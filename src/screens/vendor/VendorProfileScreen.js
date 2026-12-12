@@ -3,8 +3,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  View, Text, TouchableOpacity, StyleSheet, Alert, ScrollView,
+  View, Text, TouchableOpacity, StyleSheet, Alert, ScrollView, Switch,
 } from 'react-native';
+import { getAutoPrint, setAutoPrint } from '../../utils/printOrder';
 import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 
@@ -17,6 +18,8 @@ export default function VendorProfileScreen({ navigation }) {
   const { user, logout } = useAuth();
   const [shop, setShop]   = useState(null);
   const [wallet, setWallet] = useState(null);
+  const [autoPrint, setAutoPrintState] = useState(false);
+  useEffect(() => { getAutoPrint().then(setAutoPrintState); }, []);
 
   useFocusEffect(useCallback(() => {
     const fetchData = async () => {
@@ -202,6 +205,19 @@ export default function VendorProfileScreen({ navigation }) {
             </View>
             <Text style={styles.menuArrow}>›</Text>
           </TouchableOpacity>
+
+          <View style={[styles.menuItem, styles.menuItemBorder]}>
+            <View style={[styles.menuLeft, { flex: 1 }]}>
+              <View style={[styles.menuIconBox, { backgroundColor: '#EFF6FF' }]}>
+                <Ionicons name="print-outline" size={20} color="#1669ef" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.menuLabel}>{t('vprof.autoPrint')}</Text>
+                <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 2 }}>{t('vprof.autoPrintHint')}</Text>
+              </View>
+            </View>
+            <Switch value={autoPrint} onValueChange={(v) => { setAutoPrintState(v); setAutoPrint(v); }} />
+          </View>
 
           <TouchableOpacity
             style={[styles.menuItem, styles.menuItemBorder]}

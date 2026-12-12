@@ -1710,6 +1710,10 @@ export default {
   // Edit shop: FSSAI certificate upload (Dec 2026)
   "shop.onBreakTill": "బ్రేక్ · {time} వరకు",
   "shop.closedOpens": "మూసి ఉంది · {time}కి తెరుస్తారు",
+  "vorder.print": "ప్రింట్",
+  "vorder.printFailed": "ప్రింట్ కాలేదు. ప్రింటర్ ఆన్‌లో ఉందో, దాని ప్రింట్ యాప్ ఇన్‌స్టాల్ అయిందో చూడండి.",
+  "vprof.autoPrint": "అంగీకరించగానే కిచెన్ టికెట్ ప్రింట్",
+  "vprof.autoPrintHint": "ఆర్డర్ అంగీకరించగానే ప్రింటర్ తెరుచుకుంటుంది. బ్లూటూత్ థర్మల్ ప్రింటర్‌కి దాని ప్రింట్ యాప్ (ఉదా. RawBT) ఒకసారి ఇన్‌స్టాల్ చేయండి.",
   "vshop.alsoSells": "ఇవి కూడా అమ్ముతారు",
   "vshop.alsoSellsHint": "మీరు టిక్ చేసిన ప్రతి కేటగిరీలో కొనుగోలుదారులు మీ షాప్‌ను చూస్తారు.",
   "vshop.timings": "షాప్ టైమింగ్స్",
