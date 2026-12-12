@@ -206,6 +206,16 @@ export default function VendorProfileScreen({ navigation }) {
             <Text style={styles.menuArrow}>›</Text>
           </TouchableOpacity>
 
+          <TouchableOpacity style={[styles.menuItem, styles.menuItemBorder]} onPress={() => navigation.navigate('VendorCoupons')}>
+            <View style={styles.menuLeft}>
+              <View style={[styles.menuIconBox, { backgroundColor: '#FFFBEB' }]}>
+                <Ionicons name="pricetags-outline" size={20} color="#B45309" />
+              </View>
+              <Text style={styles.menuLabel}>{t('vcoup.title')}</Text>
+            </View>
+            <Text style={styles.menuArrow}>›</Text>
+          </TouchableOpacity>
+
           <View style={[styles.menuItem, styles.menuItemBorder]}>
             <View style={[styles.menuLeft, { flex: 1 }]}>
               <View style={[styles.menuIconBox, { backgroundColor: '#EFF6FF' }]}>

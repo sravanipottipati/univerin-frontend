@@ -98,6 +98,10 @@ import DPProfileScreen from './src/screens/deliveryPartner/DPProfileScreen';
 import DPHelpScreen from './src/screens/deliveryPartner/DPHelpScreen';
 import DPEarningsScreen from './src/screens/deliveryPartner/DPEarningsScreen';
 import DPAvailabilityScreen from './src/screens/deliveryPartner/DPAvailabilityScreen';
+import VendorCouponsScreen from './src/screens/vendor/coupons/VendorCouponsScreen';
+import VendorCouponFormScreen from './src/screens/vendor/coupons/VendorCouponFormScreen';
+import VendorCouponScanScreen from './src/screens/vendor/coupons/VendorCouponScanScreen';
+import MyCouponsScreen from './src/screens/buyer/coupons/MyCouponsScreen';
 import DPNotificationsScreen from './src/screens/deliveryPartner/DPNotificationsScreen';
 import VendorOrdersScreen from './src/screens/vendor/VendorOrdersScreen';
 import VendorOrderDetailScreen from './src/screens/vendor/VendorOrderDetailScreen';
@@ -179,6 +183,7 @@ function AppNavigator() {
         <Stack.Screen name="EditProfile"   component={EditProfileScreen} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         <Stack.Screen name="Wishlist"      component={WishlistScreen} />
+        <Stack.Screen name="MyCoupons"     component={MyCouponsScreen} />
         <Stack.Screen name="Address"       component={AddressScreen} options={{ animation: "slide_from_right", tabBarVisible: false }} />
         <Stack.Screen name="HelpSupport"   component={HelpSupportScreen} />
       <Stack.Screen name="Search"        component={SearchScreen} />
@@ -211,6 +216,9 @@ function AppNavigator() {
         <Stack.Screen name="DPAvailability" component={DPAvailabilityScreen} />
         <Stack.Screen name="DPNotifications" component={DPNotificationsScreen} />
         <Stack.Screen name="VendorOrders"        component={VendorOrdersScreen} />
+        <Stack.Screen name="VendorCoupons"       component={VendorCouponsScreen} />
+        <Stack.Screen name="VendorCouponForm"    component={VendorCouponFormScreen} />
+        <Stack.Screen name="VendorCouponScan"    component={VendorCouponScanScreen} />
         <Stack.Screen name="VendorOrderDetail"   component={VendorOrderDetailScreen} />
         <Stack.Screen name="VendorProducts"      component={VendorProductsScreen} />
         <Stack.Screen name="VendorAddProduct"    component={VendorAddProductScreen} />

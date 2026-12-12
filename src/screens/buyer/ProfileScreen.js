@@ -225,6 +225,7 @@ export default function ProfileScreen({ navigation }) {
     { title: t('profile.sec.orders'), rows: [
       { icon: 'receipt-outline', tint: '#EFF6FF', color: '#1257C7', label: t('orders.title'), sub: t('profile.ordersSub'), screen: 'MyOrders' },
       { icon: 'heart-outline', tint: '#FEF2F2', color: '#DC2626', label: t('profile.wishlist'), sub: t('profile.wishlistSub'), screen: 'Wishlist' },
+      { icon: 'ticket-outline', tint: '#FFFBEB', color: '#B45309', label: t('coupons.mine'), sub: t('coupons.mineSub'), screen: 'MyCoupons' },
     ] },
     { title: t('profile.sec.support'), rows: [
       { icon: 'headset-outline', tint: '#EFF6FF', color: '#1257C7', label: t('profile.help'), sub: t('profile.helpSub'), screen: 'HelpSupport' },

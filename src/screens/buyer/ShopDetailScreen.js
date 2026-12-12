@@ -16,6 +16,7 @@ import { CARD_WIDTH, getCatLabel } from './shopDetail/data';
 import { styles } from './shopDetail/styles';
 import ProductCard from './shopDetail/ShopProductCard';
 import ShopHeader from './shopDetail/ShopHeader';
+import ShopOffers from './coupons/ShopOffers';
 
 const PLAY_STORE_LINK = 'https://play.google.com/store/apps/details?id=com.univerin.app';
 
@@ -156,6 +157,7 @@ export default function ShopDetailScreen({ navigation, route }) {
             onShare={shareShop}
             onOpenReviews={() => { setShowReviews(true); fetchReviews(); }}
           />
+          <ShopOffers vendorId={shop?.id} navigation={navigation} />
         </View>
 
         <View style={[styles.stickyTabs, tabsStuck && { paddingTop: insets.top }]}>
