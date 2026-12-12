@@ -55,6 +55,19 @@ export default function DPEarningsScreen({ navigation }) {
         )}
       </View>
 
+      {earnings?.rating?.count > 0 && (
+        <View style={styles.allTimeCard}>
+          <View style={styles.allTimeRow}>
+            <Ionicons name="star" size={20} color="#F59E0B" />
+            <Text style={styles.allTimeLabel}>{t('dpearn.myRating')}</Text>
+          </View>
+          <Text style={styles.allTimeAmount}>{earnings.rating.average} ★</Text>
+          <Text style={styles.allTimeDeliveries}>
+            {t('dpearn.ratingFrom', { n: earnings.rating.count })}{earnings.rating.top_tags?.length ? ` · ${earnings.rating.top_tags.slice(0, 3).map((x) => t(`rate.dpTag.${x.tag}`)).join(', ')}` : ''}
+          </Text>
+        </View>
+      )}
+
       <View style={styles.allTimeCard}>
         <View style={styles.allTimeRow}>
           <Ionicons name="wallet-outline" size={20} color="#6B7280" />

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, TextInput, Alert, ActivityIndicator, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
@@ -13,12 +13,23 @@ export default function RateOrderScreen({ navigation, route }) {
   const [rating, setRating]   = useState(0);
   const [comment, setComment] = useState('');
   const [loading, setLoading] = useState(false);
+  // Delivery partner rating (12 Dec 2026), shown when a partner delivered the order.
+  const [partnerName, setPartnerName] = useState(null);
+  const [dpRating, setDpRating] = useState(0);
+  const [dpTags, setDpTags] = useState([]);
+  useEffect(() => {
+    if (!order?.id) return;
+    client.get(`/orders/${order.id}/review/`).then((r) => setPartnerName(r.data?.partner_name || null)).catch(() => {});
+  }, [order?.id]);
 
   const handleSubmit = async () => {
     if (rating === 0) { Alert.alert(tr('rate.error'), tr('rate.please_select_a_rating')); return; }
     setLoading(true);
     try {
-      await client.post(`/orders/${order.id}/review/`, { rating, comment });
+      await client.post(`/orders/${order.id}/review/`, {
+        rating, comment, tags: selectedTags,
+        ...(partnerName && dpRating ? { dp_rating: dpRating, dp_tags: dpTags } : {}),
+      });
       Alert.alert(tr('rate.thank_you'), tr('rate.your_review_has_been_submitted'), [
         { text: tr('rate.ok'), onPress: () => navigation.goBack() }
       ]);
@@ -69,6 +80,29 @@ export default function RateOrderScreen({ navigation, route }) {
             ))}
           </View>
 
+          {partnerName ? (
+            <View style={styles.dpBox}>
+              <Text style={styles.sectionLabel}>{tr('rate.ratePartner', { name: partnerName })}</Text>
+              <View style={styles.starsRow}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <TouchableOpacity key={star} onPress={() => setDpRating(star)}>
+                    <Ionicons name={star <= dpRating ? 'star' : 'star-outline'} size={34} color={star <= dpRating ? '#FFA500' : '#D1D5DB'} />
+                  </TouchableOpacity>
+                ))}
+              </View>
+              {dpRating > 0 && (
+                <View style={styles.tagsRow}>
+                  {(dpRating >= 4 ? ['On time', 'Polite', 'Careful with food', 'Easy to reach'] : ['Late', 'Rude', 'Food spilled', 'Did not call', 'Wrong address']).map((tag) => (
+                    <TouchableOpacity key={tag} style={[styles.tag, dpTags.includes(tag) && styles.tagActive]}
+                      onPress={() => setDpTags((prev) => (prev.includes(tag) ? prev.filter((x) => x !== tag) : [...prev, tag]))}>
+                      <Text style={[styles.tagText, dpTags.includes(tag) && styles.tagTextActive]}>{tr(`rate.dpTag.${tag}`)}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+            </View>
+          ) : null}
+
           {/* Comment */}
           <Text style={styles.sectionLabel}>{tr('rate.write_a_review_optional')}</Text>
           <TextInput
@@ -117,4 +151,5 @@ const styles = StyleSheet.create({
   commentInput:  { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB', height: 100, textAlignVertical: 'top' },
   footer:        { padding: 16, paddingBottom: 30, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0' },
   submitBtn:     { },
+  dpBox:         { borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingTop: 16, marginBottom: 8 },
 });
