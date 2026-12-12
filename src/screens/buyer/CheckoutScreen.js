@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import CouponCard from './checkout/CouponCard';
 import CustomisationLines from '../../components/CustomisationLines';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -398,13 +399,16 @@ export default function CheckoutScreen({ navigation, route }) {
   const [quote, setQuote] = useState(null);
   // Bumped to fetch the bill again (e.g. after the server's total differed).
   const [quoteNonce, setQuoteNonce] = useState(0);
+  // Restaurant coupon: 'auto' = best one, '' = none, or a code the buyer chose.
+  const [couponChoice, setCouponChoice] = useState('auto');
+  const [couponMeta, setCouponMeta] = useState(null);
   const quoteItems = cartItems.map(item => ({
     product_id: item.base_product_id || item.id,
     variant_id: item.variant_id || null,
     quantity:   item.qty,
     ...(item.selection ? { customisation: item.selection } : {}),
   }));
-  const quoteKey = JSON.stringify([shop?.id, deliveryCoords?.lat, deliveryCoords?.lng, quoteItems, quoteNonce]);
+  const quoteKey = JSON.stringify([shop?.id, deliveryCoords?.lat, deliveryCoords?.lng, quoteItems, quoteNonce, couponChoice]);
   useEffect(() => {
     if (!shop?.id || quoteItems.length === 0 || deliveryCoords?.lat == null || deliveryCoords?.lng == null) {
       setQuote(null);
@@ -416,12 +420,15 @@ export default function CheckoutScreen({ navigation, route }) {
       items: quoteItems,
       delivery_latitude: Number(deliveryCoords.lat),
       delivery_longitude: Number(deliveryCoords.lng),
+      coupon_code: couponChoice,
     };
     // One retry when the network drops, so a brief failure does not show an old bill.
     client.post('/billing/quote/', body)
       .catch(err => (err.response ? Promise.reject(err) : client.post('/billing/quote/', body)))
       .then(res => {
-      if (active) setQuote(res.data?.enabled ? res.data.breakdown : null);
+      if (!active) return;
+      setQuote(res.data?.enabled ? res.data.breakdown : null);
+      setCouponMeta(res.data?.enabled ? { coupon: res.data.coupon, error: res.data.coupon_error, available: res.data.available_coupons } : null);
     }).catch(err => {
       if (!active) return;
       const d = err.response?.data;
@@ -623,6 +630,7 @@ export default function CheckoutScreen({ navigation, route }) {
         // For online payment: Create Razorpay order FIRST, no Univerin order yet
         const payRes = await client.post('/orders/payment/create-razorpay/', {
           vendor_id: shop.id,
+          coupon_code: v2?.coupon?.code || '',
           items: orderItems.map(({ product_id, variant_id, quantity, customisation }) => ({
             product_id,
             variant_id,
@@ -1004,6 +1012,8 @@ export default function CheckoutScreen({ navigation, route }) {
             total={total}
             quote={v2}
           />
+
+          {v2 && <CouponCard meta={couponMeta} choice={couponChoice} setChoice={setCouponChoice} />}
 
           <PaymentMethodCard payment={payment} setPayment={setPayment} hideCod={!!quote} />
 

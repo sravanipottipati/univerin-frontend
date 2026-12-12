@@ -34,6 +34,7 @@ export default function VendorCouponFormScreen({ navigation, route }) {
   const [qty, setQty] = useState(c?.total_quantity ? String(c.total_quantity) : '');
   const [perCustomer, setPerCustomer] = useState(String(c?.per_customer_limit || 1));
   const [firstTime, setFirstTime] = useState(!!c?.first_time_only);
+  const [channel, setChannel] = useState(c?.channel || 'dine_in');
   const [description, setDescription] = useState(c?.description || '');
   const [terms, setTerms] = useState(c?.terms || '');
   const [saving, setSaving] = useState(false);
@@ -63,7 +64,7 @@ export default function VendorCouponFormScreen({ navigation, route }) {
     const body = {
       name, code, discount_type: type, discount_value: value, max_discount: type === 'percent' ? maxDisc : '',
       min_bill: minBill || 0, ends_at: until, days, start_time: hasHours ? to24(start) : null, end_time: hasHours ? to24(end) : null,
-      total_quantity: qty, per_customer_limit: perCustomer, first_time_only: firstTime, description, terms, channel: 'dine_in',
+      total_quantity: qty, per_customer_limit: perCustomer, first_time_only: firstTime, description, terms, channel,
     };
     try {
       if (c) await client.patch(`/offers/seller/coupons/${c.id}/`, body);
@@ -94,6 +95,14 @@ export default function VendorCouponFormScreen({ navigation, route }) {
           {type === 'percent' && <View style={{ flex: 1 }}>{field(t('vcoup.maxDiscount'), maxDisc, setMaxDisc, { keyboardType: 'numeric', placeholder: t('vcoup.noLimit'), editable: !used })}</View>}
         </View>
         {field(t('vcoup.minBill'), minBill, setMinBill, { keyboardType: 'numeric', placeholder: '0', editable: !used })}
+
+        <Text style={s.label}>{t('vcoup.whereUse')}</Text>
+        <View style={s.row}>
+          {chip(t('vcoup.ch.dine_in'), channel === 'dine_in', () => setChannel('dine_in'), used)}
+          {chip(t('vcoup.ch.online'), channel === 'online', () => setChannel('online'), used)}
+          {chip(t('vcoup.ch.both'), channel === 'both', () => setChannel('both'), used)}
+        </View>
+        {channel !== 'dine_in' && <Text style={s.hint}>{t('vcoup.onlineHint')}</Text>}
 
         <Text style={s.label}>{t('vcoup.whoCanUse')}</Text>
         <View style={s.row}>
