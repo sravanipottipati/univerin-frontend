@@ -1088,6 +1088,7 @@ export default {
   "vreg.owner_name": "Owner Name *",
   "vreg.your_full_name": "Your full name",
   "vreg.auto_detect_my_location": "📍 Auto-detect my location",
+  "vreg.townSuggest": "Tap your town:",
   "vreg.town_city": "Town/City *",
   "vreg.your_town": "Your town",
   "vreg.state": "State *",

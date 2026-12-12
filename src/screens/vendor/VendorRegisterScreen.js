@@ -90,6 +90,11 @@ export default function VendorRegisterScreen({ navigation }) {
   const [ownerName, setOwnerName] = useState('');
   const [phone,     setPhone]     = useState('');
   const [town,      setTown]      = useState('');
+  // Towns set up by UNIVERIN, shown as suggestions so every shop uses one spelling.
+  const [knownTowns, setKnownTowns] = useState([]);
+  useEffect(() => {
+    client.get('/towns/').then(r => setKnownTowns(r.data?.towns || [])).catch(() => {});
+  }, []);
   const [state,     setState]     = useState('Andhra Pradesh');
   const [address,   setAddress]   = useState('');
   const [gstin,     setGstin]     = useState('');
@@ -515,6 +520,21 @@ export default function VendorRegisterScreen({ navigation }) {
             placeholderTextColor="#6B7280" value={state} onChangeText={setState} />
         </View>
       </View>
+      {knownTowns.length > 0 && !knownTowns.includes(town) && (
+        <View style={styles.townSuggest}>
+          <Text style={styles.townSuggestLabel}>{t('vreg.townSuggest')}</Text>
+          <View style={styles.townChips}>
+            {knownTowns
+              .filter(n => !town || n.toLowerCase().includes(town.trim().toLowerCase().slice(0, 3)))
+              .slice(0, 8)
+              .map(n => (
+                <TouchableOpacity key={n} style={styles.townChip} onPress={() => setTown(n)}>
+                  <Text style={styles.townChipText}>{n}</Text>
+                </TouchableOpacity>
+              ))}
+          </View>
+        </View>
+      )}
 
       <Text style={styles.label}>{t('vreg.mobile')}</Text>
       <TextInput style={styles.input} placeholder={t('vreg.10_digit')}
@@ -952,6 +972,11 @@ const styles = StyleSheet.create({
   eyeButton:     { paddingHorizontal: 14, paddingVertical: 13 },
   eyeText:       { fontSize: 13, color: '#1669ef', fontWeight: '600' },
   gpsBtn: { marginBottom: 10 },
+  townSuggest: { marginTop: -4, marginBottom: 12 },
+  townSuggestLabel: { fontSize: 12, color: '#6B7280', marginBottom: 6 },
+  townChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  townChip: { borderWidth: 1, borderColor: '#BFDBFE', backgroundColor: '#EFF6FF', borderRadius: 16, paddingVertical: 6, paddingHorizontal: 12 },
+  townChipText: { fontSize: 13, color: '#1669ef', fontWeight: '600' },
   townDetected: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     backgroundColor: '#dcfce7', borderRadius: radius.md, padding: 10, marginBottom: 12,

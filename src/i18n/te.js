@@ -1090,6 +1090,7 @@ export default {
   "vreg.owner_name": "యజమాని పేరు *",
   "vreg.your_full_name": "మీ పూర్తి పేరు",
   "vreg.auto_detect_my_location": "📍 నా లొకేషన్ ఆటోమేటిక్‌గా గుర్తించు",
+  "vreg.townSuggest": "మీ పట్టణాన్ని ఎంచుకోండి:",
   "vreg.town_city": "ఊరు/నగరం *",
   "vreg.your_town": "మీ ఊరు",
   "vreg.state": "రాష్ట్రం *",
