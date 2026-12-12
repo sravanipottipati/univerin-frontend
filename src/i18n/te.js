@@ -1700,4 +1700,12 @@ export default {
   "refund.startedSub": "మీ ఆర్డర్ రద్దయింది. 5–7 పని దినాల్లో మీరు చెల్లించిన పద్ధతికే డబ్బు తిరిగి వస్తుంది.",
   "refund.completed": "{amount} రీఫండ్ పూర్తయింది",
   "refund.completedSub": "డబ్బు మీరు చెల్లించిన పద్ధతికే తిరిగి వచ్చింది.",
+  // Edit shop: FSSAI certificate upload (Dec 2026)
+  "vshop.fssaiCert": "FSSAI సర్టిఫికేట్ ఫోటో",
+  "vshop.certUploaded": "సర్టిఫికేట్ అప్‌లోడ్ అయింది",
+  "vshop.certReplace": "కొత్త ఫోటోతో మార్చడానికి నొక్కండి.",
+  "vshop.certMissing": "సర్టిఫికేట్ లేదు",
+  "vshop.certMissingHint": "మీ FSSAI సర్టిఫికేట్ స్పష్టమైన ఫోటో అప్‌లోడ్ చేయడానికి నొక్కండి. మీ షాప్ లైవ్‌లో ఉండడానికి UNIVERIN కి ఇది అవసరం.",
+  "vshop.certSelected": "కొత్త ఫోటో ఎంచుకున్నారు",
+  "vshop.certSaveHint": "అప్‌లోడ్ చేయడానికి Save నొక్కండి.",
 };

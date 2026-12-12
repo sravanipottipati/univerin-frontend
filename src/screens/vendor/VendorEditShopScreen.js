@@ -47,6 +47,13 @@ export default function VendorEditShopScreen({ navigation, route }) {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
     if (!result.canceled) setBannerImage(result.assets[0]);
   };
+  // FSSAI certificate photo (sellers who signed up before 7 Dec 2026 have none saved).
+  const [fssaiCert, setFssaiCert]       = useState(null);
+  const hasCert = Boolean(shop?.fssai_certificate);
+  const pickFssaiCert = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
+    if (!result.canceled) setFssaiCert(result.assets[0]);
+  };
   const [openTime, setOpenTime]         = useState(shop?.open_time || '9:00 AM');
   const [closeTime, setCloseTime]       = useState(shop?.close_time || '9:00 PM');
   const [weeklyOff, setWeeklyOff]       = useState(shop?.weekly_off || 'None');
@@ -86,7 +93,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
     setLoading(true);
     try {
       const token = await AsyncStorage.getItem('access_token');
-      if (bannerImage) {
+      if (bannerImage || fssaiCert) {
         const formData = new FormData();
         formData.append('shop_name', shopName.trim());
         formData.append('address', address.trim());
@@ -103,7 +110,12 @@ export default function VendorEditShopScreen({ navigation, route }) {
         formData.append('min_order', parseFloat(minOrder) || 100);
         if (latitude) formData.append('latitude', parseFloat(latitude));
         if (longitude) formData.append('longitude', parseFloat(longitude));
-        formData.append('banner_image', { uri: bannerImage.uri, name: 'banner.jpg', type: 'image/jpeg' });
+        if (bannerImage) formData.append('banner_image', { uri: bannerImage.uri, name: 'banner.jpg', type: 'image/jpeg' });
+        if (fssaiCert) {
+          formData.append('fssai_certificate', {
+            uri: fssaiCert.uri, name: fssaiCert.fileName || 'fssai_certificate.jpg', type: fssaiCert.mimeType || 'image/jpeg',
+          });
+        }
         await client.patch('/vendors/myshop/', formData, {
           headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' }
         });
@@ -182,6 +194,16 @@ export default function VendorEditShopScreen({ navigation, route }) {
           <TextInput style={styles.input} value={pan} onChangeText={setPan} placeholder={tr('vshop.10_digit_pan')} placeholderTextColor="#6B7280" autoCapitalize="characters" maxLength={10} />
         <Text style={styles.label}>{tr('vshop.fssai_number_optional')}</Text>
           <TextInput style={styles.input} value={fssai} onChangeText={setFssai} placeholder={tr('vshop.14_digit_fssai')} placeholderTextColor="#6B7280" keyboardType="numeric" maxLength={14} />
+        <Text style={styles.label}>{tr('vshop.fssaiCert')}</Text>
+          <TouchableOpacity onPress={pickFssaiCert} style={[styles.certBox, fssaiCert || hasCert ? styles.certOk : styles.certMissing]} accessibilityRole="button">
+            <Ionicons name={fssaiCert || hasCert ? 'checkmark-circle' : 'alert-circle'} size={20} color={fssaiCert || hasCert ? '#15803D' : '#B45309'} />
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.certTitle, { color: fssaiCert || hasCert ? '#15803D' : '#B45309' }]}>
+                {fssaiCert ? tr('vshop.certSelected') : hasCert ? tr('vshop.certUploaded') : tr('vshop.certMissing')}
+              </Text>
+              <Text style={styles.certSub}>{fssaiCert ? tr('vshop.certSaveHint') : hasCert ? tr('vshop.certReplace') : tr('vshop.certMissingHint')}</Text>
+            </View>
+          </TouchableOpacity>
         </View>
 
         {/* Category — read only */}
@@ -276,6 +298,11 @@ export default function VendorEditShopScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  certBox:     { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: radius.sm, padding: 12, marginBottom: 12 },
+  certOk:      { borderColor: '#BBF7D0', backgroundColor: '#F0FDF4' },
+  certMissing: { borderColor: '#FED7AA', backgroundColor: '#FFF7ED' },
+  certTitle:   { fontSize: 15, fontWeight: '600' },
+  certSub:     { fontSize: 13, color: '#4B5563', marginTop: 2 },
   container:      { flex: 1, backgroundColor: '#F6F7F9' },
   header:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
   backBtn:        { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },

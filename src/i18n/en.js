@@ -1698,4 +1698,12 @@ export default {
   "refund.startedSub": "Your order was cancelled. The money returns to your original payment method in 5–7 working days.",
   "refund.completed": "Refund of {amount} completed",
   "refund.completedSub": "The money has been returned to your original payment method.",
+  // Edit shop: FSSAI certificate upload (Dec 2026)
+  "vshop.fssaiCert": "FSSAI certificate photo",
+  "vshop.certUploaded": "Certificate uploaded",
+  "vshop.certReplace": "Tap to replace it with a new photo.",
+  "vshop.certMissing": "Certificate missing",
+  "vshop.certMissingHint": "Tap to upload a clear photo of your FSSAI certificate. UNIVERIN needs it to keep your shop live.",
+  "vshop.certSelected": "New photo selected",
+  "vshop.certSaveHint": "Tap Save to upload it.",
 };
