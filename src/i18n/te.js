@@ -1641,6 +1641,8 @@ export default {
   "dpo.callFailed": "ఫోన్ యాప్ తెరవలేకపోయాం.",
   "order.receiverPhone": "తీసుకునే వారు: +91 {phone}",
   "checkout.foodGst": "ఆహారంపై GST",
+  "checkout.deliveryFeeV2": "డెలివరీ ఛార్జ్",
+  "checkout.platformFeeV2": "ప్లాట్‌ఫామ్ ఫీజు",
   "checkout.deliveryGst": "డెలివరీపై GST",
   "checkout.platformGst": "ప్లాట్‌ఫామ్ ఫీజుపై GST",
   "checkout.discount": "డిస్కౌంట్",

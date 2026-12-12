@@ -1639,6 +1639,8 @@ export default {
   "dpo.callFailed": "Could not open the phone app.",
   "order.receiverPhone": "Receiver: +91 {phone}",
   "checkout.foodGst": "GST on food",
+  "checkout.deliveryFeeV2": "Delivery fee",
+  "checkout.platformFeeV2": "Platform fee",
   "checkout.deliveryGst": "GST on delivery",
   "checkout.platformGst": "GST on platform fee",
   "checkout.discount": "Discount",

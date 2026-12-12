@@ -883,7 +883,7 @@ export default function CheckoutScreen({ navigation, route }) {
           }} style={styles.backBtn}>
             <Ionicons name="arrow-back" size={22} color="#111" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>{t('checkout.pay', { amount: total.toFixed(0) })}</Text>
+          <Text style={styles.headerTitle}>{t('checkout.pay', { amount: v2 ? total.toFixed(2) : total.toFixed(0) })}</Text>
           <View style={{ width: 36 }} />
         </View>
         <WebView
@@ -1023,7 +1023,7 @@ export default function CheckoutScreen({ navigation, route }) {
             icon={<Ionicons name={payment === 'online' ? 'card-outline' : 'bag-check-outline'} size={20} color="#fff" />}
             style={styles.placeOrderBtn}
           >
-            {payment === 'online' ? t('checkout.payBtn', { amount: total.toFixed(0) }) : t('checkout.placeBtn', { amount: total.toFixed(0) })}
+            {payment === 'online' ? t('checkout.payBtn', { amount: v2 ? total.toFixed(2) : total.toFixed(0) }) : t('checkout.placeBtn', { amount: v2 ? total.toFixed(2) : total.toFixed(0) })}
           </Button>
         </View>
       </View>

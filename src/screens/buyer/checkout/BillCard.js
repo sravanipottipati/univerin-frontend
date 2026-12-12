@@ -78,18 +78,18 @@ function ServerBill({ quote, calcDistance, distance }) {
       {Number(quote.restaurant_discount) > 0 && (
         <Row label={t('checkout.discount')} value={`−${rupees(quote.restaurant_discount)}`} />
       )}
-      <Row label={t('checkout.foodGst')} value={rupees(quote.restaurant_gst)} />
+      <Row label={withRate(t('checkout.foodGst'), quote.gst_rates?.food)} value={rupees(quote.restaurant_gst)} />
       <Row
-        label={t('checkout.deliveryFee')}
+        label={t('checkout.deliveryFeeV2')}
         sub={km ? t('checkout.kmAway', { km }) : ''}
         free={quote.free_delivery}
         value={rupees(quote.customer_delivery_fee)}
       />
       {Number(quote.delivery_gst) > 0 && (
-        <Row label={t('checkout.deliveryGst')} value={rupees(quote.delivery_gst)} />
+        <Row label={withRate(t('checkout.deliveryGst'), quote.gst_rates?.delivery)} value={rupees(quote.delivery_gst)} />
       )}
-      <Row label={t('checkout.platformFee')} value={rupees(quote.platform_fee)} />
-      <Row label={t('checkout.platformGst')} value={rupees(quote.platform_gst)} />
+      <Row label={t('checkout.platformFeeV2')} value={rupees(quote.platform_fee)} />
+      <Row label={withRate(t('checkout.platformGst'), quote.gst_rates?.platform)} value={rupees(quote.platform_gst)} />
       {Number(quote.univerin_discount) > 0 && (
         <Row label={t('checkout.discount')} value={`−${rupees(quote.univerin_discount)}`} />
       )}
@@ -100,4 +100,9 @@ function ServerBill({ quote, calcDistance, distance }) {
       </View>
     </View>
   );
+}
+
+// "GST on food (5%)": the rate comes from the server's bill.
+function withRate(label, rate) {
+  return rate ? `${label} (${rate}%)` : label;
 }
