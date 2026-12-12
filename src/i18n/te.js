@@ -787,6 +787,8 @@ export default {
   "dphelp.when_will_my_earnings_be": "నా సంపాదన ఎప్పుడు చెల్లిస్తారు?",
   "dphelp.settlement_details_will_be_shared": "సంపాదన ఫీచర్ వచ్చాక సెటిల్‌మెంట్ వివరాలు తెలియజేస్తాం.",
   "dpearn.back": "వెనక్కి",
+  "dpearn.incentivesToday": "ఇందులో ₹{amount} పీక్ / వర్షం బోనస్",
+  "dpearn.incentivesAll": "ఇప్పటివరకు బోనస్: ₹{amount}",
   "dpearn.earnings": "సంపాదన",
   "dpearn.today_s_earnings": "ఈరోజు సంపాదన",
   "dpearn.today": "ఈరోజు",

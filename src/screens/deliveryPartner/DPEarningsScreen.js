@@ -50,6 +50,9 @@ export default function DPEarningsScreen({ navigation }) {
         <Text style={styles.todayDeliveries}>
           {earnings?.today_deliveries || 0} {earnings?.today_deliveries === 1 ? 'delivery' : 'deliveries'}{' '}{t('dpearn.today')}
         </Text>
+        {Number(earnings?.today_incentives) > 0 && (
+          <Text style={styles.todayDeliveries}>{t('dpearn.incentivesToday', { amount: earnings.today_incentives })}</Text>
+        )}
       </View>
 
       <View style={styles.allTimeCard}>
@@ -61,6 +64,9 @@ export default function DPEarningsScreen({ navigation }) {
         <Text style={styles.allTimeDeliveries}>
           {earnings?.all_time_deliveries || 0}{' '}{t('dpearn.total_deliveries_completed')}
         </Text>
+        {Number(earnings?.all_time_incentives) > 0 && (
+          <Text style={styles.allTimeDeliveries}>{t('dpearn.incentivesAll', { amount: earnings.all_time_incentives })}</Text>
+        )}
       </View>
     </View>
   );

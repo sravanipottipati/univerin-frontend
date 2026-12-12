@@ -785,6 +785,8 @@ export default {
   "dphelp.when_will_my_earnings_be": "When will my earnings be paid out?",
   "dphelp.settlement_details_will_be_shared": "Settlement details will be shared once the earnings feature is live.",
   "dpearn.back": "Back",
+  "dpearn.incentivesToday": "Includes ₹{amount} peak / rain bonus",
+  "dpearn.incentivesAll": "Bonuses so far: ₹{amount}",
   "dpearn.earnings": "Earnings",
   "dpearn.today_s_earnings": "Today's Earnings",
   "dpearn.today": "today",
