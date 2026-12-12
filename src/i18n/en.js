@@ -694,6 +694,8 @@ export default {
   "dpveh.vehicle_type": "Vehicle Type",
   "dpveh.vehicle_registration_number": "Vehicle Registration Number",
   "dpveh.e_g_ts09ab1234": "e.g. TS09AB1234",
+  "dpveh.yourTown": "Your town (where you will deliver)",
+  "dpveh.chooseTown": "Please choose your town",
   "dpveh.continue": "Continue",
   "dpdoc.permission_needed": "Permission needed",
   "dpdoc.camera_access_is_required_for": "Camera access is required for the selfie",

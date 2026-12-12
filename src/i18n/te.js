@@ -696,6 +696,8 @@ export default {
   "dpveh.vehicle_type": "వాహన రకం",
   "dpveh.vehicle_registration_number": "వాహన రిజిస్ట్రేషన్ నంబర్",
   "dpveh.e_g_ts09ab1234": "ఉదా. AP39AB1234",
+  "dpveh.yourTown": "మీ పట్టణం (మీరు డెలివరీ చేసే చోటు)",
+  "dpveh.chooseTown": "దయచేసి మీ పట్టణాన్ని ఎంచుకోండి",
   "dpveh.continue": "కొనసాగించండి",
   "dpdoc.permission_needed": "అనుమతి కావాలి",
   "dpdoc.camera_access_is_required_for": "సెల్ఫీ కోసం కెమెరా అనుమతి కావాలి",

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   Alert, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform,
@@ -21,14 +21,26 @@ export default function DPVehicleDetailsScreen({ navigation }) {
   const [vehicleType, setVehicleType] = useState('bike');
   const [vehicleNumber, setVehicleNumber] = useState('');
   const [loading, setLoading] = useState(false);
+  // Founder, 11 Dec 2026: every delivery partner works in one town.
+  const [towns, setTowns] = useState([]);
+  const [town, setTown] = useState('');
+
+  useEffect(() => {
+    client.get('/towns/').then((r) => setTowns(r.data?.towns || [])).catch(() => {});
+    client.get('/users/profile/').then((r) => { if (r.data?.town) setTown(r.data.town); }).catch(() => {});
+  }, []);
 
   const handleContinue = async () => {
     if (!vehicleNumber.trim()) {
       return Alert.alert(t('dpveh.error'), t('dpveh.please_enter_your_vehicle_registration'));
     }
+    if (towns.length && !town) {
+      return Alert.alert(t('dpveh.error'), t('dpveh.chooseTown'));
+    }
     setLoading(true);
     try {
       const token = await AsyncStorage.getItem('access_token');
+      if (town) await client.patch('/users/profile/', { town });
       await client.post(
         '/dp/onboarding/vehicle/',
         { vehicle_type: vehicleType, vehicle_number: vehicleNumber.trim().toUpperCase() },
@@ -48,6 +60,19 @@ export default function DPVehicleDetailsScreen({ navigation }) {
       <ScrollView contentContainerStyle={styles.inner} showsVerticalScrollIndicator={false}>
         <Text style={styles.title}>{t('dpveh.vehicle_details')}</Text>
         <Text style={styles.subtitle}>{t('dpveh.tell_us_what_you_ll')}</Text>
+
+        {towns.length > 0 && (
+          <>
+            <Text style={styles.label}>{t('dpveh.yourTown')}</Text>
+            <View style={styles.townRow}>
+              {towns.map((name) => (
+                <TouchableOpacity key={name} style={[styles.townChip, town === name && styles.typeCardActive]} onPress={() => setTown(name)}>
+                  <Text style={[styles.typeLabel, town === name && styles.typeLabelActive]}>{name}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </>
+        )}
 
         <Text style={styles.label}>{t('dpveh.vehicle_type')}</Text>
         <View style={styles.typeRow}>
@@ -97,6 +122,8 @@ const styles = StyleSheet.create({
     paddingVertical: 16, alignItems: 'center', gap: 6,
   },
   typeCardActive: { borderColor: '#1669ef', backgroundColor: '#EFF6FF' },
+  townRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
+  townChip: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 16 },
   typeLabel: { fontSize: 13, color: '#6B7280', fontWeight: '600' },
   typeLabelActive: { color: '#1669ef' },
   input: {
