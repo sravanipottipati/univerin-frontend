@@ -1187,7 +1187,7 @@ export default {
   "checkout.maySucceededMsg": "Your payment may have succeeded. Please do not pay again. Retry confirmation or contact support.",
   "checkout.windowClosedMsg": "The payment window was closed, but payment may still have succeeded. Use Check Payment / Recover Order before trying another online payment.",
   "checkout.razorpayClosedMsg": "Razorpay was closed without a confirmed result. Check your existing payment before attempting another online payment.",
-  "checkout.totalChangedMsg": "Your displayed total is ₹{shown}, but the verified total is ₹{verified}. Please refresh your cart and review the prices before paying.",
+  "checkout.totalChangedMsg": "Your displayed total was ₹{shown}, but the correct total is ₹{verified}. We have updated the bill. Please check it and tap Pay again.",
 
   // Checkout: pending payment banner
   "checkout.pendingBannerMsg": "Your payment may have succeeded. Please confirm your existing payment instead of paying again.",

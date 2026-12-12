@@ -396,25 +396,31 @@ export default function CheckoutScreen({ navigation, route }) {
   // Billing phase 1 (Dec 2026): when the new billing is switched on at the
   // server, the bill comes from the server and the app only shows it.
   const [quote, setQuote] = useState(null);
+  // Bumped to fetch the bill again (e.g. after the server's total differed).
+  const [quoteNonce, setQuoteNonce] = useState(0);
   const quoteItems = cartItems.map(item => ({
     product_id: item.base_product_id || item.id,
     variant_id: item.variant_id || null,
     quantity:   item.qty,
     ...(item.selection ? { customisation: item.selection } : {}),
   }));
-  const quoteKey = JSON.stringify([shop?.id, deliveryCoords?.lat, deliveryCoords?.lng, quoteItems]);
+  const quoteKey = JSON.stringify([shop?.id, deliveryCoords?.lat, deliveryCoords?.lng, quoteItems, quoteNonce]);
   useEffect(() => {
     if (!shop?.id || quoteItems.length === 0 || deliveryCoords?.lat == null || deliveryCoords?.lng == null) {
       setQuote(null);
       return;
     }
     let active = true;
-    client.post('/billing/quote/', {
+    const body = {
       vendor_id: shop.id,
       items: quoteItems,
       delivery_latitude: Number(deliveryCoords.lat),
       delivery_longitude: Number(deliveryCoords.lng),
-    }).then(res => {
+    };
+    // One retry when the network drops, so a brief failure does not show an old bill.
+    client.post('/billing/quote/', body)
+      .catch(err => (err.response ? Promise.reject(err) : client.post('/billing/quote/', body)))
+      .then(res => {
       if (active) setQuote(res.data?.enabled ? res.data.breakdown : null);
     }).catch(err => {
       if (!active) return;
@@ -645,6 +651,8 @@ export default function CheckoutScreen({ navigation, route }) {
         }
 
         if (backendAmountPaise !== displayedAmountPaise) {
+          // Load the bill again so the screen shows the server's numbers.
+          setQuoteNonce(n => n + 1);
           Alert.alert(
             t('checkout.totalChanged'),
             t('checkout.totalChangedMsg', { shown: v2 ? total.toFixed(2) : Math.round(total), verified: (backendAmountPaise / 100).toFixed(2) })
