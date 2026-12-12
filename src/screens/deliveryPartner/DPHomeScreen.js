@@ -230,13 +230,17 @@ export default function DPHomeScreen({ navigation }) {
         setIsOnline(false);
       }
 
-      await client.post(
+      const toggleRes = await client.post(
         '/dp/duty/toggle/',
         { is_online: value },
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
       setIsOnline(value);
+      // Offline stops new offers; a delivery in progress still has to be finished.
+      if (!value && toggleRes.data?.active_deliveries) {
+        Alert.alert(t('dphome.offline'), t('dphome.finishCurrent'));
+      }
     } catch (e) {
       if (value) {
         try {
