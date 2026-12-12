@@ -1,4 +1,5 @@
 // Part of the Home screen (split out of HomeScreen.js, no change in behaviour).
+import { closedLabel } from '../../../utils/shopOpen';
 import React from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -35,7 +36,7 @@ export default function HomeShopCard({ shop, onPress }) {
         </View>
         <View style={hs.metaRow}>
           <View style={[hs.openPill, !shop.is_open && hs.closedPill]}>
-            <Text style={[hs.openText, !shop.is_open && { color: '#B91C1C' }]}>{shop.is_open ? t('home.openNow') : t('home.closed')}</Text>
+            <Text style={[hs.openText, !shop.is_open && { color: '#B91C1C' }]}>{shop.is_open ? t('home.openNow') : closedLabel(shop, t)}</Text>
           </View>
           <Text style={hs.distance}>{(shop.distance === 0 || shop.distance == null) ? '0.1' : shop.distance} {t('common.km')}</Text>
         </View>

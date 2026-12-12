@@ -10,6 +10,7 @@ import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
 import ScreenHeader from '../../components/ScreenHeader';
+import TimeField from '../../components/TimeField';
 const CATEGORIES = [
   { key: 'restaurant', icon: 'restaurant-outline' },
   { key: 'bakery',     icon: 'pizza-outline' },
@@ -54,8 +55,11 @@ export default function VendorEditShopScreen({ navigation, route }) {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
     if (!result.canceled) setFssaiCert(result.assets[0]);
   };
-  const [openTime, setOpenTime]         = useState(shop?.open_time || '9:00 AM');
-  const [closeTime, setCloseTime]       = useState(shop?.close_time || '9:00 PM');
+  const [openTime, setOpenTime]         = useState(shop?.opening_time || '9:00 AM');
+  const [closeTime, setCloseTime]       = useState(shop?.closing_time || '9:00 PM');
+  // Breaks inside shop hours and extra categories (founder, 12 Dec 2026).
+  const [breaks, setBreaks]             = useState(Array.isArray(shop?.breaks) ? shop.breaks : []);
+  const [extraCats, setExtraCats]       = useState(Array.isArray(shop?.extra_categories) ? shop.extra_categories : []);
   const [weeklyOff, setWeeklyOff]       = useState(shop?.weekly_off || 'None');
   const [description, setDescription]   = useState(shop?.description || '');
   const [latitude, setLatitude]         = useState(shop?.latitude || null);
@@ -108,6 +112,11 @@ export default function VendorEditShopScreen({ navigation, route }) {
         formData.append('delivery_radius', parseFloat(deliveryRadius) || 5);
         formData.append('delivery_time', deliveryTime);
         formData.append('min_order', parseFloat(minOrder) || 100);
+        formData.append('opening_time', openTime);
+        formData.append('closing_time', closeTime);
+        formData.append('weekly_off', weeklyOff);
+        formData.append('breaks', JSON.stringify(breaks));
+        formData.append('extra_categories', JSON.stringify(extraCats));
         if (latitude) formData.append('latitude', parseFloat(latitude));
         if (longitude) formData.append('longitude', parseFloat(longitude));
         if (bannerImage) formData.append('banner_image', { uri: bannerImage.uri, name: 'banner.jpg', type: 'image/jpeg' });
@@ -134,6 +143,11 @@ export default function VendorEditShopScreen({ navigation, route }) {
           delivery_radius: parseFloat(deliveryRadius) || 5,
           delivery_time:   deliveryTime,
           min_order:       parseFloat(minOrder) || 100,
+          opening_time:    openTime,
+          closing_time:    closeTime,
+          weekly_off:      weeklyOff,
+          breaks,
+          extra_categories: extraCats,
           ...(latitude  && { latitude:  parseFloat(latitude)  }),
           ...(longitude && { longitude: parseFloat(longitude) }),
         }, { headers: { Authorization: `Bearer ${token}` } });
@@ -143,7 +157,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
       ]);
     } catch (e) {
       console.log('Edit shop error:', JSON.stringify(e.response?.data), e.message);
-      Alert.alert(tr('vshop.error'), JSON.stringify(e.response?.data) || e.message || tr('vshop.updateFailed'));
+      Alert.alert(tr('vshop.error'), e.response?.data?.error || JSON.stringify(e.response?.data) || e.message || tr('vshop.updateFailed'));
     } finally { setLoading(false); }
   };
 
@@ -216,6 +230,59 @@ export default function VendorEditShopScreen({ navigation, route }) {
             <Ionicons name="lock-closed-outline" size={16} color="#16a34a" />
           </View>
           <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>{tr('vshop.category_cannot_be_changed_after')}</Text>
+          <Text style={styles.label}>{tr('vshop.alsoSells')}</Text>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            {CATEGORIES.filter(c => c.key !== category).map(c => {
+              const on = extraCats.includes(c.key);
+              return (
+                <TouchableOpacity key={c.key} style={[styles.radiusBtn, on && styles.radiusBtnActive, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}
+                  onPress={() => setExtraCats(on ? extraCats.filter(x => x !== c.key) : [...extraCats, c.key])}>
+                  <Ionicons name={on ? 'checkmark' : c.icon} size={14} color={on ? '#fff' : '#4B5563'} />
+                  <Text style={[styles.radiusBtnText, on && { color: '#fff' }]}>{tr(`vreg.cat.${c.key}`)}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 6 }}>{tr('vshop.alsoSellsHint')}</Text>
+        </View>
+
+        {/* Shop timings with breaks */}
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>{tr('vshop.timings')}</Text>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <TimeField style={{ flex: 1 }} label={tr('vreg.openingTime')} value={openTime} onChange={setOpenTime} />
+            <TimeField style={{ flex: 1 }} label={tr('vreg.closingTime')} value={closeTime} onChange={setCloseTime} />
+          </View>
+          <Text style={styles.label}>{tr('vshop.breaks')}</Text>
+          {breaks.length === 0 && <Text style={{ fontSize: 12, color: '#6B7280' }}>{tr('vshop.noBreaks')}</Text>}
+          {breaks.map((b, i) => (
+            <View key={i} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
+              <TimeField style={{ flex: 1 }} label={tr('vshop.breakFrom')} value={b.start}
+                onChange={v => setBreaks(breaks.map((x, j) => (j === i ? { ...x, start: v } : x)))} />
+              <TimeField style={{ flex: 1 }} label={tr('vshop.breakTo')} value={b.end}
+                onChange={v => setBreaks(breaks.map((x, j) => (j === i ? { ...x, end: v } : x)))} />
+              <TouchableOpacity onPress={() => setBreaks(breaks.filter((_, j) => j !== i))} style={{ padding: 12 }}
+                accessibilityLabel={tr('vshop.removeBreak')}>
+                <Ionicons name="trash-outline" size={20} color="#DC2626" />
+              </TouchableOpacity>
+            </View>
+          ))}
+          {breaks.length < 5 && (
+            <TouchableOpacity onPress={() => setBreaks([...breaks, { start: '2:00 PM', end: '4:00 PM' }])}
+              style={[styles.radiusBtn, { alignSelf: 'flex-start', marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
+              <Ionicons name="add" size={16} color="#1669ef" />
+              <Text style={[styles.radiusBtnText, { color: '#1669ef' }]}>{tr('vshop.addBreak')}</Text>
+            </TouchableOpacity>
+          )}
+          <Text style={styles.label}>{tr('vshop.weeklyOff')}</Text>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            {WEEKLY_OFFS.map(d => (
+              <TouchableOpacity key={d} style={[styles.radiusBtn, weeklyOff === d && styles.radiusBtnActive]} onPress={() => setWeeklyOff(d)}>
+                <Text style={[styles.radiusBtnText, weeklyOff === d && { color: '#fff' }]}>{tr(`vshop.day.${d}`)}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 8 }}>{tr('vshop.timingsHint')}</Text>
         </View>
 
         {/* Delivery Settings */}

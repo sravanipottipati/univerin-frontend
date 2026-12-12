@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { closedLabel } from '../../utils/shopOpen';
 import {
   View, Text, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, Modal, Image, Dimensions, Alert, Share,
@@ -111,7 +112,7 @@ export default function ShopDetailScreen({ navigation, route }) {
 
   const handleAddToCart = (product, variant = null) => {
     if (shop?.is_open === false) {
-      Alert.alert(t('shop.closedTitle'), t('shop.closedMsg'));
+      Alert.alert(t('shop.closedTitle'), shop?.opens_at ? closedLabel(shop, t) : t('shop.closedMsg'));
       return;
     }
     const productToAdd = variant

@@ -1,5 +1,6 @@
 // Shop page header (buyer redesign, Dec 2026): photo banner with back and
 // share buttons, and a shop card that overlaps it.
+import { closedLabel } from '../../../utils/shopOpen';
 import React from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -55,7 +56,7 @@ export default function ShopHeader({ shop, shopName, distance, onBack, onShare, 
           </View>
           <View style={[s.openBadge, !isOpen && s.closedBadge]}>
             <View style={[s.openDot, { backgroundColor: isOpen ? colors.success700 : colors.muted }]} />
-            <Text style={[s.openText, !isOpen && { color: colors.ink2 }]}>{isOpen ? t('search.open') : t('home.closed')}</Text>
+            <Text style={[s.openText, !isOpen && { color: colors.ink2 }]}>{isOpen ? t('search.open') : closedLabel(shop, t)}</Text>
           </View>
         </View>
 
