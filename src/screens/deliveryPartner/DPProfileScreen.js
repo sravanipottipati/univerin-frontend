@@ -147,6 +147,12 @@ export default function DPProfileScreen({ navigation }) {
           <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
         </TouchableOpacity>
         <View style={styles.menuDivider} />
+        <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('DPPayout')}>
+          <Ionicons name="card-outline" size={20} color="#6B7280" />
+          <Text style={styles.menuText}>{t('dppay.title')}</Text>
+          <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
+        </TouchableOpacity>
+        <View style={styles.menuDivider} />
         <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('DPAvailability')}>
           <Ionicons name="calendar-outline" size={20} color="#6B7280" />
           <Text style={styles.menuText}>{t('dpavail.title')}</Text>
