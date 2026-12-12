@@ -1894,6 +1894,8 @@ export default {
   "vagr.type.contribution_rate": "delivery share",
   "vagr.type.platform_fee": "platform fee",
   "vagr.type.mov": "free delivery above",
+  "vprof.announce": "Announce new orders aloud",
+  "vprof.announceHint": "While the Orders screen is open, the phone reads out each new order. Keep the volume up.",
   "vshop.alsoSells": "Also sells",
   "vshop.alsoSellsHint": "Buyers will find your shop under each category you tick.",
   "vshop.timings": "Shop timings",

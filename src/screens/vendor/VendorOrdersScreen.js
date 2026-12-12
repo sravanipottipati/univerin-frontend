@@ -1,5 +1,6 @@
 // Seller orders (redesign, Dec 2026): tabs by what the kitchen has to do,
 // with the next step as a button on every order.
+import { announce, getAnnounce } from '../../utils/announceOrders';
 import { getAutoPrint, printOrderTicket } from '../../utils/printOrder';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
@@ -25,7 +26,7 @@ const TABS = [
 ];
 
 export default function VendorOrdersScreen({ navigation, route }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const insets = useSafeAreaInsets();
   const [orders, setOrders] = useState([]);
   const [shop, setShop] = useState(null);
@@ -38,6 +39,9 @@ export default function VendorOrdersScreen({ navigation, route }) {
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
 
+  const seenOrders = useRef(new Set());
+  const primed = useRef(false);
+
   const fetchOrders = async () => {
     try {
       const [res, shopRes] = await Promise.all([
@@ -45,7 +49,13 @@ export default function VendorOrdersScreen({ navigation, route }) {
         client.get('/vendors/myshop/'),
       ]);
       if (!mounted.current) return;
-      setOrders(Array.isArray(res.data) ? res.data : res.data.orders || []);
+      const list = Array.isArray(res.data) ? res.data : res.data.orders || [];
+      // Say new orders aloud (not the ones already there when the screen opened).
+      const fresh = list.filter((o) => o.status === 'placed' && !seenOrders.current.has(o.id));
+      list.forEach((o) => seenOrders.current.add(o.id));
+      if (primed.current && fresh.length && (await getAnnounce())) announce(fresh, lang);
+      primed.current = true;
+      setOrders(list);
       setShop(shopRes.data);
     } catch (e) {
       // keep what is on screen

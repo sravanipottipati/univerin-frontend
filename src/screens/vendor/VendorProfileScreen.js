@@ -6,6 +6,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet, Alert, ScrollView, Switch,
 } from 'react-native';
 import { getAutoPrint, setAutoPrint } from '../../utils/printOrder';
+import { canSpeak, getAnnounce, setAnnounce } from '../../utils/announceOrders';
 import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 
@@ -20,6 +21,8 @@ export default function VendorProfileScreen({ navigation }) {
   const [wallet, setWallet] = useState(null);
   const [autoPrint, setAutoPrintState] = useState(false);
   useEffect(() => { getAutoPrint().then(setAutoPrintState); }, []);
+  const [announceOn, setAnnounceOn] = useState(true);
+  useEffect(() => { getAnnounce().then(setAnnounceOn); }, []);
 
   useFocusEffect(useCallback(() => {
     const fetchData = async () => {
@@ -225,6 +228,21 @@ export default function VendorProfileScreen({ navigation }) {
             </View>
             <Text style={styles.menuArrow}>›</Text>
           </TouchableOpacity>
+
+          {canSpeak() && (
+            <View style={[styles.menuItem, styles.menuItemBorder]}>
+              <View style={[styles.menuLeft, { flex: 1 }]}>
+                <View style={[styles.menuIconBox, { backgroundColor: '#FEF3C7' }]}>
+                  <Ionicons name="volume-high-outline" size={20} color="#B45309" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.menuLabel}>{t('vprof.announce')}</Text>
+                  <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 2 }}>{t('vprof.announceHint')}</Text>
+                </View>
+              </View>
+              <Switch value={announceOn} onValueChange={(v) => { setAnnounceOn(v); setAnnounce(v); }} />
+            </View>
+          )}
 
           <View style={[styles.menuItem, styles.menuItemBorder]}>
             <View style={[styles.menuLeft, { flex: 1 }]}>

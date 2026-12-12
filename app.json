@@ -2,8 +2,8 @@
   "expo": {
     "name": "Univerin",
     "slug": "univerin",
-    "version": "1.0.2",
-    "orientation": "portrait",
+    "version": "1.0.3",
+    "orientation": "default",
     "icon": "./assets/app-icon.png",
     "userInterfaceStyle": "light",
     "ios": {
