@@ -101,6 +101,7 @@ import DPAvailabilityScreen from './src/screens/deliveryPartner/DPAvailabilitySc
 import DPPayoutScreen from './src/screens/deliveryPartner/DPPayoutScreen';
 import VendorCouponsScreen from './src/screens/vendor/coupons/VendorCouponsScreen';
 import VendorAgreementScreen from './src/screens/vendor/VendorAgreementScreen';
+import VendorInsightsScreen from './src/screens/vendor/VendorInsightsScreen';
 import VendorCouponFormScreen from './src/screens/vendor/coupons/VendorCouponFormScreen';
 import VendorCouponScanScreen from './src/screens/vendor/coupons/VendorCouponScanScreen';
 import MyCouponsScreen from './src/screens/buyer/coupons/MyCouponsScreen';
@@ -221,6 +222,7 @@ function AppNavigator() {
         <Stack.Screen name="VendorOrders"        component={VendorOrdersScreen} />
         <Stack.Screen name="VendorCoupons"       component={VendorCouponsScreen} />
         <Stack.Screen name="VendorAgreement"     component={VendorAgreementScreen} />
+        <Stack.Screen name="VendorInsights"      component={VendorInsightsScreen} />
         <Stack.Screen name="VendorCouponForm"    component={VendorCouponFormScreen} />
         <Stack.Screen name="VendorCouponScan"    component={VendorCouponScanScreen} />
         <Stack.Screen name="VendorOrderDetail"   component={VendorOrderDetailScreen} />
