@@ -20,6 +20,13 @@ export default function DPHomeScreen({ navigation }) {
 
   const [activeOrder, setActiveOrder] = useState(null);
   const [availableOrderCount, setAvailableOrderCount] = useState(0);
+  // Today's online time and any peak/rain bonus running now (12 Dec 2026).
+  const [today, setToday] = useState(null);
+  useFocusEffect(
+    useCallback(() => {
+      client.get('/dp/availability/').then((r) => setToday(r.data?.today || null)).catch(() => {});
+    }, [isOnline])
+  );
 
   useEffect(() => {
     (async () => {
@@ -339,6 +346,18 @@ export default function DPHomeScreen({ navigation }) {
         />
       </View>
 
+      {today?.bonuses_now?.length > 0 && (
+        <View style={styles.bonusBanner}>
+          <Ionicons name={today.bonuses_now[0].kind === 'rain' ? 'rainy' : 'flash'} size={20} color="#92400E" />
+          <Text style={styles.bonusText}>
+            {today.bonuses_now.map((b) => t('dphome.bonusNow', { name: b.name, amount: Math.round(Number(b.amount)) })).join('  ·  ')}
+          </Text>
+        </View>
+      )}
+      {today && today.online_minutes > 0 && (
+        <Text style={styles.onlineToday}>{t('dpavail.onlineToday', { h: Math.floor(today.online_minutes / 60), m: today.online_minutes % 60 })}</Text>
+      )}
+
       {activeOrder && (
         <TouchableOpacity
           style={styles.resumeBanner}
@@ -376,6 +395,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff', padding: 20, paddingTop: 60 },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   topBarTitle: { fontSize: 18, fontWeight: '700', color: '#111827' },
+  bonusBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FEF3C7', borderRadius: 12, padding: 12, marginHorizontal: 16, marginTop: 12, borderWidth: 1, borderColor: '#FDE68A' },
+  bonusText: { flex: 1, color: '#92400E', fontWeight: '700', fontSize: 14 },
+  onlineToday: { marginHorizontal: 16, marginTop: 8, fontSize: 13, color: '#4B5563' },
   statusCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.lg, padding: 16,

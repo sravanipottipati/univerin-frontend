@@ -1861,6 +1861,7 @@ export default {
   "vcoup.ch.online": "Online orders",
   "vcoup.ch.both": "Both",
   "vcoup.onlineHint": "On online orders the discount is taken off the food price automatically at checkout. Your payout is on the discounted price.",
+  "dphome.bonusNow": "{name}: +₹{amount} per delivery now",
   "vshop.alsoSells": "Also sells",
   "vshop.alsoSellsHint": "Buyers will find your shop under each category you tick.",
   "vshop.timings": "Shop timings",
