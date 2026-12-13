@@ -9,11 +9,23 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
+import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
+import SellerTabs from '../../components/SellerTabs';
+import { money, sellerShare, orderLabel } from './sellerShared';
+
+// Earnings (redesign, 13 Dec 2026): same look as Dashboard, Orders and Menu.
+const PERIODS = [
+  { key: 'today', days: 0, label: 'vwallet.pToday' },
+  { key: 'week', days: 7, label: 'vwallet.pWeek' },
+  { key: 'month', days: 30, label: 'vwallet.pMonth' },
+];
 export default function VendorWalletScreen({ navigation }) {
   const { t } = useLanguage();
+  const insets = useSafeAreaInsets();
+  const [period, setPeriod] = useState('today');
   const [wallet, setWallet]         = useState(null);
   const [transactions, setTrans]    = useState([]);
   const [loading, setLoading]       = useState(true);
@@ -174,404 +186,294 @@ export default function VendorWalletScreen({ navigation }) {
     day: 'numeric', month: 'short', year: 'numeric',
   });
 
+  // Earnings for the chosen period, from delivered orders.
+  const since = (() => {
+    const d = new Date();
+    const p = PERIODS.find((x) => x.key === period);
+    if (p.days === 0) d.setHours(0, 0, 0, 0); else d.setTime(d.getTime() - p.days * 86400000);
+    return d;
+  })();
+  const delivered = orders.filter((o) => o.status === 'delivered');
+  const inPeriod = delivered.filter((o) => new Date(o.created_at) >= since);
+  const sales = inPeriod.reduce((sum, o) => sum + (parseFloat(o.subtotal) || 0), 0);
+  const earned = inPeriod.reduce((sum, o) => sum + sellerShare(o), 0);
+  const deductions = Math.max(0, sales - earned);
+  const num = (v) => Number(v) || 0;
+
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#1669ef" />
+      <View style={styles.loading}>
+        <ActivityIndicator size="large" color={colors.brand600} />
       </View>
     );
   }
 
   return (
     <View style={styles.container}>
-
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Text style={styles.backText}>←</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('vwallet.earnings')}</Text>
-        <TouchableOpacity
-          style={styles.bellBtn}
-          onPress={() => navigation.navigate('VendorNotifications')}
-        >
-          <Ionicons name='notifications-outline' size={24} color='#444' />
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+        <Text style={styles.title}>{t('vwallet.earnings')}</Text>
+        <TouchableOpacity style={styles.bell} onPress={() => navigation.navigate('VendorNotifications')}
+          accessibilityLabel={t('vhome.notifications')}>
+          <Ionicons name="notifications-outline" size={22} color={colors.ink} />
         </TouchableOpacity>
       </View>
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-      >
+      <ScrollView showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brand600} colors={[colors.brand600]} />}
+        contentContainerStyle={{ padding: 16, paddingBottom: 110 + insets.bottom }}>
 
-        {/* Total Earnings Card */}
-        <View style={styles.totalCard}>
-          <View style={styles.totalCardLeft}>
-            <Text style={styles.totalLabel}>{t('vwallet.total_earnings')}</Text>
-            <Text style={styles.totalValue}>
-              ₹{wallet?.total_earnings?.toFixed(0) || wallet?.wallet_balance?.toFixed(2) || '0'}
-            </Text>
-            <Text style={styles.lifetimeLabel}>{t('vwallet.lifetime_earnings')}</Text>
-          </View>
-          <View style={styles.totalCardIcon}>
-            <Text style={styles.totalCardIconText}>₹</Text>
+        {/* Period */}
+        <View style={styles.chips}>
+          {PERIODS.map((p) => {
+            const on = p.key === period;
+            return (
+              <TouchableOpacity key={p.key} style={[styles.chip, on && styles.chipOn]} onPress={() => setPeriod(p.key)}
+                accessibilityRole="tab" accessibilityState={{ selected: on }}>
+                <Text style={[styles.chipText, on && styles.chipTextOn]}>{t(p.label)}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {/* Hero */}
+        <View style={styles.hero}>
+          <Text style={styles.heroLabel}>{t('vwallet.youEarned')}</Text>
+          <Text style={styles.heroValue}>{money(earned)}</Text>
+          <Text style={styles.heroSub}>{t('vwallet.fromOrders', { n: inPeriod.length })}</Text>
+          <View style={styles.tiles}>
+            <View style={styles.tile}>
+              <Text style={styles.tileValue}>{money(sales)}</Text>
+              <Text style={styles.tileLabel}>{t('vwallet.foodSales')}</Text>
+            </View>
+            <View style={styles.tile}>
+              <Text style={styles.tileValue}>−{money(deductions)}</Text>
+              <Text style={styles.tileLabel}>{t('vwallet.commissionFees')}</Text>
+            </View>
           </View>
         </View>
 
-          {/* Today's Earnings */}
-          {(() => {
-            const todayStart = new Date();
-            todayStart.setHours(0, 0, 0, 0);
-            const todayDelivered = orders.filter(o => o.status === 'delivered' && new Date(o.created_at) >= todayStart);
-            const todayTotal = todayDelivered.reduce((sum, o) => sum + parseFloat(o.total_amount || 0), 0);
-            const todayCommission = todayDelivered.reduce((sum, o) => sum + parseFloat(o.platform_fee || 0), 0);
-            const todayNet = todayTotal - todayCommission;
-            return (
-              <View style={{ marginHorizontal: 16, marginBottom: 12, backgroundColor: '#F0FDF4', borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: '#BBF7D0' }}>
-                <Text style={{ fontSize: 13, fontWeight: '700', color: '#15803D', marginBottom: 10 }}>{t('vwallet.today_s_earnings')}</Text>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <View style={{ alignItems: 'center' }}>
-                    <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.orders_total')}</Text>
-                    <Text style={{ fontSize: 18, fontWeight: '800', color: '#111' }}>{String.fromCharCode(8377)}{todayTotal.toFixed(0)}</Text>
-                  </View>
-                  <View style={{ alignItems: 'center' }}>
-                    <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.platform_fee')}</Text>
-                    <Text style={{ fontSize: 18, fontWeight: '800', color: '#DC2626' }}>-{String.fromCharCode(8377)}{todayCommission.toFixed(0)}</Text>
-                  </View>
-                  <View style={{ alignItems: 'center' }}>
-                    <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.net_earnings')}</Text>
-                    <Text style={{ fontSize: 18, fontWeight: '800', color: '#15803D' }}>{String.fromCharCode(8377)}{todayNet.toFixed(0)}</Text>
-                  </View>
-                </View>
-              </View>
-            );
-          })()}
-
-        {/* Pending + Settled */}
-        <View style={styles.statsRow}>
-          <View style={[styles.statCard, { backgroundColor: '#FFF7ED' }]}>
-            <Text style={styles.statIcon}>🕐</Text>
+        {/* Settlement */}
+        <View style={styles.twoUp}>
+          <View style={[styles.card, styles.stat]}>
+            <View style={[styles.statIcon, { backgroundColor: colors.warning50 }]}><Ionicons name="time-outline" size={18} color={colors.warning700} /></View>
+            <Text style={styles.statValue}>{money(num(wallet?.pending_settlement ?? wallet?.wallet_balance))}</Text>
             <Text style={styles.statLabel}>{t('vwallet.pending_settlement')}</Text>
-            <Text style={[styles.statValue, { color: '#EA580C' }]}>
-              ₹{wallet?.pending_settlement?.toFixed(0) || wallet?.wallet_balance?.toFixed(0) || '0'}
-            </Text>
           </View>
-          <View style={[styles.statCard, { backgroundColor: '#F0FDF4' }]}>
-            <Text style={styles.statIcon}>✅</Text>
+          <View style={[styles.card, styles.stat]}>
+            <View style={[styles.statIcon, { backgroundColor: colors.success50 }]}><Ionicons name="checkmark-circle-outline" size={18} color={colors.success700} /></View>
+            <Text style={styles.statValue}>{money(num(wallet?.settled_amount))}</Text>
             <Text style={styles.statLabel}>{t('vwallet.settled_amount')}</Text>
-            <Text style={[styles.statValue, { color: '#15803D' }]}>
-              ₹{wallet?.settled_amount?.toFixed(0) || '0'}
-            </Text>
           </View>
         </View>
+        <Text style={styles.lifetime}>{t('vwallet.lifetime', { amount: money(num(wallet?.total_earnings ?? wallet?.wallet_balance)) })}</Text>
 
-        {/* Bank Details */}
+        {/* Bank */}
+        <Text style={styles.section}>{t('vwallet.bank_details')}</Text>
         {!hasBankDetails ? (
-          <TouchableOpacity style={styles.bankWarning} onPress={() => setShowBankModal(true)}>
-            <Ionicons name="alert-circle" size={20} color="#DC2626" />
+          <TouchableOpacity style={styles.warn} onPress={() => setShowBankModal(true)}>
+            <Ionicons name="alert-circle-outline" size={20} color={colors.danger600} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.bankWarningTitle}>{t('vwallet.bank_details_missing')}</Text>
-              <Text style={styles.bankWarningText}>{t('vwallet.add_bank_details_to_receive')}</Text>
+              <Text style={styles.warnTitle}>{t('vwallet.bank_details_missing')}</Text>
+              <Text style={styles.warnSub}>{t('vwallet.add_bank_details_to_receive')}</Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#DC2626" />
+            <Ionicons name="chevron-forward" size={18} color={colors.danger600} />
           </TouchableOpacity>
         ) : (
-          <View style={styles.bankCard}>
-            <View style={styles.bankCardHeader}>
-              <Text style={styles.bankCardTitle}>{t('vwallet.bank_details')}</Text>
-              <TouchableOpacity onPress={() => setShowBankModal(true)}>
-                <Ionicons name="create-outline" size={18} color="#1669ef" />
+          <View style={[styles.card, { padding: 14 }]}>
+            <View style={styles.rowBetween}>
+              <View style={styles.bankHead}>
+                <View style={[styles.statIcon, { backgroundColor: colors.brand50, marginBottom: 0 }]}><Ionicons name="business-outline" size={18} color={colors.brand700} /></View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.bankName} numberOfLines={1}>{shop?.bank_name || shop?.bank_account_name}</Text>
+                  <Text style={styles.meta} numberOfLines={1}>
+                    {shop?.bank_account_name} · ••••{String(shop?.bank_account_number || '').slice(-4)} · {shop?.bank_ifsc_code}
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity style={styles.smallBtn} onPress={() => setShowBankModal(true)}>
+                <Text style={styles.smallBtnText}>{t('vwallet.change')}</Text>
               </TouchableOpacity>
             </View>
-            <View style={styles.bankRow}><Text style={styles.bankLabel}>{t('vwallet.account_name')}</Text><Text style={styles.bankValue}>{shop?.bank_account_name}</Text></View>
-            <View style={styles.bankRow}><Text style={styles.bankLabel}>{t('vwallet.account_number')}</Text><Text style={styles.bankValue}>{'*'.repeat((shop?.bank_account_number?.length || 4) - 4) + shop?.bank_account_number?.slice(-4)}</Text></View>
-            <View style={styles.bankRow}><Text style={styles.bankLabel}>{t('vwallet.ifsc_code')}</Text><Text style={styles.bankValue}>{shop?.bank_ifsc_code}</Text></View>
-            {shop?.bank_name && <View style={styles.bankRow}><Text style={styles.bankLabel}>{t('vwallet.bank_name')}</Text><Text style={styles.bankValue}>{shop?.bank_name}</Text></View>}
           </View>
         )}
 
-        {/* Download Report */}
-        <View style={styles.downloadCard}>
-          <View style={styles.downloadHeader}>
-            <Text style={styles.downloadTitle}>{t('vwallet.monthly_earnings_report')}</Text>
-            <Text style={styles.downloadSubtitle}>{t('vwallet.download_excel_for_gst_filing')}</Text>
-          </View>
-          <View style={styles.monthSelector}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              {months.map((m, i) => (
-                <TouchableOpacity
-                  key={i}
-                  onPress={() => setSelectedMonth(i + 1)}
-                  style={[styles.monthBtn, selectedMonth === i + 1 && styles.monthBtnActive]}
-                >
-                  <Text style={[styles.monthBtnText, selectedMonth === i + 1 && styles.monthBtnTextActive]}>
-                    {m}
-                  </Text>
+        {/* Reports */}
+        <Text style={styles.section}>{t('vwallet.monthly_earnings_report')}</Text>
+        <View style={[styles.card, { padding: 14 }]}>
+          <Text style={styles.meta}>{t('vwallet.download_excel_for_gst_filing')}</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 12 }}>
+            {months.map((m, i) => {
+              const on = selectedMonth === i + 1;
+              return (
+                <TouchableOpacity key={m} onPress={() => setSelectedMonth(i + 1)} style={[styles.month, on && styles.chipOn]}>
+                  <Text style={[styles.chipText, on && styles.chipTextOn]}>{m}</Text>
                 </TouchableOpacity>
-              ))}
-            </ScrollView>
+              );
+            })}
+          </ScrollView>
+          <Button onPress={downloadExcel} disabled={downloading} loading={downloading}>
+            {t('vwallet.download')} {months[selectedMonth - 1]} {selectedYear} {t('vwallet.report')}
+          </Button>
+          <View style={styles.twoBtns}>
+            <TouchableOpacity style={styles.outlineBtn} onPress={downloadSettlementPDF} disabled={downloading}>
+              <Ionicons name="document-outline" size={16} color={colors.ink} />
+              <Text style={styles.outlineText}>{t('vwallet.statementPdf')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.outlineBtn} onPress={downloadTDS} disabled={downloading}>
+              <Ionicons name="receipt-outline" size={16} color={colors.ink} />
+              <Text style={styles.outlineText}>{t('vwallet.tcsPdf')}</Text>
+            </TouchableOpacity>
           </View>
-          <Button
-            onPress={downloadExcel}
-            disabled={downloading}
-            loading={downloading}
-            style={styles.downloadBtn}
-          >
-            {t('vwallet.download')}{' '}{months[selectedMonth-1]} {selectedYear}{' '}{t('vwallet.report')}
-          </Button>
-          <Button
-            variant="secondary"
-            onPress={downloadTDS}
-            disabled={downloading}
-            style={[styles.downloadBtn, { marginTop: 10 }]}
-          >
-            {t('vwallet.download_tcs_certificate_pdf')}
-          </Button>
-          <Button
-            variant="secondary"
-            onPress={downloadSettlementPDF}
-            disabled={downloading}
-            style={[styles.downloadBtn, { marginTop: 10 }]}
-          >
-            {t('vwallet.download_settlement_statement_pdf')}
-          </Button>
         </View>
 
-        {/* Settlement History */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>{t('vwallet.settlement_history')}</Text>
-          <TouchableOpacity>
-            <Text style={styles.viewAll}>{t('vwallet.view_all')}</Text>
-          </TouchableOpacity>
-        </View>
-
-        {transactions.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>💸</Text>
-            <Text style={styles.emptyTitle}>{t('vwallet.no_transactions_yet')}</Text>
-            <Text style={styles.emptySubtitle}>{t('vwallet.your_settlements_will_appear_here')}</Text>
-          </View>
-        ) : (
-          transactions.map((txn, index) => (
-            <View key={index} style={styles.txnCard}>
-              <View style={styles.txnLeft}>
-                <Text style={styles.txnId}>
-                  {t('vwallet.sett')}{txn.id?.toString().slice(-4).toUpperCase() || index + 1001}
-                </Text>
-                <Text style={styles.txnDate}>{formatDate(txn.created_at || txn.date)}</Text>
-              </View>
-              <View style={styles.txnRight}>
-                <Text style={styles.txnAmount}>₹{parseFloat(txn.net_settlement || txn.amount || 0).toFixed(0)}</Text>
-                <View style={[
-                  styles.txnBadge,
-                  { backgroundColor: txn.status === 'settled' ? '#DCFCE7' : '#FFF7ED' }
-                ]}>
-                  <Text style={[
-                    styles.txnBadgeText,
-                    { color: txn.status === 'settled' ? '#16A34A' : '#EA580C' }
-                  ]}>
-                    ● {txn.status === 'settled' ? t('vwallet.paid') : t('vhome.pending')}
-                  </Text>
-                </View>
-              </View>
+        {/* Payouts */}
+        <Text style={styles.section}>{t('vwallet.settlement_history')}</Text>
+        <View style={styles.card}>
+          {transactions.length === 0 ? (
+            <View style={styles.empty}>
+              <Ionicons name="cash-outline" size={28} color={colors.muted} />
+              <Text style={styles.emptyTitle}>{t('vwallet.no_transactions_yet')}</Text>
+              <Text style={styles.meta}>{t('vwallet.your_settlements_will_appear_here')}</Text>
             </View>
-          ))
-        )}
-
-
-        {/* Order Transaction History */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>{t('vwallet.order_history')}</Text>
-        </View>
-        {orders.filter(o => o.status === 'delivered').length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>📦</Text>
-            <Text style={styles.emptyTitle}>{t('vwallet.no_delivered_orders_yet')}</Text>
-          </View>
-        ) : (
-          orders.filter(o => o.status === 'delivered').slice(0, 20).map((order, index) => {
-            const total = parseFloat(order.total_amount || 0);
-            const platformFee = parseFloat(order.platform_fee || 0);
-            const net = total - platformFee;
+          ) : transactions.map((txn, i) => {
+            const paid = txn.status === 'settled' || txn.status === 'paid';
             return (
-              <View key={index} style={[styles.txnCard, { marginBottom: 8 }]}>
+              <View key={txn.id || i} style={[styles.line, i < transactions.length - 1 && styles.lineBorder]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.txnId}>{t('vwallet.order')}{order.order_number || order.id?.slice(0, 8).toUpperCase()}</Text>
-                  <Text style={styles.txnDate}>{new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</Text>
-                  <View style={{ flexDirection: 'row', gap: 12, marginTop: 6 }}>
-                    <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.total')}{' '}<Text style={{ color: '#111', fontWeight: '600' }}>{String.fromCharCode(8377)}{total.toFixed(0)}</Text></Text>
-                    <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.fee')}{' '}<Text style={{ color: '#DC2626', fontWeight: '600' }}>-{String.fromCharCode(8377)}{platformFee.toFixed(0)}</Text></Text>
-                    <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.net')}{' '}<Text style={{ color: '#15803D', fontWeight: '600' }}>{String.fromCharCode(8377)}{net.toFixed(0)}</Text></Text>
-                  </View>
+                  <Text style={styles.lineTitle}>{t('vwallet.sett')}{txn.id?.toString().slice(-4).toUpperCase() || i + 1001}</Text>
+                  <Text style={styles.meta}>{formatDate(txn.created_at || txn.date)}</Text>
                 </View>
-                <View style={[styles.txnBadge, { backgroundColor: '#DCFCE7' }]}>
-                  <Text style={[styles.txnBadgeText, { color: '#15803D' }]}>{t('vwallet.delivered')}</Text>
+                <View style={{ alignItems: 'flex-end', gap: 4 }}>
+                  <Text style={styles.lineAmount}>{money(txn.net_settlement || txn.amount)}</Text>
+                  <View style={[styles.pill, { backgroundColor: paid ? colors.success50 : colors.warning50 }]}>
+                    <Text style={[styles.pillText, { color: paid ? colors.success700 : colors.warning700 }]}>{paid ? t('vwallet.paid') : t('vhome.pending')}</Text>
+                  </View>
                 </View>
               </View>
             );
-          })
-        )}
-        <View style={{ height: 80 }} />
-      </ScrollView>
-      {/* Bank Details Modal */}
-      <Modal visible={showBankModal} animationType="slide" transparent>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalBox}>
-            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{t('vwallet.bank_details')}</Text>
-              <TouchableOpacity onPress={() => setShowBankModal(false)}>
-                <Ionicons name="close" size={22} color="#888" />
-              </TouchableOpacity>
-            </View>
-            <Text style={styles.modalSub}>{t('vwallet.required_for_receiving_payments')}</Text>
-            <Text style={styles.fieldLabel}>{t('vwallet.bank_name')}</Text>
-            <TextInput style={styles.input} placeholder={t('vwallet.e_g_state_bank_of')} placeholderTextColor="#6B7280" value={bankName} onChangeText={setBankName} />
-            <Text style={styles.fieldLabel}>{t('vwallet.account_holder_name')}</Text>
-            <TextInput style={styles.input} placeholder={t('vwallet.as_per_bank_records')} placeholderTextColor="#6B7280" value={bankAccountName} onChangeText={setBankAccountName} />
-            <Text style={styles.fieldLabel}>{t('vwallet.account_number_2')}</Text>
-            <TextInput style={styles.input} placeholder={t('vwallet.enter_account_number')} placeholderTextColor="#6B7280" value={bankAccountNumber} onChangeText={setBankAccountNumber} keyboardType="numeric" secureTextEntry />
-            <Text style={styles.fieldLabel}>{t('vwallet.confirm_account_number')}</Text>
-            <TextInput style={styles.input} placeholder={t('vwallet.re_enter_account_number')} placeholderTextColor="#6B7280" value={bankConfirmNumber} onChangeText={setBankConfirmNumber} keyboardType="numeric" />
-            <Text style={styles.fieldLabel}>{t('vwallet.ifsc_code_2')}</Text>
-            <TextInput style={styles.input} placeholder={t('vwallet.e_g_sbin0001234')} placeholderTextColor="#6B7280" value={bankIFSC} onChangeText={setBankIFSC} autoCapitalize="characters" />
-            <Button
-              onPress={saveBankDetails}
-              disabled={savingBank}
-              loading={savingBank}
-              style={styles.saveBtn}
-            >
-              {t('vwallet.save_bank_details')}
-            </Button>
-            </ScrollView>
-          </View>
+          })}
         </View>
+
+        {/* Per order */}
+        <Text style={styles.section}>{t('vwallet.order_history')}</Text>
+        <View style={styles.card}>
+          {delivered.length === 0 ? (
+            <View style={styles.empty}>
+              <Ionicons name="receipt-outline" size={28} color={colors.muted} />
+              <Text style={styles.emptyTitle}>{t('vwallet.no_delivered_orders_yet')}</Text>
+            </View>
+          ) : delivered.slice(0, 20).map((o, i, arr) => (
+            <TouchableOpacity key={o.id} style={[styles.line, i < arr.length - 1 && styles.lineBorder]}
+              onPress={() => navigation.navigate('VendorOrderDetail', { order: o, orderId: o.id })}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.lineTitle}>{orderLabel(o)}</Text>
+                <Text style={styles.meta}>{formatDate(o.created_at)} · {t('vwallet.salesShort', { amount: money(o.subtotal) })}</Text>
+              </View>
+              <View style={{ alignItems: 'flex-end' }}>
+                <Text style={[styles.lineAmount, { color: colors.success700 }]}>{money(sellerShare(o))}</Text>
+                <Text style={styles.meta}>{t('vwallet.youGet')}</Text>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </ScrollView>
+
+      {/* Bank details form */}
+      <Modal visible={showBankModal} animationType="slide" transparent onRequestClose={() => setShowBankModal(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+          <View style={styles.overlay}>
+            <View style={styles.sheet}>
+              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+                <View style={styles.rowBetween}>
+                  <Text style={styles.sheetTitle}>{t('vwallet.bank_details')}</Text>
+                  <TouchableOpacity onPress={() => setShowBankModal(false)} style={styles.close}>
+                    <Ionicons name="close" size={22} color={colors.muted} />
+                  </TouchableOpacity>
+                </View>
+                <Text style={styles.meta}>{t('vwallet.required_for_receiving_payments')}</Text>
+                <Text style={styles.label}>{t('vwallet.bank_name')}</Text>
+                <TextInput style={styles.input} placeholder={t('vwallet.e_g_state_bank_of')} placeholderTextColor={colors.muted} value={bankName} onChangeText={setBankName} />
+                <Text style={styles.label}>{t('vwallet.account_holder_name')}</Text>
+                <TextInput style={styles.input} placeholder={t('vwallet.as_per_bank_records')} placeholderTextColor={colors.muted} value={bankAccountName} onChangeText={setBankAccountName} />
+                <Text style={styles.label}>{t('vwallet.account_number_2')}</Text>
+                <TextInput style={styles.input} placeholder={t('vwallet.enter_account_number')} placeholderTextColor={colors.muted} value={bankAccountNumber} onChangeText={setBankAccountNumber} keyboardType="numeric" secureTextEntry />
+                <Text style={styles.label}>{t('vwallet.confirm_account_number')}</Text>
+                <TextInput style={styles.input} placeholder={t('vwallet.re_enter_account_number')} placeholderTextColor={colors.muted} value={bankConfirmNumber} onChangeText={setBankConfirmNumber} keyboardType="numeric" />
+                <Text style={styles.label}>{t('vwallet.ifsc_code_2')}</Text>
+                <TextInput style={styles.input} placeholder={t('vwallet.e_g_sbin0001234')} placeholderTextColor={colors.muted} value={bankIFSC} onChangeText={setBankIFSC} autoCapitalize="characters" />
+                <Button onPress={saveBankDetails} disabled={savingBank} loading={savingBank} style={{ marginTop: 20 }}>
+                  {t('vwallet.save_bank_details')}
+                </Button>
+              </ScrollView>
+            </View>
+          </View>
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* Bottom Tab */}
-      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10 }}>
-        <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorHome')}>
-          <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.home')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorOrders')}>
-          <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.orders')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorProducts')}>
-          <Ionicons name="cube-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.products')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('VendorProfile')}>
-          <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('vwallet.profile')}</Text>
-        </TouchableOpacity>
-      </View>
+      <SellerTabs navigation={navigation} active="earnings" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
-  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  container: { flex: 1, backgroundColor: colors.page },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.page },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
+  title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.ink },
+  bell: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
 
-  header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
-  },
-  backBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
-  backText: { fontSize: 24, color: '#111' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  bellBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
-  bellIcon: { fontSize: 22 },
+  chips: { flexDirection: 'row', gap: 8 },
+  chip: { flex: 1, height: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipText: { fontSize: 13, fontWeight: '600', color: colors.ink2 },
+  chipTextOn: { color: '#fff' },
 
-  totalCard: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: '#1669ef', margin: 16, borderRadius: radius.lg, padding: 24,
-  },
-  totalCardLeft: {},
-  totalLabel: { fontSize: 13, color: 'rgba(255,255,255,0.8)', marginBottom: 6 },
-  totalValue: { fontSize: 32, fontWeight: 'bold', color: '#fff', marginBottom: 4 },
-  lifetimeLabel: { fontSize: 12, color: 'rgba(255,255,255,0.7)' },
-  totalCardIcon: {
-    width: 52, height: 52, borderRadius: radius.pill,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    justifyContent: 'center', alignItems: 'center',
-  },
-  totalCardIconText: { fontSize: 26 },
+  hero: { marginTop: 12, backgroundColor: colors.ink, borderRadius: radius.lg, padding: 16 },
+  heroLabel: { fontSize: 12, fontWeight: '500', color: '#D1D5DB' },
+  heroValue: { fontSize: 34, lineHeight: 40, fontWeight: '800', color: '#fff', marginTop: 2 },
+  heroSub: { fontSize: 12, color: '#D1D5DB', marginTop: 2 },
+  tiles: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  tile: { flex: 1, backgroundColor: '#1F2937', borderRadius: radius.md, padding: 10 },
+  tileValue: { fontSize: 18, fontWeight: '800', color: '#fff' },
+  tileLabel: { fontSize: 12, color: '#D1D5DB', marginTop: 2 },
 
-  statsRow: {
-    flexDirection: 'row', paddingHorizontal: 16, gap: 12, marginBottom: 16,
-  },
-  statCard: {
-    flex: 1, borderRadius: radius.lg, padding: 16,
-  },
-  statIcon: { fontSize: 22, marginBottom: 8 },
-  statLabel: { fontSize: 12, color: '#6B7280', marginBottom: 6 },
-  statValue: { fontSize: 20, fontWeight: 'bold' },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  twoUp: { flexDirection: 'row', gap: 12, marginTop: 12 },
+  stat: { flex: 1, padding: 14 },
+  statIcon: { width: 32, height: 32, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  statValue: { fontSize: 20, fontWeight: '800', color: colors.ink },
+  statLabel: { fontSize: 12, color: colors.muted, marginTop: 2 },
+  lifetime: { fontSize: 12, color: colors.muted, marginTop: 8, marginLeft: 4 },
 
-  sectionHeader: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'center', paddingHorizontal: 16, marginBottom: 12,
-  },
-  sectionTitle: { fontSize: 17, fontWeight: 'bold', color: '#111' },
-  viewAll: { fontSize: 13, color: '#1669ef', fontWeight: '600' },
+  section: { fontSize: 13, fontWeight: '700', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.4, marginTop: 20, marginBottom: 8, marginLeft: 4 },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  meta: { fontSize: 12, lineHeight: 16, color: colors.muted },
+  warn: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius.md, backgroundColor: colors.danger50, borderWidth: 1, borderColor: '#FECACA' },
+  warnTitle: { fontSize: 14, fontWeight: '700', color: colors.danger600 },
+  warnSub: { fontSize: 12, color: colors.ink2, marginTop: 2 },
+  bankHead: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 },
+  bankName: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  smallBtn: { paddingHorizontal: 12, height: 34, borderRadius: radius.pill, backgroundColor: colors.brand50, justifyContent: 'center' },
+  smallBtnText: { fontSize: 12, fontWeight: '700', color: colors.brand700 },
 
-  txnCard: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: '#fff', marginHorizontal: 16, marginBottom: 10,
-    borderRadius: radius.lg, padding: 16,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05, shadowRadius: 4, elevation: 2,
-  },
-  txnLeft: {},
-  txnId: { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 4 },
-  txnDate: { fontSize: 12, color: '#6B7280' },
-  txnRight: { alignItems: 'flex-end', gap: 6 },
-  txnAmount: { fontSize: 15, fontWeight: 'bold', color: '#111' },
-  txnBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill },
-  txnBadgeText: { fontSize: 12, fontWeight: '600' },
+  month: { paddingHorizontal: 14, height: 36, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  twoBtns: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  outlineBtn: { flex: 1, flexDirection: 'row', gap: 6, height: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  outlineText: { fontSize: 13, fontWeight: '600', color: colors.ink, flexShrink: 1 },
 
-  emptyState: { alignItems: 'center', marginTop: 40 },
-  emptyEmoji: { fontSize: 50, marginBottom: 12 },
-  emptyTitle: { fontSize: 16, fontWeight: 'bold', color: '#111', marginBottom: 6 },
-  emptySubtitle: { fontSize: 13, color: '#6B7280' },
-  downloadCard: {
-    backgroundColor: '#fff', margin: 16, borderRadius: radius.lg, padding: 16,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08, shadowRadius: 8, elevation: 3,
-    marginBottom: 8,
-  },
-  downloadHeader: { marginBottom: 12 },
-  downloadTitle: { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 4 },
-  downloadSubtitle: { fontSize: 12, color: '#6B7280' },
-  monthSelector: { marginBottom: 12 },
-  monthBtn: {
-    paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill,
-    backgroundColor: '#F3F4F6', marginRight: 8,
-  },
-  monthBtnActive: { backgroundColor: '#1669ef' },
-  monthBtnText: { fontSize: 13, color: '#4B5563', fontWeight: '600' },
-  monthBtnTextActive: { color: '#fff' },
-  downloadBtn: { },
-  bankWarning: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FEF2F2', marginHorizontal: 16, marginBottom: 12, padding: 14, borderRadius: radius.lg, borderWidth: 1, borderColor: '#FECACA' },
-  bankWarningTitle: { fontSize: 13, fontWeight: '700', color: '#DC2626', marginBottom: 2 },
-  bankWarningText: { fontSize: 12, color: '#DC2626' },
-  bankCard: { backgroundColor: '#fff', marginHorizontal: 16, marginBottom: 12, padding: 16, borderRadius: radius.lg, borderWidth: 1, borderColor: '#E5E7EB' },
-  bankCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  bankCardTitle: { fontSize: 15, fontWeight: '700', color: '#111' },
-  bankRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
-  bankLabel: { fontSize: 13, color: '#6B7280' },
-  bankValue: { fontSize: 13, color: '#111', fontWeight: '600' },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  modalBox: { backgroundColor: '#fff', borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: 20, paddingBottom: 40 },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  modalTitle: { fontSize: 17, fontWeight: 'bold', color: '#111' },
-  modalSub: { fontSize: 13, color: '#6B7280', marginBottom: 16 },
-  fieldLabel: { fontSize: 13, fontWeight: '600', color: '#4B5563', marginBottom: 6, marginTop: 10 },
-  input: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB' },
-  saveBtn: { marginTop: 20 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
+  lineBorder: { borderBottomWidth: 1, borderBottomColor: colors.line },
+  lineTitle: { fontSize: 14, fontWeight: '700', color: colors.ink },
+  lineAmount: { fontSize: 15, fontWeight: '800', color: colors.ink },
+  pill: { borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 },
+  pillText: { fontSize: 12, fontWeight: '700' },
+  empty: { alignItems: 'center', gap: 6, padding: 24 },
+  emptyTitle: { fontSize: 14, fontWeight: '700', color: colors.ink },
+
+  overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(17,24,39,0.45)' },
+  sheet: { maxHeight: '90%', backgroundColor: colors.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: 20 },
+  sheetTitle: { fontSize: 18, fontWeight: '700', color: colors.ink },
+  close: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  label: { fontSize: 13, fontWeight: '600', color: colors.ink2, marginTop: 14, marginBottom: 6 },
+  input: { height: 48, borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm, paddingHorizontal: 12, fontSize: 15, color: colors.ink },
 });

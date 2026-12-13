@@ -75,6 +75,7 @@ import TownSelectionScreen from './src/screens/buyer/TownSelectionScreen';
 import CartScreen from './src/screens/buyer/CartScreen';
 import PrivacyPolicyScreen from './src/screens/buyer/PrivacyPolicyScreen';
 import { LanguageProvider } from './src/i18n';
+import OrderAnnouncer from './src/components/OrderAnnouncer';
 import AdminScreen from './src/screens/buyer/AdminScreen';
 import AdminFSSAIScreen from './src/screens/buyer/AdminFSSAIScreen';
 import AdminCategoriesScreen from './src/screens/buyer/AdminCategoriesScreen';
@@ -248,6 +249,7 @@ export default function App() {
       <LanguageProvider>
       <CartProvider>
         <AppNavigator />
+        <OrderAnnouncer />
       </CartProvider>
       </LanguageProvider>
       </AuthProvider>

@@ -1,6 +1,5 @@
 // Seller orders (redesign, Dec 2026): tabs by what the kitchen has to do,
 // with the next step as a button on every order.
-import { announce, getAnnounce } from '../../utils/announceOrders';
 import { getAutoPrint, printOrderTicket } from '../../utils/printOrder';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
@@ -39,8 +38,6 @@ export default function VendorOrdersScreen({ navigation, route }) {
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
 
-  const seenOrders = useRef(new Set());
-  const primed = useRef(false);
 
   const fetchOrders = async () => {
     try {
@@ -50,11 +47,7 @@ export default function VendorOrdersScreen({ navigation, route }) {
       ]);
       if (!mounted.current) return;
       const list = Array.isArray(res.data) ? res.data : res.data.orders || [];
-      // Say new orders aloud (not the ones already there when the screen opened).
-      const fresh = list.filter((o) => o.status === 'placed' && !seenOrders.current.has(o.id));
-      list.forEach((o) => seenOrders.current.add(o.id));
-      if (primed.current && fresh.length && (await getAnnounce())) announce(fresh, lang);
-      primed.current = true;
+      // New orders are read aloud by OrderAnnouncer, on every seller screen.
       setOrders(list);
       setShop(shopRes.data);
     } catch (e) {

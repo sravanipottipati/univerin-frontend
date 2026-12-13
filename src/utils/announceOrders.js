@@ -32,9 +32,26 @@ export function canSpeak() {
   return !!Speech?.speak;
 }
 
-export function announce(orders, lang) {
+// Many phones have no Telugu voice installed; then Telugu text is silent. Fall back to English.
+let teluguVoice = null;
+async function hasTelugu() {
+  if (teluguVoice !== null) return teluguVoice;
+  try {
+    const voices = await Speech.getAvailableVoicesAsync();
+    teluguVoice = (voices || []).some((v) => String(v.language || '').toLowerCase().startsWith('te'));
+  } catch { teluguVoice = false; }
+  return teluguVoice;
+}
+
+export async function announce(orders, lang) {
   if (!canSpeak() || !orders.length) return;
+  const useTe = lang === 'te' && (await hasTelugu());
   for (const o of orders) {
-    Speech.speak(sentence(o, lang), { language: lang === 'te' ? 'te-IN' : 'en-IN', rate: 0.95 });
+    Speech.speak(sentence(o, useTe ? 'te' : 'en'), { language: useTe ? 'te-IN' : 'en-IN', rate: 0.95 });
   }
+}
+
+export function testAnnounce(lang) {
+  return announce([{ order_number: '1234', payment_mode: 'cod', total_amount: 250,
+    items: [{ quantity: 2, product_name: lang === 'te' ? 'బిర్యానీ' : 'Biryani' }] }], lang);
 }
