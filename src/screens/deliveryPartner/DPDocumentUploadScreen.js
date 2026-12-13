@@ -79,6 +79,7 @@ export default function DPDocumentUploadScreen({ navigation }) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.inner}>
+      <Text style={styles.step}>{t('dpreg.stepOf', { n: 3, total: 3 })}</Text>
       <Text style={styles.title}>{t('dpdoc.upload_documents')}</Text>
       <Text style={styles.subtitle}>{t('dpdoc.we_need_these_to_verify')}</Text>
 
@@ -118,13 +119,14 @@ export default function DPDocumentUploadScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: '#F6F7F9' },
   inner: { padding: 24, paddingBottom: 40 },
-  title: { fontSize: 22, fontWeight: '700', color: '#111827', marginBottom: 4, marginTop: 20 },
+  title: { fontSize: 22, fontWeight: '800', color: '#111827', marginBottom: 4, marginTop: 4 },
+  step: { fontSize: 12, fontWeight: '700', color: '#1257C7', backgroundColor: '#EFF6FF', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, overflow: 'hidden', marginTop: 32 },
   subtitle: { fontSize: 14, color: '#6B7280', marginBottom: 24 },
   docCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, backgroundColor: '#fff',
     padding: 12, marginBottom: 12,
   },
   docThumb: { width: 48, height: 48, borderRadius: radius.sm },

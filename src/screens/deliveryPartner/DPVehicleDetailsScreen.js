@@ -58,6 +58,7 @@ export default function DPVehicleDetailsScreen({ navigation }) {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={styles.inner} showsVerticalScrollIndicator={false}>
+        <Text style={styles.step}>{t('dpreg.stepOf', { n: 2, total: 3 })}</Text>
         <Text style={styles.title}>{t('dpveh.vehicle_details')}</Text>
         <Text style={styles.subtitle}>{t('dpveh.tell_us_what_you_ll')}</Text>
 
@@ -111,24 +112,25 @@ export default function DPVehicleDetailsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: '#F6F7F9' },
   inner: { flexGrow: 1, padding: 24 },
-  title: { fontSize: 22, fontWeight: '700', color: '#111827', marginBottom: 4, marginTop: 20 },
+  title: { fontSize: 22, fontWeight: '800', color: '#111827', marginBottom: 4, marginTop: 4 },
+  step: { fontSize: 12, fontWeight: '700', color: '#1257C7', backgroundColor: '#EFF6FF', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, overflow: 'hidden', marginTop: 32 },
   subtitle: { fontSize: 14, color: '#6B7280', marginBottom: 24 },
   label: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 10, marginTop: 8 },
   typeRow: { flexDirection: 'row', gap: 10, marginBottom: 20 },
   typeCard: {
-    flex: 1, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
+    flex: 1, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, backgroundColor: '#fff',
     paddingVertical: 16, alignItems: 'center', gap: 6,
   },
   typeCardActive: { borderColor: '#1669ef', backgroundColor: '#EFF6FF' },
   townRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
-  townChip: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 16 },
+  townChip: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 16 },
   typeLabel: { fontSize: 13, color: '#6B7280', fontWeight: '600' },
   typeLabelActive: { color: '#1669ef' },
   input: {
     borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
-    paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#111827',
+    paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#111827', backgroundColor: '#fff',
   },
   primaryBtn: { marginTop: 28 },
 });

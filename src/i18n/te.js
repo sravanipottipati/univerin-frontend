@@ -2012,6 +2012,7 @@ export default {
   "dpoffer.dropAt": "ఇక్కడ ఇవ్వండి",
   "dpoffer.collectCash": "కస్టమర్ నుండి {amount} క్యాష్ తీసుకోండి",
   "dpoffer.paidOnline": "ఆన్‌లైన్‌లో చెల్లించారు · క్యాష్ తీసుకోవద్దు",
+  "dpreg.stepOf": "దశ {n} / {total}",
   "vshop.alsoSells": "ఇవి కూడా అమ్ముతారు",
   "vshop.alsoSellsHint": "మీరు టిక్ చేసిన ప్రతి కేటగిరీలో కొనుగోలుదారులు మీ షాప్‌ను చూస్తారు.",
   "vshop.timings": "షాప్ టైమింగ్స్",

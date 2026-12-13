@@ -2010,6 +2010,7 @@ export default {
   "dpoffer.dropAt": "Deliver to",
   "dpoffer.collectCash": "Collect cash {amount} from the customer",
   "dpoffer.paidOnline": "Paid online · no cash to collect",
+  "dpreg.stepOf": "Step {n} of {total}",
   "vshop.alsoSells": "Also sells",
   "vshop.alsoSellsHint": "Buyers will find your shop under each category you tick.",
   "vshop.timings": "Shop timings",
