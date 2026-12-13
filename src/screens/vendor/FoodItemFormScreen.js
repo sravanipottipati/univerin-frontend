@@ -16,6 +16,7 @@ import CustomisationEditor, { customisationProblem, cleanCustomisations } from '
 import { useLanguage } from '../../i18n';
 import { foodName } from '../../i18n/foodNames';
 import { radius } from '../../theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const BLUE = '#1669EF';
 const GST_RATES = ['0', '5', '12', '18'];
 
@@ -96,6 +97,7 @@ function Picker({ label, required, value, options, onChange, placeholder, disabl
 
 export default function FoodItemFormScreen({ navigation, route }) {
   const { t: tr } = useLanguage();
+  const insets = useSafeAreaInsets();
   const { product, onGoBack, shopCategory } = route.params || {};
   const editing = !!product;
 
@@ -262,7 +264,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
       <View style={s.container}>
-        <View style={s.header}>
+        <View style={[s.header, { paddingTop: insets.top + 10 }]}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={s.iconBtn}>
             <Ionicons name="arrow-back" size={22} color="#111827" />
           </TouchableOpacity>

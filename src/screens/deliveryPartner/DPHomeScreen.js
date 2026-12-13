@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, Switch, AppState } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, Switch, AppState, ScrollView, RefreshControl } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import PartnerTabs from '../../components/PartnerTabs';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
@@ -10,11 +12,16 @@ import client from '../../api/client';
 import { DP_LOCATION_TASK } from '../../tasks/locationTask';
 
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
-import { Button } from '../../components/ui';
+import { colors, radius } from '../../theme';
 export default function DPHomeScreen({ navigation }) {
   const { t } = useLanguage();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
+  const insets = useSafeAreaInsets();
+  // Today's money for the summary card (redesign, 13 Dec 2026).
+  const [earn, setEarn] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const loadEarn = () => client.get('/dp/earnings/').then((r) => setEarn(r.data)).catch(() => {});
+  useFocusEffect(useCallback(() => { loadEarn(); }, []));
   const [isOnline, setIsOnline] = useState(false);
   const [toggling, setToggling] = useState(false);
 
@@ -315,110 +322,133 @@ export default function DPHomeScreen({ navigation }) {
     ]);
   };
 
+  const mins = today?.online_minutes || 0;
+  const firstName = (user?.full_name || '').split(' ')[0];
+  const onRefresh = async () => { setRefreshing(true); await loadEarn(); setRefreshing(false); };
+
   return (
     <View style={styles.container}>
-      <View style={styles.topBar}>
-        <Text style={styles.topBarTitle}>{t('dphome.univerin')}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <TouchableOpacity onPress={() => navigation.navigate('DPNotifications')}>
-            <Ionicons name="notifications-outline" size={26} color="#1669ef" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => navigation.navigate('DPProfile')}>
-            <Ionicons name="person-circle-outline" size={30} color="#1669ef" />
-          </TouchableOpacity>
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+        <View style={styles.logo}><Text style={styles.logoText}>{(firstName || 'U').charAt(0).toUpperCase()}</Text></View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.hello} numberOfLines={1}>{t('dphome.hello', { name: firstName || t('vorder.delivery_partner') })}</Text>
+          <Text style={styles.meta} numberOfLines={1}>{user?.town || t('dphome.univerin')}</Text>
         </View>
-      </View>
-
-      <View style={styles.statusCard}>
-        <View style={[styles.statusDot, isOnline ? styles.dotOnline : styles.dotOffline]} />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.statusLabel}>{isOnline ? t('dphome.online') : t('dphome.offline')}</Text>
-          <Text style={styles.statusSubtext}>
-            {isOnline ? t('dphome.sharing') : t('dphome.turnOn')}
-          </Text>
-        </View>
-        <Switch
-          value={isOnline}
-          onValueChange={handleToggle}
-          disabled={toggling}
-          trackColor={{ false: '#D1D5DB', true: '#86efac' }}
-          thumbColor={isOnline ? '#16a34a' : '#f4f3f4'}
-        />
-      </View>
-
-      {today?.bonuses_now?.length > 0 && (
-        <View style={styles.bonusBanner}>
-          <Ionicons name={today.bonuses_now[0].kind === 'rain' ? 'rainy' : 'flash'} size={20} color="#92400E" />
-          <Text style={styles.bonusText}>
-            {today.bonuses_now.map((b) => t('dphome.bonusNow', { name: b.name, amount: Math.round(Number(b.amount)) })).join('  ·  ')}
-          </Text>
-        </View>
-      )}
-      {today && today.online_minutes > 0 && (
-        <Text style={styles.onlineToday}>{t('dpavail.onlineToday', { h: Math.floor(today.online_minutes / 60), m: today.online_minutes % 60 })}</Text>
-      )}
-
-      {activeOrder && (
-        <TouchableOpacity
-          style={styles.resumeBanner}
-          onPress={() => navigation.navigate('DPActiveOrder', { orderId: activeOrder.id })}
-        >
-          <Ionicons name="time-outline" size={20} color="#92400E" />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.resumeTitle}>{t('dphome.order_in_progress')}</Text>
-            <Text style={styles.resumeSubtext}>{t('dphome.order')}{activeOrder.order_number}{' '}{t('dphome.tap_to_resume')}</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color="#92400E" />
+        <TouchableOpacity style={styles.bell} onPress={() => navigation.navigate('DPNotifications')} accessibilityLabel={t('vhome.notifications')}>
+          <Ionicons name="notifications-outline" size={22} color={colors.ink} />
         </TouchableOpacity>
-      )}
-
-      <View style={styles.placeholderArea}>
-        <Ionicons name="bicycle-outline" size={48} color="#D1D5DB" />
-        <Text style={styles.placeholderText}>
-          {isOnline ? t('dphome.waiting') : t('dphome.goOnline')}
-        </Text>
-        {isOnline && (
-          <Button
-            onPress={() => navigation.navigate('DPOrderOffer')}
-            style={styles.checkOrdersBtn}
-          >
-            {availableOrderCount > 0 ? t('dphome.incoming', { count: availableOrderCount }) : t('dphome.checkOrders')}
-          </Button>
-        )}
       </View>
 
+      <ScrollView showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brand600} colors={[colors.brand600]} />}
+        contentContainerStyle={{ padding: 16, paddingBottom: 110 + insets.bottom }}>
+
+        {/* Online / offline */}
+        <View style={[styles.duty, isOnline ? styles.dutyOn : styles.dutyOff]}>
+          <View style={[styles.dot, { backgroundColor: isOnline ? colors.success700 : colors.disabled }]} />
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.dutyTitle, { color: isOnline ? colors.success700 : colors.ink }]}>{isOnline ? t('dphome.online') : t('dphome.offline')}</Text>
+            <Text style={styles.dutySub}>{isOnline ? t('dphome.sharing') : t('dphome.turnOn')}</Text>
+          </View>
+          <Switch value={isOnline} onValueChange={handleToggle} disabled={toggling}
+            trackColor={{ false: colors.lineStrong, true: colors.success700 }} thumbColor="#fff" />
+        </View>
+
+        {today?.bonuses_now?.length > 0 && (
+          <View style={styles.bonus}>
+            <Ionicons name={today.bonuses_now[0].kind === 'rain' ? 'rainy' : 'flash'} size={20} color={colors.warning700} />
+            <Text style={styles.bonusText}>
+              {today.bonuses_now.map((b) => t('dphome.bonusNow', { name: b.name, amount: Math.round(Number(b.amount)) })).join('  ·  ')}
+            </Text>
+          </View>
+        )}
+
+        {/* Delivery in progress */}
+        {activeOrder && (
+          <TouchableOpacity style={styles.active} onPress={() => navigation.navigate('DPActiveOrder', { orderId: activeOrder.id })}>
+            <View style={styles.activeIcon}><Ionicons name="navigate" size={20} color="#fff" /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.activeTitle}>{t('dphome.order_in_progress')}</Text>
+              <Text style={styles.activeSub}>{t('dphome.order')}{activeOrder.order_number} · {t('dphome.tap_to_resume')}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.brand700} />
+          </TouchableOpacity>
+        )}
+
+        {/* Today */}
+        <View style={styles.hero}>
+          <Text style={styles.heroLabel}>{t('dphome.earnedToday')}</Text>
+          <Text style={styles.heroValue}>₹{Math.round(Number(earn?.today_earnings || 0)).toLocaleString('en-IN')}</Text>
+          <View style={styles.tiles}>
+            <View style={styles.tile}>
+              <Text style={styles.tileValue}>{earn?.today_deliveries || 0}</Text>
+              <Text style={styles.tileLabel}>{t('dphome.deliveries')}</Text>
+            </View>
+            <View style={styles.tile}>
+              <Text style={styles.tileValue}>{Math.floor(mins / 60)}h {mins % 60}m</Text>
+              <Text style={styles.tileLabel}>{t('dphome.onlineTime')}</Text>
+            </View>
+            <View style={styles.tile}>
+              <Text style={styles.tileValue}>{earn?.rating?.average ? `${earn.rating.average}★` : '—'}</Text>
+              <Text style={styles.tileLabel}>{t('dphome.rating')}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Orders */}
+        <View style={styles.card}>
+          <View style={styles.waitIcon}><Ionicons name={isOnline ? 'radio-outline' : 'moon-outline'} size={26} color={isOnline ? colors.brand600 : colors.muted} /></View>
+          <Text style={styles.waitTitle}>{isOnline ? t('dphome.waiting') : t('dphome.goOnline')}</Text>
+          {isOnline && (
+            <TouchableOpacity style={[styles.offersBtn, availableOrderCount > 0 && styles.offersBtnHot]} onPress={() => navigation.navigate('DPOrderOffer')}>
+              <Ionicons name="list" size={18} color="#fff" />
+              <Text style={styles.offersText}>{availableOrderCount > 0 ? t('dphome.incoming', { count: availableOrderCount }) : t('dphome.checkOrders')}</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </ScrollView>
+
+      <PartnerTabs navigation={navigation} active="home" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff', padding: 20, paddingTop: 60 },
-  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  topBarTitle: { fontSize: 18, fontWeight: '700', color: '#111827' },
-  bonusBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FEF3C7', borderRadius: 12, padding: 12, marginHorizontal: 16, marginTop: 12, borderWidth: 1, borderColor: '#FDE68A' },
-  bonusText: { flex: 1, color: '#92400E', fontWeight: '700', fontSize: 14 },
-  onlineToday: { marginHorizontal: 16, marginTop: 8, fontSize: 13, color: '#4B5563' },
-  statusCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.lg, padding: 16,
-  },
-  statusDot: { width: 10, height: 10, borderRadius: radius.sm },
-  dotOnline: { backgroundColor: '#16a34a' },
-  dotOffline: { backgroundColor: '#9CA3AF' },
-  statusLabel: { fontSize: 16, fontWeight: '700', color: '#111827' },
-  statusSubtext: { fontSize: 12, color: '#6B7280', marginTop: 2 },
-  placeholderArea: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
-  placeholderText: { fontSize: 14, color: '#6B7280', textAlign: 'center', paddingHorizontal: 40 },
-  logoutBtn: {
-    borderWidth: 1, borderColor: '#1669ef', borderRadius: radius.md,
-    paddingHorizontal: 24, paddingVertical: 12, alignItems: 'center', marginBottom: 20,
-  },
-  logoutText: { color: '#1669ef', fontSize: 15, fontWeight: '700' },
-  checkOrdersBtn: { marginTop: 16 },
-  resumeBanner: {
-    flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: '#FFFBEB', borderRadius: radius.md, padding: 14, marginTop: 12,
-  },
-  resumeTitle: { fontSize: 14, fontWeight: '700', color: '#92400E' },
-  resumeSubtext: { fontSize: 12, color: '#92400E', marginTop: 2 },
+  container: { flex: 1, backgroundColor: colors.page },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
+  logo: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.brand50, borderWidth: 1, borderColor: colors.brand100, alignItems: 'center', justifyContent: 'center' },
+  logoText: { fontSize: 20, fontWeight: '800', color: colors.brand700 },
+  hello: { fontSize: 17, fontWeight: '700', color: colors.ink },
+  meta: { fontSize: 12, fontWeight: '500', color: colors.muted, marginTop: 1 },
+  bell: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+
+  duty: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.lg, borderWidth: 1 },
+  dutyOn: { backgroundColor: colors.success50, borderColor: '#BBF7D0' },
+  dutyOff: { backgroundColor: colors.surface, borderColor: colors.line },
+  dot: { width: 12, height: 12, borderRadius: 6 },
+  dutyTitle: { fontSize: 17, fontWeight: '800' },
+  dutySub: { fontSize: 12, color: colors.ink2, marginTop: 2 },
+
+  bonus: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, padding: 12, borderRadius: radius.md, backgroundColor: colors.warning50, borderWidth: 1, borderColor: '#FED7AA' },
+  bonusText: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.warning700 },
+
+  active: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, padding: 14, borderRadius: radius.lg, backgroundColor: colors.brand50, borderWidth: 1, borderColor: colors.brand100 },
+  activeIcon: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.brand600, alignItems: 'center', justifyContent: 'center' },
+  activeTitle: { fontSize: 15, fontWeight: '800', color: colors.brand700 },
+  activeSub: { fontSize: 12, color: colors.ink2, marginTop: 2 },
+
+  hero: { marginTop: 12, backgroundColor: colors.ink, borderRadius: radius.lg, padding: 16 },
+  heroLabel: { fontSize: 12, fontWeight: '500', color: '#D1D5DB' },
+  heroValue: { fontSize: 34, lineHeight: 40, fontWeight: '800', color: '#fff', marginTop: 2 },
+  tiles: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  tile: { flex: 1, backgroundColor: '#1F2937', borderRadius: radius.md, padding: 10 },
+  tileValue: { fontSize: 17, fontWeight: '800', color: '#fff' },
+  tileLabel: { fontSize: 12, color: '#D1D5DB', marginTop: 2 },
+
+  card: { marginTop: 12, alignItems: 'center', gap: 10, padding: 20, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line },
+  waitIcon: { width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },
+  waitTitle: { fontSize: 14, color: colors.ink2, textAlign: 'center', paddingHorizontal: 20 },
+  offersBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, alignSelf: 'stretch', height: 52, borderRadius: radius.md, backgroundColor: colors.brand600, marginTop: 4 },
+  offersBtnHot: { backgroundColor: colors.success700 },
+  offersText: { fontSize: 16, fontWeight: '800', color: '#fff' },
 });

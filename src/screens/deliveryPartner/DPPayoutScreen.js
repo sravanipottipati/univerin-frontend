@@ -5,7 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
+import { colors, radius } from '../../theme';
+import ScreenHeader from '../../components/ScreenHeader';
 import { Button } from '../../components/ui';
 
 export default function DPPayoutScreen({ navigation }) {
@@ -45,11 +46,9 @@ export default function DPPayoutScreen({ navigation }) {
     </TouchableOpacity>
   );
   return (
-    <ScrollView style={s.container} contentContainerStyle={{ padding: 20, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-      <TouchableOpacity style={s.back} onPress={() => navigation.goBack()}>
-        <Ionicons name="chevron-back" size={22} color="#1669ef" /><Text style={s.backText}>{t('dphelp.back')}</Text>
-      </TouchableOpacity>
-      <Text style={s.title}>{t('dppay.title')}</Text>
+    <View style={s.container}>
+    <ScreenHeader title={t('dppay.title')} onBack={() => navigation.goBack()} />
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <Text style={s.sub}>{t('dppay.sub')}</Text>
 
       <View style={s.currentBox}>
@@ -58,7 +57,8 @@ export default function DPPayoutScreen({ navigation }) {
           : current.method === 'upi' ? `UPI · ${current.upi_id}` : `${current.bank_account_name} · ${current.bank_account_number} · ${current.bank_ifsc}`}</Text>
       </View>
 
-      <Text style={s.label}>{t('dppay.change')}</Text>
+      <View style={s.card}>
+      <Text style={[s.label, { marginTop: 0 }]}>{t('dppay.change')}</Text>
       <View style={s.row}>{chip('upi', 'UPI')}{chip('bank', t('dppay.bank'))}</View>
       {method === 'upi' ? (
         <>
@@ -77,27 +77,27 @@ export default function DPPayoutScreen({ navigation }) {
           <TextInput style={s.input} value={ifsc} onChangeText={(x) => setIfsc(x.toUpperCase())} placeholder="SBIN0001234" autoCapitalize="characters" maxLength={11} />
         </>
       )}
+      </View>
       <Text style={s.hint}>{t('dppay.safety')}</Text>
       <Button onPress={save} loading={saving} disabled={saving} style={{ marginTop: 16 }}>{t('dpavail.save')}</Button>
     </ScrollView>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
-  back: { flexDirection: 'row', alignItems: 'center', marginTop: 20, marginBottom: 12 },
-  backText: { fontSize: 16, color: '#1669ef', fontWeight: '600' },
-  title: { fontSize: 20, fontWeight: '700', color: '#111827' },
-  sub: { fontSize: 13, color: '#6B7280', marginTop: 4 },
-  currentBox: { backgroundColor: '#F9FAFB', borderRadius: radius.md, padding: 12, marginTop: 16, borderWidth: 1, borderColor: '#E5E7EB' },
-  currentLabel: { fontSize: 12, color: '#6B7280' },
-  currentValue: { fontSize: 15, fontWeight: '600', color: '#111827', marginTop: 4 },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151', marginTop: 16, marginBottom: 6 },
+  container: { flex: 1, backgroundColor: colors.page },
+  sub: { fontSize: 13, lineHeight: 18, color: colors.ink2 },
+  currentBox: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 14, marginTop: 12, borderWidth: 1, borderColor: colors.line },
+  currentLabel: { fontSize: 12, color: colors.muted },
+  currentValue: { fontSize: 15, fontWeight: '700', color: colors.ink, marginTop: 4 },
+  card: { marginTop: 12, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14 },
+  label: { fontSize: 13, fontWeight: '700', color: colors.ink, marginTop: 14, marginBottom: 6 },
   row: { flexDirection: 'row', gap: 8 },
-  chip: { paddingHorizontal: 18, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' },
-  chipOn: { backgroundColor: '#1669ef', borderColor: '#1669ef' },
-  chipText: { fontSize: 14, fontWeight: '600', color: '#4B5563' },
+  chip: { paddingHorizontal: 18, height: 40, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface },
+  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipText: { fontSize: 14, fontWeight: '600', color: colors.ink2 },
   chipTextOn: { color: '#fff' },
-  input: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#111827' },
-  hint: { fontSize: 12, color: '#6B7280', marginTop: 12 },
+  input: { borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm, paddingHorizontal: 12, height: 48, fontSize: 15, color: colors.ink },
+  hint: { fontSize: 12, lineHeight: 16, color: colors.muted, marginTop: 10 },
 });

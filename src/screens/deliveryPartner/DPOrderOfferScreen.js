@@ -10,7 +10,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
+import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
 export default function DPOrderOfferScreen({ navigation }) {
   const { t } = useLanguage();
@@ -135,223 +135,155 @@ export default function DPOrderOfferScreen({ navigation }) {
     );
   }
 
+  const money = (v) => `₹${Math.round(Number(v) || 0).toLocaleString('en-IN')}`;
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.canGoBack()
-            ? navigation.goBack()
-            : navigation.navigate('DPHome')}
-          accessibilityLabel={t('dpoffer.backA11y')}
-        >
-          <Ionicons name="arrow-back" size={23} color="#1669ef" />
+        <TouchableOpacity style={styles.iconBtn}
+          onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate('DPHome')}
+          accessibilityLabel={t('dpoffer.backA11y')}>
+          <Ionicons name="arrow-back" size={22} color={colors.ink} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>{t('dpoffer.available_orders')}</Text>
           <Text style={styles.subtitle}>{t('dpoffer.delivery_opportunities_near_you')}</Text>
         </View>
-        <TouchableOpacity
-          style={styles.refreshIcon}
-          onPress={handleRefresh}
-          disabled={refreshing}
-          accessibilityLabel={t('dpoffer.refreshA11y')}
-        >
-          <Ionicons name="refresh" size={21} color="#1669ef" />
+        <TouchableOpacity style={styles.iconBtn} onPress={handleRefresh} disabled={refreshing} accessibilityLabel={t('dpoffer.refreshA11y')}>
+          <Ionicons name="refresh" size={21} color={colors.ink} />
         </TouchableOpacity>
       </View>
       <FlatList
         data={orders}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.brand600} colors={[colors.brand600]} />}
         ListEmptyComponent={
           <View style={styles.emptyState}>
-            <View style={styles.emptyIconCircle}>
-              <Ionicons name="cube-outline" size={42} color="#1669ef" />
-            </View>
+            <View style={styles.emptyIcon}><Ionicons name="radio-outline" size={36} color={colors.brand600} /></View>
             <Text style={styles.emptyText}>{t('dpoffer.no_orders_available_yet')}</Text>
-            <Text style={styles.emptySubtext}>
-              {t('dpoffer.new_delivery_requests_will_appear')}
-            </Text>
-            <TouchableOpacity
-              style={styles.refreshButton}
-              onPress={handleRefresh}
-              disabled={refreshing}
-            >
-              <Ionicons name="refresh" size={18} color="#1669ef" />
-              <Text style={styles.refreshButtonText}>
-                {refreshing ? t('dpoffer.refreshing') : t('dpoffer.refresh')}
-              </Text>
+            <Text style={styles.emptySubtext}>{t('dpoffer.new_delivery_requests_will_appear')}</Text>
+            <TouchableOpacity style={styles.refreshButton} onPress={handleRefresh} disabled={refreshing}>
+              <Ionicons name="refresh" size={18} color={colors.brand700} />
+              <Text style={styles.refreshButtonText}>{refreshing ? t('dpoffer.refreshing') : t('dpoffer.refresh')}</Text>
             </TouchableOpacity>
           </View>
         }
-        renderItem={({ item }) => (
-          <View style={styles.orderCard}>
-            <View style={styles.orderHeader}>
-              <Text style={styles.shopName}>{item.shop_name}</Text>
-              <Text style={styles.orderAmount}>₹{item.delivery_fee}</Text>
-            </View>
-            <Text style={styles.addressText}>{t('dpoffer.pickup')}{' '}{item.shop_address}</Text>
-            <TouchableOpacity
-              style={styles.navigateButton}
-              onPress={() => openNavigation(
-                item.shop_latitude, item.shop_longitude, item.shop_address
-              )}
-            >
-              <Ionicons name="navigate-outline" size={16} color="#1669ef" />
-              <Text style={styles.navigateText}>{t('dpoffer.navigate_to_shop')}</Text>
-            </TouchableOpacity>
+        renderItem={({ item }) => {
+          const cod = item.payment_mode === 'cod';
+          const earn = item.pay_total ?? item.delivery_fee;
+          return (
+            <View style={styles.card}>
+              {/* What the partner earns */}
+              <View style={styles.earnBar}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.earnLabel}>{t('dpoffer.youEarn')}</Text>
+                  <Text style={styles.earnValue}>{money(earn)}</Text>
+                </View>
+                {Number(item.pay_bonus) > 0 && (
+                  <View style={styles.bonusPill}><Ionicons name="flash" size={14} color={colors.warning700} />
+                    <Text style={styles.bonusText}>+{money(item.pay_bonus)} {t('dpearn.bonus')}</Text></View>
+                )}
+              </View>
 
-            <Text style={styles.addressText}>{t('dpoffer.drop')}{' '}{item.delivery_address}</Text>
-            <TouchableOpacity
-              style={styles.navigateButton}
-              onPress={() => openNavigation(
-                item.delivery_latitude, item.delivery_longitude, item.delivery_address
-              )}
-            >
-              <Ionicons name="navigate-outline" size={16} color="#1669ef" />
-              <Text style={styles.navigateText}>{t('dpoffer.navigate_to_buyer')}</Text>
-            </TouchableOpacity>
+              {/* Route */}
+              <View style={styles.stop}>
+                <View style={[styles.stopDot, { backgroundColor: colors.brand600 }]}><Ionicons name="storefront" size={14} color="#fff" /></View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.stopLabel}>{t('dpoffer.pickupFrom')}</Text>
+                  <Text style={styles.stopTitle} numberOfLines={1}>{item.shop_name}</Text>
+                  <Text style={styles.stopAddr} numberOfLines={2}>{item.shop_address}</Text>
+                </View>
+                <TouchableOpacity style={styles.mapBtn} onPress={() => openNavigation(item.shop_latitude, item.shop_longitude, item.shop_address)} accessibilityLabel={t('dpoffer.navigate_to_shop')}>
+                  <Ionicons name="navigate" size={18} color={colors.brand700} />
+                </TouchableOpacity>
+              </View>
+              <View style={styles.stopLine} />
+              <View style={styles.stop}>
+                <View style={[styles.stopDot, { backgroundColor: colors.success700 }]}><Ionicons name="home" size={14} color="#fff" /></View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.stopLabel}>{t('dpoffer.dropAt')}</Text>
+                  <Text style={styles.stopAddr} numberOfLines={3}>{item.delivery_address}</Text>
+                </View>
+                <TouchableOpacity style={styles.mapBtn} onPress={() => openNavigation(item.delivery_latitude, item.delivery_longitude, item.delivery_address)} accessibilityLabel={t('dpoffer.navigate_to_buyer')}>
+                  <Ionicons name="navigate" size={18} color={colors.brand700} />
+                </TouchableOpacity>
+              </View>
 
-            <View style={styles.itemsSection}>
-              <Text style={styles.itemsTitle}>{t('dpoffer.order_items')}</Text>
-              {Array.isArray(item.items) && item.items.length > 0 ? (
-                item.items.map((product, index) => (
-                  <View key={index} style={styles.itemRow}>
-                    <Text style={styles.itemName}>
-                      {product.product_name} × {product.quantity}
-                    </Text>
-                    <Text style={styles.itemPrice}>₹{product.price}</Text>
-                  </View>
-                ))
-              ) : (
-                <Text style={styles.addressText}>{t('dpoffer.item_details_unavailable')}</Text>
-              )}
-            </View>
+              {/* Items */}
+              <View style={styles.items}>
+                <Text style={styles.itemsTitle}>{t('dpoffer.order_items')}</Text>
+                {Array.isArray(item.items) && item.items.length > 0 ? item.items.map((product, index) => (
+                  <Text key={index} style={styles.itemName}>{product.quantity} × {product.product_name}</Text>
+                )) : <Text style={styles.itemName}>{t('dpoffer.item_details_unavailable')}</Text>}
+              </View>
 
-            <View style={styles.orderFooter}>
-              <Text style={styles.paymentBadge}>{item.payment_mode === 'cod' ? t('checkout.cod') : t('dpoffer.prepaid')}</Text>
-              <Text style={styles.totalText}>{t('dpoffer.order_value')}{item.total_amount}</Text>
+              {/* Payment */}
+              <View style={[styles.payBar, cod ? styles.payCod : styles.payPaid]}>
+                <Ionicons name={cod ? 'cash-outline' : 'checkmark-circle-outline'} size={18} color={cod ? colors.warning700 : colors.success700} />
+                <Text style={[styles.payText, { color: cod ? colors.warning700 : colors.success700 }]}>
+                  {cod ? t('dpoffer.collectCash', { amount: money(item.total_amount) }) : t('dpoffer.paidOnline')}
+                </Text>
+              </View>
+
+              <View style={styles.actionRow}>
+                <TouchableOpacity style={styles.declineBtn} onPress={() => handleReject(item.id)}>
+                  <Text style={styles.declineText}>{t('dpoffer.decline')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.acceptBtn} onPress={() => handleAccept(item.id)} disabled={acceptingId === item.id}>
+                  {acceptingId === item.id ? <ActivityIndicator color="#fff" /> : <Text style={styles.acceptText}>{t('dpoffer.accept')}</Text>}
+                </TouchableOpacity>
+              </View>
             </View>
-            <View style={styles.actionRow}>
-              <Button
-                variant="secondary"
-                onPress={() => handleReject(item.id)}
-                style={styles.rejectBtn}
-              >
-                {t('dpoffer.decline')}
-              </Button>
-              <Button
-                onPress={() => handleAccept(item.id)}
-                disabled={acceptingId === item.id}
-                loading={acceptingId === item.id}
-                style={styles.acceptBtn}
-              >
-                {t('dpoffer.accept')}
-              </Button>
-            </View>
-          </View>
-        )}
+          );
+        }}
       />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F7F5' },
+  container: { flex: 1, backgroundColor: colors.page },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  header: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 16, paddingVertical: 14,
-    backgroundColor: '#FFFFFF', gap: 12,
-    borderBottomWidth: 1, borderBottomColor: '#E5E7EB',
-  },
-  backButton: {
-    width: 40, height: 40, borderRadius: radius.md,
-    backgroundColor: '#EFF6FF',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  title: { fontSize: 19, fontWeight: '700', color: '#111827' },
-  subtitle: { fontSize: 12, color: '#6B7280', marginTop: 3 },
-  refreshIcon: {
-    width: 40, height: 40, borderRadius: radius.md,
-    backgroundColor: '#EFF6FF',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  emptyState: {
-    alignItems: 'center', justifyContent: 'center',
-    marginTop: 70, marginHorizontal: 4,
-    paddingHorizontal: 22, paddingVertical: 35,
-    borderRadius: radius.lg, backgroundColor: '#FFFFFF',
-    borderWidth: 1, borderColor: '#E5E7EB', gap: 12,
-  },
-  emptyIconCircle: {
-    width: 88, height: 88, borderRadius: radius.pill,
-    backgroundColor: '#EFF6FF',
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: 6,
-  },
-  emptyText: {
-    fontSize: 17, color: '#111827',
-    fontWeight: '700', textAlign: 'center',
-  },
-  emptySubtext: {
-    fontSize: 13, color: '#6B7280',
-    textAlign: 'center', lineHeight: 20,
-  },
-  refreshButton: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: '#EFF6FF', borderRadius: radius.md,
-    paddingHorizontal: 18, paddingVertical: 12, marginTop: 8,
-  },
-  refreshButtonText: {
-    color: '#1669ef', fontWeight: '700', fontSize: 14,
-  },
-  orderCard: {
-    backgroundColor: '#fff', borderRadius: radius.lg, padding: 16, marginBottom: 12,
-    borderWidth: 1, borderColor: '#E5E7EB',
-  },
-  orderHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
-  shopName: { fontSize: 16, fontWeight: '700', color: '#111827' },
-  orderAmount: { fontSize: 16, fontWeight: '700', color: '#16a34a' },
-  addressText: { fontSize: 13, color: '#6B7280', marginBottom: 2 },
-  navigateButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    paddingVertical: 9,
-    marginBottom: 8,
-  },
-  navigateText: {
-    color: '#1669ef',
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  itemsSection: {
-    marginTop: 12, marginBottom: 8,
-    paddingTop: 10, borderTopWidth: 1, borderTopColor: '#E5E7EB',
-  },
-  itemsTitle: {
-    fontSize: 13, fontWeight: '700', color: '#111827', marginBottom: 8,
-  },
-  itemRow: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'center', gap: 12, marginBottom: 6,
-  },
-  itemName: {
-    flex: 1, fontSize: 13, color: '#374151',
-  },
-  itemPrice: {
-    fontSize: 13, fontWeight: '600', color: '#111827',
-  },
-  orderFooter: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8, marginBottom: 12 },
-  paymentBadge: {
-    fontSize: 12, fontWeight: '600', color: '#1669ef', backgroundColor: '#EFF6FF',
-    paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill,
-  },
-  totalText: { fontSize: 12, color: '#6B7280' },
-  actionRow: { flexDirection: 'row', gap: 10 },
-  rejectBtn: { flex: 1 },
-  acceptBtn: { flex: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line },
+  iconBtn: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 18, fontWeight: '700', color: colors.ink },
+  subtitle: { fontSize: 12, color: colors.muted, marginTop: 2 },
+
+  emptyState: { alignItems: 'center', marginTop: 60, padding: 24, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, gap: 10 },
+  emptyIcon: { width: 72, height: 72, borderRadius: radius.pill, backgroundColor: colors.brand50, alignItems: 'center', justifyContent: 'center' },
+  emptyText: { fontSize: 17, fontWeight: '700', color: colors.ink, textAlign: 'center' },
+  emptySubtext: { fontSize: 13, lineHeight: 19, color: colors.muted, textAlign: 'center' },
+  refreshButton: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 18, borderRadius: radius.md, backgroundColor: colors.brand50, marginTop: 6 },
+  refreshButtonText: { color: colors.brand700, fontWeight: '700', fontSize: 14 },
+
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, marginBottom: 14, overflow: 'hidden' },
+  earnBar: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.ink, paddingHorizontal: 16, paddingVertical: 12 },
+  earnLabel: { fontSize: 12, color: '#D1D5DB' },
+  earnValue: { fontSize: 28, lineHeight: 34, fontWeight: '800', color: '#fff' },
+  bonusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.warning50 },
+  bonusText: { fontSize: 12, fontWeight: '800', color: colors.warning700 },
+
+  stop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 16, paddingTop: 14 },
+  stopDot: { width: 28, height: 28, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  stopLine: { width: 2, height: 10, backgroundColor: colors.line, marginLeft: 29 },
+  stopLabel: { fontSize: 12, fontWeight: '600', color: colors.muted },
+  stopTitle: { fontSize: 15, fontWeight: '700', color: colors.ink, marginTop: 1 },
+  stopAddr: { fontSize: 13, lineHeight: 18, color: colors.ink2, marginTop: 1 },
+  mapBtn: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.brand50, alignItems: 'center', justifyContent: 'center' },
+
+  items: { marginHorizontal: 16, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line, gap: 3 },
+  itemsTitle: { fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 2 },
+  itemName: { fontSize: 14, color: colors.ink },
+
+  payBar: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 12, padding: 10, borderRadius: radius.md },
+  payCod: { backgroundColor: colors.warning50 },
+  payPaid: { backgroundColor: colors.success50 },
+  payText: { fontSize: 14, fontWeight: '700' },
+
+  actionRow: { flexDirection: 'row', gap: 10, padding: 16 },
+  declineBtn: { flex: 1, height: 52, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
+  declineText: { fontSize: 15, fontWeight: '700', color: colors.ink2 },
+  acceptBtn: { flex: 2, height: 52, borderRadius: radius.md, backgroundColor: colors.success700, alignItems: 'center', justifyContent: 'center' },
+  acceptText: { fontSize: 17, fontWeight: '800', color: '#fff' },
 });

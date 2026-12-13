@@ -7,7 +7,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
+import { colors, radius } from '../../theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../../components/ui';
 const STEPS = [
   { key: 'accepted',         label: 'Heading to Shop',   next: 'arrived_at_shop',  buttonLabel: 'Arrived at Shop' },
@@ -18,6 +19,7 @@ const STEPS = [
 
 export default function DPActiveOrderScreen({ route, navigation }) {
   const { t } = useLanguage();
+  const insets = useSafeAreaInsets();
   const { orderId } = route.params;
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -104,188 +106,161 @@ export default function DPActiveOrderScreen({ route, navigation }) {
   if (loading) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#1669ef" />
+        <ActivityIndicator size="large" color={colors.brand600} />
       </View>
     );
   }
 
   if (!order) return null;
 
-  return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={{
-        paddingHorizontal: 20,
-        paddingBottom: 20,
-        paddingTop: Platform.OS === 'ios' ? 70 : (StatusBar.currentHeight || 24) + 20,
-      }}
-    >
-      <Text style={styles.orderNumber}>{t('dpact.order')}{order.order_number}</Text>
+  // Before pickup the rider goes to the shop; after pickup, to the customer.
+  const toShop = currentStepIndex <= 1;
+  const cod = order.payment_mode === 'cod';
+  const money = (v) => `₹${Math.round(Number(v) || 0).toLocaleString('en-IN')}`;
+  const dest = toShop
+    ? { icon: 'storefront', color: colors.brand600, label: t('dpoffer.pickupFrom'), title: order.shop_name, addr: order.shop_address,
+        go: () => openNavigation(order.shop_latitude, order.shop_longitude, order.shop_address), goLabel: t('dpact.navigate_to_shop') }
+    : { icon: 'home', color: colors.success700, label: t('dpoffer.dropAt'), title: order.customer_name && !order.is_receiver_phone ? order.customer_name : t('dpo.customer'),
+        addr: order.delivery_address, go: () => openNavigation(order.delivery_latitude, order.delivery_longitude, order.delivery_address), goLabel: t('dpact.navigate_to_buyer') };
 
-      <View style={styles.infoCard}>
-        <View style={styles.infoRow}>
-          <Ionicons name="storefront-outline" size={18} color="#6B7280" />
-          <Text style={styles.infoText}>{order.shop_name}</Text>
-        </View>
-        <Text style={styles.addressText}>{order.shop_address}</Text>
-        <TouchableOpacity
-          style={styles.navigateButton}
-          onPress={() => openNavigation(
-            order.shop_latitude, order.shop_longitude, order.shop_address
-          )}
-        >
-          <Ionicons name="navigate-outline" size={17} color="#1669ef" />
-          <Text style={styles.navigateText}>{t('dpact.navigate_to_shop')}</Text>
+  return (
+    <View style={styles.container}>
+      <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
+        <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('DPHome')} accessibilityLabel={t('dpoffer.backA11y')}>
+          <Ionicons name="arrow-back" size={22} color={colors.ink} />
         </TouchableOpacity>
-        <View style={styles.divider} />
-        <View style={styles.infoRow}>
-          <Ionicons name="location-outline" size={18} color="#6B7280" />
-          <Text style={styles.infoText}>{t('dpact.delivery_address')}</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.title}>{t('dpact.order')}{order.order_number}</Text>
+          <Text style={styles.subtitle}>{currentStep ? t(`dpact.step.${currentStep.key}`) : ''}</Text>
         </View>
-        <Text style={styles.addressText}>{order.delivery_address}</Text>
-        <TouchableOpacity
-          style={styles.navigateButton}
-          onPress={() => openNavigation(
-            order.delivery_latitude, order.delivery_longitude, order.delivery_address
-          )}
-        >
-          <Ionicons name="navigate-outline" size={17} color="#1669ef" />
-          <Text style={styles.navigateText}>{t('dpact.navigate_to_buyer')}</Text>
-        </TouchableOpacity>
-        {order.contact_phone ? (
-          <>
-            <View style={styles.divider} />
-            <View style={styles.contactRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.contactLabel}>{order.is_receiver_phone ? t('dpo.receiver') : t('dpo.customer')}</Text>
-                {order.customer_name && !order.is_receiver_phone ? <Text style={styles.contactName}>{order.customer_name}</Text> : null}
-                <Text style={styles.contactPhone}>+91 {order.contact_phone}</Text>
+        {order.pay_total ? <View style={styles.earnPill}><Text style={styles.earnPillText}>{money(order.pay_total)}</Text></View> : null}
+      </View>
+
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingBottom: 120 + insets.bottom }}>
+        {/* Progress */}
+        <View style={styles.steps}>
+          {STEPS.map((step, index) => {
+            const done = index < currentStepIndex;
+            const cur = index === currentStepIndex;
+            return (
+              <View key={step.key} style={styles.stepCol}>
+                <View style={[styles.stepBar, (done || cur) && { backgroundColor: done ? colors.success700 : colors.brand600 }]} />
+                <Text style={[styles.stepText, cur && styles.stepTextOn]} numberOfLines={2}>{t(`dpact.step.${step.key}`)}</Text>
               </View>
-              <TouchableOpacity
-                style={styles.callBtn}
-                accessibilityLabel={t('dpo.call')}
-                onPress={() => Linking.openURL(`tel:${order.contact_phone}`).catch(() => Alert.alert(t('dpo.call'), t('dpo.callFailed')))}
-              >
-                <Ionicons name="call" size={16} color="#fff" />
+            );
+          })}
+        </View>
+
+        {/* Where to go now */}
+        <View style={styles.card}>
+          <View style={styles.destHead}>
+            <View style={[styles.destIcon, { backgroundColor: dest.color }]}><Ionicons name={dest.icon} size={18} color="#fff" /></View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.destLabel}>{dest.label}</Text>
+              <Text style={styles.destTitle} numberOfLines={1}>{dest.title}</Text>
+            </View>
+          </View>
+          <Text style={styles.addr}>{dest.addr}</Text>
+          <View style={styles.destActions}>
+            <TouchableOpacity style={styles.navBtn} onPress={dest.go}>
+              <Ionicons name="navigate" size={18} color="#fff" />
+              <Text style={styles.navText}>{dest.goLabel}</Text>
+            </TouchableOpacity>
+            {!toShop && order.contact_phone ? (
+              <TouchableOpacity style={styles.callBtn} accessibilityLabel={t('dpo.call')}
+                onPress={() => Linking.openURL(`tel:${order.contact_phone}`).catch(() => Alert.alert(t('dpo.call'), t('dpo.callFailed')))}>
+                <Ionicons name="call" size={18} color={colors.success700} />
                 <Text style={styles.callText}>{t('dpo.call')}</Text>
               </TouchableOpacity>
-            </View>
-          </>
-        ) : null}
-      </View>
+            ) : null}
+          </View>
+          {!toShop && order.contact_phone ? (
+            <Text style={styles.contact}>{order.is_receiver_phone ? t('dpo.receiver') : t('dpo.customer')}: +91 {order.contact_phone}</Text>
+          ) : null}
+        </View>
 
-      <View style={styles.itemsCard}>
-        <Text style={styles.itemsTitle}>{t('dpact.order_items')}</Text>
-        {Array.isArray(order.items) && order.items.length > 0 ? (
-          order.items.map((item, index) => (
-            <View key={index} style={styles.itemRow}>
-              <Text style={styles.itemName}>
-                {item.product_name} × {item.quantity}
-              </Text>
-              <Text style={styles.itemPrice}>₹{item.price}</Text>
-            </View>
-          ))
-        ) : (
-          <Text style={styles.addressText}>{t('dpact.item_details_unavailable')}</Text>
-        )}
-      </View>
+        {/* Payment */}
+        <View style={[styles.payBar, cod ? styles.payCod : styles.payPaid]}>
+          <Ionicons name={cod ? 'cash-outline' : 'checkmark-circle-outline'} size={20} color={cod ? colors.warning700 : colors.success700} />
+          <Text style={[styles.payText, { color: cod ? colors.warning700 : colors.success700 }]}>
+            {cod ? t('dpact.collectCod', { amount: order.total_amount }) : t('dpact.prepaid')}
+          </Text>
+        </View>
 
-      <View style={styles.stepperCard}>
-        {STEPS.map((step, index) => {
-          const isDone = index < currentStepIndex;
-          const isCurrent = index === currentStepIndex;
-          return (
-            <View key={step.key} style={styles.stepRow}>
-              <View style={[
-                styles.stepDot,
-                isDone && styles.stepDotDone,
-                isCurrent && styles.stepDotCurrent,
-              ]}>
-                {isDone && <Ionicons name="checkmark" size={12} color="#fff" />}
-              </View>
-              <Text style={[styles.stepLabel, isCurrent && styles.stepLabelCurrent]}>
-                {t(`dpact.step.${step.key}`)}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
+        {/* Items */}
+        <View style={styles.card}>
+          <Text style={styles.itemsTitle}>{t('dpact.order_items')}</Text>
+          {Array.isArray(order.items) && order.items.length > 0 ? order.items.map((item, index) => (
+            <Text key={index} style={styles.itemName}>{item.quantity} × {item.product_name}</Text>
+          )) : <Text style={styles.addr}>{t('dpact.item_details_unavailable')}</Text>}
+        </View>
 
-      <View style={styles.paymentCard}>
-        <Text style={styles.paymentLabel}>
-          {order.payment_mode === 'cod' ? t('dpact.collectCod', { amount: order.total_amount }) : t('dpact.prepaid')}
-        </Text>
-      </View>
+        {/* The other stop, for reference */}
+        <View style={[styles.card, styles.otherStop]}>
+          <Ionicons name={toShop ? 'home-outline' : 'storefront-outline'} size={18} color={colors.muted} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.destLabel}>{toShop ? t('dpoffer.dropAt') : t('dpoffer.pickupFrom')}</Text>
+            <Text style={styles.otherText} numberOfLines={2}>{toShop ? order.delivery_address : `${order.shop_name} · ${order.shop_address}`}</Text>
+          </View>
+        </View>
+      </ScrollView>
 
-      <Button
-        onPress={handleAdvance}
-        disabled={updating}
-        loading={updating}
-        style={styles.actionBtn}
-      >
-        {currentStep ? t(`dpact.btn.${currentStep.key}`) : null}
-      </Button>
-    </ScrollView>
+      {/* Next step */}
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+        <TouchableOpacity style={[styles.actionBtn, currentStep?.next === null && { backgroundColor: colors.success700 }]}
+          onPress={handleAdvance} disabled={updating || !currentStep}>
+          {updating ? <ActivityIndicator color="#fff" /> : (
+            <>
+              <Text style={styles.actionText}>{currentStep ? t(`dpact.btn.${currentStep.key}`) : ''}</Text>
+              <Ionicons name="arrow-forward" size={20} color="#fff" />
+            </>
+          )}
+        </TouchableOpacity>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
-  centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  orderNumber: { fontSize: 18, fontWeight: '700', color: '#111827', marginBottom: 16 },
-  infoCard: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.lg, padding: 16, marginBottom: 16,
-  },
-  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
-  infoText: { fontSize: 14, fontWeight: '600', color: '#111827' },
-  contactRow:   { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  contactLabel: { fontSize: 12, color: '#6B7280', fontWeight: '600' },
-  contactName:  { fontSize: 15, color: '#111827', fontWeight: '700', marginTop: 2 },
-  contactPhone: { fontSize: 14, color: '#374151', marginTop: 2 },
-  callBtn:      { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#16A34A', borderRadius: radius.pill, paddingHorizontal: 16, minHeight: 44 },
-  callText:     { color: '#fff', fontSize: 14, fontWeight: '800' },
-  addressText: { fontSize: 13, color: '#6B7280', marginLeft: 26, marginBottom: 8 },
-  divider: { height: 1, backgroundColor: '#F0EFEA', marginVertical: 8 },
-  navigateButton: {
-    flexDirection: 'row', alignItems: 'center',
-    gap: 8, marginLeft: 26, paddingVertical: 8,
-  },
-  navigateText: {
-    color: '#1669ef', fontSize: 13, fontWeight: '700',
-  },
-  itemsCard: {
-    borderWidth: 1, borderColor: '#E5E7EB',
-    borderRadius: radius.lg, padding: 16, marginBottom: 16,
-  },
-  itemsTitle: {
-    fontSize: 15, fontWeight: '700',
-    color: '#111827', marginBottom: 12,
-  },
-  itemRow: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'center', gap: 12, marginBottom: 8,
-  },
-  itemName: {
-    flex: 1, fontSize: 13, color: '#374151',
-  },
-  itemPrice: {
-    fontSize: 13, fontWeight: '600', color: '#111827',
-  },
-  stepperCard: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.lg, padding: 16, marginBottom: 16,
-  },
-  stepRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
-  stepDot: {
-    width: 22, height: 22, borderRadius: radius.md, borderWidth: 2, borderColor: '#D1D5DB',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  stepDotDone: { backgroundColor: '#16a34a', borderColor: '#16a34a' },
-  stepDotCurrent: { borderColor: '#1669ef', borderWidth: 3 },
-  stepLabel: { fontSize: 14, color: '#6B7280' },
-  stepLabelCurrent: { color: '#111827', fontWeight: '700' },
-  paymentCard: {
-    backgroundColor: '#FFFBEB', borderRadius: radius.md, padding: 12, marginBottom: 20,
-  },
-  paymentLabel: { fontSize: 13, color: '#92400E', fontWeight: '600', textAlign: 'center' },
-  actionBtn: { },
+  container: { flex: 1, backgroundColor: colors.page },
+  centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.page },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line },
+  iconBtn: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 17, fontWeight: '700', color: colors.ink },
+  subtitle: { fontSize: 13, fontWeight: '600', color: colors.brand700, marginTop: 1 },
+  earnPill: { paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.success50 },
+  earnPillText: { fontSize: 14, fontWeight: '800', color: colors.success700 },
+
+  steps: { flexDirection: 'row', gap: 6 },
+  stepCol: { flex: 1, gap: 6 },
+  stepBar: { height: 6, borderRadius: 3, backgroundColor: colors.line },
+  stepText: { fontSize: 12, lineHeight: 15, color: colors.muted },
+  stepTextOn: { color: colors.ink, fontWeight: '700' },
+
+  card: { marginTop: 12, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14 },
+  destHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  destIcon: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  destLabel: { fontSize: 12, fontWeight: '600', color: colors.muted },
+  destTitle: { fontSize: 17, fontWeight: '800', color: colors.ink, marginTop: 1 },
+  addr: { fontSize: 14, lineHeight: 20, color: colors.ink2, marginTop: 10 },
+  destActions: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  navBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: radius.md, backgroundColor: colors.brand600 },
+  navText: { fontSize: 15, fontWeight: '700', color: '#fff' },
+  callBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 48, paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: '#BBF7D0', backgroundColor: colors.success50 },
+  callText: { fontSize: 15, fontWeight: '700', color: colors.success700 },
+  contact: { fontSize: 12, color: colors.muted, marginTop: 8 },
+
+  payBar: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, padding: 12, borderRadius: radius.md },
+  payCod: { backgroundColor: colors.warning50, borderWidth: 1, borderColor: '#FED7AA' },
+  payPaid: { backgroundColor: colors.success50 },
+  payText: { flex: 1, fontSize: 15, fontWeight: '800' },
+
+  itemsTitle: { fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 6 },
+  itemName: { fontSize: 15, color: colors.ink, marginTop: 2 },
+  otherStop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  otherText: { fontSize: 13, lineHeight: 18, color: colors.ink2, marginTop: 2 },
+
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line },
+  actionBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 56, borderRadius: radius.md, backgroundColor: colors.brand600 },
+  actionText: { fontSize: 17, fontWeight: '800', color: '#fff' },
 });

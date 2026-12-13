@@ -8,7 +8,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
+import { colors, radius } from '../../theme';
+import ScreenHeader from '../../components/ScreenHeader';
 import { Button } from '../../components/ui';
 export default function DPDeliveryOtpScreen({ route, navigation }) {
   const { t } = useLanguage();
@@ -61,8 +62,9 @@ export default function DPDeliveryOtpScreen({ route, navigation }) {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScreenHeader title={t('dpotp.confirm_delivery')} onBack={() => navigation.goBack()} />
       <View style={styles.inner}>
-        <Ionicons name="checkmark-circle-outline" size={48} color="#1669ef" style={{ marginBottom: 16 }} />
+        <View style={styles.icon}><Ionicons name="keypad" size={30} color={colors.success700} /></View>
         <Text style={styles.title}>{t('dpotp.confirm_delivery')}</Text>
         <Text style={styles.subtitle}>{t('dpotp.ask_the_customer_for_their')}</Text>
 
@@ -95,14 +97,15 @@ export default function DPDeliveryOtpScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: colors.page },
   inner: { flex: 1, justifyContent: 'center', padding: 24, alignItems: 'center' },
-  title: { fontSize: 20, fontWeight: '700', color: '#111827', marginBottom: 4 },
-  subtitle: { fontSize: 14, color: '#6B7280', marginBottom: 28, textAlign: 'center' },
-  otpRow: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginBottom: 28 },
+  icon: { width: 72, height: 72, borderRadius: radius.pill, backgroundColor: colors.success50, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
+  title: { fontSize: 22, fontWeight: '800', color: colors.ink, marginBottom: 6 },
+  subtitle: { fontSize: 15, lineHeight: 21, color: colors.ink2, marginBottom: 28, textAlign: 'center' },
+  otpRow: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginBottom: 28, gap: 8 },
   otpBox: {
-    width: 44, height: 52, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
-    textAlign: 'center', fontSize: 20, fontWeight: '700', color: '#111827',
+    flex: 1, height: 60, borderWidth: 1.5, borderColor: colors.lineStrong, borderRadius: radius.md, backgroundColor: colors.surface,
+    textAlign: 'center', fontSize: 24, fontWeight: '800', color: colors.ink,
   },
   primaryBtn: { width: '100%' },
 });

@@ -3,17 +3,14 @@ import { View, Text, StyleSheet, ScrollView, Linking, TouchableOpacity } from 'r
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
+import ScreenHeader from '../../components/ScreenHeader';
 import { radius } from '../../theme';
 export default function DPHelpScreen({ navigation }) {
   const { t } = useLanguage();
   return (
-    <ScrollView style={styles.container} contentContainerStyle={{ padding: 20 }}>
-      <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-        <Ionicons name="chevron-back" size={22} color="#1669ef" />
-        <Text style={styles.backBtnText}>{t('dphelp.back')}</Text>
-      </TouchableOpacity>
-
-      <Text style={styles.title}>{t('dphelp.help_support')}</Text>
+    <View style={styles.container}>
+    <ScreenHeader title={t('dphelp.help_support')} onBack={() => navigation.goBack()} />
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
       <Text style={styles.subtitle}>{t('dphelp.we_re_here_to_help')}</Text>
 
       <TouchableOpacity style={styles.contactCard} onPress={() => Linking.openURL('tel:+919010056936')}>
@@ -46,11 +43,12 @@ export default function DPHelpScreen({ navigation }) {
         <Text style={styles.faqA}>{t('dphelp.settlement_details_will_be_shared')}</Text>
       </View>
     </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: '#F6F7F9' },
   backBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 2,
     marginBottom: 16, marginTop: 44, alignSelf: 'flex-start',
@@ -61,12 +59,12 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 13, color: '#6B7280', marginBottom: 20 },
   contactCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 14, marginBottom: 10,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 14, marginBottom: 10, backgroundColor: '#fff',
   },
   contactTitle: { fontSize: 14, fontWeight: '700', color: '#111827' },
   contactSubtext: { fontSize: 12, color: '#6B7280', marginTop: 2 },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: '#111827', marginTop: 20, marginBottom: 10 },
-  faqItem: { marginBottom: 14 },
+  faqItem: { marginBottom: 10, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: '#E5E7EB', padding: 14 },
   faqQ: { fontSize: 13, fontWeight: '700', color: '#111827', marginBottom: 4 },
   faqA: { fontSize: 13, color: '#6B7280', lineHeight: 18 },
 });

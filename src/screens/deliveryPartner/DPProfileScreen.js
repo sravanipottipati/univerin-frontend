@@ -1,247 +1,178 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View, Text, StyleSheet, TouchableOpacity, Alert,
-  ScrollView, ActivityIndicator,
-} from 'react-native';
+// Delivery partner profile (redesign, 13 Dec 2026). Logout now stops GPS sharing first.
+import React, { useCallback, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Location from 'expo-location';
+import * as TaskManager from 'expo-task-manager';
+import Constants from 'expo-constants';
 import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
+import { useLanguage, LANGUAGES } from '../../i18n';
+import { colors, radius } from '../../theme';
+import PartnerTabs from '../../components/PartnerTabs';
+import { DP_LOCATION_TASK } from '../../tasks/locationTask';
 
-import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
-const STATUS_LABELS = {
-  pending_kyc:          { label: 'Documents Pending',   color: '#92400E', bg: '#FFFBEB' },
-  pending_verification: { label: 'Under Review',        color: '#92400E', bg: '#FFFBEB' },
-  approved:             { label: 'Approved',            color: '#166534', bg: '#F0FDF4' },
-  rejected:             { label: 'Rejected',            color: '#991B1B', bg: '#FEF2F2' },
+const STATUS = {
+  pending_kyc: [colors.warning700, colors.warning50],
+  pending_verification: [colors.warning700, colors.warning50],
+  approved: [colors.success700, colors.success50],
+  rejected: [colors.danger600, colors.danger50],
 };
 
 export default function DPProfileScreen({ navigation }) {
-  const { t } = useLanguage();
+  const { t, lang, setLang, canChoose } = useLanguage();
+  const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
-  const [dpStatus, setDpStatus] = useState(null);
+  const [dp, setDp] = useState(null);
   const [loading, setLoading] = useState(true);
+  const initials = user?.full_name ? user.full_name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2) : 'DP';
 
-  const initials = user?.full_name
-    ? user.full_name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
-    : 'DP';
+  useFocusEffect(useCallback(() => {
+    client.get('/dp/onboarding/status/').then((r) => setDp(r.data)).catch(() => {}).finally(() => setLoading(false));
+  }, []));
 
-  useEffect(() => {
-    (async () => {
+  const deleteAccount = () => Alert.alert(t('dpprof.request_account_deletion'), t('dpprof.are_you_sure_you_want'), [
+    { text: t('dpprof.cancel'), style: 'cancel' },
+    { text: t('dpprof.request_deletion'), style: 'destructive', onPress: async () => {
       try {
-        const token = await AsyncStorage.getItem('access_token');
-        const res = await client.get('/dp/onboarding/status/', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        setDpStatus(res.data);
+        const r = await client.post('/users/delete-account-request/');
+        if (r.data?.created === false) Alert.alert(t('dpprof.deletion_request_already_pending'), t('dpprof.you_already_have_an_active'));
+        else Alert.alert(t('dpprof.request_submitted'), t('dpprof.your_account_deletion_request_has'));
+      } catch { Alert.alert(t('dpprof.request_failed'), t('dpprof.unable_to_submit_your_request')); }
+    } },
+  ]);
+
+  const doLogout = () => Alert.alert(t('dpprof.logout'), t('dpprof.are_you_sure_you_want_2'), [
+    { text: t('dpprof.cancel'), style: 'cancel' },
+    { text: t('dpprof.logout'), style: 'destructive', onPress: async () => {
+      try {
+        if (await TaskManager.isTaskRegisteredAsync(DP_LOCATION_TASK)) await Location.stopLocationUpdatesAsync(DP_LOCATION_TASK);
       } catch (e) {
-        // silent — profile still shows basic info even if this fails
-      } finally {
-        setLoading(false);
+        Alert.alert(t('dphome.unable_to_logout'), t('dphome.location_tracking_could_not_be'));
+        return;
       }
-    })();
-  }, []);
+      try { await client.post('/dp/duty/toggle/', { is_online: false }); } catch { /* the server also sets silent partners offline */ }
+      await logout();
+      navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
+    } },
+  ]);
 
-  const handleDeleteAccount = () => {
-    Alert.alert(
-      t('dpprof.request_account_deletion'),
-      t('dpprof.are_you_sure_you_want'),
-      [
-        { text: t('dpprof.cancel'), style: 'cancel' },
-        {
-          text: t('dpprof.request_deletion'),
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              const response = await client.post('/users/delete-account-request/');
+  const chooseLanguage = () => Alert.alert(t('lang.title'), t('lang.choose'), [
+    ...LANGUAGES.map((l) => ({ text: l.native, onPress: () => setLang(l.id) })),
+    { text: t('common.cancel'), style: 'cancel' },
+  ]);
 
-              if (response.data?.created === false) {
-                Alert.alert(
-                  t('dpprof.deletion_request_already_pending'),
-                  t('dpprof.you_already_have_an_active')
-                );
-                return;
-              }
-              Alert.alert(
-                t('dpprof.request_submitted'),
-                t('dpprof.your_account_deletion_request_has')
-              );
-            } catch (error) {
-              Alert.alert(
-                t('dpprof.request_failed'),
-                t('dpprof.unable_to_submit_your_request')
-              );
-            }
-          },
-        },
-      ]
-    );
-  };
+  const Row = ({ icon, tint = colors.brand600, bg = colors.brand50, label, sub, onPress, last }) => (
+    <TouchableOpacity style={[s.row, !last && s.rowBorder]} onPress={onPress} accessibilityRole="button">
+      <View style={[s.rowIcon, { backgroundColor: bg }]}><Ionicons name={icon} size={20} color={tint} /></View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={s.rowLabel}>{label}</Text>
+        {sub ? <Text style={s.rowSub}>{sub}</Text> : null}
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.disabled} />
+    </TouchableOpacity>
+  );
 
-  const handleLogout = () => {
-    Alert.alert(t('dpprof.logout'), t('dpprof.are_you_sure_you_want_2'), [
-      { text: t('dpprof.cancel'), style: 'cancel' },
-      { text: t('dpprof.logout'), style: 'destructive', onPress: async () => {
-        navigation.reset({
-          index: 0,
-          routes: [{ name: 'Login' }],
-        });
-        await logout();
-      } },
-    ]);
-  };
-
-  const statusInfo = dpStatus ? STATUS_LABELS[dpStatus.status] : null;
+  const [fg, bg] = STATUS[dp?.status] || [colors.muted, colors.page];
+  const current = LANGUAGES.find((l) => l.id === lang);
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={{ padding: 20 }}>
-      <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-        <Ionicons name="chevron-back" size={22} color="#1669ef" />
-        <Text style={styles.backBtnText}>{t('dpprof.back')}</Text>
-      </TouchableOpacity>
-
-      <View style={styles.headerRow}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{initials}</Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.name}>{user?.full_name || t('vorder.delivery_partner')}</Text>
-          <Text style={styles.phone}>+91 {user?.phone_number}</Text>
-        </View>
+    <View style={s.container}>
+      <View style={[s.header, { paddingTop: insets.top + 12 }]}>
+        <Text style={s.title}>{t('dptabs.profile')}</Text>
+        <TouchableOpacity style={s.bell} onPress={() => navigation.navigate('DPNotifications')} accessibilityLabel={t('vhome.notifications')}>
+          <Ionicons name="notifications-outline" size={22} color={colors.ink} />
+        </TouchableOpacity>
       </View>
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>{t('dpprof.vehicle_documents')}</Text>
-        {loading ? (
-          <ActivityIndicator style={{ marginVertical: 12 }} />
-        ) : (
-          <>
-            <View style={styles.statusRow}>
-              <Text style={styles.statusLabel}>{t('dpprof.verification_status')}</Text>
-              {statusInfo && (
-                <View style={[styles.statusBadge, { backgroundColor: statusInfo.bg }]}>
-                  <Text style={[styles.statusBadgeText, { color: statusInfo.color }]}>{t(`dpprof.status.${dpStatus.status}`)}</Text>
-                </View>
-              )}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingBottom: 110 + insets.bottom }}>
+        <View style={s.card}>
+          <View style={s.who}>
+            <View style={s.logo}><Text style={s.logoText}>{initials}</Text></View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={s.name} numberOfLines={1}>{user?.full_name || t('vorder.delivery_partner')}</Text>
+              <Text style={s.meta}>+91 {user?.phone_number}{user?.town ? ` · ${user.town}` : ''}</Text>
             </View>
-            {dpStatus?.vehicle_type && (
-              <View style={styles.statusRow}>
-                <Text style={styles.statusLabel}>{t('dpprof.vehicle')}</Text>
-                <Text style={styles.statusValue}>
-                  {dpStatus.vehicle_type.charAt(0).toUpperCase() + dpStatus.vehicle_type.slice(1)} — {dpStatus.vehicle_number}
-                </Text>
-              </View>
+          </View>
+          <View style={s.facts}>
+            {loading ? <ActivityIndicator color={colors.brand600} /> : (
+              <>
+                <View style={s.fact}>
+                  <Text style={s.factLabel}>{t('dpprof.verification_status')}</Text>
+                  {dp?.status ? <Text style={[s.pill, { color: fg, backgroundColor: bg }]}>{t(`dpprof.status.${dp.status}`)}</Text> : <Text style={s.factValue}>—</Text>}
+                </View>
+                {dp?.vehicle_type ? (
+                  <View style={s.fact}>
+                    <Text style={s.factLabel}>{t('dpprof.vehicle')}</Text>
+                    <Text style={s.factValue}>{dp.vehicle_type.charAt(0).toUpperCase() + dp.vehicle_type.slice(1)} · {dp.vehicle_number}</Text>
+                  </View>
+                ) : null}
+                {dp?.rejection_reason ? <Text style={s.reject}>{t('dpprof.reason')} {dp.rejection_reason}</Text> : null}
+              </>
             )}
-            {dpStatus?.rejection_reason && (
-              <Text style={styles.rejectionText}>{t('dpprof.reason')}{' '}{dpStatus.rejection_reason}</Text>
-            )}
-          </>
-        )}
-      </View>
+          </View>
+        </View>
 
-      <View style={styles.menuCard}>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('DPEarnings')}>
-          <Ionicons name="wallet-outline" size={20} color="#6B7280" />
-          <Text style={styles.menuText}>{t('dpprof.earnings')}</Text>
-          <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
-        </TouchableOpacity>
-        <View style={styles.menuDivider} />
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('DPPayout')}>
-          <Ionicons name="card-outline" size={20} color="#6B7280" />
-          <Text style={styles.menuText}>{t('dppay.title')}</Text>
-          <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
-        </TouchableOpacity>
-        <View style={styles.menuDivider} />
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('DPAvailability')}>
-          <Ionicons name="calendar-outline" size={20} color="#6B7280" />
-          <Text style={styles.menuText}>{t('dpavail.title')}</Text>
-          <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
-        </TouchableOpacity>
-        <View style={styles.menuDivider} />
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('DPHelp')}>
-          <Ionicons name="help-circle-outline" size={20} color="#6B7280" />
-          <Text style={styles.menuText}>{t('dpprof.help_support')}</Text>
-          <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
-        </TouchableOpacity>
-        <View style={styles.menuDivider} />
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('PrivacyPolicy')}>
-          <Ionicons name="shield-checkmark-outline" size={20} color="#6B7280" />
-          <Text style={styles.menuText}>{t('dpprof.privacy_policy')}</Text>
-          <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
-        </TouchableOpacity>
-        <View style={styles.menuDivider} />
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('TermsAndConditions')}>
-          <Ionicons name="document-text-outline" size={20} color="#6B7280" />
-          <Text style={styles.menuText}>{t('dpprof.terms_conditions')}</Text>
-          <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
-        </TouchableOpacity>
-      </View>
+        <Text style={s.section}>{t('vprof.secMoney')}</Text>
+        <View style={s.card}>
+          <Row icon="wallet-outline" tint={colors.success700} bg={colors.success50} label={t('dpprof.earnings')} onPress={() => navigation.navigate('DPEarnings')} />
+          <Row icon="card-outline" label={t('dppay.title')} onPress={() => navigation.navigate('DPPayout')} last />
+        </View>
 
-      <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-        <Text style={styles.logoutText}>{t('dpprof.logout')}</Text>
-      </TouchableOpacity>
+        <Text style={s.section}>{t('dpprof.secWork')}</Text>
+        <View style={s.card}>
+          <Row icon="calendar-outline" tint={colors.warning700} bg={colors.warning50} label={t('dpavail.title')} onPress={() => navigation.navigate('DPAvailability')} />
+          {canChoose && <Row icon="language-outline" tint="#6D28D9" bg="#F5F3FF" label={t('lang.title')} sub={current?.native} onPress={chooseLanguage} />}
+          <Row icon="help-circle-outline" label={t('dpprof.help_support')} onPress={() => navigation.navigate('DPHelp')} last />
+        </View>
 
-      <TouchableOpacity
-        style={styles.deleteAccountBtn}
-        onPress={handleDeleteAccount}
-      >
-        <Text style={styles.deleteAccountText}>{t('dpprof.delete_account')}</Text>
-      </TouchableOpacity>
-    </ScrollView>
+        <Text style={s.section}>{t('vprof.secHelp')}</Text>
+        <View style={s.card}>
+          <Row icon="shield-checkmark-outline" tint={colors.muted} bg={colors.page} label={t('dpprof.privacy_policy')} onPress={() => navigation.navigate('PrivacyPolicy')} />
+          <Row icon="document-text-outline" tint={colors.muted} bg={colors.page} label={t('dpprof.terms_conditions')} onPress={() => navigation.navigate('TermsAndConditions')} last />
+        </View>
+
+        <TouchableOpacity style={s.logout} onPress={doLogout}>
+          <Ionicons name="log-out-outline" size={20} color={colors.ink} />
+          <Text style={s.logoutText}>{t('dpprof.logout')}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={s.delete} onPress={deleteAccount}>
+          <Text style={s.deleteText}>{t('dpprof.request_account_deletion')}</Text>
+        </TouchableOpacity>
+        <Text style={s.version}>{t('dpprof.versionLine', { v: Constants.expoConfig?.version || '' })}</Text>
+      </ScrollView>
+      <PartnerTabs navigation={navigation} active="profile" />
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F7F5' },
-  backBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 2,
-    marginBottom: 16, marginTop: 44, alignSelf: 'flex-start',
-    paddingVertical: 8, paddingRight: 12,
-  },
-  backBtnText: { fontSize: 16, color: '#1669ef', fontWeight: '600' },
-  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 20 },
-  avatar: {
-    width: 56, height: 56, borderRadius: radius.pill, backgroundColor: '#1669ef',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  avatarText: { color: '#fff', fontSize: 20, fontWeight: '700' },
-  name: { fontSize: 18, fontWeight: '700', color: '#111827' },
-  phone: { fontSize: 14, color: '#6B7280', marginTop: 2 },
-  card: {
-    backgroundColor: '#fff', borderRadius: radius.lg, padding: 16, marginBottom: 16,
-    borderWidth: 1, borderColor: '#E5E7EB',
-  },
-  cardTitle: { fontSize: 14, fontWeight: '700', color: '#111827', marginBottom: 12 },
-  statusRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  statusLabel: { fontSize: 13, color: '#6B7280' },
-  statusValue: { fontSize: 13, color: '#111827', fontWeight: '600' },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
-  statusBadgeText: { fontSize: 12, fontWeight: '700' },
-  rejectionText: { fontSize: 12, color: '#991B1B', marginTop: 4, fontStyle: 'italic' },
-  menuCard: {
-    backgroundColor: '#fff', borderRadius: radius.lg, marginBottom: 20,
-    borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden',
-  },
-  menuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
-  menuText: { flex: 1, fontSize: 14, color: '#111827', fontWeight: '500' },
-  menuDivider: { height: 1, backgroundColor: '#F0EFEA', marginLeft: 48 },
-  logoutBtn: {
-    borderWidth: 1, borderColor: '#1669ef', borderRadius: radius.md,
-    paddingVertical: 13, alignItems: 'center', marginBottom: 20,
-  },
-  logoutText: { color: '#1669ef', fontSize: 15, fontWeight: '700' },
-  deleteAccountBtn: {
-    borderWidth: 1,
-    borderColor: '#ef4444',
-    borderRadius: radius.md,
-    paddingVertical: 13,
-    alignItems: 'center',
-    marginBottom: 30,
-  },
-  deleteAccountText: {
-    color: '#ef4444',
-    fontSize: 15,
-    fontWeight: '700',
-  },
+const s = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.page },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
+  title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.ink },
+  bell: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  logo: { width: 52, height: 52, borderRadius: radius.md, backgroundColor: colors.brand50, borderWidth: 1, borderColor: colors.brand100, alignItems: 'center', justifyContent: 'center' },
+  logoText: { fontSize: 20, fontWeight: '800', color: colors.brand700 },
+  name: { fontSize: 17, fontWeight: '700', color: colors.ink },
+  meta: { fontSize: 13, color: colors.ink2, marginTop: 2 },
+  facts: { borderTopWidth: 1, borderTopColor: colors.line, paddingHorizontal: 14, paddingVertical: 10, gap: 8 },
+  fact: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  factLabel: { fontSize: 14, color: colors.ink2 },
+  factValue: { fontSize: 14, fontWeight: '700', color: colors.ink },
+  pill: { fontSize: 12, fontWeight: '700', paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill, overflow: 'hidden' },
+  reject: { fontSize: 13, color: colors.danger600 },
+  section: { fontSize: 13, fontWeight: '700', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.4, marginTop: 20, marginBottom: 8, marginLeft: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, minHeight: 56 },
+  rowBorder: { borderBottomWidth: 1, borderBottomColor: colors.line },
+  rowIcon: { width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  rowLabel: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  rowSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
+  logout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 50, marginTop: 24, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface },
+  logoutText: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  delete: { alignItems: 'center', justifyContent: 'center', height: 44, marginTop: 8 },
+  deleteText: { fontSize: 14, fontWeight: '600', color: colors.danger600 },
+  version: { textAlign: 'center', fontSize: 12, color: colors.muted, marginTop: 8 },
 });

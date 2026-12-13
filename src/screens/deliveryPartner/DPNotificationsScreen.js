@@ -9,6 +9,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
+import ScreenHeader from '../../components/ScreenHeader';
 import { radius } from '../../theme';
 const TYPE_ICONS = {
   new_order:          { icon: 'cube-outline',            color: '#1669ef' },
@@ -71,17 +72,12 @@ export default function DPNotificationsScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-        <Ionicons name="chevron-back" size={22} color="#1669ef" />
-        <Text style={styles.backBtnText}>{t('dpnotif.back')}</Text>
-      </TouchableOpacity>
-
-      <Text style={styles.title}>{t('dpnotif.notifications')}</Text>
+      <ScreenHeader title={t('dpnotif.notifications')} onBack={() => navigation.goBack()} />
 
       <FlatList
         data={notifications}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
         ListEmptyComponent={
           <View style={styles.emptyState}>
@@ -111,7 +107,7 @@ export default function DPNotificationsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20 },
+  container: { flex: 1, backgroundColor: '#F6F7F9' },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   backBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 2,
@@ -124,7 +120,7 @@ const styles = StyleSheet.create({
   emptyText: { fontSize: 15, color: '#6B7280', fontWeight: '600' },
   notifCard: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 12,
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 14, marginBottom: 10,
+    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 14, marginBottom: 10, backgroundColor: '#fff',
   },
   notifCardUnread: { backgroundColor: '#EFF6FF', borderColor: '#BFDBFE' },
   notifTitle: { fontSize: 14, fontWeight: '700', color: '#111827' },

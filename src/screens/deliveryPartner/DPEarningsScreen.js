@@ -1,111 +1,150 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+// Delivery partner earnings (redesign, 13 Dec 2026): today / 7 days / all time, rating, recent deliveries.
+import React, { useCallback, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import client from '../../api/client';
-
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
+import { colors, radius } from '../../theme';
+import PartnerTabs from '../../components/PartnerTabs';
+
+const PERIODS = [
+  { key: 'today', label: 'vwallet.pToday', amount: 'today_earnings', count: 'today_deliveries', bonus: 'today_incentives' },
+  { key: 'week', label: 'vwallet.pWeek', amount: 'week_earnings', count: 'week_deliveries', bonus: 'week_incentives' },
+  { key: 'all', label: 'dpearn.allTime', amount: 'all_time_earnings', count: 'all_time_deliveries', bonus: 'all_time_incentives' },
+];
+const rupees = (v) => `₹${Math.round(Number(v) || 0).toLocaleString('en-IN')}`;
+
 export default function DPEarningsScreen({ navigation }) {
   const { t } = useLanguage();
-  const [earnings, setEarnings] = useState(null);
+  const insets = useSafeAreaInsets();
+  const [e, setE] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [period, setPeriod] = useState('today');
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const token = await AsyncStorage.getItem('access_token');
-        const res = await client.get('/dp/earnings/', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        setEarnings(res.data);
-      } catch (e) {
-        // leave as null, show zero state
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
+  const load = async () => {
+    try { setE((await client.get('/dp/earnings/')).data); } catch { /* keep what is shown */ } finally { setLoading(false); }
+  };
+  useFocusEffect(useCallback(() => { load(); }, []));
 
-  if (loading) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#1669ef" />
-      </View>
-    );
-  }
+  const p = PERIODS.find((x) => x.key === period);
+  const bonus = Number(e?.[p.bonus] || 0);
 
   return (
-    <View style={styles.container}>
-      <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-        <Ionicons name="chevron-back" size={22} color="#1669ef" />
-        <Text style={styles.backBtnText}>{t('dpearn.back')}</Text>
-      </TouchableOpacity>
-
-      <Text style={styles.title}>{t('dpearn.earnings')}</Text>
-
-      <View style={styles.todayCard}>
-        <Text style={styles.todayLabel}>{t('dpearn.today_s_earnings')}</Text>
-        <Text style={styles.todayAmount}>₹{earnings?.today_earnings || '0'}</Text>
-        <Text style={styles.todayDeliveries}>
-          {earnings?.today_deliveries || 0} {earnings?.today_deliveries === 1 ? 'delivery' : 'deliveries'}{' '}{t('dpearn.today')}
-        </Text>
-        {Number(earnings?.today_incentives) > 0 && (
-          <Text style={styles.todayDeliveries}>{t('dpearn.incentivesToday', { amount: earnings.today_incentives })}</Text>
-        )}
+    <View style={s.container}>
+      <View style={[s.header, { paddingTop: insets.top + 12 }]}>
+        <Text style={s.title}>{t('dpearn.earnings')}</Text>
+        <TouchableOpacity style={s.bell} onPress={() => navigation.navigate('DPPayout')} accessibilityLabel={t('dppay.title')}>
+          <Ionicons name="card-outline" size={22} color={colors.ink} />
+        </TouchableOpacity>
       </View>
 
-      {earnings?.rating?.count > 0 && (
-        <View style={styles.allTimeCard}>
-          <View style={styles.allTimeRow}>
-            <Ionicons name="star" size={20} color="#F59E0B" />
-            <Text style={styles.allTimeLabel}>{t('dpearn.myRating')}</Text>
+      {loading ? <ActivityIndicator style={{ marginTop: 40 }} size="large" color={colors.brand600} /> : (
+        <ScrollView showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.brand600} colors={[colors.brand600]} />}
+          contentContainerStyle={{ padding: 16, paddingBottom: 110 + insets.bottom }}>
+          <View style={s.chips}>
+            {PERIODS.map((x) => {
+              const on = x.key === period;
+              return (
+                <TouchableOpacity key={x.key} style={[s.chip, on && s.chipOn]} onPress={() => setPeriod(x.key)} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+                  <Text style={[s.chipText, on && s.chipTextOn]}>{t(x.label)}</Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
-          <Text style={styles.allTimeAmount}>{earnings.rating.average} ★</Text>
-          <Text style={styles.allTimeDeliveries}>
-            {t('dpearn.ratingFrom', { n: earnings.rating.count })}{earnings.rating.top_tags?.length ? ` · ${earnings.rating.top_tags.slice(0, 3).map((x) => t(`rate.dpTag.${x.tag}`)).join(', ')}` : ''}
-          </Text>
-        </View>
-      )}
 
-      <View style={styles.allTimeCard}>
-        <View style={styles.allTimeRow}>
-          <Ionicons name="wallet-outline" size={20} color="#6B7280" />
-          <Text style={styles.allTimeLabel}>{t('dpearn.all_time_earnings')}</Text>
-        </View>
-        <Text style={styles.allTimeAmount}>₹{earnings?.all_time_earnings || '0'}</Text>
-        <Text style={styles.allTimeDeliveries}>
-          {earnings?.all_time_deliveries || 0}{' '}{t('dpearn.total_deliveries_completed')}
-        </Text>
-        {Number(earnings?.all_time_incentives) > 0 && (
-          <Text style={styles.allTimeDeliveries}>{t('dpearn.incentivesAll', { amount: earnings.all_time_incentives })}</Text>
-        )}
-      </View>
+          <View style={s.hero}>
+            <Text style={s.heroLabel}>{t('vwallet.youEarned')}</Text>
+            <Text style={s.heroValue}>{rupees(e?.[p.amount])}</Text>
+            <View style={s.tiles}>
+              <View style={s.tile}>
+                <Text style={s.tileValue}>{e?.[p.count] || 0}</Text>
+                <Text style={s.tileLabel}>{t('dphome.deliveries')}</Text>
+              </View>
+              <View style={s.tile}>
+                <Text style={s.tileValue}>{rupees(bonus)}</Text>
+                <Text style={s.tileLabel}>{t('dpearn.bonuses')}</Text>
+              </View>
+            </View>
+          </View>
+
+          {e?.rating?.count > 0 && (
+            <View style={[s.card, s.row]}>
+              <View style={[s.icon, { backgroundColor: colors.warning50 }]}><Ionicons name="star" size={20} color="#F59E0B" /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={s.cardTitle}>{t('dpearn.myRating')}: {e.rating.average} ★</Text>
+                <Text style={s.meta}>
+                  {t('dpearn.ratingFrom', { n: e.rating.count })}{e.rating.top_tags?.length ? ` · ${e.rating.top_tags.slice(0, 3).map((x) => t(`rate.dpTag.${x.tag}`)).join(', ')}` : ''}
+                </Text>
+              </View>
+            </View>
+          )}
+
+          <TouchableOpacity style={[s.card, s.row]} onPress={() => navigation.navigate('DPPayout')}>
+            <View style={[s.icon, { backgroundColor: colors.brand50 }]}><Ionicons name="card-outline" size={20} color={colors.brand700} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.cardTitle}>{t('dppay.title')}</Text>
+              <Text style={s.meta}>{t('dpearn.payoutHint')}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.disabled} />
+          </TouchableOpacity>
+
+          <Text style={s.section}>{t('dpearn.recent')}</Text>
+          <View style={[s.card, { padding: 0 }]}>
+            {!e?.recent?.length ? (
+              <View style={s.empty}>
+                <Ionicons name="bicycle-outline" size={28} color={colors.muted} />
+                <Text style={s.meta}>{t('dpearn.noDeliveries')}</Text>
+              </View>
+            ) : e.recent.map((r, i) => (
+              <View key={r.order_number + i} style={[s.line, i < e.recent.length - 1 && s.lineBorder]}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={s.lineTitle} numberOfLines={1}>{r.shop}</Text>
+                  <Text style={s.meta}>#{r.order_number} · {new Date(r.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</Text>
+                </View>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={s.lineAmount}>{rupees(r.total)}</Text>
+                  {Number(r.bonus) > 0 && <Text style={[s.meta, { color: colors.success700 }]}>+{rupees(r.bonus)} {t('dpearn.bonus')}</Text>}
+                </View>
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+      )}
+      <PartnerTabs navigation={navigation} active="earnings" />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff', padding: 20 },
-  centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  backBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 2,
-    marginBottom: 16, marginTop: 44, alignSelf: 'flex-start',
-    paddingVertical: 8, paddingRight: 12,
-  },
-  backBtnText: { fontSize: 16, color: '#1669ef', fontWeight: '600' },
-  title: { fontSize: 22, fontWeight: '700', color: '#111827', marginBottom: 20 },
-  todayCard: {
-    backgroundColor: '#1669ef', borderRadius: radius.lg, padding: 20, marginBottom: 16,
-  },
-  todayLabel: { fontSize: 13, color: '#DBEAFE', fontWeight: '600' },
-  todayAmount: { fontSize: 32, color: '#fff', fontWeight: '800', marginTop: 6 },
-  todayDeliveries: { fontSize: 12, color: '#DBEAFE', marginTop: 6 },
-  allTimeCard: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.lg, padding: 20,
-  },
-  allTimeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  allTimeLabel: { fontSize: 13, color: '#6B7280', fontWeight: '600' },
-  allTimeAmount: { fontSize: 24, color: '#111827', fontWeight: '700' },
-  allTimeDeliveries: { fontSize: 12, color: '#6B7280', marginTop: 4 },
-});	
+const s = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.page },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
+  title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.ink },
+  bell: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  chips: { flexDirection: 'row', gap: 8 },
+  chip: { flex: 1, height: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipText: { fontSize: 13, fontWeight: '600', color: colors.ink2 },
+  chipTextOn: { color: '#fff' },
+  hero: { marginTop: 12, backgroundColor: colors.ink, borderRadius: radius.lg, padding: 16 },
+  heroLabel: { fontSize: 12, fontWeight: '500', color: '#D1D5DB' },
+  heroValue: { fontSize: 34, lineHeight: 40, fontWeight: '800', color: '#fff', marginTop: 2 },
+  tiles: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  tile: { flex: 1, backgroundColor: '#1F2937', borderRadius: radius.md, padding: 10 },
+  tileValue: { fontSize: 18, fontWeight: '800', color: '#fff' },
+  tileLabel: { fontSize: 12, color: '#D1D5DB', marginTop: 2 },
+  card: { marginTop: 12, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  icon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  meta: { fontSize: 12, lineHeight: 16, color: colors.muted, marginTop: 2 },
+  section: { fontSize: 13, fontWeight: '700', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.4, marginTop: 20, marginLeft: 4 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
+  lineBorder: { borderBottomWidth: 1, borderBottomColor: colors.line },
+  lineTitle: { fontSize: 14, fontWeight: '700', color: colors.ink },
+  lineAmount: { fontSize: 15, fontWeight: '800', color: colors.ink },
+  empty: { alignItems: 'center', gap: 6, padding: 24 },
+});
