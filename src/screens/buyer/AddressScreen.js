@@ -165,7 +165,7 @@ export default function AddressScreen({ navigation, route }) {
       {loading ? (
         <ActivityIndicator size="large" color="#1669ef" style={{ marginTop: 40 }} />
       ) : (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16 }}>
 
           {addresses.length === 0 ? (
             <View style={styles.emptyState}>
@@ -215,7 +215,7 @@ export default function AddressScreen({ navigation, route }) {
 
       {/* Add/Edit Modal */}
       <Modal visible={modalVisible} animationType="slide" transparent>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{flex:1}}>
+        <KeyboardAvoidingView behavior="padding" style={{flex:1}}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <View style={styles.modalHeader}>

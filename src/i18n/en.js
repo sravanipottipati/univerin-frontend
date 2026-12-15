@@ -2104,4 +2104,7 @@ export default {
   "prn.E_COVER": "The printer cover is open. Close it and try again.",
   "prn.E_INTERRUPTED": "The printer stopped while printing. Check the paper: the ticket may have printed.",
   "prn.E_OTHER": "Could not print. Please try again.",
+  "vcoup.lifetime": "Lifetime",
+  "vcoup.lifetimeHint": "No end date. It runs until you tap End offer.",
+  "coupons.noEnd": "No end date",
 };

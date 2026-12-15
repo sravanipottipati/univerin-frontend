@@ -57,7 +57,7 @@ export default function VendorCouponsScreen({ navigation }) {
                 <View style={[s.badge, { backgroundColor: bg }]}><Text style={[s.badgeText, { color: fg }]}>{t(`vcoup.status.${c.status}`)}</Text></View>
               </View>
               <Text style={s.headline}>{c.headline}</Text>
-              <Text style={s.meta}>{c.code} · {t('vcoup.till', { date: new Date(c.ends_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) })}{c.first_time_only ? ` · ${t('vcoup.firstTime')}` : ''}</Text>
+              <Text style={s.meta}>{c.code} · {c.lifetime ? t('coupons.noEnd') : t('vcoup.till', { date: new Date(c.ends_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) })}{c.first_time_only ? ` · ${t('vcoup.firstTime')}` : ''}</Text>
               {c.review_note ? <Text style={[s.meta, { color: '#B91C1C' }]}>{c.review_note}</Text> : null}
               <View style={s.stats}>
                 <Stat label={t('vcoup.claimed')} value={c.claims} />

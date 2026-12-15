@@ -11,6 +11,7 @@ import { radius } from '../../theme';
 import { Button } from '../../components/ui';
 import ScreenHeader from '../../components/ScreenHeader';
 import TimeField from '../../components/TimeField';
+import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
 const CATEGORIES = [
   { key: 'restaurant', icon: 'restaurant-outline' },
   { key: 'bakery',     icon: 'pizza-outline' },
@@ -24,6 +25,7 @@ const WEEKLY_OFFS = ['None', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 
 export default function VendorEditShopScreen({ navigation, route }) {
   const { t: tr } = useLanguage();
+  const kb = useKeyboardAwareScroll();
   const { shop } = route.params || {};
   const [shopName, setShopName]         = useState(shop?.shop_name || '');
   const [ownerName, setOwnerName]       = useState(shop?.owner_name || '');
@@ -170,7 +172,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
   return (
     <View style={styles.container}>
       <ScreenHeader title={tr('vshop.edit_shop_details')} onBack={() => navigation.goBack()} />
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: kb.bottomPad }} keyboardShouldPersistTaps="handled">
         {/* Basic Info */}
         <View style={styles.card}>
           {/* Shop Banner */}

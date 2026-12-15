@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguage, translate } from '../../i18n';
 import { colors, radius } from '../../theme';
 import ScreenHeader from '../../components/ScreenHeader';
+import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
 const QUICK_HELP = [
   { icon: 'location-outline', label: 'Track Order', key: 'help.topicTrack', msg: 'Hi, I need help tracking my order.', useIonicon: true },
   { icon: 'refresh-outline', label: 'Return & Refund', key: 'help.topicReturn', msg: 'Hi, I want to request a return or refund.', useIonicon: true },
@@ -86,6 +87,7 @@ const openCall = () => {
 
 export default function HelpSupportScreen({ navigation }) {
   const { t } = useLanguage();
+  const kb = useKeyboardAwareScroll();
   const [search, setSearch]         = useState('');
   const [expandedFaq, setExpandedFaq] = useState(null);
 
@@ -100,7 +102,7 @@ export default function HelpSupportScreen({ navigation }) {
       {/* Header */}
       <ScreenHeader title={t('help.help_support')} onBack={() => navigation.goBack()} />
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: kb.bottomPad }} keyboardShouldPersistTaps="handled">
 
         
 

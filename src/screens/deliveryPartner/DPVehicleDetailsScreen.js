@@ -56,8 +56,8 @@ export default function DPVehicleDetailsScreen({ navigation }) {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView contentContainerStyle={styles.inner} showsVerticalScrollIndicator={false}>
+    <KeyboardAvoidingView style={styles.container} behavior="padding">
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.inner} showsVerticalScrollIndicator={false}>
         <Text style={styles.step}>{t('dpreg.stepOf', { n: 2, total: 3 })}</Text>
         <Text style={styles.title}>{t('dpveh.vehicle_details')}</Text>
         <Text style={styles.subtitle}>{t('dpveh.tell_us_what_you_ll')}</Text>

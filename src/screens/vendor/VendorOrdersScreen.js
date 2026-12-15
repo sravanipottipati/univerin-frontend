@@ -229,7 +229,7 @@ export default function VendorOrdersScreen({ navigation, route }) {
           <TextInput style={styles.searchInput} value={search} onChangeText={setSearch}
             placeholder={t('vhome.search_orders_by_id_or')} placeholderTextColor={colors.muted} />
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
+        <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
           {TABS.map(x => {
             const on = x.key === tab;
             const n = inTab(x.key).length;
@@ -258,7 +258,7 @@ export default function VendorOrdersScreen({ navigation, route }) {
       {loading ? (
         <View style={styles.loading}><ActivityIndicator size="large" color={colors.brand600} /></View>
       ) : (
-        <ScrollView showsVerticalScrollIndicator={false}
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchOrders(); }} tintColor={colors.brand600} colors={[colors.brand600]} />}
           contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 12 }}>
           {list.length === 0 ? (

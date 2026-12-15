@@ -966,7 +966,7 @@ export default function CheckoutScreen({ navigation, route }) {
           <View style={{ width: 36 }} />
         </View>
 
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <DeliveryAddressCard
             navigation={navigation}
             addresses={addresses}

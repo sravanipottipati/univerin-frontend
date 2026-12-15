@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, TextInput, ActivityIndicator, Modal, Alert, Image,
+  ScrollView, TextInput, ActivityIndicator, Modal, Alert, Image, Keyboard, KeyboardAvoidingView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -62,6 +62,7 @@ export default function SearchScreen({ navigation, route }) {
 
   const inputRef    = useRef(null);
   const debounceRef = useRef(null);
+  const searchNo = useRef(0);   // only the newest search may show its results
   const { user }    = useAuth();
   const town        = user?.town || '';
   const [gpsCoords, setGpsCoords] = React.useState(null);
@@ -139,30 +140,42 @@ export default function SearchScreen({ navigation, route }) {
   const handleSearch = (text) => {
     setQuery(text);
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (!text.trim()) { setResults(null); return; }
+    if (!text.trim()) { searchNo.current += 1; setResults(null); setLoading(false); return; }
     debounceRef.current = setTimeout(() => { doSearch(text, appliedFilters); saveRecentSearch(text); }, 400);
   };
 
+  // The keyboard's Search key: search at once instead of waiting for the typing pause.
+  const submitSearch = () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    Keyboard.dismiss();
+    if (!query.trim()) return;
+    doSearch(query, appliedFilters);
+    saveRecentSearch(query);
+  };
+
   const doSearch = async (q, filters = appliedFilters) => {
+    const mine = ++searchNo.current;
     setLoading(true);
     try {
-      let url = `/vendors/search/?q=${q}`;
+      let url = `/vendors/search/?q=${encodeURIComponent(q.trim())}`;
       if (gpsCoords) {
         url += `&lat=${gpsCoords.lat}&lng=${gpsCoords.lng}&radius=20`;
       } else if (town) {
-        url += `&town=${town}`;
+        url += `&town=${encodeURIComponent(town)}`;
       }
       if (filters.sortBy)   url += `&sort_by=${filters.sortBy}`;
       if (filters.minPrice) url += `&min_price=${filters.minPrice}`;
       if (filters.maxPrice) url += `&max_price=${filters.maxPrice}`;
       const res = await client.get(url);
+      if (mine !== searchNo.current) return;
       setResults(res.data);
       setIsOffline(false);
     } catch (e) {
       console.log('Search error:', e.message);
+      if (mine !== searchNo.current) return;
       setIsOffline(e.message === 'Network Error' || !e.response);
     } finally {
-      setLoading(false);
+      if (mine === searchNo.current) setLoading(false);
     }
   };
 
@@ -207,13 +220,14 @@ export default function SearchScreen({ navigation, route }) {
             autoCorrect={false}
             autoCapitalize="none"
             returnKeyType="search"
+            onSubmitEditing={submitSearch}
             selectionColor={TEAL}
             underlineColorAndroid="transparent"
             cursorColor={TEAL}
           />
           {query.length > 0 && (
             <TouchableOpacity
-              onPress={() => { setQuery(''); setResults(null); inputRef.current?.focus(); }}
+              onPress={() => { handleSearch(''); inputRef.current?.focus(); }}
               style={styles.clearBtn}
             >
               <Ionicons name="close-circle" size={18} color={GRAY} />
@@ -235,7 +249,7 @@ export default function SearchScreen({ navigation, route }) {
 
       {/* Active filters */}
       {activeFilterCount > 0 && (
-        <ScrollView
+        <ScrollView keyboardShouldPersistTaps="handled"
           horizontal showsHorizontalScrollIndicator={false}
           style={styles.activeFiltersRow}
           contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }}
@@ -303,7 +317,7 @@ export default function SearchScreen({ navigation, route }) {
         </View>
 
       ) : !query ? (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.emptyScroll}>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.emptyScroll}>
           <View style={styles.quickSection}>
 
             {/* Recent Searches */}
@@ -371,7 +385,7 @@ export default function SearchScreen({ navigation, route }) {
         </View>
 
       ) : results ? (
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
           {/* Products tab */}
           {activeTab === 'products' && (
@@ -539,6 +553,7 @@ export default function SearchScreen({ navigation, route }) {
 
       {/* Filter Modal */}
       <Modal visible={showFilter} animationType="slide" transparent onRequestClose={() => setShowFilter(false)}>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setShowFilter(false)} />
         <View style={styles.filterModal}>
           <View style={styles.filterModalHandle} />
@@ -548,7 +563,7 @@ export default function SearchScreen({ navigation, route }) {
               <Text style={styles.resetText}>{t('search.reset')}</Text>
             </TouchableOpacity>
           </View>
-          <ScrollView showsVerticalScrollIndicator={false}>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             <Text style={styles.filterSectionTitle}>{t('search.sortBy')}</Text>
             <View style={styles.sortOptions}>
               {SORT_OPTIONS.map(opt => (
@@ -609,6 +624,7 @@ export default function SearchScreen({ navigation, route }) {
           </ScrollView>
           <Button onPress={applyFilters} style={styles.applyBtn}>{t('search.apply')}</Button>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
 
     </View>

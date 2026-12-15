@@ -247,7 +247,7 @@ export default function VendorProductsScreen({ navigation }) {
           <Chip on={stockFilter === 'out'} tone="red" label={t('vprod.chipOut', { count: counts.out })} onPress={() => setStockFilter('out')} />
         </View>
         {sections.length > 2 && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 8 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 8 }}>
             {sections.map(s => (
               <TouchableOpacity key={s} onPress={() => setSection(s)} style={[st.section, section === s && st.sectionOn]}>
                 <Text style={[st.sectionText, section === s && { color: '#fff' }]}>{s === 'All' ? t('shop.all') : foodName(s, lang)}</Text>
@@ -260,7 +260,7 @@ export default function VendorProductsScreen({ navigation }) {
       {loading ? (
         <View style={st.center}><ActivityIndicator size="large" color={BLUE} /></View>
       ) : (
-        <ScrollView
+        <ScrollView keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: 16, paddingBottom: 110 + insets.bottom }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[BLUE]} />}>
           {best && products.length > 0 && (

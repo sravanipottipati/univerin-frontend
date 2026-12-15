@@ -26,7 +26,8 @@ export default function VendorCouponFormScreen({ navigation, route }) {
   const [value, setValue] = useState(c ? String(Number(c.discount_value)) : '10');
   const [maxDisc, setMaxDisc] = useState(c?.max_discount ? String(Number(c.max_discount)) : '');
   const [minBill, setMinBill] = useState(c ? String(Number(c.min_bill)) : '');
-  const [until, setUntil] = useState(c ? iso(new Date(new Date(c.ends_at).getTime() - 1000)) : plus(30));
+  const [lifetime, setLifetime] = useState(!!c?.lifetime);
+  const [until, setUntil] = useState(c && !c.lifetime ? iso(new Date(new Date(c.ends_at).getTime() - 1000)) : plus(30));
   const [days, setDays] = useState(c?.days || []);
   const [hasHours, setHasHours] = useState(!!c?.start_time);
   const [start, setStart] = useState(to12(c?.start_time) || '12:00 PM');
@@ -63,7 +64,7 @@ export default function VendorCouponFormScreen({ navigation, route }) {
     setSaving(true);
     const body = {
       name, code, discount_type: type, discount_value: value, max_discount: type === 'percent' ? maxDisc : '',
-      min_bill: minBill || 0, ends_at: until, days, start_time: hasHours ? to24(start) : null, end_time: hasHours ? to24(end) : null,
+      min_bill: minBill || 0, ends_at: until, lifetime, days, start_time: hasHours ? to24(start) : null, end_time: hasHours ? to24(end) : null,
       total_quantity: qty, per_customer_limit: perCustomer, first_time_only: firstTime, description, terms, channel,
     };
     try {
@@ -112,9 +113,11 @@ export default function VendorCouponFormScreen({ navigation, route }) {
 
         <Text style={s.label}>{t('vcoup.validTill')}</Text>
         <View style={s.row}>
-          {[7, 15, 30, 90].map((n) => chip(t('vcoup.days', { n }), until === plus(n), () => setUntil(plus(n))))}
+          {[7, 15, 30, 90].map((n) => chip(t('vcoup.days', { n }), !lifetime && until === plus(n), () => { setLifetime(false); setUntil(plus(n)); }))}
+          {chip(t('vcoup.lifetime'), lifetime, () => setLifetime(true))}
         </View>
-        <TextInput style={[s.input, { marginTop: 8 }]} value={until} onChangeText={setUntil} placeholder="YYYY-MM-DD" />
+        {lifetime ? <Text style={s.hint}>{t('vcoup.lifetimeHint')}</Text>
+          : <TextInput style={[s.input, { marginTop: 8 }]} value={until} onChangeText={setUntil} placeholder="YYYY-MM-DD" />}
 
         <Text style={s.label}>{t('vcoup.onDays')}</Text>
         <View style={s.row}>{DAYS.map((d, i) => chip(t(`dpavail.day.${d}`), days.includes(i), () => setDays(days.includes(i) ? days.filter((x) => x !== i) : [...days, i]), used))}</View>

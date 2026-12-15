@@ -39,7 +39,7 @@ export default function ShopOffers({ vendorId, navigation }) {
           <View key={o.id} style={s.card}>
             <View style={s.row}><Ionicons name="pricetag" size={16} color="#B45309" /><Text style={s.head} numberOfLines={2}>{o.headline}</Text></View>
             <Text style={s.sub} numberOfLines={1}>{o.name}{o.first_time_only ? ` · ${t('coupons.newCustomers')}` : ''}</Text>
-            <Text style={s.sub}>{t('coupons.till', { date: new Date(o.ends_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) })}{o.start_time ? ` · ${o.start_time}–${o.end_time}` : ''}</Text>
+            <Text style={s.sub}>{o.lifetime ? t('coupons.noEnd') : t('coupons.till', { date: new Date(o.ends_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) })}{o.start_time ? ` · ${o.start_time}–${o.end_time}` : ''}</Text>
             <TouchableOpacity style={[s.btn, o.claimed && s.btnDone]} onPress={() => getIt(o)} disabled={busy === o.id}>
               <Text style={[s.btnText, o.claimed && { color: '#15803D' }]}>{o.claimed ? t('coupons.saved') : t('coupons.getCoupon')}</Text>
             </TouchableOpacity>

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, Linking, Alert, Modal, TextInput,
+  ScrollView, ActivityIndicator, Linking, Alert, Modal, TextInput, KeyboardAvoidingView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -487,6 +487,7 @@ ${order.delivery_address}
       {bottom && <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}>{bottom}</View>}
 
       <Modal visible={showReject} transparent animationType="slide" onRequestClose={() => setShowReject(false)}>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setShowReject(false)} />
         <View style={[styles.modalCard, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
           <View style={styles.modalHandle} />
@@ -507,6 +508,7 @@ ${order.delivery_address}
             <Text style={styles.cancelBtnText}>{t('vorder.cancel')}</Text>
           </TouchableOpacity>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

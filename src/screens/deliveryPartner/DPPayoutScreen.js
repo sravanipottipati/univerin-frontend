@@ -8,9 +8,11 @@ import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import ScreenHeader from '../../components/ScreenHeader';
 import { Button } from '../../components/ui';
+import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
 
 export default function DPPayoutScreen({ navigation }) {
   const { t } = useLanguage();
+  const kb = useKeyboardAwareScroll();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [current, setCurrent] = useState(null);
@@ -48,7 +50,7 @@ export default function DPPayoutScreen({ navigation }) {
   return (
     <View style={s.container}>
     <ScreenHeader title={t('dppay.title')} onBack={() => navigation.goBack()} />
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: 16, paddingBottom: 40 + kb.bottomPad }} keyboardShouldPersistTaps="handled">
       <Text style={s.sub}>{t('dppay.sub')}</Text>
 
       <View style={s.currentBox}>

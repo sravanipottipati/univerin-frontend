@@ -9,6 +9,7 @@ import { useLanguage, translate } from '../../i18n';
 import { radius } from '../../theme';
 import ScreenHeader from '../../components/ScreenHeader';
 import SellerTabs from '../../components/SellerTabs';
+import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
 const QUICK_HELP = [
   { icon: 'wallet-outline',        color: '#1669ef', id: 'payment', label: 'Payment & Settlement', bg: '#eff6ff', msg: 'Hi, I have a query about my payment or settlement.' },
   { icon: 'receipt-outline',       color: '#EA580C', id: 'order', label: 'Order Issues',         bg: '#FFF7ED', msg: 'Hi, I have an issue with an order.' },
@@ -85,6 +86,7 @@ const openCall = () => {
 
 export default function VendorHelpScreen({ navigation }) {
   const { t } = useLanguage();
+  const kb = useKeyboardAwareScroll();
   const [search, setSearch]           = useState('');
   const [expandedFaq, setExpandedFaq] = useState(null);
 
@@ -98,7 +100,7 @@ export default function VendorHelpScreen({ navigation }) {
       {/* Header */}
       <ScreenHeader title={t('vhelp.help_support')} onBack={() => navigation.goBack()} />
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: kb.bottomPad }} keyboardShouldPersistTaps="handled">
 
 
 

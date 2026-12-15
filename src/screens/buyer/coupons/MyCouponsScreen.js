@@ -35,7 +35,7 @@ export default function MyCouponsScreen({ navigation }) {
               <View style={{ flex: 1 }}>
                 <Text style={s.shop}>{c.shop_name}</Text>
                 <Text style={s.head}>{c.headline}</Text>
-                <Text style={s.sub}>{c.name} · {t('coupons.till', { date: new Date(c.ends_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) })}</Text>
+                <Text style={s.sub}>{c.name} · {c.lifetime ? t('coupons.noEnd') : t('coupons.till', { date: new Date(c.ends_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) })}</Text>
               </View>
               {ready ? (
                 <View style={s.qrBtn}><Ionicons name="qr-code" size={22} color="#1669ef" /><Text style={s.qrText}>{t('coupons.show')}</Text></View>

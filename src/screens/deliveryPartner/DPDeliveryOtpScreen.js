@@ -61,7 +61,7 @@ export default function DPDeliveryOtpScreen({ route, navigation }) {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <KeyboardAvoidingView style={styles.container} behavior="padding">
       <ScreenHeader title={t('dpotp.confirm_delivery')} onBack={() => navigation.goBack()} />
       <View style={styles.inner}>
         <View style={styles.icon}><Ionicons name="keypad" size={30} color={colors.success700} /></View>

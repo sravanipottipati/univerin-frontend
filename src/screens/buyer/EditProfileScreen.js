@@ -46,12 +46,12 @@ export default function EditProfileScreen({ navigation }) {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{flex:1}}>
+    <KeyboardAvoidingView behavior="padding" style={{flex:1}}>
     <View style={styles.container}>
       {/* Header */}
       <ScreenHeader title={t('editp.edit_profile')} onBack={() => navigation.goBack()} />
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {/* Avatar */}
         <View style={styles.avatarSection}>
           <View style={styles.avatar}>

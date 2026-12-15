@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PartnerTabs from '../../components/PartnerTabs';
 import { Button } from '../../components/ui';
 import TimeField from '../../components/TimeField';
+import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -30,6 +31,7 @@ const plusDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); retu
 
 export default function DPAvailabilityScreen({ navigation }) {
   const { t } = useLanguage();
+  const kb = useKeyboardAwareScroll();
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -82,7 +84,7 @@ export default function DPAvailabilityScreen({ navigation }) {
       <View style={[s.header, { paddingTop: insets.top + 12 }]}>
         <Text style={s.title}>{t('dpavail.title')}</Text>
       </View>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingBottom: 110 + insets.bottom }}>
+      <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingBottom: 110 + insets.bottom + kb.bottomPad }} keyboardShouldPersistTaps="handled">
         <Text style={s.sub}>{t('dpavail.sub')}</Text>
 
         {today && (

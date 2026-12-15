@@ -8,6 +8,7 @@ import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
 import ScreenHeader from '../../components/ScreenHeader';
+import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
 const REASONS = [
   'Wrong item delivered',
   'Damaged / Spoiled product',
@@ -19,6 +20,7 @@ const REASONS = [
 
 export default function ReturnOrderScreen({ navigation, route }) {
   const { t } = useLanguage();
+  const kb = useKeyboardAwareScroll();
   const { order } = route.params || {};
   const [selectedReason, setSelectedReason] = useState('');
   const [comment, setComment]               = useState('');
@@ -61,7 +63,7 @@ export default function ReturnOrderScreen({ navigation, route }) {
   return (
     <View style={styles.container}>
       <ScreenHeader title={t('ret.return_refund')} onBack={() => navigation.goBack()} />
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView ref={kb.ref} onScroll={kb.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: kb.bottomPad }} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>
           <Text style={styles.shopName}>{order?.shop_name}</Text>
           <Text style={styles.orderNum}>{t('ret.order')}{order?.order_number}</Text>
