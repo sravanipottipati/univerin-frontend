@@ -287,16 +287,8 @@ ${order.delivery_address}
   const isCancelled = ['cancelled', 'rejected'].includes(order.status);
   const isDelivered = order.status === 'delivered';
   const isNew       = order.status === 'placed';
-  const subtotal        = parseFloat(order.subtotal ?? 0);
-  const commissionRate  = parseFloat(order.commission_rate || 0);
-  const rawSubtotal     = parseFloat(order.subtotal || order.items?.reduce((s,i) => s + parseFloat(i.price) * i.quantity, 0) || 0);
-  const commissionBase  = parseFloat(order.commission_amount || (rawSubtotal * commissionRate / 100));
-  const commissionAmt   = parseFloat((commissionBase * 1.18).toFixed(2)); // incl. 18% GST
-  const tdsAmt          = parseFloat((rawSubtotal * 1 / 100).toFixed(2));
-  const gstTcsAmt       = parseFloat((rawSubtotal * 0.5 / 100).toFixed(2));
-  const netSettlement   = subtotal - commissionAmt - tdsAmt - gstTcsAmt;
+  const earning     = order.earning;   // the server's own settlement figures
   const date        = new Date(order.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-  const paid        = order.payment_status === 'paid';
   const hasPartner  = !!(order.delivery_partner || order.delivery_partner_id);
   const canFindPartner = order.status === 'preparing' && !hasPartner && ['unassigned', 'offered'].includes(order.dp_status);
   const rs = (n) => `₹${Number(n).toFixed(2)}`;
@@ -456,18 +448,19 @@ ${order.delivery_address}
         </View>
 
         {/* Earnings */}
-        {!isCancelled && (
+        {!isCancelled && !!earning && (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{t('vorder.yourEarnings')}</Text>
-            <View style={styles.billRow}><Text style={styles.billLabel}>{order.vendor_gstin?.trim() ? t('vorder.itemsTotalGst') : t('checkout.itemsTotal')}</Text><Text style={styles.billValue}>{rs(subtotal)}</Text></View>
-            <View style={styles.billRow}><Text style={styles.billLabel}>{t('vorder.commission')}{commissionRate}%)</Text><Text style={styles.billValue}>−{rs(commissionAmt)}</Text></View>
-            <View style={styles.billRow}><Text style={styles.billLabel}>{t('vorder.gst_tcs_0_5')}</Text><Text style={styles.billValue}>−{rs(gstTcsAmt)}</Text></View>
-            <View style={styles.billRow}><Text style={styles.billLabel}>{t('vorder.tds_194_o_1')}</Text><Text style={styles.billValue}>−{rs(tdsAmt)}</Text></View>
+            <View style={styles.billRow}><Text style={styles.billLabel}>{t('vwallet.foodSales')}</Text><Text style={styles.billValue}>{rs(Number(earning.food))}</Text></View>
+            {[['earn.commission', earning.commission], ['earn.commissionGst', earning.commission_gst],
+              ['earn.deliveryShare', earning.delivery_share], ['earn.tax', earning.tax]].filter(([, v]) => Number(v) !== 0).map(([key, v]) => (
+                <View key={key} style={styles.billRow}><Text style={styles.billLabel}>{t(key)}</Text><Text style={styles.billValue}>−{rs(Number(v))}</Text></View>
+            ))}
             <View style={styles.receive}>
               <Text style={styles.receiveLabel}>{t('vorder.youReceive')}</Text>
-              <Text style={styles.receiveValue}>{rs(netSettlement)}</Text>
+              <Text style={styles.receiveValue}>{rs(Number(earning.you_get))}</Text>
             </View>
-            <Text style={styles.hint}>{paid ? t('vorder.paidAfterDelivery') : order.payment_mode === 'cod' ? t('vorder.pendingCod') : t('vorder.pending')}</Text>
+            <Text style={styles.hint}>{earning.state === 'paid' ? t('earn.paid') : earning.state === 'on_hold' ? t('earn.onHold') : t('vorder.paidAfterDelivery')}</Text>
             {isDelivered && (
               <View style={styles.linkRow}>
                 <TouchableOpacity style={styles.linkBtn} onPress={() => downloadInvoice('doc2')}>

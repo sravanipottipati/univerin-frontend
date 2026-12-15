@@ -189,18 +189,10 @@ export default function VendorWalletScreen({ navigation }) {
     day: 'numeric', month: 'short', year: 'numeric',
   });
 
-  // Earnings for the chosen period, from delivered orders.
-  const since = (() => {
-    const d = new Date();
-    const p = PERIODS.find((x) => x.key === period);
-    if (p.days === 0) d.setHours(0, 0, 0, 0); else d.setTime(d.getTime() - p.days * 86400000);
-    return d;
-  })();
-  const delivered = orders.filter((o) => o.status === 'delivered');
-  const inPeriod = delivered.filter((o) => new Date(o.created_at) >= since);
-  const sales = inPeriod.reduce((sum, o) => sum + (parseFloat(o.subtotal) || 0), 0);
-  const earned = inPeriod.reduce((sum, o) => sum + sellerShare(o), 0);
-  const deductions = Math.max(0, sales - earned);
+  // Every amount comes from the server, worked out exactly like the settlement that is paid.
+  const now = wallet?.periods?.[period] || {};
+  const delivered = orders.filter((o) => o.status === 'delivered')
+    .sort((a, b) => new Date(b.delivered_at || b.created_at) - new Date(a.delivered_at || a.created_at));
   const num = (v) => Number(v) || 0;
 
   if (loading) {
@@ -241,15 +233,15 @@ export default function VendorWalletScreen({ navigation }) {
         {/* Hero */}
         <View style={styles.hero}>
           <Text style={styles.heroLabel}>{t('vwallet.youEarned')}</Text>
-          <Text style={styles.heroValue}>{money(earned)}</Text>
-          <Text style={styles.heroSub}>{t('vwallet.fromOrders', { n: inPeriod.length })}</Text>
+          <Text style={styles.heroValue}>{money(now.you_get)}</Text>
+          <Text style={styles.heroSub}>{t('vwallet.fromOrders', { n: now.orders || 0 })}</Text>
           <View style={styles.tiles}>
             <View style={styles.tile}>
-              <Text style={styles.tileValue}>{money(sales)}</Text>
+              <Text style={styles.tileValue}>{money(now.food)}</Text>
               <Text style={styles.tileLabel}>{t('vwallet.foodSales')}</Text>
             </View>
             <View style={styles.tile}>
-              <Text style={styles.tileValue}>−{money(deductions)}</Text>
+              <Text style={styles.tileValue}>−{money(now.deductions)}</Text>
               <Text style={styles.tileLabel}>{t('vwallet.commissionFees')}</Text>
             </View>
           </View>
@@ -340,16 +332,20 @@ export default function VendorWalletScreen({ navigation }) {
             </View>
           ) : transactions.map((txn, i) => {
             const paid = txn.status === 'settled' || txn.status === 'paid';
+            const held = txn.status === 'on_hold';
             return (
               <View key={txn.id || i} style={[styles.line, i < transactions.length - 1 && styles.lineBorder]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.lineTitle}>{t('vwallet.sett')}{txn.id?.toString().slice(-4).toUpperCase() || i + 1001}</Text>
-                  <Text style={styles.meta}>{formatDate(txn.created_at || txn.date)}</Text>
+                  <Text style={styles.lineTitle}>{txn.from === txn.to ? formatDate(txn.to) : `${formatDate(txn.from)} – ${formatDate(txn.to)}`}</Text>
+                  <Text style={styles.meta}>{t('vwallet.fromOrders', { n: txn.orders })}</Text>
+                  {paid && !!txn.reference && <Text style={styles.meta} selectable>{t('vwallet.bankRef', { ref: txn.reference })}</Text>}
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                  <Text style={styles.lineAmount}>{money(txn.net_settlement || txn.amount)}</Text>
+                  <Text style={styles.lineAmount}>{money(txn.amount)}</Text>
                   <View style={[styles.pill, { backgroundColor: paid ? colors.success50 : colors.warning50 }]}>
-                    <Text style={[styles.pillText, { color: paid ? colors.success700 : colors.warning700 }]}>{paid ? t('vwallet.paid') : t('vhome.pending')}</Text>
+                    <Text style={[styles.pillText, { color: paid ? colors.success700 : colors.warning700 }]}>
+                      {paid ? t('vwallet.paid') : held ? t('vwallet.onHold') : t('vhome.pending')}
+                    </Text>
                   </View>
                 </View>
               </View>
@@ -370,11 +366,11 @@ export default function VendorWalletScreen({ navigation }) {
               onPress={() => navigation.navigate('VendorOrderDetail', { order: o, orderId: o.id })}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.lineTitle}>{orderLabel(o)}</Text>
-                <Text style={styles.meta}>{formatDate(o.created_at)} · {t('vwallet.salesShort', { amount: money(o.subtotal) })}</Text>
+                <Text style={styles.meta}>{formatDate(o.delivered_at || o.created_at)} · {t('vwallet.salesShort', { amount: money(o.earning?.food ?? o.subtotal) })}</Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
                 <Text style={[styles.lineAmount, { color: colors.success700 }]}>{money(sellerShare(o))}</Text>
-                <Text style={styles.meta}>{t('vwallet.youGet')}</Text>
+                <Text style={styles.meta}>{o.earning?.state === 'paid' ? t('vwallet.paid') : t('vwallet.youGet')}</Text>
               </View>
             </TouchableOpacity>
           ))}

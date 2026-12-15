@@ -127,7 +127,7 @@ export default function VendorHomeScreen({ navigation }) {
     .filter(o => o.status === 'placed')
     .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
   const kitchen = orders.filter(o => ['accepted', 'preparing'].includes(o.status));
-  const deliveredToday = today.filter(o => o.status === 'delivered');
+  const deliveredToday = orders.filter(o => o.status === 'delivered' && new Date(o.delivered_at || o.created_at) >= todayStart);
   const earnedToday = deliveredToday.reduce((s, o) => s + sellerShare(o), 0);
   const counts = CHART_HOURS.map(h => today.filter(o => new Date(o.created_at).getHours() === h).length);
   const maxCount = Math.max(1, ...counts);

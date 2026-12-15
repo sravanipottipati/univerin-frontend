@@ -71,6 +71,17 @@ export default function DPEarningsScreen({ navigation }) {
             </View>
           </View>
 
+          {e?.balance != null && (
+            <View style={s.card}>
+              <View style={s.balRow}><Text style={s.meta}>{t('earn.unpaidPay')}</Text><Text style={s.balValue}>{rupees(e.unpaid_pay)}</Text></View>
+              <View style={s.balRow}><Text style={s.meta}>{t('earn.cashInHand')}</Text><Text style={s.balValue}>−{rupees(e.cash_in_hand)}</Text></View>
+              <View style={[s.balRow, s.balTotal]}>
+                <Text style={s.cardTitle}>{t(Number(e.balance) < 0 ? 'earn.youGive' : 'earn.youGetNext')}</Text>
+                <Text style={[s.cardTitle, { color: Number(e.balance) < 0 ? colors.warning700 : colors.success700 }]}>{rupees(Math.abs(Number(e.balance)))}</Text>
+              </View>
+            </View>
+          )}
+
           {e?.rating?.count > 0 && (
             <View style={[s.card, s.row]}>
               <View style={[s.icon, { backgroundColor: colors.warning50 }]}><Ionicons name="star" size={20} color="#F59E0B" /></View>
@@ -120,6 +131,9 @@ export default function DPEarningsScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
+  balRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 4 },
+  balValue: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  balTotal: { borderTopWidth: 1, borderTopColor: colors.line, marginTop: 6, paddingTop: 10 },
   container: { flex: 1, backgroundColor: colors.page },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
   title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.ink },
