@@ -6,6 +6,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet, Alert, ScrollView, Switch,
 } from 'react-native';
 import { getAutoPrint, setAutoPrint } from '../../utils/printOrder';
+import { directPrint } from '../../utils/printer';
 import { canSpeak, getAnnounce, setAnnounce, testAnnounce } from '../../utils/announceOrders';
 import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
@@ -208,7 +209,10 @@ export default function VendorProfileScreen({ navigation }) {
                 </View>
               )} />
           )}
-          <Row icon="print-outline" label={t('vprof.autoPrint')} sub={t('vprof.autoPrintHint')} last
+          {directPrint && (
+            <Row icon="print-outline" label={t('prn.title')} sub={t('prn.profileHint')} onPress={() => navigation.navigate('VendorPrinter')} />
+          )}
+          <Row icon="print-outline" label={t('vprof.autoPrint')} sub={t(directPrint ? 'prn.autoHint' : 'vprof.autoPrintHint')} last
             right={<Switch value={autoPrint} onValueChange={(v) => { setAutoPrintState(v); setAutoPrint(v); }}
               trackColor={{ false: colors.lineStrong, true: colors.brand600 }} thumbColor="#fff" />} />
         </View>

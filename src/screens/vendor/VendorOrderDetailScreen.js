@@ -12,7 +12,8 @@ import { Share } from 'react-native';
 import client from '../../api/client';
 import { API_BASE_URL } from '../../config';
 import CustomisationLines from '../../components/CustomisationLines';
-import { getAutoPrint, printOrderTicket } from '../../utils/printOrder';
+import { getAutoPrint, printOrderTicket, printState } from '../../utils/printOrder';
+import { directPrint, printerErrorKey } from '../../utils/printer';
 import { customisationRows } from '../../utils/customisation';
 
 import { useLanguage } from '../../i18n';
@@ -141,9 +142,30 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
     }, [orderId])
   );
 
-  const handlePrint = async () => {
-    try { await printOrderTicket(order); }
-    catch (e) { Alert.alert(t('vorder.error'), t('vorder.printFailed')); }
+  const [printed, setPrinted] = useState(null);   // null | 'ok' | 'unsure'
+  const [printBusy, setPrintBusy] = useState(false);
+  useEffect(() => { printState(orderId).then(setPrinted); }, [orderId]);
+
+  const runPrint = async (options) => {
+    setPrintBusy(true);
+    try { await printOrderTicket(order, undefined, options); }
+    catch (e) {
+      Alert.alert(t('vorder.error'), t(directPrint && e?.code ? printerErrorKey(e) : 'vorder.printFailed'), [
+        ...(directPrint ? [{ text: t('prn.title'), onPress: () => navigation.navigate('VendorPrinter') }] : []),
+        { text: t('prn.ok') },
+      ]);
+    } finally {
+      setPrintBusy(false);
+      printState(orderId).then(setPrinted);
+    }
+  };
+  // A second ticket is always the seller's own choice, and is marked REPRINT.
+  const handlePrint = () => {
+    if (!printed) { runPrint(); return; }
+    Alert.alert(t('prn.reprint'), t(printed === 'unsure' ? 'prn.reprintUnsure' : 'prn.reprintAsk'), [
+      { text: t('prn.cancel'), style: 'cancel' },
+      { text: t('prn.reprint'), onPress: () => runPrint() },
+    ]);
   };
 
   const handleUpdateStatus = async (newStatus) => {
@@ -154,7 +176,7 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
         try {
           await client.post(`/orders/${orderId}/status/`, { status: newStatus });
           await fetchOrder();
-          if (newStatus === 'accepted' && order && (await getAutoPrint())) handlePrint();
+          if (newStatus === 'accepted' && order && (await getAutoPrint())) runPrint({ auto: true });
         } catch (e) {
           console.log('Status update error:', JSON.stringify(e.response?.data), e.message);
           Alert.alert(t('vorder.error'), JSON.stringify(e.response?.data) || e.message || t('vorder.updateFailed'));
@@ -422,9 +444,9 @@ ${order.delivery_address}
               <Ionicons name="map-outline" size={16} color={colors.brand700} />
               <Text style={styles.linkText}>{t('vorder.openMap')}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.linkBtn} onPress={handlePrint}>
+            <TouchableOpacity style={styles.linkBtn} onPress={handlePrint} disabled={printBusy}>
               <Ionicons name="print-outline" size={16} color={colors.brand700} />
-              <Text style={styles.linkText}>{t('vorder.print')}</Text>
+              <Text style={styles.linkText}>{printBusy ? t('prn.printing') : printed ? t('prn.reprint') : t('vorder.print')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.linkBtn} onPress={handleShareOrder}>
               <Ionicons name="share-social-outline" size={16} color={colors.brand700} />

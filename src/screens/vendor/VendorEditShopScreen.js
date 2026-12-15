@@ -19,6 +19,7 @@ const CATEGORIES = [
 ];
 
 const DELIVERY_TIMES = ['15 mins', '30 mins', '45 mins', '60 mins', '90 mins', '120 mins'];
+const inMinutes = (label) => Number(label) || parseInt(label, 10) || 30;
 const WEEKLY_OFFS = ['None', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 export default function VendorEditShopScreen({ navigation, route }) {
@@ -41,7 +42,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
   };
   const storedMOV = parseFloat(shop?.min_order || shop?.min_order_value || 0);
   const [minOrder, setMinOrder] = useState(storedMOV > 100 ? storedMOV.toString() : getDefaultMOV(shop?.category));
-  const [deliveryTime, setDeliveryTime] = useState(shop?.delivery_time || '30 mins');
+  const [deliveryTime, setDeliveryTime] = useState(`${shop?.estimated_delivery_time || 30} mins`);
   const [bannerImage, setBannerImage]   = useState(null);
 
   const pickBannerImage = async () => {
@@ -94,6 +95,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
 
   const handleSave = async () => {
     if (!shopName.trim()) { Alert.alert(tr('vshop.error'), tr('vshop.shop_name_is_required')); return; }
+    if (!ownerName.trim()) { Alert.alert(tr('vshop.error'), tr('vreg.please_enter_owner_name')); return; }
     setLoading(true);
     try {
       const token = await AsyncStorage.getItem('access_token');
@@ -110,7 +112,8 @@ export default function VendorEditShopScreen({ navigation, route }) {
         formData.append('description', description.trim());
         formData.append('category', category);
         formData.append('delivery_radius', parseFloat(deliveryRadius) || 5);
-        formData.append('delivery_time', deliveryTime);
+        formData.append('estimated_delivery_time', inMinutes(deliveryTime));
+        formData.append('owner_name', ownerName.trim());
         formData.append('min_order', parseFloat(minOrder) || 100);
         formData.append('opening_time', openTime);
         formData.append('closing_time', closeTime);
@@ -141,7 +144,8 @@ export default function VendorEditShopScreen({ navigation, route }) {
           description:     description.trim(),
           category:        category,
           delivery_radius: parseFloat(deliveryRadius) || 5,
-          delivery_time:   deliveryTime,
+          estimated_delivery_time: inMinutes(deliveryTime),
+          owner_name:      ownerName.trim(),
           min_order:       parseFloat(minOrder) || 100,
           opening_time:    openTime,
           closing_time:    closeTime,
@@ -188,6 +192,9 @@ export default function VendorEditShopScreen({ navigation, route }) {
 
           <Text style={styles.label}>{tr('vshop.shop_name')}</Text>
           <TextInput style={styles.input} value={shopName} onChangeText={setShopName} placeholder={tr('vshop.enter_shop_name')} placeholderTextColor="#6B7280" />
+
+          <Text style={styles.label}>{tr('vreg.owner_name')}</Text>
+          <TextInput style={styles.input} value={ownerName} onChangeText={setOwnerName} placeholder={tr('vreg.please_enter_owner_name')} maxLength={100} placeholderTextColor="#6B7280" />
 
           <Text style={styles.label}>{tr('vshop.phone_number')}</Text>
           <TextInput style={styles.input} value={phone} onChangeText={setPhone} placeholder={tr('vshop.enter_phone_number')} keyboardType="phone-pad" placeholderTextColor="#6B7280" />
@@ -304,7 +311,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
 
           <Text style={styles.label}>{tr('vshop.estimated_delivery_time')}</Text>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-            {['15 mins', '30 mins', '45 mins', '60 mins', '90 mins', '120 mins'].map(t => (
+            {(DELIVERY_TIMES.includes(deliveryTime) ? DELIVERY_TIMES : [deliveryTime, ...DELIVERY_TIMES]).map(t => (
               <TouchableOpacity key={t}
                 style={[styles.radiusBtn, deliveryTime === t && styles.radiusBtnActive]}
                 onPress={() => setDeliveryTime(t)}>

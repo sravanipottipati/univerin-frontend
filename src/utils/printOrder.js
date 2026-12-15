@@ -1,10 +1,12 @@
 // Kitchen order ticket (KOT) for thermal printers (founder, 12 Dec 2026).
-// Uses the phone's print service: a Bluetooth/USB thermal printer works once its
-// print-service app is installed (e.g. RawBT or the printer brand's app).
+// Prints straight to the Bluetooth printer saved in Printer settings. With no saved
+// printer (or an app older than 1.0.4) it opens the phone's print service instead.
 import * as Print from 'expo-print';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { customisationRows } from './customisation';
+import { directPrint, getPrinter, printLines } from './printer';
+import { receiptLines } from './receipt';
 
 export const AUTO_PRINT_KEY = 'univ_auto_print_kot';
 
@@ -59,6 +61,42 @@ export function kotHtml(order, shop) {
   </body></html>`;
 }
 
-export async function printOrderTicket(order, shop) {
-  await Print.printAsync({ html: kotHtml(order, shop) });
+// What happened to each order's ticket on this phone: 'ok' or 'unsure' (the printer stopped
+// part-way, so it may have printed). A print that never started is not recorded.
+const LOG_KEY = 'univ_print_log';
+const LOG_MAX = 300;
+const printing = new Set();
+
+async function readLog() {
+  try { return JSON.parse(await AsyncStorage.getItem(LOG_KEY)) || []; } catch { return []; }
+}
+export async function printState(orderId) {
+  return (await readLog()).find((e) => e.id === orderId)?.state || null;
+}
+async function remember(orderId, state) {
+  const rest = (await readLog()).filter((e) => e.id !== orderId);
+  try { await AsyncStorage.setItem(LOG_KEY, JSON.stringify([{ id: orderId, state, at: Date.now() }, ...rest].slice(0, LOG_MAX))); } catch {}
+}
+
+// Never retries by itself. Returns false when there was nothing to do: the same order is
+// already printing, or auto-print found that it was printed before.
+export async function printOrderTicket(order, shop, { auto = false } = {}) {
+  if (printing.has(order.id)) return false;
+  printing.add(order.id);
+  try {
+    if (!directPrint || !(await getPrinter())) {
+      await Print.printAsync({ html: kotHtml(order, shop) });
+      return true;
+    }
+    const before = await printState(order.id);
+    if (auto && before) return false;
+    try {
+      await printLines(receiptLines(order, { reprint: !!before }));
+    } catch (e) {
+      if (e?.code === 'E_INTERRUPTED') await remember(order.id, 'unsure');
+      throw e;
+    }
+    await remember(order.id, 'ok');
+    return true;
+  } finally { printing.delete(order.id); }
 }

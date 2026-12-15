@@ -117,6 +117,7 @@ import VendorProfileScreen from './src/screens/vendor/VendorProfileScreen';
 import VendorRegisterScreen from './src/screens/vendor/VendorRegisterScreen';
 import VendorNotificationsScreen from './src/screens/vendor/VendorNotificationsScreen';
 import VendorEditShopScreen from './src/screens/vendor/VendorEditShopScreen';
+import VendorPrinterScreen from './src/screens/vendor/VendorPrinterScreen';
 import VendorHelpScreen from './src/screens/vendor/VendorHelpScreen';
 
 const Stack = createNativeStackNavigator();
@@ -236,6 +237,7 @@ function AppNavigator() {
         <Stack.Screen name="VendorNotifications" component={VendorNotificationsScreen} />
         <Stack.Screen name="VendorHelp"          component={VendorHelpScreen} />
         <Stack.Screen name="VendorEditShop"      component={VendorEditShopScreen} />
+        <Stack.Screen name="VendorPrinter"       component={VendorPrinterScreen} />
 
       </Stack.Navigator>
     </NavigationContainer>
