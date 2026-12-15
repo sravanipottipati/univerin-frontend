@@ -34,7 +34,7 @@ const sections = [
       'Buyers must be present at the delivery address to receive orders.',
       'Univerin charges a platform fee of Rs.10 per order.',
       'Delivery charges range from Rs.25 to Rs.45 based on distance.',
-      'Order cancellation is allowed before vendor accepts the order.',
+      'Orders can be cancelled until cooking starts (an OTP is needed after the restaurant accepts).',
     ],
   },
   {
@@ -64,7 +64,7 @@ const sections = [
   {
     title: '6. Refund and Cancellation Policy',
     content: [
-      'Orders can be cancelled before vendor acceptance — full refund applicable.',
+      'Orders can be cancelled until cooking starts, with a full refund. An OTP is needed after the restaurant accepts.',
       'If vendor rejects the order — automatic cancellation, no charge to buyer.',
       'For COD orders — no advance payment, so no refund processing needed.',
       'In case of wrong or damaged products — contact support within 24 hours.',

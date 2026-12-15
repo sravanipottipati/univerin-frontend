@@ -18,6 +18,7 @@ import CardHead from '../../components/CardHead';
 
 const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
 import { Button } from '../../components/ui';
+import CancelOtpSheet from '../../components/CancelOtpSheet';
 
 const STATUS_INFO = {
   placed:     { label: 'Order Placed',      icon: 'receipt-outline',          color: '#B45309', bg: '#FFF7ED', desc: 'Your order has been placed successfully!' },
@@ -161,6 +162,7 @@ export default function OrderDetailScreen({ navigation, route }) {
   const [order, setOrder]   = useState(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
+  const [otpOpen, setOtpOpen] = useState(false);
 
   const fetchOrder = async () => {
     try {
@@ -199,17 +201,22 @@ export default function OrderDetailScreen({ navigation, route }) {
   );
 
   const handleCancelOrder = () => {
-    Alert.alert(t('order.cancelTitle'), t('order.cancelConfirm'), [
+    const online = order.payment_mode === 'online';
+    Alert.alert(t('order.cancelTitle'), t(online ? 'cancel.askRefund' : 'order.cancelConfirm'), [
       { text: t('order.no'), style: 'cancel' },
       {
         text: t('order.yesCancel'), style: 'destructive',
         onPress: async () => {
+          if (order.cancel_mode === 'otp') { setOtpOpen(true); return; }
           setCancelling(true);
           try {
             await client.post(`/orders/${orderId}/status/`, { status: 'cancelled' });
             await fetchOrder();
             Alert.alert(t('order.cancelled'), t('order.cancelledMsg'));
           } catch (e) {
+            await fetchOrder();
+            // The restaurant accepted while the buyer was deciding.
+            if (e.response?.data?.otp_required) { setOtpOpen(true); return; }
             Alert.alert(t('common.error'), e.response?.data?.error || t('order.cancelFailed'));
           } finally {
             setCancelling(false);
@@ -251,7 +258,7 @@ export default function OrderDetailScreen({ navigation, route }) {
   };
   const hasReview     = order.has_review || false;
   const hasReturn     = order.has_return || false;
-  const canCancel     = order.status === 'placed';
+  const canCancel     = order.cancel_mode ? ['free', 'otp'].includes(order.cancel_mode) : order.status === 'placed';
   const currentIndex  = STATUSES.indexOf(order.status);
   const shopHasGST    = !!(order.vendor_gstin && order.vendor_gstin.trim());
   const subtotal      = parseFloat(order.subtotal ?? 0);
@@ -475,6 +482,17 @@ export default function OrderDetailScreen({ navigation, route }) {
 
 
 
+        {order.cancel_mode === 'support' && (
+          <View style={styles.cancelNote}>
+            <Text style={styles.cancelNoteText}>{t('cancel.supportOnly')}</Text>
+            <TouchableOpacity style={styles.cancelNoteBtn} onPress={() => navigation.navigate('HelpSupport')}>
+              <Text style={styles.cancelNoteLink}>{t('cancel.contact')}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+        <CancelOtpSheet visible={otpOpen} orderId={orderId} onClose={() => { setOtpOpen(false); fetchOrder(); }}
+          onCancelled={async () => { setOtpOpen(false); await fetchOrder(); Alert.alert(t('order.cancelled'), t('order.cancelledMsg')); }} />
+
         {order.refund && <RefundStatusCard refund={order.refund} t={t} />}
 
         <View style={styles.actionBtnsCard}>
@@ -621,6 +639,10 @@ const styles = StyleSheet.create({
   refundSub:         { ...type.small, color: colors.ink2, marginTop: 2 },
   returnBtnFull:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 14, borderRadius: radius.md, backgroundColor: '#FEF2F2' },
   returnBtnFullText: { fontSize: 15, fontWeight: '700', color: '#DC2626' },
+  cancelNote: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginBottom: 12 },
+  cancelNoteText: { flex: 1, ...type.small, color: colors.muted },
+  cancelNoteBtn: { minHeight: 44, justifyContent: 'center' },
+  cancelNoteLink: { ...type.small, fontWeight: '700', color: colors.brand700 },
   cancelBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 8, marginHorizontal: 16, marginBottom: 12,

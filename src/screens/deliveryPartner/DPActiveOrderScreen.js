@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Platform, StatusBar, Linking,
 } from 'react-native';
@@ -47,6 +48,25 @@ export default function DPActiveOrderScreen({ route, navigation }) {
   useEffect(() => {
     fetchOrder();
   }, []);
+
+  // If the customer cancels, take the partner home instead of leaving an old order open.
+  const activeId = order?.id;
+  useFocusEffect(useCallback(() => {
+    if (!activeId) return undefined;
+    let live = true;
+    const timer = setInterval(async () => {
+      try {
+        const res = await client.get('/dp/orders/active/');
+        if (!live || res.data) return;
+        live = false;
+        clearInterval(timer);
+        Alert.alert(t('cancel.dpTitle'), t('cancel.dpMsg'));
+        navigation.replace('DPHome');
+      } catch { /* try again next time */ }
+    }, 15000);
+    return () => { live = false; clearInterval(timer); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId]));
 
   const currentStepIndex = order ? STEPS.findIndex((s) => s.key === order.dp_status) : -1;
   const currentStep = currentStepIndex >= 0 ? STEPS[currentStepIndex] : null;

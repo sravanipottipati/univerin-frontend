@@ -9,9 +9,10 @@ const sections = [
   {
     title: '1. Order Cancellation',
     content: [
-      'Orders can be cancelled before vendor accepts — full refund applicable.',
-      'If vendor rejects the order — automatic cancellation, no charge to buyer.',
-      'Once vendor accepts the order, cancellation may not be possible.',
+      'Before the restaurant accepts: cancel any time, full refund.',
+      'After the restaurant accepts but before cooking starts: cancel with an OTP sent to your phone, full refund.',
+      'After cooking starts: contact Univerin support.',
+      'If the restaurant rejects the order or does not accept it in 10 minutes, it is cancelled automatically with a full refund.',
       'To cancel, go to My Orders → Order Details → Cancel Order.',
     ],
   },
@@ -21,7 +22,8 @@ const sections = [
       'For COD orders — no advance payment, so no refund processing needed.',
       'In case of wrong or damaged products — contact support within 24 hours.',
       'Refund disputes are resolved within 3–5 business days.',
-      'Refunds (if applicable) will be processed to original payment method.',
+      'A full refund includes the platform fee and delivery charges.',
+      'Refunds go to your original payment method in 5–7 working days.',
       'Contact: contact@univerin.in for all refund queries.',
     ],
   },
@@ -37,9 +39,8 @@ const sections = [
   {
     title: '4. Non-Refundable Items',
     content: [
-      'Platform fee (Rs.10) is non-refundable once order is placed.',
-      'Delivery charges are non-refundable once order is accepted by vendor.',
-      'Perishable items cannot be returned or refunded after delivery.',
+      'Orders cancelled after cooking has started, unless support approves a refund.',
+      'Delivered food, unless it was wrong or damaged and reported within 24 hours.',
     ],
   },
   {
@@ -49,7 +50,7 @@ const sections = [
       'Step 2: Tap "Report Issue" or contact support.',
       'Step 3: Describe the issue and attach photo if applicable.',
       'Step 4: Our team will review and respond within 24 hours.',
-      'Step 5: Refund will be processed within 3–5 business days.',
+      'Step 5: An approved refund reaches you in 5–7 working days.',
     ],
   },
   {
