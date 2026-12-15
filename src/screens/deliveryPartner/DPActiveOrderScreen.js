@@ -8,6 +8,7 @@ import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
+import { comboOf, comboLine } from '../../utils/combo';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../../components/ui';
 const STEPS = [
@@ -161,6 +162,11 @@ export default function DPActiveOrderScreen({ route, navigation }) {
             </View>
           </View>
           <Text style={styles.addr}>{dest.addr}</Text>
+          <Text style={styles.distText}>
+            {toShop
+              ? `${t('dpoffer.distLine', { a: order.to_shop_km ?? '–', b: order.shop_to_buyer_km ?? '–' })}${order.ready_in_minutes != null ? ` · ${order.ready_in_minutes > 0 ? t('dpoffer.readyIn', { n: order.ready_in_minutes }) : t('prep.readyNow')}` : ''}`
+              : t('dpact.toCustomerKm', { km: order.shop_to_buyer_km ?? '–' })}
+          </Text>
           <View style={styles.destActions}>
             <TouchableOpacity style={styles.navBtn} onPress={dest.go}>
               <Ionicons name="navigate" size={18} color="#fff" />
@@ -191,7 +197,10 @@ export default function DPActiveOrderScreen({ route, navigation }) {
         <View style={styles.card}>
           <Text style={styles.itemsTitle}>{t('dpact.order_items')}</Text>
           {Array.isArray(order.items) && order.items.length > 0 ? order.items.map((item, index) => (
-            <Text key={index} style={styles.itemName}>{item.quantity} × {item.product_name}</Text>
+            <View key={index}>
+              <Text style={styles.itemName}>{item.quantity} × {item.product_name}</Text>
+              {comboOf(item).map((c, ci) => <Text key={ci} style={styles.comboLine}>• {comboLine(c)}</Text>)}
+            </View>
           )) : <Text style={styles.addr}>{t('dpact.item_details_unavailable')}</Text>}
         </View>
 
@@ -257,6 +266,8 @@ const styles = StyleSheet.create({
 
   itemsTitle: { fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 6 },
   itemName: { fontSize: 15, color: colors.ink, marginTop: 2 },
+  comboLine: { fontSize: 13, color: colors.muted, marginLeft: 14 },
+  distText: { fontSize: 13, fontWeight: '700', color: colors.ink, marginTop: 8 },
   otherStop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   otherText: { fontSize: 13, lineHeight: 18, color: colors.ink2, marginTop: 2 },
 

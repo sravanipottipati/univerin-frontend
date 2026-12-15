@@ -11,6 +11,7 @@ import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
+import { comboOf, comboLine } from '../../utils/combo';
 import { Button } from '../../components/ui';
 export default function DPOrderOfferScreen({ navigation }) {
   const { t } = useLanguage();
@@ -186,6 +187,20 @@ export default function DPOrderOfferScreen({ navigation }) {
                 )}
               </View>
 
+              {/* Distances in one line + when the food is ready (founder, 13 Dec 2026) */}
+              <View style={styles.distRow}>
+                <Ionicons name="bicycle" size={16} color={colors.ink2} />
+                <Text style={styles.distText} numberOfLines={1}>
+                  {t('dpoffer.distLine', { a: item.to_shop_km ?? '–', b: item.shop_to_buyer_km ?? '–' })}
+                </Text>
+              </View>
+              {item.ready_in_minutes != null && (
+                <View style={styles.readyRow}>
+                  <Ionicons name="flame-outline" size={15} color={colors.warning700} />
+                  <Text style={styles.readyText}>{item.ready_in_minutes > 0 ? t('dpoffer.readyIn', { n: item.ready_in_minutes }) : t('prep.readyNow')}</Text>
+                </View>
+              )}
+
               {/* Route */}
               <View style={styles.stop}>
                 <View style={[styles.stopDot, { backgroundColor: colors.brand600 }]}><Ionicons name="storefront" size={14} color="#fff" /></View>
@@ -214,7 +229,10 @@ export default function DPOrderOfferScreen({ navigation }) {
               <View style={styles.items}>
                 <Text style={styles.itemsTitle}>{t('dpoffer.order_items')}</Text>
                 {Array.isArray(item.items) && item.items.length > 0 ? item.items.map((product, index) => (
-                  <Text key={index} style={styles.itemName}>{product.quantity} × {product.product_name}</Text>
+                  <View key={index}>
+                    <Text style={styles.itemName}>{product.quantity} × {product.product_name}</Text>
+                    {comboOf(product).map((c, ci) => <Text key={ci} style={styles.comboLine}>• {comboLine(c)}</Text>)}
+                  </View>
                 )) : <Text style={styles.itemName}>{t('dpoffer.item_details_unavailable')}</Text>}
               </View>
 
@@ -275,6 +293,11 @@ const styles = StyleSheet.create({
   items: { marginHorizontal: 16, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line, gap: 3 },
   itemsTitle: { fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 2 },
   itemName: { fontSize: 14, color: colors.ink },
+  comboLine: { fontSize: 12, color: colors.muted, marginLeft: 14 },
+  distRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 12, paddingVertical: 8, paddingHorizontal: 10, borderRadius: radius.md, backgroundColor: colors.page },
+  distText: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.ink },
+  readyRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 16, marginTop: 8 },
+  readyText: { fontSize: 13, fontWeight: '700', color: colors.warning700 },
 
   payBar: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 12, padding: 10, borderRadius: radius.md },
   payCod: { backgroundColor: colors.warning50 },

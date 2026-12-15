@@ -18,6 +18,8 @@ import { colors, radius } from '../../theme';
 import { StatusBadge } from '../../components/ui';
 import SellerTabs from '../../components/SellerTabs';
 import { minutesAgo } from './sellerShared';
+import { PrepChips, ReadyIn, minutesLeft } from '../../components/PrepTime';
+import { comboOf, comboLine } from '../../utils/combo';
 
 const ACCEPT_MINUTES = 10;   // sellers must respond within 10 minutes (founder rule)
 const CHART_HOURS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
@@ -105,10 +107,11 @@ export default function VendorHomeScreen({ navigation }) {
     }
   };
 
+  const [prep, setPrep] = useState({});
   const setStatus = async (order, status) => {
     setBusyId(order.id);
     try {
-      await client.post(`/orders/${order.id}/status/`, { status });
+      await client.post(`/orders/${order.id}/status/`, status === 'accepted' ? { status, prep_minutes: prep[order.id] || 10 } : { status });
       await fetchData();
     } catch (e) {
       Alert.alert(t('vorder.error'), e.response?.data?.error || t('vorder.updateFailed'));
@@ -304,7 +307,17 @@ export default function VendorHomeScreen({ navigation }) {
                   </View>
                 </View>
               </TouchableOpacity>
-              {!!itemsLine(o) && <Text style={styles.items} numberOfLines={2}>{itemsLine(o)}</Text>}
+              {(o.items || []).length > 0 && (
+                <View style={{ marginTop: 8, gap: 2 }}>
+                  {(o.items || []).map((i, idx) => (
+                    <View key={i.id || idx}>
+                      <Text style={{ fontSize: 14, lineHeight: 20, color: colors.ink, fontWeight: '500' }}>{i.quantity} × {i.product_name || i.name}</Text>
+                      {comboOf(i).map((c, ci) => <Text key={ci} style={{ fontSize: 12, lineHeight: 17, color: colors.muted, marginLeft: 14 }}>• {comboLine(c)}</Text>)}
+                    </View>
+                  ))}
+                </View>
+              )}
+              <PrepChips value={prep[o.id] || 10} onChange={(m) => setPrep((p) => ({ ...p, [o.id]: m }))} />
               <View style={styles.actions}>
                 <TouchableOpacity style={styles.rejectBtn} onPress={() => navigation.navigate('VendorOrderDetail', { orderId: o.id })}>
                   <Text style={styles.rejectText}>{t('vhome.reject')}</Text>
@@ -328,9 +341,7 @@ export default function VendorHomeScreen({ navigation }) {
                 const hasPartner = !!(o.delivery_partner || o.delivery_partner_id);
                 const action = o.status === 'accepted'
                   ? { label: t('vhome.startPreparing'), run: () => setStatus(o, 'preparing') }
-                  : !hasPartner && ['unassigned', 'offered', undefined, null].includes(o.dp_status)
-                    ? { label: t('vhome.findPartner'), run: () => findPartner(o) }
-                    : null;
+                  : null;   // partners are offered the order automatically on accept
                 return (
                   <TouchableOpacity key={o.id} style={styles.kCard} activeOpacity={0.9}
                     onPress={() => navigation.navigate('VendorOrderDetail', { orderId: o.id })}>
@@ -339,7 +350,8 @@ export default function VendorHomeScreen({ navigation }) {
                       <StatusBadge status={o.status} label={t(`vorder.status.${o.status}`)} />
                     </View>
                     <Text style={styles.kItems} numberOfLines={2}>{itemsLine(o)}</Text>
-                    <Text style={styles.kMeta}>{hasPartner ? t('vhome.partnerComing') : ago(o)}</Text>
+                    <Text style={styles.kMeta}>{hasPartner ? t('vhome.partnerComing') : t('prep.findingPartner')}</Text>
+                    <ReadyIn order={o} now={now} onChanged={fetchData} />
                     {action ? (
                       <TouchableOpacity style={styles.kBtn} disabled={busyId === o.id} onPress={action.run}>
                         {busyId === o.id ? <ActivityIndicator color={colors.brand700} /> : <Text style={styles.kBtnText}>{action.label}</Text>}

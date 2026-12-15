@@ -331,6 +331,22 @@ export default function OrderDetailScreen({ navigation, route }) {
           </View>
         )}
 
+        {/* Estimated delivery (founder, 13 Dec 2026): prep time + partner to shop + shop to you */}
+        {!isCancelled && !isDelivered && order?.eta?.eta_minutes != null && (
+          <View style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.success50, borderColor: '#BBF7D0' }]}>
+            <Ionicons name="time-outline" size={26} color={colors.success700} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 13, color: colors.ink2 }}>{t('order.etaLabel')}</Text>
+              <Text style={{ fontSize: 20, fontWeight: '800', color: colors.success700 }}>
+                {t('order.etaMin', { n: Math.max(1, order.eta.eta_minutes) })}
+                <Text style={{ fontSize: 14, fontWeight: '600', color: colors.ink2 }}>
+                  {'  ·  '}{new Date(order.eta.eta_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}
+                </Text>
+              </Text>
+            </View>
+          </View>
+        )}
+
         {!isCancelled && (
           <View style={styles.card}>
             <CardHead icon="bicycle-outline" title={t('order.progress')} />

@@ -8,6 +8,7 @@ import { DEFAULT_PRODUCT_IMG, getDiscount, formatPrice } from './data';
 import { styles } from './styles';
 import { colors } from '../../../theme';
 import { thumb } from '../../../utils/imageSize';
+import { comboOf, comboLine } from '../../../utils/combo';
 
 // ─── GRID PRODUCT CARD ────────────────────────────────────────────────────────
 export default function ShopProductCard({ product, cart, onAdd, onRemove, shopColor, wishlistedIds, handleWishlist, onViewDetail }) {
@@ -96,7 +97,15 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
             {product.name}
           </Text>
         </View>
-        {product.description ? (
+        {comboOf(product).length > 0 ? (
+          <View style={{ marginTop: 4 }}>
+            <Text style={{ alignSelf: 'flex-start', fontSize: 11, fontWeight: '800', color: colors.brand700, backgroundColor: colors.brand50, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, overflow: 'hidden', marginBottom: 2 }}>{t('combo.label')}</Text>
+            {comboOf(product).slice(0, 4).map((c, i) => (
+              <Text key={i} style={styles.gridDesc} numberOfLines={1}>{comboLine(c)}</Text>
+            ))}
+            {comboOf(product).length > 4 && <Text style={styles.gridDesc}>+{comboOf(product).length - 4}</Text>}
+          </View>
+        ) : product.description ? (
           <Text style={styles.gridDesc} numberOfLines={1}>{product.description}</Text>
         ) : null}
 

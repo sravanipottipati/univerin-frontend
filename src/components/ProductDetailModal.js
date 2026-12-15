@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import client from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useLanguage } from '../i18n';
+import { comboOf, comboLine } from '../utils/combo';
 import { colors, radius, type } from '../theme';
 import { Button } from './ui';
 
@@ -75,6 +76,12 @@ export default function ProductDetailModal({ product, visible, onClose, navigati
               </View>
               <Text style={s.name}>{product.name}</Text>
             </View>
+            {comboOf(product).length > 0 && (
+              <View style={{ marginTop: 8 }}>
+                <Text style={[s.desc, { fontWeight: '700', color: colors.ink }]}>{t('combo.inside')}</Text>
+                {comboOf(product).map((c, i) => <Text key={i} style={[s.desc, { marginTop: 2 }]}>• {comboLine(c)}</Text>)}
+              </View>
+            )}
             {product.description ? <Text style={s.desc}>{product.description}</Text> : null}
             {product.shop_name ? (
               <TouchableOpacity style={s.shopChip} onPress={openShop}>

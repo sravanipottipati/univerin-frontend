@@ -14,7 +14,9 @@ import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import { StatusBadge } from '../../components/ui';
 import SellerTabs from '../../components/SellerTabs';
-import { money, sellerShare, acceptTimer, minutesAgo, itemsLine, orderLabel } from './sellerShared';
+import { money, sellerShare, acceptTimer, minutesAgo, orderLabel } from './sellerShared';
+import { PrepChips, ReadyIn, FindingPartner } from '../../components/PrepTime';
+import { comboOf, comboLine } from '../../utils/combo';
 
 const TABS = [
   { key: 'new',     statuses: ['placed'],                 label: 'vorders.tabNew' },
@@ -67,10 +69,12 @@ export default function VendorOrdersScreen({ navigation, route }) {
     }, [])
   );
 
+  // Prep time chosen per new order (default 10 min).
+  const [prep, setPrep] = useState({});
   const setStatus = async (o, status) => {
     setBusyId(o.id);
     try {
-      await client.post(`/orders/${o.id}/status/`, { status });
+      await client.post(`/orders/${o.id}/status/`, status === 'accepted' ? { status, prep_minutes: prep[o.id] || 10 } : { status });
       await fetchOrders();
       if (status === 'accepted' && (await getAutoPrint())) printOrderTicket(o).catch(() => {});
     } catch (e) {
@@ -122,7 +126,16 @@ export default function VendorOrdersScreen({ navigation, route }) {
             {paid ? t('vhome.paidOnline') : t('vhome.cashOnDelivery')}
           </Text>
         </View>
-        {!!itemsLine(o) && <Text style={styles.items} numberOfLines={2}>{itemsLine(o)}</Text>}
+        {(o.items || []).length > 0 && (
+          <View style={styles.itemList}>
+            {(o.items || []).map((i, idx) => (
+              <View key={i.id || idx}>
+                <Text style={styles.itemLine}>{i.quantity} × {i.product_name || i.name}</Text>
+                {comboOf(i).map((c, ci) => <Text key={ci} style={styles.comboLine}>• {comboLine(c)}</Text>)}
+              </View>
+            ))}
+          </View>
+        )}
         {!!o.instructions && (
           <View style={styles.note}>
             <Ionicons name="chatbox-ellipses-outline" size={14} color={colors.warning700} />
@@ -144,6 +157,7 @@ export default function VendorOrdersScreen({ navigation, route }) {
             </Text>
           </View>
           <TouchableOpacity activeOpacity={0.85} onPress={() => open(o)}>{header}</TouchableOpacity>
+          <PrepChips value={prep[o.id] || 10} onChange={(m) => setPrep((p) => ({ ...p, [o.id]: m }))} />
           <View style={styles.actions}>
             <TouchableOpacity style={styles.rejectBtn} onPress={() => open(o)}>
               <Text style={styles.rejectText}>{t('vhome.reject')}</Text>
@@ -158,9 +172,10 @@ export default function VendorOrdersScreen({ navigation, route }) {
 
     if (o.status === 'accepted' || o.status === 'preparing') {
       const hasPartner = !!(o.delivery_partner || o.delivery_partner_id);
+      // Partners are offered the order automatically on accept: sellers never search for one.
       const next = o.status === 'accepted'
         ? { label: t('vhome.startPreparing'), run: () => setStatus(o, 'preparing') }
-        : !hasPartner ? { label: t('vhome.findPartner'), run: () => findPartner(o) } : null;
+        : null;
       return (
         <View key={o.id} style={styles.card}>
           <View style={[styles.rowBetween, { marginBottom: 8 }]}>
@@ -168,6 +183,8 @@ export default function VendorOrdersScreen({ navigation, route }) {
             {hasPartner && <Text style={styles.partner}>{t('vhome.partnerComing')}</Text>}
           </View>
           <TouchableOpacity activeOpacity={0.85} onPress={() => open(o)}>{header}</TouchableOpacity>
+          <ReadyIn order={o} now={now} onChanged={fetchOrders} />
+          {!hasPartner && <FindingPartner />}
           {next && (
             <TouchableOpacity style={styles.secondaryBtn} disabled={busy} onPress={next.run}>
               {busy ? <ActivityIndicator color={colors.brand700} /> : <Text style={styles.secondaryText}>{next.label}</Text>}
@@ -286,6 +303,9 @@ const styles = StyleSheet.create({
   meta: { fontSize: 12, color: colors.muted, flexShrink: 1 },
   pay: { fontSize: 12, fontWeight: '600' },
   items: { fontSize: 13, lineHeight: 20, color: colors.ink2, marginTop: 8 },
+  itemList: { marginTop: 8, gap: 2 },
+  itemLine: { fontSize: 14, lineHeight: 20, color: colors.ink, fontWeight: '500' },
+  comboLine: { fontSize: 12, lineHeight: 17, color: colors.muted, marginLeft: 14 },
   note: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 8, backgroundColor: colors.warning50, borderRadius: radius.sm, padding: 8 },
   noteText: { flex: 1, fontSize: 13, color: colors.warning700 },
   partner: { fontSize: 12, fontWeight: '600', color: colors.brand700, flexShrink: 1, textAlign: 'right' },

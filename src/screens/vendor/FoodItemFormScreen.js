@@ -102,23 +102,35 @@ export default function FoodItemFormScreen({ navigation, route }) {
   const editing = !!product;
 
   const [shopType, setShopType] = useState(shopCategory || '');
+  // A shop can sell in more than one category (e.g. restaurant + bakery): offer all their lists (founder, 15 Dec 2026).
+  const [shopTypes, setShopTypes] = useState(shopCategory ? [shopCategory] : []);
   const [gstRegistered, setGstRegistered] = useState(false);
   // Lists come from the server (admin can edit them); the copy built into
   // the app is only used if the server can't be reached.
   const [remoteMaster, setRemoteMaster] = useState(null);
+  const typesKey = shopTypes.join(',');
   useEffect(() => {
-    if (!shopType) return;
+    if (!shopTypes.length) return;
     let alive = true;
-    client.get('/vendors/food-categories/', { params: { type: shopType } }).then(res => {
-      const cats = res.data?.categories;
-      if (!alive || !Array.isArray(cats) || !cats.length) return;
+    client.get('/vendors/food-categories/').then(res => {
+      const byType = res.data?.types || {};
       const m = {};
-      cats.forEach(c => { m[c.name] = (c.subcategories || []).map(x => x.name); });
-      setRemoteMaster(m);
+      shopTypes.forEach(type => (byType[type] || []).forEach(c => {
+        const subs = (c.subcategories || []).map(x => x.name);
+        m[c.name] = [...new Set([...(m[c.name] || []), ...subs])];
+      }));
+      if (alive && Object.keys(m).length) setRemoteMaster(m);
     }).catch(() => {});
     return () => { alive = false; };
-  }, [shopType]);
-  const master = useMemo(() => remoteMaster || categoriesFor(shopType), [remoteMaster, shopType]);
+  }, [typesKey]);
+  const master = useMemo(() => {
+    if (remoteMaster) return remoteMaster;
+    const m = {};
+    (shopTypes.length ? shopTypes : [shopType]).forEach(type => Object.entries(categoriesFor(type)).forEach(([cat, subs]) => {
+      m[cat] = [...new Set([...(m[cat] || []), ...subs])];
+    }));
+    return m;
+  }, [remoteMaster, typesKey, shopType]);
   const mainOptions = Object.keys(master);
 
   // Older products used keys like "food_meals": the seller picks a new category on edit.
@@ -138,6 +150,13 @@ export default function FoodItemFormScreen({ navigation, route }) {
     return [{ name: '', regular: '', offer: '', available: true }];
   });
   const [deletedIds, setDeletedIds] = useState([]);
+  // Combo: one name, several items, one price (founder, 15 Dec 2026).
+  const [isCombo, setIsCombo] = useState(!!product?.combo_items?.length);
+  const [comboItems, setComboItems] = useState(() => (product?.combo_items?.length
+    ? product.combo_items.map(c => ({ qty: String(c.qty || 1), name: c.name || '' }))
+    : [{ qty: '1', name: '' }, { qty: '1', name: '' }]));
+  const setComboItem = (i, field, val) => setComboItems(list => list.map((c, idx) => idx === i ? { ...c, [field]: val } : c));
+  const cleanCombo = () => comboItems.filter(c => c.name.trim()).map(c => ({ name: c.name.trim(), qty: parseInt(c.qty, 10) || 1 }));
   const [customs, setCustoms] = useState(() => (product?.customisations || []).map(g => ({
     ...g, options: g.options?.map(o => ({ name: o.name, price: String(parseFloat(o.price) || 0) })),
   })));
@@ -146,13 +165,16 @@ export default function FoodItemFormScreen({ navigation, route }) {
 
   useEffect(() => {
     client.get('/vendors/myshop/').then(res => {
-      if (res.data?.category) setShopType(res.data.category);
+      if (res.data?.category) {
+        setShopType(res.data.category);
+        setShopTypes([res.data.category, ...((res.data.extra_categories || []).filter(c => c && c !== res.data.category))]);
+      }
       setGstRegistered(!!(res.data?.gstin && res.data.gstin.trim()));
     }).catch(() => {});
   }, []);
 
   const subOptions = master[category] || [];
-  const needsCuisine = shopType === 'restaurant' || (!shopType);
+  const needsCuisine = shopType === 'restaurant' || shopTypes.includes('restaurant') || (!shopType);
 
   const updateRow = (i, field, val) => setRows(r => r.map((row, idx) => idx === i ? { ...row, [field]: val } : row));
   const addRow = () => setRows(r => [...r, { name: '', regular: '', offer: '', available: true }]);
@@ -196,6 +218,8 @@ export default function FoodItemFormScreen({ navigation, route }) {
       if (row.offer.trim() && !(num(row.offer) > 0 && num(row.offer) < num(row.regular)))
         return `${label}: offer price must be lower than the regular price.`;
     }
+    if (isCombo && cleanCombo().length < 2) return tr('combo.needTwo');
+    if (isCombo && comboItems.some(c => c.name.trim() && !(parseInt(c.qty, 10) >= 1 && parseInt(c.qty, 10) <= 99))) return tr('combo.badQty');
     const customErr = customisationProblem(customs);
     if (customErr) return customErr;
     return '';
@@ -218,6 +242,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
         gst_percentage: gstRegistered ? (parseFloat(gst) || 0) : 0,
         is_available: available,
         customisations: JSON.stringify(cleanCustomisations(customs)),
+        combo_items: JSON.stringify(isCombo ? cleanCombo() : []),
       };
       const form = new FormData();
       Object.entries(fields).forEach(([k, v]) => form.append(k, String(v)));
@@ -300,6 +325,42 @@ export default function FoodItemFormScreen({ navigation, route }) {
               <Picker key={`sub-${shopType}-${remoteMaster ? 'live' : 'local'}-${category in master ? category : 'own'}-${!category}`} label={tr('food.subcategory')} required value={subcategory} options={subOptions}
                 placeholder={tr('food.select')} onChange={setSubcat} disabled={!category} />
             </View>
+
+            <Text style={s.label}>{tr('combo.kind')}</Text>
+            <View style={s.row}>
+              {[false, true].map(c => (
+                <TouchableOpacity key={String(c)} onPress={() => setIsCombo(c)} style={[s.chip, isCombo === c && s.chipOn]}>
+                  <Ionicons name={c ? 'albums-outline' : 'fast-food-outline'} size={15} color={isCombo === c ? BLUE : '#4B5563'} />
+                  <Text style={[s.chipText, isCombo === c && { color: BLUE }]}>{c ? tr('combo.combo') : tr('combo.single')}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            {isCombo && (
+              <View style={s.comboBox}>
+                <Text style={[s.label, { marginTop: 0 }]}>{tr('combo.inside')}<Text style={s.req}> *</Text></Text>
+                <Text style={s.hint}>{tr('combo.insideHint')}</Text>
+                {comboItems.map((c, i) => (
+                  <View key={i} style={[s.tableRow, { marginBottom: 8 }]}>
+                    <TextInput style={[s.cell, { width: 54, textAlign: 'center' }]} value={c.qty} keyboardType="number-pad" maxLength={2}
+                      onChangeText={v => setComboItem(i, 'qty', v.replace(/[^0-9]/g, ''))} placeholder="1" placeholderTextColor="#6B7280" />
+                    <Text style={{ color: '#6B7280', fontWeight: '700' }}>×</Text>
+                    <TextInput style={[s.cell, { flex: 1 }]} value={c.name} onChangeText={v => setComboItem(i, 'name', v)}
+                      placeholder={i === 0 ? tr('combo.eg1') : tr('combo.eg2')} placeholderTextColor="#6B7280" maxLength={60} />
+                    <TouchableOpacity onPress={() => setComboItems(list => list.length > 1 ? list.filter((_, idx) => idx !== i) : list)} style={{ padding: 6 }}
+                      accessibilityLabel={tr('food.delete')}>
+                      <Ionicons name="close-circle" size={22} color="#9CA3AF" />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+                {comboItems.length < 20 && (
+                  <TouchableOpacity style={s.addVariant} onPress={() => setComboItems(list => [...list, { qty: '1', name: '' }])}>
+                    <Ionicons name="add" size={18} color={BLUE} />
+                    <Text style={s.addVariantText}>{tr('combo.addItem')}</Text>
+                  </TouchableOpacity>
+                )}
+                <Text style={[s.hint, { marginTop: 8, marginBottom: 0 }]}>{tr('combo.priceHint')}</Text>
+              </View>
+            )}
 
             <Text style={s.label}>{tr('food.food_type')}<Text style={s.req}> *</Text></Text>
             <View style={s.row}>
@@ -424,6 +485,7 @@ const s = StyleSheet.create({
   chipOn:      { borderColor: BLUE, backgroundColor: '#EFF6FF' },
   chipText:    { fontSize: 14, fontWeight: '600', color: '#4B5563' },
   divider:     { height: 1, backgroundColor: '#E5E7EB', marginVertical: 16 },
+  comboBox:    { marginTop: 12, padding: 12, borderRadius: radius.md, backgroundColor: '#F5F9FF', borderWidth: 1, borderColor: '#DBEAFE' },
   tableHead:   { flexDirection: 'row', gap: 6, backgroundColor: '#F3F4F6', borderRadius: radius.sm, paddingVertical: 7, paddingHorizontal: 6 },
   th:          { fontSize: 12.5, fontWeight: '700', color: '#374151' },
   variant:     { paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
