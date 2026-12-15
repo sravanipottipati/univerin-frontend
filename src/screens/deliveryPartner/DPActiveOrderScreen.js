@@ -198,7 +198,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
           <Text style={styles.itemsTitle}>{t('dpact.order_items')}</Text>
           {Array.isArray(order.items) && order.items.length > 0 ? order.items.map((item, index) => (
             <View key={index}>
-              <Text style={styles.itemName}>{item.quantity} × {item.product_name}</Text>
+              <Text style={styles.itemName}>{item.quantity} × {item.product_name}{item.prep_minutes != null ? `  ·  ${item.prep_minutes === 0 ? t('prep.readily') : t('prep.min', { n: item.prep_minutes })}` : ''}</Text>
               {comboOf(item).map((c, ci) => <Text key={ci} style={styles.comboLine}>• {comboLine(c)}</Text>)}
             </View>
           )) : <Text style={styles.addr}>{t('dpact.item_details_unavailable')}</Text>}

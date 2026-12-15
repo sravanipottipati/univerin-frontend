@@ -17,6 +17,7 @@ import { useLanguage } from '../../i18n';
 import { foodName } from '../../i18n/foodNames';
 import { radius } from '../../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PRODUCT_PREP } from '../../components/PrepTime';
 const BLUE = '#1669EF';
 const GST_RATES = ['0', '5', '12', '18'];
 
@@ -144,6 +145,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
   const [description, setDesc]    = useState(product?.description || '');
   const [gst, setGst]             = useState(product?.gst_percentage ? String(parseInt(product.gst_percentage, 10)) : '0');
   const [available, setAvailable] = useState(product?.is_available ?? true);
+  const [prepMin, setPrepMin] = useState(product?.prep_minutes ?? null);
   const [rows, setRows] = useState(() => {
     if (product?.variants?.length) return product.variants.map(toRow);
     if (product) return [{ ...toRow({ price: product.price, mrp: product.mrp }), name: '' }];
@@ -222,6 +224,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
     if (isCombo && comboItems.some(c => c.name.trim() && !(parseInt(c.qty, 10) >= 1 && parseInt(c.qty, 10) <= 99))) return tr('combo.badQty');
     const customErr = customisationProblem(customs);
     if (customErr) return customErr;
+    if (prepMin === null) return tr('prep.choose');
     return '';
   };
 
@@ -241,6 +244,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
         price: base.price, mrp: base.mrp ?? '',
         gst_percentage: gstRegistered ? (parseFloat(gst) || 0) : 0,
         is_available: available,
+        prep_minutes: prepMin,
         customisations: JSON.stringify(cleanCustomisations(customs)),
         combo_items: JSON.stringify(isCombo ? cleanCombo() : []),
       };
@@ -442,6 +446,16 @@ export default function FoodItemFormScreen({ navigation, route }) {
                 </View>
               </>
             )}
+
+            <Text style={s.label}>{tr('prep.title')}<Text style={s.req}> *</Text></Text>
+            <View style={s.row}>
+              {PRODUCT_PREP.map((m) => (
+                <TouchableOpacity key={m} onPress={() => setPrepMin(m)} style={[s.chip, prepMin === m && s.chipOn]}
+                  accessibilityRole="radio" accessibilityState={{ selected: prepMin === m }}>
+                  <Text style={[s.chipText, prepMin === m && { color: BLUE }]}>{m === 0 ? tr('prep.readily') : tr('prep.min', { n: m })}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
 
             <Text style={s.label}>{tr('food.availability')}<Text style={s.req}> *</Text></Text>
             <View style={s.row}>

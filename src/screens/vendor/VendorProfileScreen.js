@@ -15,7 +15,10 @@ import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import Constants from 'expo-constants';
 import SellerTabs from '../../components/SellerTabs';
+import { READABLE } from '../../components/wide';
+import useTablet from '../../hooks/useTablet';
 export default function VendorProfileScreen({ navigation }) {
+  const { railPad } = useTablet();
   const { t, lang } = useLanguage();
   const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
@@ -131,7 +134,7 @@ export default function VendorProfileScreen({ navigation }) {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingLeft: railPad }]}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Text style={styles.title}>{t('vprof.profile')}</Text>
         <TouchableOpacity style={styles.bell} onPress={() => navigation.navigate('VendorNotifications')}
@@ -140,7 +143,7 @@ export default function VendorProfileScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingBottom: 110 + insets.bottom }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ ...READABLE, padding: 16, paddingBottom: 110 + insets.bottom }}>
         {/* Who */}
         <View style={styles.card}>
           <View style={styles.who}>

@@ -230,7 +230,7 @@ export default function DPOrderOfferScreen({ navigation }) {
                 <Text style={styles.itemsTitle}>{t('dpoffer.order_items')}</Text>
                 {Array.isArray(item.items) && item.items.length > 0 ? item.items.map((product, index) => (
                   <View key={index}>
-                    <Text style={styles.itemName}>{product.quantity} × {product.product_name}</Text>
+                    <Text style={styles.itemName}>{product.quantity} × {product.product_name}{product.prep_minutes != null ? `  ·  ${product.prep_minutes === 0 ? t('prep.readily') : t('prep.min', { n: product.prep_minutes })}` : ''}</Text>
                     {comboOf(product).map((c, ci) => <Text key={ci} style={styles.comboLine}>• {comboLine(c)}</Text>)}
                   </View>
                 )) : <Text style={styles.itemName}>{t('dpoffer.item_details_unavailable')}</Text>}

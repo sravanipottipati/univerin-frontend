@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '../i18n';
 import { colors } from '../theme';
+import useTablet, { RAIL_WIDTH } from '../hooks/useTablet';
 
 const TABS = [
   { key: 'home',     route: 'VendorHome',     icon: 'home',              iconOff: 'home-outline',       label: 'vhome.dashboard' },
@@ -17,12 +18,13 @@ const TABS = [
 export default function SellerTabs({ navigation, active, newCount = 0 }) {
   const { t } = useLanguage();
   const insets = useSafeAreaInsets();
+  const { rail } = useTablet();
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+    <View style={rail ? [styles.rail, { paddingTop: insets.top + 16 }] : [styles.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
       {TABS.map(tab => {
         const on = tab.key === active;
         return (
-          <TouchableOpacity key={tab.key} style={styles.tab} accessibilityRole="tab" accessibilityState={{ selected: on }}
+          <TouchableOpacity key={tab.key} style={rail ? [styles.railTab, on && styles.railOn] : styles.tab} accessibilityRole="tab" accessibilityState={{ selected: on }}
             onPress={() => { if (!on) navigation.navigate(tab.route); }}>
             <View>
               <Ionicons name={on ? tab.icon : tab.iconOff} size={22} color={on ? colors.brand600 : colors.muted} />
@@ -40,6 +42,9 @@ export default function SellerTabs({ navigation, active, newCount = 0 }) {
 
 const styles = StyleSheet.create({
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 },
+  rail: { position: 'absolute', left: 0, top: 0, bottom: 0, width: RAIL_WIDTH, backgroundColor: colors.surface, borderRightWidth: 1, borderRightColor: colors.line, gap: 8, paddingHorizontal: 8 },
+  railTab: { alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 64, borderRadius: 12 },
+  railOn: { backgroundColor: colors.brand50 },
   tab: { flex: 1, alignItems: 'center', gap: 3, minHeight: 48 },
   label: { fontSize: 12, color: colors.muted, fontWeight: '500' },
   labelOn: { color: colors.brand600, fontWeight: '700' },

@@ -15,6 +15,8 @@ import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
 import SellerTabs from '../../components/SellerTabs';
 import { money, sellerShare, orderLabel } from './sellerShared';
+import { READABLE } from '../../components/wide';
+import useTablet from '../../hooks/useTablet';
 
 // Earnings (redesign, 13 Dec 2026): same look as Dashboard, Orders and Menu.
 const PERIODS = [
@@ -23,6 +25,7 @@ const PERIODS = [
   { key: 'month', days: 30, label: 'vwallet.pMonth' },
 ];
 export default function VendorWalletScreen({ navigation }) {
+  const { railPad } = useTablet();
   const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [period, setPeriod] = useState('today');
@@ -209,7 +212,7 @@ export default function VendorWalletScreen({ navigation }) {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingLeft: railPad }]}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Text style={styles.title}>{t('vwallet.earnings')}</Text>
         <TouchableOpacity style={styles.bell} onPress={() => navigation.navigate('VendorNotifications')}
@@ -220,7 +223,7 @@ export default function VendorWalletScreen({ navigation }) {
 
       <ScrollView showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brand600} colors={[colors.brand600]} />}
-        contentContainerStyle={{ padding: 16, paddingBottom: 110 + insets.bottom }}>
+        contentContainerStyle={{ ...READABLE, padding: 16, paddingBottom: 110 + insets.bottom }}>
 
         {/* Period */}
         <View style={styles.chips}>

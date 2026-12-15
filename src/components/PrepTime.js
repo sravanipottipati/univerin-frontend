@@ -7,18 +7,21 @@ import client from '../api/client';
 import { useLanguage } from '../i18n';
 import { colors, radius } from '../theme';
 
-export const PREP_CHOICES = [10, 15, 20, 30];
+export const PREP_CHOICES = [10, 15, 20, 30];            // on a new order
+export const PRODUCT_PREP = [0, 5, 10, 15, 20, 30, 45, 60];   // on a product; 0 = readily available
 
 export function PrepChips({ value, onChange }) {
   const { t } = useLanguage();
+  // The order's own suggestion (say 45) is offered next to the usual choices.
+  const choices = PREP_CHOICES.includes(value) ? PREP_CHOICES : [...PREP_CHOICES, value].sort((a, b) => a - b);
   return (
     <View style={s.chipsRow}>
       <Text style={s.chipsLabel}>{t('prep.readyIn')}</Text>
-      {PREP_CHOICES.map((m) => {
+      {choices.map((m) => {
         const on = m === value;
         return (
           <TouchableOpacity key={m} style={[s.chip, on && s.chipOn]} onPress={() => onChange(m)} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-            <Text style={[s.chipText, on && s.chipTextOn]}>{t('prep.min', { n: m })}</Text>
+            <Text style={[s.chipText, on && s.chipTextOn]}>{m === 0 ? t('prep.ready') : t('prep.min', { n: m })}</Text>
           </TouchableOpacity>
         );
       })}
@@ -68,13 +71,13 @@ export function FindingPartner() {
 const s = StyleSheet.create({
   chipsRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, flexWrap: 'wrap' },
   chipsLabel: { fontSize: 13, fontWeight: '700', color: colors.ink2, marginRight: 2 },
-  chip: { paddingHorizontal: 12, height: 34, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface },
+  chip: { paddingHorizontal: 12, height: 40, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface },
   chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   chipText: { fontSize: 13, fontWeight: '700', color: colors.ink2 },
   chipTextOn: { color: '#fff' },
   readyRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, padding: 8, borderRadius: radius.sm, backgroundColor: colors.warning50 },
   readyText: { flex: 1, fontSize: 14, fontWeight: '700' },
-  addBtn: { paddingHorizontal: 12, height: 32, minWidth: 64, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.brand600 },
+  addBtn: { paddingHorizontal: 12, height: 40, minWidth: 64, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.brand600 },
   addText: { fontSize: 13, fontWeight: '800', color: colors.brand700 },
   finding: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, padding: 8, borderRadius: radius.sm, backgroundColor: colors.brand50 },
   findingText: { fontSize: 13, fontWeight: '600', color: colors.brand700 },

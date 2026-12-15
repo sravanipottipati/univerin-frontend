@@ -17,11 +17,13 @@ import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import { StatusBadge } from '../../components/ui';
 import SellerTabs from '../../components/SellerTabs';
-import { minutesAgo } from './sellerShared';
-import { PrepChips, ReadyIn, minutesLeft } from '../../components/PrepTime';
-import { comboOf, comboLine } from '../../utils/combo';
+import { ReadyIn } from '../../components/PrepTime';
+import CardGrid from '../../components/CardGrid';
+import SellerOrderCard from '../../components/SellerOrderCard';
+import { READABLE } from '../../components/wide';
+import useOrderActions from '../../hooks/useOrderActions';
+import useTablet from '../../hooks/useTablet';
 
-const ACCEPT_MINUTES = 10;   // sellers must respond within 10 minutes (founder rule)
 const CHART_HOURS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
 const money = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
@@ -34,6 +36,7 @@ const sellerShare = (o) => {
 
 export default function VendorHomeScreen({ navigation }) {
   const { t } = useLanguage();
+  const { railPad, columns } = useTablet();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const [shop, setShop] = useState(null);
@@ -44,7 +47,6 @@ export default function VendorHomeScreen({ navigation }) {
   const [toggling, setToggling] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isConnected, setIsConnected] = useState(true);
-  const [busyId, setBusyId] = useState(null);
   const [now, setNow] = useState(Date.now());
   const mounted = useRef(true);
 
@@ -107,31 +109,7 @@ export default function VendorHomeScreen({ navigation }) {
     }
   };
 
-  const [prep, setPrep] = useState({});
-  const setStatus = async (order, status) => {
-    setBusyId(order.id);
-    try {
-      await client.post(`/orders/${order.id}/status/`, status === 'accepted' ? { status, prep_minutes: prep[order.id] || 10 } : { status });
-      await fetchData();
-    } catch (e) {
-      Alert.alert(t('vorder.error'), e.response?.data?.error || t('vorder.updateFailed'));
-    } finally {
-      setBusyId(null);
-    }
-  };
-
-  const findPartner = async (order) => {
-    setBusyId(order.id);
-    try {
-      const res = await client.post(`/orders/${order.id}/request-delivery/`);
-      await fetchData();
-      Alert.alert(t('vorder.delivery_partner'), res.data?.message || t('vorder.deliveryRequested'));
-    } catch (e) {
-      Alert.alert(t('vorder.delivery_request_failed'), e.response?.data?.error || t('vorder.noPartner'));
-    } finally {
-      setBusyId(null);
-    }
-  };
+  const actions = useOrderActions(fetchData);
 
   if (loading) {
     return (
@@ -155,18 +133,11 @@ export default function VendorHomeScreen({ navigation }) {
   const maxCount = Math.max(1, ...counts);
   const hourNow = new Date(now).getHours();
 
-  const timeLeft = (o) => {
-    const ms = new Date(o.created_at).getTime() + ACCEPT_MINUTES * 60000 - now;
-    if (ms <= 0) return { late: true, text: t('vhome.late'), frac: 0 };
-    const s = Math.floor(ms / 1000);
-    return { late: false, text: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, frac: ms / (ACCEPT_MINUTES * 60000) };
-  };
-  const ago = (o) => minutesAgo(o, now, t);
   const itemsLine = (o) => (o.items || []).slice(0, 3)
     .map(i => `${i.quantity} × ${i.product_name || i.name}`).join('  ·  ');
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingLeft: railPad }]}>
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.logo}>
@@ -185,7 +156,7 @@ export default function VendorHomeScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={READABLE}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brand600} colors={[colors.brand600]} />}>
 
         {!isConnected && (
@@ -284,51 +255,12 @@ export default function VendorHomeScreen({ navigation }) {
             <Text style={styles.emptyTitle}>{t('vhome.noNewOrders')}</Text>
             <Text style={styles.emptySub}>{t('vhome.new_orders_will_appear_here')}</Text>
           </View>
-        ) : newOrders.slice(0, 3).map(o => {
-          const left = timeLeft(o);
-          const ring = left.late ? colors.danger600 : colors.brand600;
-          return (
-            <View key={o.id} style={[styles.newCard, { borderColor: ring }]}>
-              <TouchableOpacity style={styles.newTop} onPress={() => navigation.navigate('VendorOrderDetail', { orderId: o.id })}>
-                <View style={[styles.timer, { borderColor: ring, backgroundColor: left.late ? colors.danger50 : colors.brand50 }]}>
-                  <Text style={[styles.timerText, { color: left.late ? colors.danger600 : colors.brand700 }]}>{left.text}</Text>
-                  {!left.late && <Text style={styles.timerSub}>{t('vhome.left')}</Text>}
-                </View>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <View style={styles.rowBetween}>
-                    <Text style={styles.orderNo} numberOfLines={1}>#{o.order_number || o.id?.slice(0, 8).toUpperCase()}</Text>
-                    <Text style={styles.amount}>{money(parseFloat(o.subtotal) || 0)}</Text>
-                  </View>
-                  <Text style={styles.meta} numberOfLines={1}>{[o.buyer_name, ago(o)].filter(Boolean).join('  ·  ')}</Text>
-                  <View style={[styles.payPill, { backgroundColor: o.payment_mode === 'online' ? colors.success50 : colors.warning50 }]}>
-                    <Text style={[styles.payText, { color: o.payment_mode === 'online' ? colors.success700 : colors.warning700 }]}>
-                      {o.payment_mode === 'online' ? t('vhome.paidOnline') : t('vhome.cashOnDelivery')}
-                    </Text>
-                  </View>
-                </View>
-              </TouchableOpacity>
-              {(o.items || []).length > 0 && (
-                <View style={{ marginTop: 8, gap: 2 }}>
-                  {(o.items || []).map((i, idx) => (
-                    <View key={i.id || idx}>
-                      <Text style={{ fontSize: 14, lineHeight: 20, color: colors.ink, fontWeight: '500' }}>{i.quantity} × {i.product_name || i.name}</Text>
-                      {comboOf(i).map((c, ci) => <Text key={ci} style={{ fontSize: 12, lineHeight: 17, color: colors.muted, marginLeft: 14 }}>• {comboLine(c)}</Text>)}
-                    </View>
-                  ))}
-                </View>
-              )}
-              <PrepChips value={prep[o.id] || 10} onChange={(m) => setPrep((p) => ({ ...p, [o.id]: m }))} />
-              <View style={styles.actions}>
-                <TouchableOpacity style={styles.rejectBtn} onPress={() => navigation.navigate('VendorOrderDetail', { orderId: o.id })}>
-                  <Text style={styles.rejectText}>{t('vhome.reject')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.acceptBtn} disabled={busyId === o.id} onPress={() => setStatus(o, 'accepted')}>
-                  {busyId === o.id ? <ActivityIndicator color="#fff" /> : <Text style={styles.acceptText}>{t('vhome.accept')}</Text>}
-                </TouchableOpacity>
-              </View>
-            </View>
-          );
-        })}
+        ) : (
+          <View style={styles.newGrid}>
+            <CardGrid columns={Math.min(columns, 2)} items={newOrders.slice(0, 4)}
+              render={(o) => <SellerOrderCard key={o.id} order={o} now={now} actions={actions} onChanged={fetchData} />} />
+          </View>
+        )}
 
         {/* In the kitchen */}
         {kitchen.length > 0 && (
@@ -340,7 +272,7 @@ export default function VendorHomeScreen({ navigation }) {
               {kitchen.map(o => {
                 const hasPartner = !!(o.delivery_partner || o.delivery_partner_id);
                 const action = o.status === 'accepted'
-                  ? { label: t('vhome.startPreparing'), run: () => setStatus(o, 'preparing') }
+                  ? { label: t('vhome.startPreparing'), run: () => actions.start(o) }
                   : null;   // partners are offered the order automatically on accept
                 return (
                   <TouchableOpacity key={o.id} style={styles.kCard} activeOpacity={0.9}
@@ -353,8 +285,8 @@ export default function VendorHomeScreen({ navigation }) {
                     <Text style={styles.kMeta}>{hasPartner ? t('vhome.partnerComing') : t('prep.findingPartner')}</Text>
                     <ReadyIn order={o} now={now} onChanged={fetchData} />
                     {action ? (
-                      <TouchableOpacity style={styles.kBtn} disabled={busyId === o.id} onPress={action.run}>
-                        {busyId === o.id ? <ActivityIndicator color={colors.brand700} /> : <Text style={styles.kBtnText}>{action.label}</Text>}
+                      <TouchableOpacity style={styles.kBtn} disabled={actions.busyId === o.id} onPress={action.run}>
+                        {actions.busyId === o.id ? <ActivityIndicator color={colors.brand700} /> : <Text style={styles.kBtnText}>{action.label}</Text>}
                       </TouchableOpacity>
                     ) : null}
                   </TouchableOpacity>
@@ -376,6 +308,7 @@ const card = { backgroundColor: colors.surface, borderRadius: radius.lg, borderW
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.page },
+  newGrid: { paddingHorizontal: 16 },
   loading: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.page },
 
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
@@ -423,23 +356,7 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 15, fontWeight: '700', color: colors.ink },
   emptySub: { fontSize: 13, color: colors.muted, textAlign: 'center' },
 
-  newCard: { ...card, borderWidth: 2, marginHorizontal: 16, marginBottom: 12, padding: 14 },
-  newTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  timer: { width: 60, height: 60, borderRadius: 30, borderWidth: 4, alignItems: 'center', justifyContent: 'center' },
-  timerText: { fontSize: 15, fontWeight: '800' },
-  timerSub: { fontSize: 11, color: colors.muted, marginTop: -2 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  orderNo: { fontSize: 15, fontWeight: '700', color: colors.ink, flexShrink: 1 },
-  amount: { fontSize: 17, fontWeight: '800', color: colors.ink },
-  meta: { fontSize: 12, color: colors.muted, marginTop: 2 },
-  payPill: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2, marginTop: 6 },
-  payText: { fontSize: 12, fontWeight: '600' },
-  items: { marginTop: 12, padding: 10, backgroundColor: colors.page, borderRadius: radius.md, fontSize: 13, lineHeight: 20, color: colors.ink2 },
-  actions: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  rejectBtn: { flex: 1, height: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
-  rejectText: { fontSize: 15, fontWeight: '600', color: colors.danger600 },
-  acceptBtn: { flex: 2, height: 48, borderRadius: radius.md, backgroundColor: colors.brand600, alignItems: 'center', justifyContent: 'center' },
-  acceptText: { fontSize: 15, fontWeight: '700', color: '#fff' },
 
   kCard: { ...card, width: 220, padding: 12 },
   kNo: { fontSize: 14, fontWeight: '700', color: colors.ink, flexShrink: 1 },

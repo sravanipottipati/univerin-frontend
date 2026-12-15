@@ -119,6 +119,23 @@ import VendorNotificationsScreen from './src/screens/vendor/VendorNotificationsS
 import VendorEditShopScreen from './src/screens/vendor/VendorEditShopScreen';
 import VendorPrinterScreen from './src/screens/vendor/VendorPrinterScreen';
 import VendorHelpScreen from './src/screens/vendor/VendorHelpScreen';
+import wide from './src/components/wide';
+
+// Seller forms and pages: centred on tablets.
+const Wide = {
+  Coupons: wide(VendorCouponsScreen),
+  Agreement: wide(VendorAgreementScreen),
+  Insights: wide(VendorInsightsScreen),
+  CouponForm: wide(VendorCouponFormScreen),
+  OrderDetail: wide(VendorOrderDetailScreen),
+  AddProduct: wide(VendorAddProductScreen),
+  EditProduct: wide(VendorEditProductScreen),
+  Register: wide(VendorRegisterScreen),
+  Notifications: wide(VendorNotificationsScreen),
+  Help: wide(VendorHelpScreen),
+  EditShop: wide(VendorEditShopScreen),
+  Printer: wide(VendorPrinterScreen),
+};
 
 const Stack = createNativeStackNavigator();
 
@@ -222,22 +239,22 @@ function AppNavigator() {
         <Stack.Screen name="DPPayout" component={DPPayoutScreen} />
         <Stack.Screen name="DPNotifications" component={DPNotificationsScreen} />
         <Stack.Screen name="VendorOrders"        component={VendorOrdersScreen} />
-        <Stack.Screen name="VendorCoupons"       component={VendorCouponsScreen} />
-        <Stack.Screen name="VendorAgreement"     component={VendorAgreementScreen} />
-        <Stack.Screen name="VendorInsights"      component={VendorInsightsScreen} />
-        <Stack.Screen name="VendorCouponForm"    component={VendorCouponFormScreen} />
+        <Stack.Screen name="VendorCoupons"       component={Wide.Coupons} />
+        <Stack.Screen name="VendorAgreement"     component={Wide.Agreement} />
+        <Stack.Screen name="VendorInsights"      component={Wide.Insights} />
+        <Stack.Screen name="VendorCouponForm"    component={Wide.CouponForm} />
         <Stack.Screen name="VendorCouponScan"    component={VendorCouponScanScreen} />
-        <Stack.Screen name="VendorOrderDetail"   component={VendorOrderDetailScreen} />
+        <Stack.Screen name="VendorOrderDetail"   component={Wide.OrderDetail} />
         <Stack.Screen name="VendorProducts"      component={VendorProductsScreen} />
-        <Stack.Screen name="VendorAddProduct"    component={VendorAddProductScreen} />
-        <Stack.Screen name="VendorEditProduct"   component={VendorEditProductScreen} />
+        <Stack.Screen name="VendorAddProduct"    component={Wide.AddProduct} />
+        <Stack.Screen name="VendorEditProduct"   component={Wide.EditProduct} />
         <Stack.Screen name="VendorWallet"        component={VendorWalletScreen} />
         <Stack.Screen name="VendorProfile"       component={VendorProfileScreen} />
-        <Stack.Screen name="VendorRegister"      component={VendorRegisterScreen} />
-        <Stack.Screen name="VendorNotifications" component={VendorNotificationsScreen} />
-        <Stack.Screen name="VendorHelp"          component={VendorHelpScreen} />
-        <Stack.Screen name="VendorEditShop"      component={VendorEditShopScreen} />
-        <Stack.Screen name="VendorPrinter"       component={VendorPrinterScreen} />
+        <Stack.Screen name="VendorRegister"      component={Wide.Register} />
+        <Stack.Screen name="VendorNotifications" component={Wide.Notifications} />
+        <Stack.Screen name="VendorHelp"          component={Wide.Help} />
+        <Stack.Screen name="VendorEditShop"      component={Wide.EditShop} />
+        <Stack.Screen name="VendorPrinter"       component={Wide.Printer} />
 
       </Stack.Navigator>
     </NavigationContainer>

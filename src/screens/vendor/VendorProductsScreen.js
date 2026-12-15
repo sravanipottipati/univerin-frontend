@@ -15,6 +15,8 @@ import { useLanguage } from '../../i18n';
 import { foodName } from '../../i18n/foodNames';
 import { colors, radius } from '../../theme';
 import SellerTabs from '../../components/SellerTabs';
+import { READABLE } from '../../components/wide';
+import useTablet from '../../hooks/useTablet';
 const BLUE = colors.brand600;
 const FOOD_DOT = {
   veg:     { color: '#15803D', label: 'Veg' },
@@ -41,6 +43,7 @@ const foodTypeOf = (p) => p.food_type || (p.is_veg === false ? 'non_veg' : 'veg'
 const sectionOf = (p) => (p.category && !/^[a-z_]+$/.test(p.category) ? p.category : 'Other');
 
 export default function VendorProductsScreen({ navigation }) {
+  const { railPad } = useTablet();
   const { t, lang } = useLanguage();
   const insets = useSafeAreaInsets();
   const [products, setProducts]     = useState([]);
@@ -218,7 +221,7 @@ export default function VendorProductsScreen({ navigation }) {
   );
 
   return (
-    <View style={st.container}>
+    <View style={[st.container, { paddingLeft: railPad }]}>
       <View style={[st.header, { paddingTop: insets.top + 12 }]}>
         <View style={{ flex: 1 }}>
           <Text style={st.headerTitle}>{t('vprod.my_menu')}</Text>
@@ -261,7 +264,7 @@ export default function VendorProductsScreen({ navigation }) {
         <View style={st.center}><ActivityIndicator size="large" color={BLUE} /></View>
       ) : (
         <ScrollView keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ padding: 16, paddingBottom: 110 + insets.bottom }}
+          contentContainerStyle={{ ...READABLE, padding: 16, paddingBottom: 110 + insets.bottom }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[BLUE]} />}>
           {best && products.length > 0 && (
             <View style={st.bestCard}>

@@ -1,11 +1,9 @@
 // Seller orders (redesign, Dec 2026): tabs by what the kitchen has to do,
 // with the next step as a button on every order.
-import { getAutoPrint, printOrderTicket } from '../../utils/printOrder';
-import { directPrint, printerErrorKey } from '../../utils/printer';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator,
-  RefreshControl, TextInput, Alert,
+  RefreshControl, TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,11 +11,11 @@ import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
-import { StatusBadge } from '../../components/ui';
+import CardGrid from '../../components/CardGrid';
+import SellerOrderCard from '../../components/SellerOrderCard';
+import useOrderActions from '../../hooks/useOrderActions';
+import useTablet from '../../hooks/useTablet';
 import SellerTabs from '../../components/SellerTabs';
-import { money, sellerShare, acceptTimer, minutesAgo, orderLabel } from './sellerShared';
-import { PrepChips, ReadyIn, FindingPartner } from '../../components/PrepTime';
-import { comboOf, comboLine } from '../../utils/combo';
 
 const TABS = [
   { key: 'new',     statuses: ['placed'],                 label: 'vorders.tabNew' },
@@ -28,7 +26,8 @@ const TABS = [
 ];
 
 export default function VendorOrdersScreen({ navigation, route }) {
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
+  const { railPad, columns } = useTablet();
   const insets = useSafeAreaInsets();
   const [orders, setOrders] = useState([]);
   const [shop, setShop] = useState(null);
@@ -36,7 +35,6 @@ export default function VendorOrdersScreen({ navigation, route }) {
   const [refreshing, setRefreshing] = useState(false);
   const [tab, setTab] = useState(route?.params?.tab || 'new');
   const [search, setSearch] = useState('');
-  const [busyId, setBusyId] = useState(null);
   const [now, setNow] = useState(Date.now());
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
@@ -70,33 +68,7 @@ export default function VendorOrdersScreen({ navigation, route }) {
     }, [])
   );
 
-  // Prep time chosen per new order (default 10 min).
-  const [prep, setPrep] = useState({});
-  const setStatus = async (o, status) => {
-    setBusyId(o.id);
-    try {
-      await client.post(`/orders/${o.id}/status/`, status === 'accepted' ? { status, prep_minutes: prep[o.id] || 10 } : { status });
-      await fetchOrders();
-      if (status === 'accepted' && (await getAutoPrint())) {
-        // The order is already accepted; a printer problem is only reported.
-        printOrderTicket(o, undefined, { auto: true })
-          .catch((e) => { if (directPrint && e?.code) Alert.alert(t('prn.title'), t(printerErrorKey(e))); });
-      }
-    } catch (e) {
-      Alert.alert(t('vorder.error'), e.response?.data?.error || t('vorder.updateFailed'));
-    } finally { setBusyId(null); }
-  };
-
-  const findPartner = async (o) => {
-    setBusyId(o.id);
-    try {
-      const res = await client.post(`/orders/${o.id}/request-delivery/`);
-      await fetchOrders();
-      Alert.alert(t('vorder.delivery_partner'), res.data?.message || t('vorder.deliveryRequested'));
-    } catch (e) {
-      Alert.alert(t('vorder.delivery_request_failed'), e.response?.data?.error || t('vorder.noPartner'));
-    } finally { setBusyId(null); }
-  };
+  const actions = useOrderActions(fetchOrders);
 
   const q = search.trim().toLowerCase();
   const matches = (o) => !q
@@ -114,107 +86,8 @@ export default function VendorOrdersScreen({ navigation, route }) {
   const todayStr = new Date().toDateString();
   const todayCount = orders.filter(o => new Date(o.created_at).toDateString() === todayStr).length;
 
-  const open = (o) => navigation.navigate('VendorOrderDetail', { orderId: o.id });
-
-  const renderOrder = (o) => {
-    const busy = busyId === o.id;
-    const paid = o.payment_mode === 'online';
-    const header = (
-      <>
-        <View style={styles.rowBetween}>
-          <Text style={styles.orderNo} numberOfLines={1}>{orderLabel(o)}</Text>
-          <Text style={styles.amount}>{money(o.subtotal)}</Text>
-        </View>
-        <View style={[styles.rowBetween, { marginTop: 2 }]}>
-          <Text style={styles.meta} numberOfLines={1}>{[o.buyer_name, minutesAgo(o, now, t)].filter(Boolean).join('  ·  ')}</Text>
-          <Text style={[styles.pay, { color: paid ? colors.success700 : colors.warning700 }]}>
-            {paid ? t('vhome.paidOnline') : t('vhome.cashOnDelivery')}
-          </Text>
-        </View>
-        {(o.items || []).length > 0 && (
-          <View style={styles.itemList}>
-            {(o.items || []).map((i, idx) => (
-              <View key={i.id || idx}>
-                <Text style={styles.itemLine}>{i.quantity} × {i.product_name || i.name}</Text>
-                {comboOf(i).map((c, ci) => <Text key={ci} style={styles.comboLine}>• {comboLine(c)}</Text>)}
-              </View>
-            ))}
-          </View>
-        )}
-        {!!o.instructions && (
-          <View style={styles.note}>
-            <Ionicons name="chatbox-ellipses-outline" size={14} color={colors.warning700} />
-            <Text style={styles.noteText} numberOfLines={2}>{o.instructions}</Text>
-          </View>
-        )}
-      </>
-    );
-
-    if (o.status === 'placed') {
-      const timer = acceptTimer(o, now, t);
-      const hot = timer.late || timer.urgent;
-      return (
-        <View key={o.id} style={[styles.card, hot && { borderColor: '#FCA5A5' }]}>
-          <View style={[styles.timerBar, { backgroundColor: hot ? colors.danger50 : colors.brand50 }]}>
-            <Ionicons name="timer-outline" size={16} color={hot ? colors.danger600 : colors.brand700} />
-            <Text style={[styles.timerText, { color: hot ? colors.danger600 : colors.brand700 }]}>
-              {timer.late ? t('vorders.lateAccept') : t('vorders.acceptWithin', { time: timer.text })}
-            </Text>
-          </View>
-          <TouchableOpacity activeOpacity={0.85} onPress={() => open(o)}>{header}</TouchableOpacity>
-          <PrepChips value={prep[o.id] || 10} onChange={(m) => setPrep((p) => ({ ...p, [o.id]: m }))} />
-          <View style={styles.actions}>
-            <TouchableOpacity style={styles.rejectBtn} onPress={() => open(o)}>
-              <Text style={styles.rejectText}>{t('vhome.reject')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.primaryBtn} disabled={busy} onPress={() => setStatus(o, 'accepted')}>
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>{t('vhome.accept')}</Text>}
-            </TouchableOpacity>
-          </View>
-        </View>
-      );
-    }
-
-    if (o.status === 'accepted' || o.status === 'preparing') {
-      const hasPartner = !!(o.delivery_partner || o.delivery_partner_id);
-      // Partners are offered the order automatically on accept: sellers never search for one.
-      const next = o.status === 'accepted'
-        ? { label: t('vhome.startPreparing'), run: () => setStatus(o, 'preparing') }
-        : null;
-      return (
-        <View key={o.id} style={styles.card}>
-          <View style={[styles.rowBetween, { marginBottom: 8 }]}>
-            <StatusBadge status={o.status} label={t(`vorder.status.${o.status}`)} />
-            {hasPartner && <Text style={styles.partner}>{t('vhome.partnerComing')}</Text>}
-          </View>
-          <TouchableOpacity activeOpacity={0.85} onPress={() => open(o)}>{header}</TouchableOpacity>
-          <ReadyIn order={o} now={now} onChanged={fetchOrders} />
-          {!hasPartner && <FindingPartner />}
-          {next && (
-            <TouchableOpacity style={styles.secondaryBtn} disabled={busy} onPress={next.run}>
-              {busy ? <ActivityIndicator color={colors.brand700} /> : <Text style={styles.secondaryText}>{next.label}</Text>}
-            </TouchableOpacity>
-          )}
-        </View>
-      );
-    }
-
-    // On the way, done, cancelled
-    return (
-      <TouchableOpacity key={o.id} style={styles.card} activeOpacity={0.85} onPress={() => open(o)}>
-        <View style={[styles.rowBetween, { marginBottom: 8 }]}>
-          <StatusBadge status={o.status} label={t(`vorder.status.${o.status}`)} />
-          {o.status === 'delivered' && (
-            <Text style={styles.earned}>{t('vorders.youEarned', { amount: money(sellerShare(o)) })}</Text>
-          )}
-        </View>
-        {header}
-      </TouchableOpacity>
-    );
-  };
-
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingLeft: railPad }]}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.rowBetween}>
           <Text style={styles.title}>{t('vorders.orders')}</Text>
@@ -267,7 +140,10 @@ export default function VendorOrdersScreen({ navigation, route }) {
               <Text style={styles.emptyTitle}>{t('vorders.emptyTab', { tab: t(TABS.find(x => x.key === tab).label) })}</Text>
               <Text style={styles.emptySub}>{t('vorders.orders_will_appear_here')}</Text>
             </View>
-          ) : list.map(renderOrder)}
+          ) : (
+            <CardGrid columns={columns} items={list}
+              render={(o) => <SellerOrderCard key={o.id} order={o} now={now} actions={actions} onChanged={fetchOrders} />} />
+          )}
         </ScrollView>
       )}
 
@@ -299,29 +175,7 @@ const styles = StyleSheet.create({
   notice: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 12, padding: 12, borderRadius: radius.md },
   noticeText: { flex: 1, fontSize: 13, fontWeight: '600' },
 
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14 },
-  timerBar: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 10 },
-  timerText: { fontSize: 13, fontWeight: '700' },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  orderNo: { fontSize: 15, fontWeight: '700', color: colors.ink, flexShrink: 1 },
-  amount: { fontSize: 17, fontWeight: '800', color: colors.ink },
-  meta: { fontSize: 12, color: colors.muted, flexShrink: 1 },
-  pay: { fontSize: 12, fontWeight: '600' },
-  items: { fontSize: 13, lineHeight: 20, color: colors.ink2, marginTop: 8 },
-  itemList: { marginTop: 8, gap: 2 },
-  itemLine: { fontSize: 14, lineHeight: 20, color: colors.ink, fontWeight: '500' },
-  comboLine: { fontSize: 12, lineHeight: 17, color: colors.muted, marginLeft: 14 },
-  note: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 8, backgroundColor: colors.warning50, borderRadius: radius.sm, padding: 8 },
-  noteText: { flex: 1, fontSize: 13, color: colors.warning700 },
-  partner: { fontSize: 12, fontWeight: '600', color: colors.brand700, flexShrink: 1, textAlign: 'right' },
-  earned: { fontSize: 13, fontWeight: '700', color: colors.success700 },
-  actions: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  rejectBtn: { flex: 1, height: 46, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
-  rejectText: { fontSize: 14, fontWeight: '600', color: colors.danger600 },
-  primaryBtn: { flex: 2, height: 46, borderRadius: radius.md, backgroundColor: colors.brand600, alignItems: 'center', justifyContent: 'center' },
-  primaryText: { fontSize: 15, fontWeight: '700', color: '#fff' },
-  secondaryBtn: { marginTop: 12, height: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.brand600, backgroundColor: colors.brand50, alignItems: 'center', justifyContent: 'center' },
-  secondaryText: { fontSize: 14, fontWeight: '700', color: colors.brand700 },
 
   empty: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, alignItems: 'center', padding: 28, gap: 6 },
   emptyTitle: { fontSize: 15, fontWeight: '700', color: colors.ink, textAlign: 'center' },
