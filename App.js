@@ -117,6 +117,7 @@ import VendorProfileScreen from './src/screens/vendor/VendorProfileScreen';
 import VendorRegisterScreen from './src/screens/vendor/VendorRegisterScreen';
 import VendorNotificationsScreen from './src/screens/vendor/VendorNotificationsScreen';
 import VendorEditShopScreen from './src/screens/vendor/VendorEditShopScreen';
+import VendorLoginNumberScreen from './src/screens/vendor/VendorLoginNumberScreen';
 import VendorPrinterScreen from './src/screens/vendor/VendorPrinterScreen';
 import VendorHelpScreen from './src/screens/vendor/VendorHelpScreen';
 import wide from './src/components/wide';
@@ -135,6 +136,7 @@ const Wide = {
   Help: wide(VendorHelpScreen),
   EditShop: wide(VendorEditShopScreen),
   Printer: wide(VendorPrinterScreen),
+  LoginNumber: wide(VendorLoginNumberScreen),
 };
 
 const Stack = createNativeStackNavigator();
@@ -254,6 +256,7 @@ function AppNavigator() {
         <Stack.Screen name="VendorNotifications" component={Wide.Notifications} />
         <Stack.Screen name="VendorHelp"          component={Wide.Help} />
         <Stack.Screen name="VendorEditShop"      component={Wide.EditShop} />
+        <Stack.Screen name="VendorLoginNumber"   component={Wide.LoginNumber} />
         <Stack.Screen name="VendorPrinter"       component={Wide.Printer} />
 
       </Stack.Navigator>

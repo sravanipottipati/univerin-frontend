@@ -187,6 +187,7 @@ export default function VendorProfileScreen({ navigation }) {
         <Text style={styles.section}>{t('vprof.secShop')}</Text>
         <View style={styles.card}>
           <Row icon="storefront-outline" label={t('vprof.edit_profile')} onPress={() => navigation.navigate('VendorEditShop', { shop })} />
+          <Row icon="call-outline" tint={colors.success700} bg={colors.success50} label={t('loginNo.title')} onPress={() => navigation.navigate('VendorLoginNumber')} />
           <Row icon="restaurant-outline" tint={colors.warning700} bg={colors.warning50} label={t('vprof.my_products')} onPress={() => navigation.navigate('VendorProducts')} />
           <Row icon="pricetags-outline" tint={colors.accent700} bg={colors.accent50} label={t('vcoup.title')} onPress={() => navigation.navigate('VendorCoupons')} />
           <Row icon="stats-chart-outline" label={t('vins.title')} onPress={() => navigation.navigate('VendorInsights')} last />
