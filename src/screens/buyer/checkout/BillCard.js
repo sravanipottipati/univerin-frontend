@@ -91,7 +91,7 @@ function ServerBill({ quote, calcDistance, distance }) {
       <Row label={t('checkout.platformFeeV2')} value={rupees(quote.platform_fee)} />
       <Row label={withRate(t('checkout.platformGst'), quote.gst_rates?.platform)} value={rupees(quote.platform_gst)} />
       {Number(quote.univerin_discount) > 0 && (
-        <Row label={t('checkout.discount')} value={`−${rupees(quote.univerin_discount)}`} />
+        <Row label={t('checkout.univerinOffer')} value={`−${rupees(quote.univerin_discount)}`} />
       )}
       <View style={styles.divider} />
       <View style={styles.billTotalRow}>

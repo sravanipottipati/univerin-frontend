@@ -1,4 +1,4 @@
-// Restaurant coupons at checkout (founder's addendum A, 12 Dec 2026).
+// Restaurant coupons and UNIVERIN's own offers at checkout. Only one is used per order.
 // The server picks the best coupon automatically; the buyer can change or remove it.
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
@@ -21,6 +21,7 @@ export default function CouponCard({ meta, choice, setChoice }) {
           <View style={{ flex: 1 }}>
             <Text style={s.appliedCode}>{applied.code} · {t('checkout.youSave', { amount: Number(applied.discount).toFixed(2) })}</Text>
             <Text style={s.sub}>{applied.headline}</Text>
+            {applied.paid_by === 'univerin' && <Text style={s.ours}>{t('checkout.univerinOffer')}</Text>}
           </View>
           <TouchableOpacity onPress={() => setChoice('')}><Text style={s.remove}>{t('checkout.removeCoupon')}</Text></TouchableOpacity>
         </View>
@@ -28,7 +29,8 @@ export default function CouponCard({ meta, choice, setChoice }) {
       {meta?.error ? <Text style={s.error}>{meta.error}</Text> : null}
       {available.map((c) => (
         <TouchableOpacity key={c.code} style={s.option} onPress={() => setChoice(c.code)}>
-          <View style={{ flex: 1 }}><Text style={s.optCode}>{c.code}</Text><Text style={s.sub}>{c.headline}</Text></View>
+          <View style={{ flex: 1 }}><Text style={s.optCode}>{c.code}</Text><Text style={s.sub}>{c.headline}</Text>
+            {c.paid_by === 'univerin' && <Text style={s.ours}>{t('checkout.univerinOffer')}</Text>}</View>
           <Text style={s.apply}>{t('checkout.applyCoupon')}</Text>
         </TouchableOpacity>
       ))}
@@ -50,6 +52,7 @@ const s = StyleSheet.create({
   applied: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F0FDF4', borderRadius: radius.md, padding: 10, borderWidth: 1, borderColor: '#BBF7D0' },
   appliedCode: { fontSize: 14, fontWeight: '700', color: '#15803D' },
   sub: { fontSize: 12, color: '#6B7280', marginTop: 2 },
+  ours: { fontSize: 12, fontWeight: '700', color: '#1669ef', marginTop: 2 },
   remove: { color: '#B91C1C', fontWeight: '700', fontSize: 13 },
   error: { color: '#B91C1C', fontSize: 13, marginTop: 6 },
   option: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
