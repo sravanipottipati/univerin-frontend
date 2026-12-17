@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
+import BottomSpace from '../../components/BottomSpace';
 const GOOGLE_API_KEY = 'AIzaSyCS_YRu6O61LCZn_QlypzjcjSdeRqbQaDI';
 
 export default function VendorMapPickerScreen({ navigation, route }) {
@@ -95,6 +96,7 @@ export default function VendorMapPickerScreen({ navigation, route }) {
           : <Text style={styles.addressText}>{address || t('vmap.tapToSelect')}</Text>
         }
         <Button onPress={handleConfirm} style={styles.confirmBtn}>{t('vmap.confirm_shop_location')}</Button>
+        <BottomSpace have={34} />
       </View>
     </View>
   );

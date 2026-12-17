@@ -9,6 +9,7 @@ import client from '../../api/client';
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
+import BottomSpace from '../../components/BottomSpace';
 export default function ForgotPasswordScreen({ navigation }) {
   const { t } = useLanguage();
   const [step, setStep]                       = useState(1);
@@ -295,7 +296,7 @@ export default function ForgotPasswordScreen({ navigation }) {
         )}
 
         <Text style={styles.footer}>{t('forgot.univerin_your_local_shops_delivered')}</Text>
-        <View style={{ height: 40 }} />
+        <BottomSpace h={40} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../i18n';
 import ScreenHeader from '../../components/ScreenHeader';
 import { radius } from '../../theme';
+import BottomSpace from '../../components/BottomSpace';
 export default function DPHelpScreen({ navigation }) {
   const { t } = useLanguage();
   return (
@@ -42,6 +43,7 @@ export default function DPHelpScreen({ navigation }) {
         <Text style={styles.faqQ}>{t('dphelp.when_will_my_earnings_be')}</Text>
         <Text style={styles.faqA}>{t('dphelp.settlement_details_will_be_shared')}</Text>
       </View>
+      <BottomSpace have={40} />
     </ScrollView>
     </View>
   );

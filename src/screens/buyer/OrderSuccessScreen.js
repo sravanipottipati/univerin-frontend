@@ -9,7 +9,9 @@ import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import CardHead from '../../components/CardHead';
 import { Button } from '../../components/ui';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 export default function OrderSuccessScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   const { t } = useLanguage();
   const { order, calculatedTotal } = route.params || {};
   const scaleAnim = useRef(new Animated.Value(0)).current;
@@ -162,10 +164,10 @@ export default function OrderSuccessScreen({ navigation, route }) {
           <Text style={styles.homeBtnText}>{t('succ.back_to_home')}</Text>
         </TouchableOpacity>
 
-        <View style={{ height: 100 }} />
+        <View style={{ height: 76 + Math.max(insets.bottom, 24) }} />
       </ScrollView>
 
-      <View style={styles.bottomTab}>
+      <View style={[styles.bottomTab, { paddingBottom: Math.max(insets.bottom, 24) }]}>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={22} color="#9CA3AF" />
           <Text style={styles.tabLabel}>{t('succ.home')}</Text>

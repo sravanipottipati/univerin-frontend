@@ -32,6 +32,7 @@ import OrderSummaryCard from './checkout/OrderSummaryCard';
 import BillCard from './checkout/BillCard';
 import PaymentMethodCard from './checkout/PaymentMethodCard';
 import CardHead from '../../components/CardHead';
+import BottomSpace from '../../components/BottomSpace';
 
 export default function CheckoutScreen({ navigation, route }) {
   const { t } = useLanguage();
@@ -1035,6 +1036,7 @@ export default function CheckoutScreen({ navigation, route }) {
           >
             {payment === 'online' ? t('checkout.payBtn', { amount: v2 ? total.toFixed(2) : total.toFixed(0) }) : t('checkout.placeBtn', { amount: v2 ? total.toFixed(2) : total.toFixed(0) })}
           </Button>
+          <BottomSpace have={24} />
         </View>
       </View>
     </KeyboardAvoidingView>

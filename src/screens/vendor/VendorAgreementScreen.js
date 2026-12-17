@@ -7,6 +7,7 @@ import client from '../../api/client';
 import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import ScreenHeader from '../../components/ScreenHeader';
+import BottomSpace from '../../components/BottomSpace';
 
 const LABELS = ['commission', 'commission_gst', 'tcs', 'tds', 'delivery_share', 'free_delivery_above', 'food_gst', 'platform_fee'];
 
@@ -107,6 +108,7 @@ export default function VendorAgreementScreen({ navigation }) {
             ))}
           </View>
           <Text style={s.note}>{d.note}</Text>
+          <BottomSpace have={40} />
         </ScrollView>
       )}
     </View>

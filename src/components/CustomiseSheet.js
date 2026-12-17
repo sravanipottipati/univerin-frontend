@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { extraPrice, scheduleDays, SCHEDULE_SLOTS } from '../utils/customisation';
 import { useLanguage } from '../i18n';
 import { radius } from '../theme';
+import BottomSpace from './BottomSpace';
 
 const BLUE = '#1669EF';
 
@@ -122,6 +123,7 @@ export default function CustomiseSheet({ visible, title, subtitle, definition, b
             <Text style={st.btnText}>{t('customise.addToCart')}</Text>
             <Text style={st.btnText}>₹{price % 1 ? price.toFixed(2) : price}</Text>
           </TouchableOpacity>
+          <BottomSpace have={20} />
         </View>
       </KeyboardAvoidingView>
     </Modal>

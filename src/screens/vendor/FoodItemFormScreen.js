@@ -18,6 +18,7 @@ import { foodName } from '../../i18n/foodNames';
 import { radius } from '../../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PRODUCT_PREP } from '../../components/PrepTime';
+import BottomSpace from '../../components/BottomSpace';
 const BLUE = '#1669EF';
 const GST_RATES = ['0', '5', '12', '18'];
 
@@ -89,6 +90,7 @@ function Picker({ label, required, value, options, onChange, placeholder, disabl
                 <Text style={[s.optionText, { color: BLUE }]}>{OTHER}{' '}{tr('food.type_your_own')}</Text>
               </TouchableOpacity>
             </ScrollView>
+            <BottomSpace have={24} />
           </View>
         </View>
       </Modal>
@@ -472,6 +474,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
           <TouchableOpacity style={[s.saveBtn, saving && { opacity: 0.7 }]} onPress={save} disabled={saving}>
             {saving ? <ActivityIndicator color="#fff" /> : <Text style={s.saveText}>{editing ? tr('vshop.save_changes') : tr('food.saveProduct')}</Text>}
           </TouchableOpacity>
+          <BottomSpace have={40} />
         </ScrollView>
       </View>
     </KeyboardAvoidingView>

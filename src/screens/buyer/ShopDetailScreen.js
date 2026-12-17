@@ -17,6 +17,7 @@ import { styles } from './shopDetail/styles';
 import ProductCard from './shopDetail/ShopProductCard';
 import ShopHeader from './shopDetail/ShopHeader';
 import ShopOffers from './coupons/ShopOffers';
+import BottomSpace from '../../components/BottomSpace';
 
 const PLAY_STORE_LINK = 'https://play.google.com/store/apps/details?id=com.univerin.app';
 
@@ -233,13 +234,13 @@ export default function ShopDetailScreen({ navigation, route }) {
             </View>
           ))
         )}
-        <View style={{ height: 160 }} />
+        <View style={{ height: 136 + Math.max(insets.bottom, 24) }} />
         </View>
       </ScrollView>
 
       {/* Cart Footer */}
       {shopCartCount > 0 && (
-        <TouchableOpacity style={[styles.cartFooter, { backgroundColor: shopColor }]}
+        <TouchableOpacity style={[styles.cartFooter, { backgroundColor: shopColor, bottom: 50 + Math.max(insets.bottom, 24) }]}
           onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <View style={styles.cartFooterLeft}>
             <View style={styles.cartCountBadge}>
@@ -255,7 +256,7 @@ export default function ShopDetailScreen({ navigation, route }) {
       )}
 
       {/* Bottom Tab */}
-      <View style={styles.bottomTab}>
+      <View style={[styles.bottomTab, { paddingBottom: Math.max(insets.bottom, 24) }]}>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={22} color="#9CA3AF" />
           <Text style={styles.tabLabel}>{t('tabs.home')}</Text>
@@ -319,7 +320,7 @@ export default function ShopDetailScreen({ navigation, route }) {
                     </Text>
                   </View>
                 ))}
-                <View style={{ height: 30 }} />
+                <BottomSpace h={30} />
               </ScrollView>
             )}
           </View>

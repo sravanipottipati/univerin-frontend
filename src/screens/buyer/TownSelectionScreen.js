@@ -14,6 +14,7 @@ import { getDevicePosition, describePosition } from '../../utils/location';
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
+import BottomSpace from '../../components/BottomSpace';
 export default function TownSelectionScreen({ navigation }) {
   const { t } = useLanguage();
   const [detecting, setDetecting]     = useState(false);
@@ -198,6 +199,7 @@ export default function TownSelectionScreen({ navigation }) {
         >
           {detected ? t('map.confirmThis') : t('town.detectToContinue')}
         </Button>
+        <BottomSpace have={36} />
       </View>
     </View>
   );

@@ -14,6 +14,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
+import BottomSpace from '../../components/BottomSpace';
 // Food business types (Dec 2026). Commission is 20% for every type; MOV is
 // the free-delivery threshold: orders below it pay the normal delivery fee.
 const COMMISSION_PERCENT = 20;
@@ -67,6 +68,7 @@ function TimeField({ label, value, onChange }) {
             >
               {t('vreg.set')}{' '}{h}:{mi} {ap}
             </Button>
+            <BottomSpace have={20} />
           </View>
         </View>
       </Modal>
@@ -844,6 +846,7 @@ export default function VendorRegisterScreen({ navigation }) {
           </Button>
           </>
         )}
+        <BottomSpace have={30} />
       </View>
 
       {/* OTP Verification Modal */}
@@ -920,6 +923,7 @@ export default function VendorRegisterScreen({ navigation }) {
             <TouchableOpacity onPress={() => setShowOtpModal(false)}>
               <Text style={{ textAlign: 'center', color: '#6B7280', fontSize: 14 }}>{t('vreg.cancel')}</Text>
             </TouchableOpacity>
+            <BottomSpace have={40} />
           </View>
           </View>
         </KeyboardAvoidingView>

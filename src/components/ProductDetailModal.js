@@ -8,6 +8,7 @@ import { useLanguage } from '../i18n';
 import { comboOf, comboLine } from '../utils/combo';
 import { colors, radius, type } from '../theme';
 import { Button } from './ui';
+import BottomSpace from './BottomSpace';
 
 const DEFAULT_PRODUCT_IMG = require('../../assets/default_product.png');
 const rupees = (v) => `₹${parseFloat(v || 0).toFixed(0)}`;
@@ -182,7 +183,7 @@ export default function ProductDetailModal({ product, visible, onClose, navigati
               <Ionicons name="chevron-forward" size={16} color={colors.brand700} />
             </TouchableOpacity>
           </View>
-          <View style={{ height: 24 }} />
+          <BottomSpace h={24} have={16} />
         </ScrollView>
       </View>
     </Modal>

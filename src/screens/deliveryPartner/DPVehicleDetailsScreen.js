@@ -10,6 +10,7 @@ import client from '../../api/client';
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
+import BottomSpace from '../../components/BottomSpace';
 const VEHICLE_TYPES = [
   { id: 'bike',    label: 'Bike',    icon: 'bicycle' },
   { id: 'scooter', label: 'Scooter', icon: 'speedometer-outline' },
@@ -106,6 +107,7 @@ export default function DPVehicleDetailsScreen({ navigation }) {
         >
           {t('dpveh.continue')}
         </Button>
+        <BottomSpace have={24} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

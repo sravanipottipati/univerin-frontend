@@ -10,6 +10,7 @@ import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
 import ScreenHeader from '../../components/ScreenHeader';
 import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
+import BottomSpace from '../../components/BottomSpace';
 
 const digits = (x) => x.replace(/\D/g, '');
 
@@ -116,6 +117,7 @@ export default function VendorLoginNumberScreen({ navigation }) {
               <TouchableOpacity style={s.link} onPress={() => { setSent(null); setError(''); }}><Text style={s.linkText}>{t('loginNo.back')}</Text></TouchableOpacity>
             </View>
           )}
+          <BottomSpace have={40} />
         </ScrollView>
       )}
     </View>

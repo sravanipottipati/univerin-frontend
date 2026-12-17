@@ -11,6 +11,7 @@ import client from '../../api/client';
 import { useLanguage } from '../../i18n';
 import ScreenHeader from '../../components/ScreenHeader';
 import { radius } from '../../theme';
+import BottomSpace from '../../components/BottomSpace';
 const TYPE_ICONS = {
   new_order:          { icon: 'cube-outline',            color: '#1669ef' },
   order_cancelled:    { icon: 'close-circle-outline',     color: '#DC2626' },
@@ -78,6 +79,7 @@ export default function DPNotificationsScreen({ navigation }) {
         data={notifications}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+        ListFooterComponent={<BottomSpace have={40} />}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
         ListEmptyComponent={
           <View style={styles.emptyState}>

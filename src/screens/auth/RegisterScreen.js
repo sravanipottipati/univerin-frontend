@@ -10,6 +10,7 @@ import { useLanguage } from '../../i18n';
 import LanguageToggle from '../../components/LanguageToggle';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
+import BottomSpace from '../../components/BottomSpace';
 
 export default function RegisterScreen({ navigation }) {
   const { t } = useLanguage();
@@ -236,7 +237,7 @@ export default function RegisterScreen({ navigation }) {
             </>
           )}
         </View>
-        <View style={{ height: 40 }} />
+        <BottomSpace h={40} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

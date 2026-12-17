@@ -9,6 +9,7 @@ import { useLanguage } from '../../../i18n';
 import { radius } from '../../../theme';
 import ScreenHeader from '../../../components/ScreenHeader';
 import QRCode from '../../../components/QRCode';
+import BottomSpace from '../../../components/BottomSpace';
 
 export default function MyCouponsScreen({ navigation }) {
   const { t } = useLanguage();
@@ -45,6 +46,7 @@ export default function MyCouponsScreen({ navigation }) {
             </TouchableOpacity>
           );
         })}
+        <BottomSpace have={40} />
       </ScrollView>
       <Modal visible={!!open} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
         <View style={s.back}>

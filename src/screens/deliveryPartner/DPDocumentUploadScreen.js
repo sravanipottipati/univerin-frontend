@@ -11,6 +11,7 @@ import client from '../../api/client';
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
+import BottomSpace from '../../components/BottomSpace';
 const DOC_TYPES = [
   { key: 'aadhaar_document',         label: 'Aadhaar Card',        required: true,  useCamera: false },
   { key: 'driving_licence_document', label: 'Driving Licence',     required: true,  useCamera: false },
@@ -114,6 +115,7 @@ export default function DPDocumentUploadScreen({ navigation }) {
       >
         {t('dpdoc.submit_for_verification')}
       </Button>
+      <BottomSpace have={40} />
     </ScrollView>
   );
 }

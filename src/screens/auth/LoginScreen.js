@@ -9,6 +9,7 @@ import LanguageToggle from '../../components/LanguageToggle';
 import { useAuth } from '../../context/AuthContext';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
+import BottomSpace from '../../components/BottomSpace';
 
 // Convert API failures into useful, user-friendly messages.
 function getOtpErrorMessage(error, fallback) {
@@ -240,7 +241,7 @@ export default function LoginScreen({ navigation }) {
             </>
           )}
         </View>
-        <View style={{ height: 40 }} />
+        <BottomSpace h={40} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

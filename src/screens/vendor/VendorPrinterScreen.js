@@ -11,6 +11,7 @@ import {
   checkPrinter, directPrint, findPrinters, getPrinter, pairPrinter, printerErrorKey, printLines, savePrinter,
 } from '../../utils/printer';
 import { testLines } from '../../utils/receipt';
+import BottomSpace from '../../components/BottomSpace';
 
 const TONE = { connected: 'success', disconnected: 'danger', checking: 'brand', none: 'warning' };
 
@@ -147,6 +148,7 @@ export default function VendorPrinterScreen({ navigation }) {
               ))}
             </View>
           )}
+          <BottomSpace have={40} />
         </ScrollView>
       )}
     </View>

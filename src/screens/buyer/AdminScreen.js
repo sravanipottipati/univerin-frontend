@@ -10,6 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
+import BottomSpace from '../../components/BottomSpace';
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -284,7 +285,7 @@ export default function AdminScreen({ navigation }) {
                 Open FSSAI Verification Panel
               </Button>
             </View>
-        <View style={{ height: 40 }} />
+        <BottomSpace h={40} />
       </ScrollView>
     </View>
   );

@@ -9,6 +9,7 @@ import { styles } from './styles';
 import { colors } from '../../../theme';
 import { thumb } from '../../../utils/imageSize';
 import { comboOf, comboLine } from '../../../utils/combo';
+import BottomSpace from '../../../components/BottomSpace';
 
 // ─── GRID PRODUCT CARD ────────────────────────────────────────────────────────
 export default function ShopProductCard({ product, cart, onAdd, onRemove, shopColor, wishlistedIds, handleWishlist, onViewDetail }) {
@@ -211,7 +212,7 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
               </TouchableOpacity>
             );
           })}
-          <View style={{ height: 20 }} />
+          <BottomSpace h={20} have={20} />
         </View>
       </Modal>
 

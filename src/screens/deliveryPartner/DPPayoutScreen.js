@@ -9,6 +9,7 @@ import { colors, radius } from '../../theme';
 import ScreenHeader from '../../components/ScreenHeader';
 import { Button } from '../../components/ui';
 import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
+import BottomSpace from '../../components/BottomSpace';
 
 export default function DPPayoutScreen({ navigation }) {
   const { t } = useLanguage();
@@ -82,6 +83,7 @@ export default function DPPayoutScreen({ navigation }) {
       </View>
       <Text style={s.hint}>{t('dppay.safety')}</Text>
       <Button onPress={save} loading={saving} disabled={saving} style={{ marginTop: 16 }}>{t('dpavail.save')}</Button>
+      <BottomSpace have={40} />
     </ScrollView>
     </View>
   );

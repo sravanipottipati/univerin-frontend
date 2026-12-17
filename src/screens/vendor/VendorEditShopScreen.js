@@ -12,6 +12,7 @@ import { Button } from '../../components/ui';
 import ScreenHeader from '../../components/ScreenHeader';
 import TimeField from '../../components/TimeField';
 import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
+import BottomSpace from '../../components/BottomSpace';
 const CATEGORIES = [
   { key: 'restaurant', icon: 'restaurant-outline' },
   { key: 'bakery',     icon: 'pizza-outline' },
@@ -368,6 +369,7 @@ export default function VendorEditShopScreen({ navigation, route }) {
         >
           {tr('vshop.save_changes')}
         </Button>
+        <BottomSpace have={30} />
       </View>
     </View>
   );

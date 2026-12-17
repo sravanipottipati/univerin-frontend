@@ -19,6 +19,7 @@ import CardHead from '../../components/CardHead';
 const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
 import { Button } from '../../components/ui';
 import CancelOtpSheet from '../../components/CancelOtpSheet';
+import BottomSpace from '../../components/BottomSpace';
 
 const STATUS_INFO = {
   placed:     { label: 'Order Placed',      icon: 'receipt-outline',          color: '#B45309', bg: '#FFF7ED', desc: 'Your order has been placed successfully!' },
@@ -517,7 +518,7 @@ export default function OrderDetailScreen({ navigation, route }) {
             </TouchableOpacity>
           )}
         </View>
-        <View style={{ height: 20 }} />
+        <BottomSpace h={20} have={40} />
       </ScrollView>
     </View>
   );

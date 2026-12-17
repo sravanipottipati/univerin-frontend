@@ -17,6 +17,7 @@ import SellerTabs from '../../components/SellerTabs';
 import { money, sellerShare, orderLabel } from './sellerShared';
 import { READABLE } from '../../components/wide';
 import useTablet from '../../hooks/useTablet';
+import BottomSpace from '../../components/BottomSpace';
 
 // Earnings (redesign, 13 Dec 2026): same look as Dashboard, Orders and Menu.
 const PERIODS = [
@@ -404,6 +405,7 @@ export default function VendorWalletScreen({ navigation }) {
                   {t('vwallet.save_bank_details')}
                 </Button>
               </ScrollView>
+              <BottomSpace have={20} />
             </View>
           </View>
         </KeyboardAvoidingView>

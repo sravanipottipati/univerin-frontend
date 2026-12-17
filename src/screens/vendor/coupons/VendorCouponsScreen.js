@@ -8,6 +8,7 @@ import client from '../../../api/client';
 import { useLanguage } from '../../../i18n';
 import { colors, radius } from '../../../theme';
 import ScreenHeader from '../../../components/ScreenHeader';
+import BottomSpace from '../../../components/BottomSpace';
 
 const TONE = { active: ['#DCFCE7', '#15803D'], pending: ['#FEF3C7', '#B45309'], paused: ['#F3F4F6', '#4B5563'],
   rejected: ['#FEE2E2', '#B91C1C'], suspended: ['#FEE2E2', '#B91C1C'], ended: ['#F3F4F6', '#6B7280'] };
@@ -75,6 +76,7 @@ export default function VendorCouponsScreen({ navigation }) {
             </TouchableOpacity>
           );
         })}
+        <BottomSpace have={40} />
       </ScrollView>
     </View>
   );

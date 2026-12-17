@@ -7,6 +7,7 @@ import client from '../../api/client';
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
 import ScreenHeader from '../../components/ScreenHeader';
+import BottomSpace from '../../components/BottomSpace';
 
 const BLUE = '#1669ef';
 const PERIODS = [7, 30, 90];
@@ -176,6 +177,7 @@ export default function VendorInsightsScreen({ navigation }) {
               </>
             )}
           </View>
+          <BottomSpace have={40} />
         </ScrollView>
       )}
     </View>

@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../i18n';
 import { radius } from '../theme';
 import { Button } from './ui';
+import BottomSpace from './BottomSpace';
 
 const HOURS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 const MINUTES = ['00', '15', '30', '45'];
@@ -41,6 +42,7 @@ export default function TimeField({ label, value, onChange, style }) {
             <Button onPress={() => { onChange(`${h}:${mi} ${ap}`); setOpen(false); }} style={{ marginTop: 16 }}>
               {t('vreg.set')}{' '}{h}:{mi} {ap}
             </Button>
+            <BottomSpace have={20} />
           </View>
         </View>
       </Modal>

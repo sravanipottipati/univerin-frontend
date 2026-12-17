@@ -342,7 +342,7 @@ ${order.delivery_address}
         <StatusBadge status={order.status} label={t(`vorder.status.${order.status}`)} />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: bottom ? 120 : 40 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: (bottom ? 108 : 28) + Math.max(insets.bottom, 12) }}>
 
         {/* Progress */}
         {!isCancelled && (

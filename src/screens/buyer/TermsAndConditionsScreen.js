@@ -4,6 +4,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { radius } from '../../theme';
+import BottomSpace from '../../components/BottomSpace';
 
 const sections = [
   {
@@ -208,7 +209,7 @@ export default function TermsAndConditionsScreen({ navigation }) {
           <Text style={styles.footerText}>univerin.in</Text>
         </View>
 
-        <View style={{ height: 40 }} />
+        <BottomSpace h={40} />
       </ScrollView>
     </SafeAreaView>
   );

@@ -9,6 +9,7 @@ import { radius } from '../../../theme';
 import { Button } from '../../../components/ui';
 import ScreenHeader from '../../../components/ScreenHeader';
 import TimeField from '../../../components/TimeField';
+import BottomSpace from '../../../components/BottomSpace';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const iso = (d) => d.toLocaleDateString('en-CA');
@@ -143,6 +144,7 @@ export default function VendorCouponFormScreen({ navigation, route }) {
         {field(t('vcoup.terms'), terms, setTerms, { placeholder: t('vcoup.termsPh'), multiline: true, style: [s.input, { minHeight: 70, textAlignVertical: 'top' }] })}
         <Text style={s.hint}>{t('vcoup.fundingNote')}</Text>
         <Button onPress={save} loading={saving} disabled={saving} style={{ marginTop: 16 }}>{c ? t('vcoup.saveChanges') : t('vcoup.create')}</Button>
+        <BottomSpace have={60} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

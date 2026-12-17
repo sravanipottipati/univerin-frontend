@@ -13,6 +13,8 @@ import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
+import BottomSpace from '../../components/BottomSpace';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const TEAL = '#1669ef';
 const GRAY = '#9CA3AF';
@@ -43,6 +45,7 @@ const QUICK_SEARCHES = [
 ];
 
 export default function SearchScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   // Home "Explore by Category" opens search with a ready query.
   const startQuery = route?.params?.query || '';
   const { t } = useLanguage();
@@ -524,14 +527,14 @@ export default function SearchScreen({ navigation, route }) {
               )}
             </View>
           )}
-          <View style={{ height: 40 }} />
+          <BottomSpace h={40} />
         </ScrollView>
       ) : null}
 
       {/* Floating cart bar */}
       {cartCount > 0 && (
         <TouchableOpacity
-          style={styles.cartBar}
+          style={[styles.cartBar, { bottom: 16 + insets.bottom }]}
           onPress={() => navigation.navigate('ShopDetail', {
             vendorId: cartShop?.id,
             shopName: cartShop?.shop_name || cartShop?.name,
@@ -623,6 +626,7 @@ export default function SearchScreen({ navigation, route }) {
             </View>
           </ScrollView>
           <Button onPress={applyFilters} style={styles.applyBtn}>{t('search.apply')}</Button>
+          <BottomSpace have={20} />
         </View>
         </KeyboardAvoidingView>
       </Modal>

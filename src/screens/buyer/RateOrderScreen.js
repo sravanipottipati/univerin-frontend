@@ -8,6 +8,7 @@ import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
 import ScreenHeader from '../../components/ScreenHeader';
 import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
+import BottomSpace from '../../components/BottomSpace';
 export default function RateOrderScreen({ navigation, route }) {
   const { t: tr } = useLanguage();
   const kb = useKeyboardAwareScroll();
@@ -128,6 +129,7 @@ export default function RateOrderScreen({ navigation, route }) {
         >
           {tr('rate.submit_review')}
         </Button>
+        <BottomSpace have={30} />
       </View>
     </View>
   );

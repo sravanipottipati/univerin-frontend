@@ -9,6 +9,7 @@ import { useLanguage } from '../../../i18n';
 import { radius } from '../../../theme';
 import { Button } from '../../../components/ui';
 import ScreenHeader from '../../../components/ScreenHeader';
+import BottomSpace from '../../../components/BottomSpace';
 
 // Loaded only here, so a phone without the camera module can still type codes.
 let Cam = null;
@@ -133,6 +134,7 @@ export default function VendorCouponScanScreen({ navigation }) {
             {r.can_reverse && <TouchableOpacity onPress={() => undo(r)}><Text style={[s.link, { color: '#B91C1C' }]}>{t('vcoup.undo')}</Text></TouchableOpacity>}
           </View>
         ))}
+        <BottomSpace have={40} />
       </ScrollView>
     </View>
   );

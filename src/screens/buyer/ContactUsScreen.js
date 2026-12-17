@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguage, translate } from '../../i18n';
 import { colors, radius } from '../../theme';
 import ScreenHeader from '../../components/ScreenHeader';
+import BottomSpace from '../../components/BottomSpace';
 const SUPPORT_EMAIL = 'contact@univerin.in';
 const SUPPORT_PHONE = '9000869619';
 
@@ -58,7 +59,7 @@ export default function ContactUsScreen({ navigation }) {
           <View style={styles.divider} />
           <View style={styles.infoRow}><Text style={styles.infoLabel}>{t('contact.support_hours')}</Text><Text style={styles.infoValue}>{t('contact.mon_sat_9am_6pm')}</Text></View>
         </View>
-        <View style={{ height: 40 }} />
+        <BottomSpace h={40} />
       </ScrollView>
     </SafeAreaView>
   );

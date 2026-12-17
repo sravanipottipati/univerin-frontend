@@ -9,6 +9,7 @@ import { useLanguage, translate } from '../../i18n';
 import { colors, radius } from '../../theme';
 import ScreenHeader from '../../components/ScreenHeader';
 import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const QUICK_HELP = [
   { icon: 'location-outline', label: 'Track Order', key: 'help.topicTrack', msg: 'Hi, I need help tracking my order.', useIonicon: true },
   { icon: 'refresh-outline', label: 'Return & Refund', key: 'help.topicReturn', msg: 'Hi, I want to request a return or refund.', useIonicon: true },
@@ -86,6 +87,7 @@ const openCall = () => {
 };
 
 export default function HelpSupportScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const { t } = useLanguage();
   const kb = useKeyboardAwareScroll();
   const [search, setSearch]         = useState('');
@@ -210,7 +212,7 @@ export default function HelpSupportScreen({ navigation }) {
         <View style={{ height: 80 }} />
       </ScrollView>
       {/* Bottom Tab */}
-      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: 20, paddingTop: 10 }}>
+      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: Math.max(insets.bottom, 20), paddingTop: 10 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
           <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('help.home')}</Text>

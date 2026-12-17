@@ -6,6 +6,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 import { radius } from '../../theme';
+import BottomSpace from '../../components/BottomSpace';
 
 export default function AdminFSSAIScreen({ navigation }) {
   const [sellers, setSellers] = useState([]);
@@ -168,7 +169,7 @@ export default function AdminFSSAIScreen({ navigation }) {
               </View>
             </View>
           ))}
-          <View style={{ height: 40 }} />
+          <BottomSpace h={40} />
         </ScrollView>
       )}
     </View>

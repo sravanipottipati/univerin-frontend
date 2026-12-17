@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
+import BottomSpace from '../../components/BottomSpace';
 const GOOGLE_API_KEY = 'AIzaSyCS_YRu6O61LCZn_QlypzjcjSdeRqbQaDI';
 
 export default function MapPickerScreen({ navigation, route }) {
@@ -266,6 +267,7 @@ export default function MapPickerScreen({ navigation, route }) {
         >
           {route.params?.isHomeScreen ? t('map.setLocation') : route.params?.isCheckout ? t('map.useAddress') : route.params?.isTownSelection ? t('map.confirmThis') : t('map.confirm')}
         </Button>
+        <BottomSpace have={54} />
       </ScrollView>
     </View>
   );

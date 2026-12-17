@@ -13,6 +13,7 @@ import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
 import ScreenHeader, { HeaderIcon } from '../../components/ScreenHeader';
+import BottomSpace from '../../components/BottomSpace';
 const LABELS = ['Home', 'Work', 'Other'];
 
 export default function AddressScreen({ navigation, route }) {
@@ -209,7 +210,7 @@ export default function AddressScreen({ navigation, route }) {
               </View>
             ))
           )}
-          <View style={{ height: 40 }} />
+          <BottomSpace h={40} />
         </ScrollView>
       )}
 
@@ -313,6 +314,7 @@ export default function AddressScreen({ navigation, route }) {
             >
               {editAddress ? t('vshop.save_changes') : t('addr.addAddress')}
             </Button>
+            <BottomSpace have={40} />
           </View>
         </View>
         </KeyboardAvoidingView>

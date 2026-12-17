@@ -9,6 +9,7 @@ import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
 import ScreenHeader from '../../components/ScreenHeader';
 import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
+import BottomSpace from '../../components/BottomSpace';
 const REASONS = [
   'Wrong item delivered',
   'Damaged / Spoiled product',
@@ -133,6 +134,7 @@ export default function ReturnOrderScreen({ navigation, route }) {
         >
           {t('ret.submit_return_request')}
         </Button>
+        <BottomSpace have={30} />
       </View>
     </View>
   );
