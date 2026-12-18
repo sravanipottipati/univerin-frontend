@@ -11,8 +11,7 @@ const sections = [
     title: '1. Order Cancellation',
     content: [
       'Before the restaurant accepts: cancel any time, full refund.',
-      'After the restaurant accepts but before cooking starts: cancel with an OTP sent to your phone, full refund.',
-      'After cooking starts: contact Univerin support.',
+      'After the restaurant accepts, cooking starts. To cancel then, contact Univerin support.',
       'If the restaurant rejects the order or does not accept it in 10 minutes, it is cancelled automatically with a full refund.',
       'To cancel, go to My Orders → Order Details → Cancel Order.',
     ],
@@ -20,12 +19,11 @@ const sections = [
   {
     title: '2. Refund Policy',
     content: [
-      'For COD orders — no advance payment, so no refund processing needed.',
       'In case of wrong or damaged products — contact support within 24 hours.',
       'Refund disputes are resolved within 3–5 business days.',
       'A full refund includes the platform fee and delivery charges.',
       'Refunds go to your original payment method in 5–7 working days.',
-      'Contact: contact@univerin.in for all refund queries.',
+      'Contact: support@univerin.in for all refund queries.',
     ],
   },
   {
@@ -57,7 +55,7 @@ const sections = [
   {
     title: '6. Contact for Refunds',
     content: [
-      'Email: contact@univerin.in',
+      'Email: support@univerin.in',
       'Phone: 9000869619',
       'WhatsApp: +91 9000869619',
       'Support hours: Mon–Sat, 9AM – 6PM',
@@ -112,7 +110,7 @@ export default function RefundPolicyScreen({ navigation }) {
         <View style={styles.footer}>
           <Text style={styles.footerText}>Univerin Private Limited</Text>
           <Text style={styles.footerText}>GSTIN: 37AADCU8846J1ZP</Text>
-          <Text style={styles.footerText}>contact@univerin.in | 9000869619</Text>
+          <Text style={styles.footerText}>support@univerin.in | 9000869619</Text>
           <Text style={styles.footerText}>univerin.in</Text>
         </View>
 

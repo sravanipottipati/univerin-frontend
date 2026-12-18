@@ -20,6 +20,8 @@ import SellerTabs from '../../components/SellerTabs';
 import { ReadyIn } from '../../components/PrepTime';
 import CardGrid from '../../components/CardGrid';
 import SellerOrderCard from '../../components/SellerOrderCard';
+import OrderTools from '../../components/OrderTools';
+import SwipeButton from '../../components/SwipeButton';
 import { READABLE } from '../../components/wide';
 import useOrderActions from '../../hooks/useOrderActions';
 import useTablet from '../../hooks/useTablet';
@@ -272,24 +274,22 @@ export default function VendorHomeScreen({ navigation }) {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }}>
               {kitchen.map(o => {
                 const hasPartner = !!(o.delivery_partner || o.delivery_partner_id);
-                const action = o.status === 'accepted'
-                  ? { label: t('vhome.startPreparing'), run: () => actions.start(o) }
-                  : null;   // partners are offered the order automatically on accept
                 return (
                   <TouchableOpacity key={o.id} style={styles.kCard} activeOpacity={0.9}
                     onPress={() => navigation.navigate('VendorOrderDetail', { orderId: o.id })}>
                     <View style={styles.rowBetween}>
-                      <Text style={styles.kNo} numberOfLines={1}>#{shortOrderNo(o)}</Text>
-                      <StatusBadge status={o.status} label={t(`vorder.status.${o.status}`)} />
+                      <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-start', gap: 4 }}>
+                        <Text style={styles.kNo} numberOfLines={1}>#{shortOrderNo(o)}</Text>
+                        <StatusBadge status={o.status} label={t(`vorder.status.${o.status}`)} />
+                      </View>
+                      <OrderTools order={o} />
                     </View>
                     <Text style={styles.kItems} numberOfLines={2}>{itemsLine(o)}</Text>
                     <Text style={styles.kMeta}>{hasPartner ? t('vhome.partnerComing') : t('prep.findingPartner')}</Text>
                     <ReadyIn order={o} now={now} onChanged={fetchData} />
-                    {action ? (
-                      <TouchableOpacity style={styles.kBtn} disabled={actions.busyId === o.id} onPress={action.run}>
-                        {actions.busyId === o.id ? <ActivityIndicator color={colors.brand700} /> : <Text style={styles.kBtnText}>{action.label}</Text>}
-                      </TouchableOpacity>
-                    ) : null}
+                    {!o.food_ready_at && (
+                      <SwipeButton style={styles.kSwipe} label={t('vhome.foodReady')} busy={actions.busyId === o.id} onDone={() => actions.foodReady(o)} />
+                    )}
                   </TouchableOpacity>
                 );
               })}
@@ -359,11 +359,10 @@ const styles = StyleSheet.create({
 
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
 
-  kCard: { ...card, width: 220, padding: 12 },
+  kCard: { ...card, width: 270, padding: 12 },
   kNo: { fontSize: 14, fontWeight: '700', color: colors.ink, flexShrink: 1 },
   kItems: { fontSize: 13, color: colors.ink2, marginTop: 8, minHeight: 36 },
   kMeta: { fontSize: 12, color: colors.muted, marginTop: 4 },
-  kBtn: { marginTop: 10, height: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.brand600, backgroundColor: colors.brand50, alignItems: 'center', justifyContent: 'center' },
-  kBtnText: { fontSize: 14, fontWeight: '700', color: colors.brand700 },
+  kSwipe: { marginTop: 10 },
 
 });

@@ -32,7 +32,7 @@ const FAQS = [
   {
     id: 'payment',
     q: 'What payment methods are accepted?',
-    a: 'Cash on Delivery (COD) and Online Payment (UPI, Cards, Net Banking) are supported.',
+    a: 'You can pay online by UPI, cards or net banking.',
   },
   {
     id: 'address',
@@ -57,7 +57,7 @@ const FAQS = [
 ];
 
 const WHATSAPP_NUMBER = '919000869619';
-const SUPPORT_EMAIL   = 'contact@univerin.in';
+const SUPPORT_EMAIL   = 'support@univerin.in';
 const SUPPORT_PHONE   = '9000869619';
 
 const openWhatsApp = (msg = 'Hi, I need help with my Univerin order.') => {

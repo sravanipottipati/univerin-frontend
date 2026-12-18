@@ -39,6 +39,14 @@ export function ReadyIn({ order, now, onChanged }) {
   const { t } = useLanguage();
   const [busy, setBusy] = useState(false);
   const left = minutesLeft(order, now);
+  if (order?.food_ready_at) {
+    return (
+      <View style={[s.readyRow, s.readyDone]}>
+        <Ionicons name="checkmark-circle" size={18} color={colors.success700} />
+        <Text style={[s.readyText, { color: colors.success700 }]}>{t('prep.foodIsReady')}</Text>
+      </View>
+    );
+  }
   if (left === null) return null;
   const add = async () => {
     setBusy(true);
@@ -76,6 +84,7 @@ const s = StyleSheet.create({
   chipText: { fontSize: 13, fontWeight: '700', color: colors.ink2 },
   chipTextOn: { color: '#fff' },
   readyRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, padding: 8, borderRadius: radius.sm, backgroundColor: colors.warning50 },
+  readyDone: { backgroundColor: colors.success50, minHeight: 40 },
   readyText: { flex: 1, fontSize: 14, fontWeight: '700' },
   addBtn: { paddingHorizontal: 12, height: 40, minWidth: 64, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.brand600 },
   addText: { fontSize: 13, fontWeight: '800', color: colors.brand700 },

@@ -1016,7 +1016,7 @@ export default function CheckoutScreen({ navigation, route }) {
 
           {v2 && <CouponCard meta={couponMeta} choice={couponChoice} setChoice={setCouponChoice} />}
 
-          <PaymentMethodCard payment={payment} setPayment={setPayment} hideCod={!!quote} />
+          <PaymentMethodCard payment={payment} setPayment={setPayment} />
 
           <View style={styles.card}>
             <CardHead icon="create-outline" title={t('checkout.instructions')} optional={t('checkout.optional')} />

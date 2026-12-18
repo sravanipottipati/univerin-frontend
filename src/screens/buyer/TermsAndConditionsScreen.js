@@ -30,12 +30,12 @@ const sections = [
     content: [
       'Buyers can browse local shops, add items to cart, and place orders.',
       'Orders are fulfilled by the respective local vendors, not by Univerin directly.',
-      'Currently, only Cash on Delivery (COD) payment is available.',
+      'Payment is made online by UPI, cards or net banking.',
       'Buyers must ensure accurate delivery address before placing orders.',
       'Buyers must be present at the delivery address to receive orders.',
       'Univerin charges a platform fee of Rs.10 per order.',
       'Delivery charges range from Rs.25 to Rs.45 based on distance.',
-      'Orders can be cancelled until cooking starts (an OTP is needed after the restaurant accepts).',
+      'Orders can be cancelled until the restaurant accepts. After that, contact support.',
     ],
   },
   {
@@ -65,12 +65,11 @@ const sections = [
   {
     title: '6. Refund and Cancellation Policy',
     content: [
-      'Orders can be cancelled until cooking starts, with a full refund. An OTP is needed after the restaurant accepts.',
+      'Orders can be cancelled until the restaurant accepts, with a full refund. After that cooking starts, so contact support.',
       'If vendor rejects the order — automatic cancellation, no charge to buyer.',
-      'For COD orders — no advance payment, so no refund processing needed.',
       'In case of wrong or damaged products — contact support within 24 hours.',
       'Refund disputes are resolved within 3–5 business days.',
-      'Contact: contact@univerin.in for all refund queries.',
+      'Contact: support@univerin.in for all refund queries.',
     ],
   },
   {
@@ -106,7 +105,7 @@ const sections = [
     title: '10. Termination',
     content: [
       'Univerin reserves the right to suspend or terminate accounts for policy violations.',
-      'Users may delete their account by contacting contact@univerin.in.',
+      'Users may delete their account by contacting support@univerin.in.',
       'Upon termination, all pending orders will be fulfilled before account closure.',
       'Data retention post-termination is as per our Privacy Policy.',
     ],
@@ -116,7 +115,7 @@ const sections = [
     content: [
       'These Terms are governed by the laws of India.',
       'Any disputes shall be subject to the exclusive jurisdiction of courts in Andhra Pradesh.',
-      'For dispute resolution, contact: contact@univerin.in.',
+      'For dispute resolution, contact: support@univerin.in.',
       'We encourage amicable resolution before legal proceedings.',
     ],
   },
@@ -132,7 +131,7 @@ const sections = [
   {
     title: '13. Contact Us',
     content: [
-      'Email: contact@univerin.in',
+      'Email: support@univerin.in',
       'Phone: 9000869619',
       'Address: 4/11, Sankarapuram, Govindampalli, Obulavaripalle - 516105, Andhra Pradesh',
       'Website: www.univerin.in',
@@ -205,7 +204,7 @@ export default function TermsAndConditionsScreen({ navigation }) {
         <View style={styles.footer}>
           <Text style={styles.footerText}>Univerin Private Limited</Text>
           <Text style={styles.footerText}>GSTIN: 37AADCU8846J1ZP</Text>
-          <Text style={styles.footerText}>contact@univerin.in | 9000869619</Text>
+          <Text style={styles.footerText}>support@univerin.in | 9000869619</Text>
           <Text style={styles.footerText}>univerin.in</Text>
         </View>
 

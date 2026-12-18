@@ -1,5 +1,4 @@
-// Checkout: choose online payment (Razorpay) or cash on delivery.
-// Phase 2 removes COD: delete the 'cod' entry in OPTIONS.
+// Checkout: online payment only (Razorpay). Cash on Delivery was removed on 18 Dec 2026.
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,16 +8,15 @@ import CardHead from '../../../components/CardHead';
 import { styles } from './styles';
 
 const OPTIONS = [
-  { id: 'cod',    icon: 'cash-outline', tint: colors.success50, color: colors.success700, title: 'checkout.cod',    sub: 'checkout.codSub' },
   { id: 'online', icon: 'card-outline', tint: colors.warning50, color: colors.warning700, title: 'checkout.online', sub: 'checkout.onlineSub' },
 ];
 
-export default function PaymentMethodCard({ payment, setPayment, hideCod }) {
+export default function PaymentMethodCard({ payment, setPayment }) {
   const { t } = useLanguage();
   return (
     <View style={styles.card}>
       <CardHead icon="wallet-outline" title={t('checkout.paymentMethod')} subtitle={t('checkout.paymentSub')} />
-      {OPTIONS.filter(o => !(hideCod && o.id === 'cod')).map(o => {
+      {OPTIONS.map(o => {
         const on = payment === o.id;
         return (
           <TouchableOpacity key={o.id} style={[styles.payOption, on && styles.payOptionOn]} onPress={() => setPayment(o.id)}

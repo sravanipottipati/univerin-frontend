@@ -11,7 +11,7 @@ import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import { comboOf, comboLine } from '../../utils/combo';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button } from '../../components/ui';
+import SwipeButton from '../../components/SwipeButton';
 import { shortOrderNo } from '../../utils/orderNo';
 const STEPS = [
   { key: 'accepted',         label: 'Heading to Shop',   next: 'arrived_at_shop',  buttonLabel: 'Arrived at Shop' },
@@ -244,15 +244,9 @@ export default function DPActiveOrderScreen({ route, navigation }) {
 
       {/* Next step */}
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-        <TouchableOpacity style={[styles.actionBtn, currentStep?.next === null && { backgroundColor: colors.success700 }]}
-          onPress={handleAdvance} disabled={updating || !currentStep}>
-          {updating ? <ActivityIndicator color="#fff" /> : (
-            <>
-              <Text style={styles.actionText}>{currentStep ? t(`dpact.btn.${currentStep.key}`) : ''}</Text>
-              <Ionicons name="arrow-forward" size={20} color="#fff" />
-            </>
-          )}
-        </TouchableOpacity>
+        <SwipeButton key={order.dp_status} height={60} label={currentStep ? t(`dpact.btn.${currentStep.key}`) : ''}
+          color={currentStep?.next === null ? colors.success700 : colors.brand600}
+          disabled={!currentStep} busy={updating} onDone={handleAdvance} />
       </View>
     </View>
   );
@@ -300,6 +294,4 @@ const styles = StyleSheet.create({
   otherText: { fontSize: 13, lineHeight: 18, color: colors.ink2, marginTop: 2 },
 
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line },
-  actionBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 56, borderRadius: radius.md, backgroundColor: colors.brand600 },
-  actionText: { fontSize: 17, fontWeight: '800', color: '#fff' },
 });

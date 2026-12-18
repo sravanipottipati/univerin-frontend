@@ -21,10 +21,10 @@ function sentence(o, lang) {
   const amount = Math.round(Number(o.total_amount) || 0);
   if (lang === 'te') {
     const pay = o.payment_mode === 'cod' ? `క్యాష్ ఆన్ డెలివరీ, ${amount} రూపాయలు` : 'ఆన్‌లైన్‌లో చెల్లించారు';
-    return `కొత్త ఆర్డర్. ఆర్డర్ నంబర్ ${spokenOrderNo(o)}. ${items}${more}. ${pay}.`;
+    return `${o.status === 'placed' ? 'కొత్త ఆర్డర్. ' : ''}ఆర్డర్ నంబర్ ${spokenOrderNo(o)}. ${items}${more}. ${pay}.`;
   }
   const pay = o.payment_mode === 'cod' ? `Cash on delivery, ${amount} rupees` : 'Paid online';
-  return `New order. Order number ${spokenOrderNo(o)}. ${items}${more}. ${pay}.`;
+  return `${o.status === 'placed' ? 'New order. ' : ''}Order number ${spokenOrderNo(o)}. ${items}${more}. ${pay}.`;
 }
 
 export function canSpeak() {
@@ -51,6 +51,6 @@ export async function announce(orders, lang) {
 }
 
 export function testAnnounce(lang) {
-  return announce([{ order_number: 'UNI-261217-UN001', payment_mode: 'cod', total_amount: 250,
+  return announce([{ order_number: 'UNI-261217-UN001', payment_mode: 'online', status: 'placed', total_amount: 250,
     items: [{ quantity: 2, product_name: lang === 'te' ? 'బిర్యానీ' : 'Biryani' }] }], lang);
 }

@@ -1,4 +1,4 @@
-// Accept, reject and start preparing, for the seller's Home and Orders screens.
+// Accept (cooking starts at once), food ready and reject, for the seller's Home and Orders screens.
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import client from '../api/client';
@@ -16,10 +16,10 @@ export default function useOrderActions(refresh) {
   const prepFor = (o) => prep[o.id] ?? o.suggested_prep_minutes ?? DEFAULT_PREP;
   const choosePrep = (o, minutes) => setPrep((p) => ({ ...p, [o.id]: minutes }));
 
-  const send = async (o, body, failKey) => {
+  const send = async (o, body, failKey, path = 'status') => {
     setBusyId(o.id);
     try {
-      await client.post(`/orders/${o.id}/status/`, body);
+      await client.post(`/orders/${o.id}/${path}/`, body);
       await refresh();
       return true;
     } catch (e) {
@@ -36,8 +36,8 @@ export default function useOrderActions(refresh) {
         .catch((e) => { if (directPrint && e?.code) Alert.alert(t('prn.title'), t(printerErrorKey(e))); });
     }
   };
-  const start = (o) => send(o, { status: 'preparing' }, 'vorder.updateFailed');
+  const foodReady = (o) => send(o, {}, 'vorder.updateFailed', 'food-ready');
   const reject = (o, reason) => send(o, { status: 'rejected', reason }, 'vorder.rejectFailed');
 
-  return { busyId, prepFor, choosePrep, accept, start, reject };
+  return { busyId, prepFor, choosePrep, accept, foodReady, reject };
 }

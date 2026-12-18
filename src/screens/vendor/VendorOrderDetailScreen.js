@@ -22,6 +22,10 @@ import { Button, StatusBadge } from '../../components/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { shortOrderNo } from '../../utils/orderNo';
 import PickupQR from '../../components/PickupQR';
+import SwipeButton from '../../components/SwipeButton';
+import { PrepChips, ReadyIn } from '../../components/PrepTime';
+import { DEFAULT_PREP } from '../../hooks/useOrderActions';
+import { announce, canSpeak } from '../../utils/announceOrders';
 const STATUS_INFO = {
   placed:     { label: 'New Order',        icon: 'receipt-outline',          color: '#B45309', bg: '#FFF7ED' },
   accepted:   { label: 'Accepted',         icon: 'checkmark-circle-outline', color: '#1257C7', bg: '#EFF6FF' },
@@ -63,19 +67,16 @@ const DP_PROGRESS_INFO = {
   },
 };
 
-const NEXT_ACTION = {
-  placed:     { label: 'Accept Order',       next: 'accepted',   color: '#15803D', icon: 'checkmark-circle' },
-  accepted:   { label: 'Start Preparing',    next: 'preparing',  color: '#1669ef', icon: 'restaurant' },
-};
-
 export default function VendorOrderDetailScreen({ navigation, route }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const insets = useSafeAreaInsets();
   const [showQr, setShowQr] = useState(false);
   const { orderId }             = route.params;
   const [order, setOrder]       = useState(null);
   const [loading, setLoading]   = useState(true);
   const [updating, setUpdating] = useState(false);
+  const [chosenPrep, setChosenPrep] = useState(null);
+  const prepMinutes = chosenPrep ?? order?.suggested_prep_minutes ?? DEFAULT_PREP;
   const [showReject, setShowReject]     = useState(false);
   const [rejectReason, setRejectReason] = useState('');
 
@@ -171,22 +172,23 @@ export default function VendorOrderDetailScreen({ navigation, route }) {
     ]);
   };
 
-  const handleUpdateStatus = async (newStatus) => {
-    Alert.alert(t('vorder.confirm'), t('vorder.markAs', { status: t(`vorder.status.${newStatus}`) }), [
-      { text: t('vorder.cancel'), style: 'cancel' },
-      { text: t('vorder.yes'), onPress: async () => {
-        setUpdating(true);
-        try {
-          await client.post(`/orders/${orderId}/status/`, { status: newStatus });
-          await fetchOrder();
-          if (newStatus === 'accepted' && order && (await getAutoPrint())) runPrint({ auto: true });
-        } catch (e) {
-          console.log('Status update error:', JSON.stringify(e.response?.data), e.message);
-          Alert.alert(t('vorder.error'), JSON.stringify(e.response?.data) || e.message || t('vorder.updateFailed'));
-        } finally { setUpdating(false); }
-      }}
-    ]);
+  // Both steps are confirmed by sliding, so there is no "are you sure" box.
+  const step = async (path, body) => {
+    setUpdating(true);
+    try {
+      await client.post(`/orders/${orderId}/${path}/`, body);
+      await fetchOrder();
+      return true;
+    } catch (e) {
+      Alert.alert(t('vorder.error'), e.response?.data?.error || t('vorder.updateFailed'));
+      return false;
+    } finally { setUpdating(false); }
   };
+  const handleAccept = async () => {
+    const ok = await step('status', { status: 'accepted', prep_minutes: prepMinutes });
+    if (ok && (await getAutoPrint())) runPrint({ auto: true });
+  };
+  const handleFoodReady = () => step('food-ready', {});
 
   const handleRequestDelivery = async () => {
     if (updating) return;
@@ -296,9 +298,11 @@ ${order.delivery_address}
   const canFindPartner = order.status === 'preparing' && !hasPartner && ['unassigned', 'offered'].includes(order.dp_status);
   const rs = (n) => `₹${Number(n).toFixed(2)}`;
 
-  // Step tracker: New → Accepted → Preparing → On the way → Delivered
-  const STEPS = ['placed', 'accepted', 'preparing', 'dispatched', 'delivered'];
-  const stepIndex = STEPS.indexOf(order.status);
+  const inKitchen = ['accepted', 'preparing'].includes(order.status);
+
+  // Step tracker: New → Preparing → On the way → Delivered
+  const STEPS = ['placed', 'preparing', 'dispatched', 'delivered'];
+  const stepIndex = STEPS.indexOf(order.status === 'accepted' ? 'preparing' : order.status);
 
   // The one next step, shown in the bar at the bottom.
   let bottom = null;
@@ -308,17 +312,11 @@ ${order.delivery_address}
         <TouchableOpacity style={styles.barSecondary} onPress={() => setShowReject(true)} disabled={updating}>
           <Text style={[styles.barSecondaryText, { color: colors.danger600 }]}>{t('vorder.reject')}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.barPrimary} onPress={() => handleUpdateStatus('accepted')} disabled={updating}>
-          {updating ? <ActivityIndicator color="#fff" /> : <Text style={styles.barPrimaryText}>{t('vorder.accept_order')}</Text>}
-        </TouchableOpacity>
+        <SwipeButton style={{ flex: 1 }} label={t('vhome.acceptPrepare')} color={colors.success700} busy={updating} onDone={handleAccept} />
       </>
     );
-  } else if (order.status === 'accepted') {
-    bottom = (
-      <TouchableOpacity style={styles.barPrimary} onPress={() => handleUpdateStatus('preparing')} disabled={updating}>
-        {updating ? <ActivityIndicator color="#fff" /> : <Text style={styles.barPrimaryText}>{t('vhome.startPreparing')}</Text>}
-      </TouchableOpacity>
-    );
+  } else if (inKitchen && !order.food_ready_at) {
+    bottom = <SwipeButton style={{ flex: 1 }} label={t('vhome.foodReady')} busy={updating} onDone={handleFoodReady} />;
   } else if (canFindPartner) {
     bottom = (
       <>
@@ -371,6 +369,8 @@ ${order.delivery_address}
               })}
             </View>
             {isNew && <Text style={styles.hint}>{t('vorder.respond10')}</Text>}
+            {isNew && <PrepChips value={prepMinutes} onChange={setChosenPrep} />}
+            {inKitchen && <ReadyIn order={order} now={Date.now()} onChanged={fetchOrder} />}
             {!isNew && order.dp_status && DP_PROGRESS_INFO[order.dp_status] && (
               <View style={styles.dpBox}>
                 <Ionicons name="bicycle-outline" size={20} color={colors.brand700} />
@@ -443,7 +443,13 @@ ${order.delivery_address}
               <Ionicons name="print-outline" size={16} color={colors.brand700} />
               <Text style={styles.linkText}>{printBusy ? t('prn.printing') : printed ? t('prn.reprint') : t('vorder.print')}</Text>
             </TouchableOpacity>
-            {['accepted', 'preparing'].includes(order.status) && !!order.pickup_qr && (
+            {canSpeak() && (
+              <TouchableOpacity style={styles.linkBtn} onPress={() => announce([order], lang)}>
+                <Ionicons name="volume-high-outline" size={16} color={colors.brand700} />
+                <Text style={styles.linkText}>{t('card.listen')}</Text>
+              </TouchableOpacity>
+            )}
+            {inKitchen && !!order.pickup_qr && (
               <TouchableOpacity style={styles.linkBtn} onPress={() => setShowQr(true)}>
                 <Ionicons name="qr-code-outline" size={16} color={colors.brand700} />
                 <Text style={styles.linkText}>{t('pick.showShort')}</Text>

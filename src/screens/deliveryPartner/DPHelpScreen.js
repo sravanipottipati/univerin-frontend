@@ -22,7 +22,7 @@ export default function DPHelpScreen({ navigation }) {
         </View>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.contactCard} onPress={() => Linking.openURL('mailto:contact@univerin.in')}>
+      <TouchableOpacity style={styles.contactCard} onPress={() => Linking.openURL('mailto:support@univerin.in')}>
         <Ionicons name="mail-outline" size={22} color="#1669ef" />
         <View style={{ flex: 1 }}>
           <Text style={styles.contactTitle}>{t('dphelp.email_support')}</Text>

@@ -58,7 +58,7 @@ const FAQS = [
 ];
 
 const WHATSAPP_NUMBER = '919000869619';
-const SUPPORT_EMAIL   = 'contact@univerin.in';
+const SUPPORT_EMAIL   = 'support@univerin.in';
 const SUPPORT_PHONE   = '9000869619';
 
 const openWhatsApp = (msg = 'Hi, I am a Univerin vendor and need support.') => {

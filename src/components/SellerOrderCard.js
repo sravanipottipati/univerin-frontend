@@ -1,6 +1,6 @@
 // One order, everything the kitchen needs without opening it (founder, 15 Dec 2026).
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, Linking, Modal } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Alert, Linking, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -11,19 +11,10 @@ import { StatusBadge } from './ui';
 import { PrepChips, ReadyIn, FindingPartner } from './PrepTime';
 import { comboOf, comboLine } from '../utils/combo';
 import { customisationRows } from '../utils/customisation';
-import { announce, canSpeak } from '../utils/announceOrders';
-import { printOrderTicket, printState } from '../utils/printOrder';
-import { directPrint, printerErrorKey } from '../utils/printer';
+import OrderTools, { IconBtn } from './OrderTools';
 import PickupQR from './PickupQR';
+import SwipeButton from './SwipeButton';
 import { money, sellerShare, acceptTimer, minutesAgo, orderLabel } from '../screens/vendor/sellerShared';
-
-function IconBtn({ icon, label, onPress, busy, color = colors.ink }) {
-  return (
-    <TouchableOpacity style={s.icon} onPress={onPress} disabled={busy} accessibilityRole="button" accessibilityLabel={label}>
-      {busy ? <ActivityIndicator size="small" color={colors.brand700} /> : <Ionicons name={icon} size={19} color={color} />}
-    </TouchableOpacity>
-  );
-}
 
 // The server keeps the English reason; the seller sees it in their language.
 const REASONS = [
@@ -55,10 +46,9 @@ function RejectSheet({ visible, onClose, onPick }) {
 }
 
 export default function SellerOrderCard({ order: o, now, actions, onChanged }) {
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
   const navigation = useNavigation();
   const [rejecting, setRejecting] = useState(false);
-  const [printing, setPrinting] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const busy = actions.busyId === o.id;
   const online = o.payment_mode === 'online';
@@ -72,23 +62,6 @@ export default function SellerOrderCard({ order: o, now, actions, onChanged }) {
 
   const open = () => navigation.navigate('VendorOrderDetail', { orderId: o.id });
 
-  const runPrint = async () => {
-    setPrinting(true);
-    try { await printOrderTicket(o); } catch (e) {
-      Alert.alert(t('vorder.error'), t(directPrint && e?.code ? printerErrorKey(e) : 'vorder.printFailed'), [
-        ...(directPrint ? [{ text: t('prn.title'), onPress: () => navigation.navigate('VendorPrinter') }] : []),
-        { text: t('prn.ok') },
-      ]);
-    } finally { setPrinting(false); }
-  };
-  const print = async () => {
-    const before = await printState(o.id);
-    if (!before) { runPrint(); return; }
-    Alert.alert(t('prn.reprint'), t(before === 'unsure' ? 'prn.reprintUnsure' : 'prn.reprintAsk'), [
-      { text: t('prn.cancel'), style: 'cancel' },
-      { text: t('prn.reprint'), onPress: runPrint },
-    ]);
-  };
   const call = (phone) => Linking.openURL(`tel:${phone}`)
     .catch(() => Alert.alert(t('vorder.error'), t('vorder.could_not_open_phone')));
 
@@ -108,8 +81,7 @@ export default function SellerOrderCard({ order: o, now, actions, onChanged }) {
           <Text style={s.number} numberOfLines={1}>{orderLabel(o)}</Text>
           <Text style={s.meta} numberOfLines={1}>{[o.buyer_name, minutesAgo(o, now, t)].filter(Boolean).join('  ·  ')}</Text>
         </TouchableOpacity>
-        <IconBtn icon="print-outline" label={t('vorder.print')} onPress={print} busy={printing} />
-        {canSpeak() && <IconBtn icon="volume-high-outline" label={t('card.listen')} onPress={() => announce([o], lang)} />}
+        <OrderTools order={o} />
         {!!o.buyer_phone && (isNew || inKitchen) && (
           <IconBtn icon="call-outline" label={t('vorder.callCustomer')} onPress={() => call(o.buyer_phone)} color={colors.success700} />
         )}
@@ -167,22 +139,16 @@ export default function SellerOrderCard({ order: o, now, actions, onChanged }) {
       {isNew && (
         <>
           <PrepChips value={actions.prepFor(o)} onChange={(m) => actions.choosePrep(o, m)} />
-          <View style={s.actions}>
-            <TouchableOpacity style={s.reject} disabled={busy} onPress={() => setRejecting(true)}>
-              <Text style={s.rejectText}>{t('vhome.reject')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={s.accept} disabled={busy} onPress={() => actions.accept(o)}>
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.acceptText}>{t('vhome.accept')}</Text>}
-            </TouchableOpacity>
-          </View>
+          <SwipeButton style={s.swipe} label={t('vhome.acceptPrepare')} color={colors.success700} busy={busy} onDone={() => actions.accept(o)} />
+          <TouchableOpacity style={s.reject} disabled={busy} onPress={() => setRejecting(true)} accessibilityRole="button">
+            <Text style={s.rejectText}>{t('vhome.reject')}</Text>
+          </TouchableOpacity>
           <RejectSheet visible={rejecting} onClose={() => setRejecting(false)}
             onPick={(reason) => { setRejecting(false); actions.reject(o, reason); }} />
         </>
       )}
-      {o.status === 'accepted' && (
-        <TouchableOpacity style={s.start} disabled={busy} onPress={() => actions.start(o)}>
-          {busy ? <ActivityIndicator color={colors.brand700} /> : <Text style={s.startText}>{t('vhome.startPreparing')}</Text>}
-        </TouchableOpacity>
+      {inKitchen && !o.food_ready_at && (
+        <SwipeButton style={s.swipe} label={t('vhome.foodReady')} busy={busy} onDone={() => actions.foodReady(o)} />
       )}
     </View>
   );
@@ -198,7 +164,6 @@ const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   number: { fontSize: 17, fontWeight: '800', color: colors.ink },
   meta: { fontSize: 13, color: colors.muted, marginTop: 2 },
-  icon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },
   items: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line, gap: 8 },
   item: { flexDirection: 'row', gap: 8 },
   qty: { fontSize: 15, lineHeight: 21, fontWeight: '800', color: colors.ink, minWidth: 28 },
@@ -216,13 +181,9 @@ const s = StyleSheet.create({
   qrText: { fontSize: 14, fontWeight: '600', color: colors.brand700 },
   partner: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, paddingLeft: 10, minHeight: 44, borderRadius: radius.sm, backgroundColor: colors.brand50 },
   partnerText: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.brand700 },
-  actions: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  reject: { flex: 1, height: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
+  swipe: { marginTop: 12 },
+  reject: { height: 46, marginTop: 6, alignItems: 'center', justifyContent: 'center' },
   rejectText: { fontSize: 15, fontWeight: '600', color: colors.danger600 },
-  accept: { flex: 2, height: 48, borderRadius: radius.md, backgroundColor: colors.brand600, alignItems: 'center', justifyContent: 'center' },
-  acceptText: { fontSize: 15, fontWeight: '700', color: '#fff' },
-  start: { marginTop: 12, height: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.brand600, backgroundColor: colors.brand50, alignItems: 'center', justifyContent: 'center' },
-  startText: { fontSize: 15, fontWeight: '700', color: colors.brand700 },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
   sheet: { backgroundColor: colors.surface, padding: 16, width: '100%', maxWidth: 560, alignSelf: 'center' },
   sheetTitle: { fontSize: 17, fontWeight: '700', color: colors.ink },

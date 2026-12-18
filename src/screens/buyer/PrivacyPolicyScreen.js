@@ -12,7 +12,7 @@ const sections = [
     content: [
       'Personal Information: Full name, phone number, email address (optional), delivery address.',
       'Location Data: We collect your approximate location to show nearby shops and calculate delivery distance.',
-      'Order Information: Items ordered, order history, payment mode (Cash on Delivery).',
+      'Order Information: Items ordered, order history, payment status.',
       'Device Information: Device type, operating system, app version for technical support.',
       'Usage Data: How you interact with the app, screens visited, search queries.',
       'Vendor Information: Shop name, GSTIN, PAN, bank account details (for vendors only).',
@@ -58,7 +58,7 @@ const sections = [
     content: [
       'Access: You can access your personal information through the app profile section.',
       'Correction: You can update your name, address, and other details in the app.',
-      'Deletion: You may request deletion of your account by emailing contact@univerin.in.',
+      'Deletion: You may request deletion of your account by emailing support@univerin.in.',
       'Opt-out: You may opt out of promotional SMS by contacting us.',
       'Data Portability: You may request a copy of your data in a readable format.',
     ],
@@ -100,7 +100,7 @@ const sections = [
   {
     title: '10. Contact Us',
     content: [
-      'Email: contact@univerin.in',
+      'Email: support@univerin.in',
       'Phone: 9000869619',
       'Address: 4/11, Sankarapuram, Govindampalli, Obulavaripalle - 516105, Andhra Pradesh',
       'Grievance Officer: Univerin Private Limited',
@@ -156,7 +156,7 @@ export default function PrivacyPolicyScreen({ navigation }) {
         <View style={styles.footer}>
           <Text style={styles.footerText}>Univerin Private Limited</Text>
           <Text style={styles.footerText}>GSTIN: 37AADCU8846J1ZP</Text>
-          <Text style={styles.footerText}>contact@univerin.in | 9000869619</Text>
+          <Text style={styles.footerText}>support@univerin.in | 9000869619</Text>
           <Text style={styles.footerText}>univerin.in</Text>
         </View>
 

@@ -65,7 +65,6 @@ export function kotHtml(order, shop) {
     <div class="line"></div>
     <div class="b">${cod ? `CASH ON DELIVERY: collect ${rs(order.total_amount)}` : 'PAID ONLINE'}</div>
     <div>Total: ${rs(order.total_amount)}</div>
-    <div>Customer: ${esc(order.buyer_name || '')}</div>
     <div class="line"></div>
     ${order.pickup_qr ? `<div class="c">${qrSvg(order.pickup_qr)}<div class="b">Pickup code: ${esc(order.pickup_code)}</div></div><div class="line"></div>` : ''}
     <div class="c">Thank you!</div>

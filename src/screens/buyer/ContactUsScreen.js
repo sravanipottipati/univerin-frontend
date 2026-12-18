@@ -6,7 +6,7 @@ import { useLanguage, translate } from '../../i18n';
 import { colors, radius } from '../../theme';
 import ScreenHeader from '../../components/ScreenHeader';
 import BottomSpace from '../../components/BottomSpace';
-const SUPPORT_EMAIL = 'contact@univerin.in';
+const SUPPORT_EMAIL = 'support@univerin.in';
 const SUPPORT_PHONE = '9000869619';
 
 const openEmail = () => Linking.openURL('mailto:' + SUPPORT_EMAIL).catch(() => Alert.alert(translate('common.error'), translate('contact.emailFailed')));
