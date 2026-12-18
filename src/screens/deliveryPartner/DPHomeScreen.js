@@ -14,6 +14,8 @@ import { dutyAction, readDutyChoice, saveDutyChoice } from '../../tasks/duty';
 
 import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
+import { sayOffers } from '../../utils/partnerVoice';
+import { loadPartnerOrders } from '../../utils/partnerOrders';
 import { shortOrderNo } from '../../utils/orderNo';
 
 const startLocationTask = () => Location.startLocationUpdatesAsync(DP_LOCATION_TASK, {
@@ -28,7 +30,9 @@ const startLocationTask = () => Location.startLocationUpdatesAsync(DP_LOCATION_T
 });
 
 export default function DPHomeScreen({ navigation }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const { user, logout } = useAuth();
   const insets = useSafeAreaInsets();
   // Today's money for the summary card (redesign, 13 Dec 2026).
@@ -40,6 +44,7 @@ export default function DPHomeScreen({ navigation }) {
   const [toggling, setToggling] = useState(false);
 
   const [activeOrder, setActiveOrder] = useState(null);
+  const [activeCount, setActiveCount] = useState(0);
   const [availableOrderCount, setAvailableOrderCount] = useState(0);
   // Today's online time and any peak/rain bonus running now (12 Dec 2026).
   const [today, setToday] = useState(null);
@@ -108,11 +113,9 @@ export default function DPHomeScreen({ navigation }) {
     useCallback(() => {
       (async () => {
         try {
-          const token = await AsyncStorage.getItem('access_token');
-          const res = await client.get('/dp/orders/active/', {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          setActiveOrder(res.data);
+          const { orders, stops } = await loadPartnerOrders();
+          setActiveOrder(orders.find((o) => o.id === stops[0]?.order_id) || orders[0] || null);
+          setActiveCount(orders.length);
         } catch (e) {
           setActiveOrder(null);
         }
@@ -133,6 +136,7 @@ export default function DPHomeScreen({ navigation }) {
           const res = await client.get('/dp/orders/available/');
           if (active) {
             setAvailableOrderCount(Array.isArray(res.data) ? res.data.length : 0);
+            if (Array.isArray(res.data)) sayOffers(res.data, langRef.current);
           }
         } catch (error) {
           console.warn('Could not refresh DP offers:', error.message);
@@ -187,6 +191,7 @@ export default function DPHomeScreen({ navigation }) {
           await client.post('/dp/location/update/', {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
+            many_orders: true,   // this app can show more than one order
           });
         } catch (error) {
           console.warn('DP foreground GPS heartbeat failed:', error.message);
@@ -288,6 +293,7 @@ export default function DPHomeScreen({ navigation }) {
           {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
+            many_orders: true,
           },
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -428,7 +434,7 @@ export default function DPHomeScreen({ navigation }) {
           <TouchableOpacity style={styles.active} onPress={() => navigation.navigate('DPActiveOrder', { orderId: activeOrder.id })}>
             <View style={styles.activeIcon}><Ionicons name="navigate" size={20} color="#fff" /></View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.activeTitle}>{t('dphome.order_in_progress')}</Text>
+              <Text style={styles.activeTitle}>{activeCount > 1 ? t('many.inProgress', { count: activeCount }) : t('dphome.order_in_progress')}</Text>
               <Text style={styles.activeSub}>{t('dphome.order')}{shortOrderNo(activeOrder)} · {t('dphome.tap_to_resume')}</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={colors.brand700} />

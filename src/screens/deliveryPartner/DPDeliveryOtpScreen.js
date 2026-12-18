@@ -9,6 +9,7 @@ import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
+import { loadPartnerOrders } from '../../utils/partnerOrders';
 import ScreenHeader from '../../components/ScreenHeader';
 import { Button } from '../../components/ui';
 export default function DPDeliveryOtpScreen({ route, navigation }) {
@@ -35,8 +36,12 @@ export default function DPDeliveryOtpScreen({ route, navigation }) {
         { otp },
         { headers: { Authorization: `Bearer ${token}` } }
       );
+      // Carrying another order too: go on with it.
+      const { orders } = await loadPartnerOrders().catch(() => ({ orders: [] }));
+      const next = orders.find((o) => o.id !== orderId);
+      const routes = [{ name: 'DPHome' }, ...(next ? [{ name: 'DPActiveOrder', params: { orderId: next.id } }] : [])];
       Alert.alert(t('dpotp.delivered'), t('dpotp.order_marked_as_delivered_successfully'), [
-        { text: t('dpotp.ok'), onPress: () => navigation.reset({ index: 0, routes: [{ name: 'DPHome' }] }) },
+        { text: t('dpotp.ok'), onPress: () => navigation.reset({ index: routes.length - 1, routes }) },
       ], { cancelable: false });
     } catch (e) {
       const msg = e.response?.data?.error || t('dpotp.incorrect');

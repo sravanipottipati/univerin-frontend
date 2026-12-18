@@ -104,7 +104,7 @@ export default function DPOrderOfferScreen({ navigation }) {
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      navigation.replace('DPActiveOrder', { orderId });
+      navigation.reset({ index: 1, routes: [{ name: 'DPHome' }, { name: 'DPActiveOrder', params: { orderId } }] });
     } catch (e) {
       const msg = e.response?.data?.error || t('dpoffer.acceptFailed');
       Alert.alert(t('dpoffer.error'), msg);
@@ -186,6 +186,17 @@ export default function DPOrderOfferScreen({ navigation }) {
                     <Text style={styles.bonusText}>+{money(item.pay_bonus)} {t('dpearn.bonus')}</Text></View>
                 )}
               </View>
+
+              {/* Already on a delivery: what this order adds (sir, 18 Dec 2026) */}
+              {!!item.offer_kind && item.offer_kind !== 'normal' && (
+                <View style={[styles.extra, item.offer_kind === 'any_route' && styles.extraOther]}>
+                  <Ionicons name={item.offer_kind === 'same_route' ? 'git-merge-outline' : 'hourglass-outline'} size={20} color={item.offer_kind === 'same_route' ? colors.success700 : colors.warning700} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={[styles.extraTitle, { color: item.offer_kind === 'same_route' ? colors.success700 : colors.warning700 }]}>{t(`many.offer.${item.offer_kind}`)}</Text>
+                    <Text style={styles.extraText}>{t('many.extraKm', { km: Number(item.extra_km || 0) })}{item.extra_minutes > 0 ? ` · ${t('many.extraMin', { n: item.extra_minutes })}` : ''}</Text>
+                  </View>
+                </View>
+              )}
 
               {/* Distances as pictures (sir, 18 Dec 2026) + when the food is ready */}
               <RouteStrip order={item} stage="offer" style={styles.route} />
@@ -290,6 +301,10 @@ const styles = StyleSheet.create({
   itemName: { fontSize: 14, color: colors.ink },
   comboLine: { fontSize: 12, color: colors.muted, marginLeft: 14 },
   route: { marginHorizontal: 16, marginTop: 12 },
+  extra: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 12, padding: 10, borderRadius: radius.md, backgroundColor: colors.success50 },
+  extraOther: { backgroundColor: colors.warning50 },
+  extraTitle: { fontSize: 14, fontWeight: '800' },
+  extraText: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: colors.ink2, marginTop: 1 },
   readyRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 16, marginTop: 8 },
   readyText: { fontSize: 13, fontWeight: '700', color: colors.warning700 },
 

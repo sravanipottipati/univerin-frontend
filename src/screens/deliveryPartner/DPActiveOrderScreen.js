@@ -1,10 +1,9 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Platform, StatusBar, Linking,
+  View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Linking, Vibration,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
@@ -13,6 +12,11 @@ import { comboOf, comboLine } from '../../utils/combo';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SwipeButton from '../../components/SwipeButton';
 import RouteStrip, { useKm } from '../../components/RouteStrip';
+import PartnerHelp from '../../components/PartnerHelp';
+import useNear from '../../hooks/useNear';
+import { say, sayOffers, setVoice, voiceOn } from '../../utils/partnerVoice';
+import StopList, { groupStops } from '../../components/StopList';
+import { loadPartnerOrders } from '../../utils/partnerOrders';
 import { shortOrderNo } from '../../utils/orderNo';
 const STEPS = [
   { key: 'accepted',         label: 'Heading to Shop',   next: 'arrived_at_shop',  buttonLabel: 'Arrived at Shop' },
@@ -21,23 +25,27 @@ const STEPS = [
   { key: 'arrived_at_buyer', label: 'At Buyer Location', next: null,               buttonLabel: 'Enter Delivery OTP' },
 ];
 
-export default function DPActiveOrderScreen({ route, navigation }) {
-  const { t } = useLanguage();
+export default function DPActiveOrderScreen({ navigation }) {
+  const { t, lang } = useLanguage();
   const km = useKm();
   const insets = useSafeAreaInsets();
-  const { orderId } = route.params;
-  const [order, setOrder] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [stops, setStops] = useState([]);       // the places to go, best order first
+  const [chosen, setChosen] = useState(null);   // the partner tapped another stop
+  const [offer, setOffer] = useState(null);     // one more order to take on the way
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
 
+  const many = orders.length > 1;
+  const order = orders.find((o) => o.id === chosen) || orders.find((o) => o.id === stops[0]?.order_id) || orders[0] || null;
+
+  const show = (data) => { setOrders(data.orders); setStops(data.stops); };
+
   const fetchOrder = async () => {
     try {
-      const token = await AsyncStorage.getItem('access_token');
-      const res = await client.get('/dp/orders/active/', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.data) {
-        setOrder(res.data);
+      const data = await loadPartnerOrders();
+      if (data.orders.length) {
+        show(data);
       } else {
         navigation.replace('DPHome');
       }
@@ -50,34 +58,63 @@ export default function DPActiveOrderScreen({ route, navigation }) {
 
   // Also after coming back from the pickup scan.
   useFocusEffect(useCallback(() => {
+    setChosen(null);
     fetchOrder();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []));
 
-  // If the customer cancels, take the partner home instead of leaving an old order open.
-  const activeId = order?.id;
+  // Every 15 seconds: fresh distances, a cancelled order is taken away, and one more order may be offered.
+  const ids = orders.map((o) => o.id).sort().join();
+  const busy = useRef(false);
+  busy.current = updating;
   useFocusEffect(useCallback(() => {
-    if (!activeId) return undefined;
+    if (!ids) return undefined;
     let live = true;
-    const timer = setInterval(async () => {
+    const look = async () => {
       try {
-        const res = await client.get('/dp/orders/active/');
-        if (!live) return;
-        if (res.data) {
-          // Still running: keep the distances and the food-ready time fresh while riding.
-          const { to_shop_km, to_customer_km, shop_to_buyer_km, ready_in_minutes } = res.data;
-          setOrder((o) => (o?.id === res.data.id ? { ...o, to_shop_km, to_customer_km, shop_to_buyer_km, ready_in_minutes } : o));
-          return;
+        const data = await loadPartnerOrders();
+        if (!live || busy.current) return;
+        const left = data.orders.map((o) => o.id);
+        if (ids.split(',').some((id) => !left.includes(id))) {
+          Alert.alert(t('cancel.dpTitle'), t(left.length ? 'many.oneCancelled' : 'cancel.dpMsg'));
+          if (!left.length) {
+            live = false;
+            clearInterval(timer);
+            navigation.replace('DPHome');
+            return;
+          }
         }
-        live = false;
-        clearInterval(timer);
-        Alert.alert(t('cancel.dpTitle'), t('cancel.dpMsg'));
-        navigation.replace('DPHome');
+        show(data);
       } catch { /* try again next time */ }
-    }, 15000);
+      try {
+        const res = await client.get('/dp/orders/available/');
+        const more = (Array.isArray(res.data) ? res.data : []).filter((o) => o.offer_kind && o.offer_kind !== 'normal');
+        if (!live) return;
+        setOffer(more[0] || null);
+        sayOffers(more, lang);
+      } catch { /* try again next time */ }
+    };
+    const timer = setInterval(look, 15000);
     return () => { live = false; clearInterval(timer); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeId]));
+  }, [ids]));
+
+  // Voice guide: what to do next, once for each step. And a help when the place is reached.
+  const [voice, setVoiceState] = useState(true);
+  useEffect(() => { voiceOn().then(setVoiceState); }, []);
+  const step = order && `${order.id}:${order.dp_status}`;
+  useEffect(() => {
+    if (order) say(order.dp_status, step, { shop: order.shop_name }, lang);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+  const riding = order && { accepted: [order.shop_latitude, order.shop_longitude], picked_up: [order.delivery_latitude, order.delivery_longitude] }[order.dp_status];
+  const near = useNear(riding ? step : null, riding?.[0], riding?.[1]);
+  useEffect(() => {
+    if (!near) return;
+    Vibration.vibrate(400);
+    say('near', step, {}, lang);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [near, step]);
 
   const currentStepIndex = order ? STEPS.findIndex((s) => s.key === order.dp_status) : -1;
   const currentStep = currentStepIndex >= 0 ? STEPS[currentStepIndex] : null;
@@ -125,12 +162,12 @@ export default function DPActiveOrderScreen({ route, navigation }) {
 
     setUpdating(true);
     try {
-      const token = await AsyncStorage.getItem('access_token');
-      await client.post(
-        `/dp/orders/${order.id}/status/`,
-        { dp_status: currentStep.next },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      await client.post(`/dp/orders/${order.id}/status/`, { dp_status: currentStep.next });
+      // Other orders of the same shop (or the same customer) have arrived too.
+      const here = groupStops(stops).find((g) => g.all.some((x) => x.order_id === order.id && x.kind === (order.dp_status === 'accepted' ? 'pickup' : 'drop')));
+      const together = orders.filter((o) => o.id !== order.id && o.dp_status === order.dp_status && here?.all.some((x) => x.order_id === o.id));
+      for (const o of together) await client.post(`/dp/orders/${o.id}/status/`, { dp_status: currentStep.next }).catch(() => {});
+      setChosen(null);
       await fetchOrder();
     } catch (e) {
       const msg = e.response?.data?.error || t('dpact.updateFailed');
@@ -170,10 +207,28 @@ export default function DPActiveOrderScreen({ route, navigation }) {
           <Text style={styles.title}>{t('dpact.order')}{shortOrderNo(order)}</Text>
           <Text style={styles.subtitle}>{currentStep ? t(`dpact.step.${currentStep.key}`) : ''}</Text>
         </View>
-        {order.pay_total ? <View style={styles.earnPill}><Text style={styles.earnPillText}>{money(order.pay_total)}</Text></View> : null}
+        <TouchableOpacity style={styles.iconBtn} onPress={() => { setVoice(!voice); setVoiceState(!voice); }}
+          accessibilityRole="switch" accessibilityState={{ checked: voice }} accessibilityLabel={t('help.voice')}>
+          <Ionicons name={voice ? 'volume-high' : 'volume-mute-outline'} size={20} color={voice ? colors.brand600 : colors.muted} />
+        </TouchableOpacity>
+        {order.pay_total ? <View style={styles.earnPill}><Text style={styles.earnPillText}>{money(orders.reduce((sum, o) => sum + (Number(o.pay_total) || 0), 0))}</Text></View> : null}
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingBottom: 120 + insets.bottom }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingBottom: (near ? 180 : 120) + insets.bottom }}>
+        {/* One more order to take on the way */}
+        {!!offer && (
+          <TouchableOpacity style={styles.offer} onPress={() => navigation.navigate('DPOrderOffer')} accessibilityRole="button">
+            <Ionicons name="add-circle" size={26} color="#fff" />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.offerTitle}>{t(`many.offer.${offer.offer_kind}`)}</Text>
+              <Text style={styles.offerText}>+{money(offer.pay_total)} · {t('many.extraKm', { km: Number(offer.extra_km || 0) })}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#fff" />
+          </TouchableOpacity>
+        )}
+
+        {many && <StopList stops={stops} currentId={order.id} onPick={setChosen} style={styles.stopList} />}
+
         {/* Progress */}
         <View style={styles.steps}>
           {STEPS.map((step, index) => {
@@ -246,6 +301,9 @@ export default function DPActiveOrderScreen({ route, navigation }) {
           )) : <Text style={styles.addr}>{t('dpact.item_details_unavailable')}</Text>}
         </View>
 
+        {/* Ready messages and the Problem button */}
+        <PartnerHelp order={order} onChanged={() => fetchOrder()} />
+
         {/* Where the food goes next. After pickup the shop is no longer needed, so nothing is shown. */}
         {toShop && (
           <View style={[styles.card, styles.otherStop]}>
@@ -260,7 +318,13 @@ export default function DPActiveOrderScreen({ route, navigation }) {
 
       {/* Next step */}
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        <SwipeButton key={order.dp_status} height={60} label={currentStep ? t(`dpact.btn.${currentStep.key}`) : ''}
+        {near && (
+          <View style={styles.near} accessibilityRole="alert">
+            <Ionicons name="location" size={20} color={colors.success700} />
+            <Text style={styles.nearText}>{t('help.near', { place: toShop ? order.shop_name : t('dpo.customer') })}</Text>
+          </View>
+        )}
+        <SwipeButton key={`${order.id}${order.dp_status}`} height={60} label={currentStep ? t(`dpact.btn.${currentStep.key}`) : ''}
           color={currentStep?.next === null ? colors.success700 : colors.brand600}
           disabled={!currentStep} busy={updating} onDone={handleAdvance} />
       </View>
@@ -277,6 +341,13 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 13, fontWeight: '600', color: colors.brand700, marginTop: 1 },
   earnPill: { paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.success50 },
   earnPillText: { fontSize: 14, fontWeight: '800', color: colors.success700 },
+
+  near: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, marginBottom: 10, borderRadius: radius.md, backgroundColor: colors.success50 },
+  nearText: { flex: 1, fontSize: 15, lineHeight: 20, fontWeight: '800', color: colors.success700 },
+  offer: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12, padding: 14, borderRadius: radius.lg, backgroundColor: colors.success700 },
+  offerTitle: { fontSize: 15, fontWeight: '800', color: '#fff' },
+  offerText: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: '#fff', marginTop: 1 },
+  stopList: { marginBottom: 14 },
 
   steps: { flexDirection: 'row', gap: 6 },
   stepCol: { flex: 1, gap: 6 },

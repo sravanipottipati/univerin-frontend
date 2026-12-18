@@ -31,6 +31,7 @@ TaskManager.defineTask(DP_LOCATION_TASK, async ({ data, error }) => {
         {
           latitude: latest.coords.latitude,
           longitude: latest.coords.longitude,
+          many_orders: true,   // this app can show more than one order
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );

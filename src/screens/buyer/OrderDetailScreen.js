@@ -364,6 +364,7 @@ export default function OrderDetailScreen({ navigation, route }) {
                   {'  ·  '}{new Date(order.eta.eta_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}
                 </Text>
               </Text>
+              {order.eta.stops_before > 0 && <Text style={{ fontSize: 13, lineHeight: 18, color: colors.ink2, marginTop: 2 }}>{t('many.buyerNote', { count: order.eta.stops_before })}</Text>}
             </View>
           </View>
         )}
