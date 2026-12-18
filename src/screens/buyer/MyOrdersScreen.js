@@ -10,6 +10,8 @@ import client from '../../api/client';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
 import { selectionFromLines } from '../../utils/customisation';
+import { findLatePayments } from '../../utils/unpaidPayments';
+import { useAuth } from '../../context/AuthContext';
 import { colors, radius, type, statusColors } from '../../theme';
 import { Button, StatusBadge } from '../../components/ui';
 
@@ -67,7 +69,13 @@ export default function MyOrdersScreen({ navigation }) {
     }
   };
 
-  useEffect(() => { fetchOrders(); }, []);
+  const { user } = useAuth();
+  useEffect(() => {
+    fetchOrders();
+    // A payment that arrived after the buyer closed Razorpay becomes an order here.
+    findLatePayments(user?.id).then((late) => { if (late.length) fetchOrders(); }).catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const onRefresh = () => { setRefreshing(true); fetchOrders(); };
 
   const activeStatuses = ['placed', 'accepted', 'preparing', 'dispatched'];

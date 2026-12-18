@@ -2209,4 +2209,6 @@ export default {
   "loginNo.rejected": "The last request was not approved",
   "loginNo.failed": "Something went wrong. Please try again.",
   "loginNo.retry": "Try again",
+  "checkout.notPaidTitle": "Payment not completed",
+  "checkout.notPaidMsg": "No payment was received. You can try again.",
 };

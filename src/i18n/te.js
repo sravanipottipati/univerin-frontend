@@ -2211,4 +2211,6 @@ export default {
   "loginNo.rejected": "గత అభ్యర్థన ఆమోదించలేదు",
   "loginNo.failed": "ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి.",
   "loginNo.retry": "మళ్లీ ప్రయత్నించండి",
+  "checkout.notPaidTitle": "పేమెంట్ పూర్తి కాలేదు",
+  "checkout.notPaidMsg": "పేమెంట్ అందలేదు. మీరు మళ్లీ ప్రయత్నించవచ్చు.",
 };

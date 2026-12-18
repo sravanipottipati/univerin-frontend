@@ -21,6 +21,7 @@ import {
   checkCodCheckoutStatus,
   clearCodCheckout,
 } from '../../utils/codCheckout';
+import { findLatePayments, rememberUnpaid } from '../../utils/unpaidPayments';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
 import { styles } from './checkout/styles';
@@ -207,7 +208,8 @@ export default function CheckoutScreen({ navigation, route }) {
     return pending;
   };
 
-  const recoverPendingPayment = async (pending, fromConfirmation = false) => {
+  // quiet: no messages, used when the screen opens.
+  const recoverPendingPayment = async (pending, fromConfirmation = false, quiet = false) => {
     if (confirmingPaymentRef.current && !fromConfirmation) return;
 
     if (!pending?.razorpay_order_id) {
@@ -255,6 +257,21 @@ export default function CheckoutScreen({ navigation, route }) {
         error.response?.status,
         error.response?.data || error.message
       );
+
+      // The server asked Razorpay and nothing was paid (Razorpay was closed, or the
+      // payment failed): let the buyer pay again. Never when Razorpay told us "paid".
+      if (error.response?.data?.status === 'unpaid' && !fromConfirmation && !pending.razorpay_payment_id) {
+        try {
+          await rememberUnpaid(user.id, pending);
+          await AsyncStorage.removeItem(pendingPaymentStorageKey);
+          setPendingPayment(null);
+          if (!quiet) Alert.alert(t('checkout.notPaidTitle'), t('checkout.notPaidMsg'));
+          return;
+        } catch (storageError) {
+          console.log('Unable to release the unpaid checkout:', storageError.message);
+        }
+      }
+      if (quiet) return;
 
       Alert.alert(
         t('checkout.statusNotResolved'),
@@ -328,7 +345,15 @@ export default function CheckoutScreen({ navigation, route }) {
     const restorePendingPayment = async () => {
       try {
         const saved = await AsyncStorage.getItem(pendingPaymentStorageKey);
-        if (!active || !saved) return;
+        if (!active) return;
+        if (!saved) {
+          // A payment closed earlier may have arrived late: that order is placed now.
+          const [late] = await findLatePayments(user.id);
+          if (!active || !late) return;
+          if (late.vendorId) clearShopCart(late.vendorId);
+          navigation.replace('OrderSuccess', { order: late.order, calculatedTotal: Number(late.order.total_amount) });
+          return;
+        }
 
         const pending = JSON.parse(saved);
 
@@ -345,6 +370,7 @@ export default function CheckoutScreen({ navigation, route }) {
 
         if (awaitingResult || awaitingConfirmation) {
           setPendingPayment(pending);
+          recoverPendingPayment(pending, false, true);
         } else {
           Alert.alert(
             t('checkout.recoveryRequired'),
@@ -819,10 +845,7 @@ export default function CheckoutScreen({ navigation, route }) {
 
     if (!data.razorpay_payment_id) {
       setShowRazorpay(false);
-      Alert.alert(
-        t('checkout.notConfirmed'),
-        t('checkout.notConfirmedMsg')
-      );
+      await recoverPendingPayment(pendingPayment);
       return;
     }
 
@@ -885,10 +908,7 @@ export default function CheckoutScreen({ navigation, route }) {
         <View style={styles.header}>
           <TouchableOpacity onPress={() => {
             setShowRazorpay(false);
-            Alert.alert(
-              t('checkout.statusUncertain'),
-              t('checkout.windowClosedMsg')
-            );
+            recoverPendingPayment(pendingPayment);
           }} style={styles.backBtn}>
             <Ionicons name="arrow-back" size={22} color="#111" />
           </TouchableOpacity>
@@ -902,10 +922,7 @@ export default function CheckoutScreen({ navigation, route }) {
               const data = JSON.parse(event.nativeEvent.data);
               if (data.cancelled) {
                 setShowRazorpay(false);
-                Alert.alert(
-                  t('checkout.statusUncertain'),
-                  t('checkout.razorpayClosedMsg')
-                );
+                recoverPendingPayment(pendingPayment);
               } else {
                 handleRazorpayResponse(data);
               }
