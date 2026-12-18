@@ -12,6 +12,7 @@ import { colors, radius } from '../../theme';
 import { comboOf, comboLine } from '../../utils/combo';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../../components/ui';
+import { shortOrderNo } from '../../utils/orderNo';
 const STEPS = [
   { key: 'accepted',         label: 'Heading to Shop',   next: 'arrived_at_shop',  buttonLabel: 'Arrived at Shop' },
   { key: 'arrived_at_shop',  label: 'At the Shop',       next: 'picked_up',        buttonLabel: 'Order Picked Up' },
@@ -151,7 +152,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
           <Ionicons name="arrow-back" size={22} color={colors.ink} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>{t('dpact.order')}{order.order_number}</Text>
+          <Text style={styles.title}>{t('dpact.order')}{shortOrderNo(order)}</Text>
           <Text style={styles.subtitle}>{currentStep ? t(`dpact.step.${currentStep.key}`) : ''}</Text>
         </View>
         {order.pay_total ? <View style={styles.earnPill}><Text style={styles.earnPillText}>{money(order.pay_total)}</Text></View> : null}

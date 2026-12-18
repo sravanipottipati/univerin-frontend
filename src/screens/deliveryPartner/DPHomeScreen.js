@@ -13,6 +13,7 @@ import { DP_LOCATION_TASK } from '../../tasks/locationTask';
 
 import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
+import { shortOrderNo } from '../../utils/orderNo';
 export default function DPHomeScreen({ navigation }) {
   const { t } = useLanguage();
   const { user, logout } = useAuth();
@@ -369,7 +370,7 @@ export default function DPHomeScreen({ navigation }) {
             <View style={styles.activeIcon}><Ionicons name="navigate" size={20} color="#fff" /></View>
             <View style={{ flex: 1 }}>
               <Text style={styles.activeTitle}>{t('dphome.order_in_progress')}</Text>
-              <Text style={styles.activeSub}>{t('dphome.order')}{activeOrder.order_number} · {t('dphome.tap_to_resume')}</Text>
+              <Text style={styles.activeSub}>{t('dphome.order')}{shortOrderNo(activeOrder)} · {t('dphome.tap_to_resume')}</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={colors.brand700} />
           </TouchableOpacity>

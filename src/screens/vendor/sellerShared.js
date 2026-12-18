@@ -1,3 +1,4 @@
+import { shortOrderNo } from '../../utils/orderNo';
 // Shared seller helpers (redesign, Dec 2026).
 export const ACCEPT_MINUTES = 10;   // sellers must respond within 10 minutes (founder rule)
 
@@ -33,4 +34,4 @@ export const itemsLine = (o, max = 3) => {
   return items.length > max ? `${shown}  +${items.length - max}` : shown;
 };
 
-export const orderLabel = (o) => `#${o.order_number || (o.id || '').slice(0, 8).toUpperCase()}`;
+export const orderLabel = (o) => `#${shortOrderNo(o)}`;

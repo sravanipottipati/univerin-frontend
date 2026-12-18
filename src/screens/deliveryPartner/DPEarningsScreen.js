@@ -8,6 +8,7 @@ import client from '../../api/client';
 import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import PartnerTabs from '../../components/PartnerTabs';
+import { shortOrderNo } from '../../utils/orderNo';
 
 const PERIODS = [
   { key: 'today', label: 'vwallet.pToday', amount: 'today_earnings', count: 'today_deliveries', bonus: 'today_incentives' },
@@ -114,7 +115,7 @@ export default function DPEarningsScreen({ navigation }) {
               <View key={r.order_number + i} style={[s.line, i < e.recent.length - 1 && s.lineBorder]}>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={s.lineTitle} numberOfLines={1}>{r.shop}</Text>
-                  <Text style={s.meta}>#{r.order_number} · {new Date(r.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</Text>
+                  <Text style={s.meta}>#{shortOrderNo(r)} · {new Date(r.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</Text>
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
                   <Text style={s.lineAmount}>{rupees(r.total)}</Text>

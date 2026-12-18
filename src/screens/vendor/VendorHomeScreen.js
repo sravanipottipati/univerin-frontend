@@ -23,6 +23,7 @@ import SellerOrderCard from '../../components/SellerOrderCard';
 import { READABLE } from '../../components/wide';
 import useOrderActions from '../../hooks/useOrderActions';
 import useTablet from '../../hooks/useTablet';
+import { shortOrderNo } from '../../utils/orderNo';
 
 const CHART_HOURS = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
 const money = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
@@ -278,7 +279,7 @@ export default function VendorHomeScreen({ navigation }) {
                   <TouchableOpacity key={o.id} style={styles.kCard} activeOpacity={0.9}
                     onPress={() => navigation.navigate('VendorOrderDetail', { orderId: o.id })}>
                     <View style={styles.rowBetween}>
-                      <Text style={styles.kNo} numberOfLines={1}>#{(o.order_number || '').slice(-6) || o.id?.slice(0, 6)}</Text>
+                      <Text style={styles.kNo} numberOfLines={1}>#{shortOrderNo(o)}</Text>
                       <StatusBadge status={o.status} label={t(`vorder.status.${o.status}`)} />
                     </View>
                     <Text style={styles.kItems} numberOfLines={2}>{itemsLine(o)}</Text>

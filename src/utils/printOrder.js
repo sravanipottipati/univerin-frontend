@@ -1,6 +1,7 @@
 // Kitchen order ticket (KOT) for thermal printers (founder, 12 Dec 2026).
 // Prints straight to the Bluetooth printer saved in Printer settings. With no saved
 // printer (or an app older than 1.0.4) it opens the phone's print service instead.
+import { shortOrderNo } from './orderNo';
 import * as Print from 'expo-print';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -42,7 +43,8 @@ export function kotHtml(order, shop) {
     .note { border: 1px solid #000; padding: 4px; margin-top: 4px; font-weight: bold; }
   </style></head><body>
     <div class="c">${esc(stamp)}</div>
-    <div class="c big">ORDER #${esc(order.order_number || '')}</div>
+    <div class="c big">ORDER #${esc(shortOrderNo(order))}</div>
+    <div class="c">${esc(order.order_number || '')}</div>
     <div class="line"></div>
     <div class="c b">UNIVERIN DELIVERY</div>
     <div class="line"></div>

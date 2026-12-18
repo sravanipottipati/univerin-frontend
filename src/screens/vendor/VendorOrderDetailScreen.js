@@ -20,6 +20,7 @@ import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import { Button, StatusBadge } from '../../components/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { shortOrderNo } from '../../utils/orderNo';
 const STATUS_INFO = {
   placed:     { label: 'New Order',        icon: 'receipt-outline',          color: '#B45309', bg: '#FFF7ED' },
   accepted:   { label: 'Accepted',         icon: 'checkmark-circle-outline', color: '#1257C7', bg: '#EFF6FF' },
@@ -336,8 +337,8 @@ ${order.delivery_address}
           <Ionicons name="arrow-back" size={22} color={colors.ink} />
         </TouchableOpacity>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.headerTitle} numberOfLines={1}>#{order.order_number || order.id?.slice(0, 8).toUpperCase()}</Text>
-          <Text style={styles.headerSub}>{date}  ·  {order.payment_mode === 'online' ? t('vhome.paidOnline') : t('vhome.cashOnDelivery')}</Text>
+          <Text style={styles.headerTitle} numberOfLines={1}>#{shortOrderNo(order)}</Text>
+          <Text style={styles.headerSub}>{order.order_number}  ·  {date}  ·  {order.payment_mode === 'online' ? t('vhome.paidOnline') : t('vhome.cashOnDelivery')}</Text>
         </View>
         <StatusBadge status={order.status} label={t(`vorder.status.${order.status}`)} />
       </View>

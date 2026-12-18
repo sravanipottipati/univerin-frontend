@@ -250,33 +250,41 @@ export default function VendorRegisterScreen({ navigation }) {
     accountNoConfirm.trim() === accountNo.trim() &&
     /^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc.trim().toUpperCase());
 
-  const canGoNext =
-    !loading &&
-    !gpsLoading &&
-    (step === 1 ? basicInfoValid :
-     step === 2 ? shopDetailsValid :
-     step === 3 ? bankDetailsValid :
-     step === 4 ? timingsValid : false);
-
-  const canSubmit =
-    !loading &&
-    basicInfoValid &&
-    shopDetailsValid &&
-    bankDetailsValid &&
-    timingsValid &&
-    agreedToTerms;
+  // The first thing still missing on a step, in words, or null when it is complete.
+  // Next always answers a tap: a greyed-out button did not say what was wrong (17 Dec 2026).
+  const problemOn = (n) => {
+    if (n === 1) {
+      if (!shopName.trim()) return t('vreg.please_enter_shop_name');
+      if (!ownerName.trim()) return t('vreg.please_enter_owner_name');
+      if (!town.trim()) return t('vreg.please_enter_your_town');
+      if (!state.trim()) return t('vreg.need.state');
+      if (vendorLat === null || vendorLng === null) return t('vreg.please_set_your_shop_location');
+      if (!/^[0-9]{10}$/.test(phone)) return t('vreg.enter_valid_10_digit_phone');
+      if (gstRegistered && gstin.length !== 15) return t('vreg.need.gstin', { n: gstin.length });
+      if (pan.trim() && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan.trim().toUpperCase())) return t('vreg.need.pan');
+      if (!/^[0-9]{14}$/.test(fssai)) return t('vreg.need.fssai', { n: fssai.length });
+      if (!fssaiCert) return t('vreg.please_upload_a_photo_of');
+      return basicInfoValid ? null : t('vreg.need.check');
+    }
+    if (n === 2) {
+      if (!CATEGORIES.some(item => item.id === category)) return t('vreg.need.category');
+      return shopDetailsValid ? null : t('vreg.need.deliveryTime');
+    }
+    if (n === 3) {
+      if (!accountName.trim()) return t('vreg.need.accountName');
+      if (!bankName.trim()) return t('vreg.need.bankName');
+      if (!/^[0-9]{9,18}$/.test(accountNo.trim())) return t('vreg.need.accountNo');
+      if (accountNoConfirm.trim() !== accountNo.trim()) return t('vreg.need.accountMatch');
+      return bankDetailsValid ? null : t('vreg.need.ifsc');
+    }
+    return n !== 4 || timingsValid ? null : t('vreg.need.timings');
+  };
 
   // ── Validation on Next ──
   const goNext = () => {
-    if (!canGoNext) return;
-    if (step === 1) {
-      if (!shopName.trim())  return Alert.alert(t('vreg.error'), t('vreg.please_enter_shop_name'));
-      if (!ownerName.trim()) return Alert.alert(t('vreg.error'), t('vreg.please_enter_owner_name'));
-      if (!phone.trim() || phone.length !== 10) return Alert.alert(t('vreg.error'), t('vreg.enter_valid_10_digit_phone'));
-      if (!town.trim())      return Alert.alert(t('vreg.error'), t('vreg.please_enter_your_town'));
-      if (!vendorLat || !vendorLng) return Alert.alert(t('vreg.location_required'), t('vreg.please_set_your_shop_location'));
-
-    }
+    if (loading || gpsLoading) return;
+    const problem = problemOn(step);
+    if (problem) return Alert.alert(t('vreg.need.title'), problem);
     saveDraft(step + 1);
     setStep(prev => prev + 1);
   };
@@ -299,7 +307,9 @@ export default function VendorRegisterScreen({ navigation }) {
   };
 
   const handleSubmit = async () => {
-    if (!canSubmit) return;
+    if (loading) return;
+    const problem = [1, 2, 3, 4].map(problemOn).find(Boolean);
+    if (problem) return Alert.alert(t('vreg.need.title'), problem);
     if (!shopName.trim()) return Alert.alert(t('vreg.error'), t('vreg.shop_name_is_required'));
     if (!town.trim())     return Alert.alert(t('vreg.error'), t('vreg.town_is_required'));
     if (!fssai.trim())    return Alert.alert(t('vreg.fssai_number_required'), t('vreg.please_enter_your_fssai_license'));
@@ -558,9 +568,11 @@ export default function VendorRegisterScreen({ navigation }) {
           </View>
           {gstRegistered && (
             <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={t('vreg.15_digit_gstin')}
-              placeholderTextColor="#6B7280" value={gstin} onChangeText={setGstin}
-              autoCapitalize="characters" maxLength={15} />
+              placeholderTextColor="#6B7280" value={gstin}
+              onChangeText={(v) => setGstin(v.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 15))}
+              autoCapitalize="characters" autoCorrect={false} />
           )}
+          {gstRegistered && gstin.length < 15 && <Text style={{ fontSize: 12, color: '#B45309', marginTop: 4 }}>{t('vreg.need.gstCount', { n: gstin.length })}</Text>}
         </View>
       </View>
       <View style={styles.fieldRow}>
@@ -820,7 +832,7 @@ export default function VendorRegisterScreen({ navigation }) {
       <View style={styles.footer}>
         {step < 5 ? (
           <View>
-            <Button onPress={goNext} disabled={!canGoNext} style={styles.nextBtn}>{t('vreg.next')}</Button>
+            <Button onPress={goNext} disabled={loading || gpsLoading} style={styles.nextBtn}>{t('vreg.next')}</Button>
 
           </View>
         ) : (
@@ -838,7 +850,7 @@ export default function VendorRegisterScreen({ navigation }) {
           </View>
           <Button
             onPress={handleSubmit}
-            disabled={!canSubmit}
+            disabled={loading}
             loading={loading}
             style={styles.submitBtn}
           >

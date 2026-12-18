@@ -1,5 +1,6 @@
 // What goes on the paper. Line types are drawn by modules/univerin-printer (ReceiptRenderer.kt).
 // Sizes are printer dots: 8 dots = 1 mm. Only what the kitchen needs: no buyer phone or address.
+import { shortOrderNo } from './orderNo';
 import { comboOf, comboLine } from './combo';
 import { customisationRows } from './customisation';
 
@@ -29,7 +30,8 @@ export function receiptLines(order, { reprint = false } = {}) {
   ];
   if (reprint) lines.push({ t: 'box', text: 'REPRINT', size: 34, bold: true, align: 'center' });
   lines.push(
-    text(`ORDER #${order.order_number || ''}`, { align: 'center', bold: true, size: 40 }),
+    text(`ORDER #${shortOrderNo(order)}`, { align: 'center', bold: true, size: 52 }),
+    text(order.order_number, { align: 'center' }),
     text(stamp(new Date(order.created_at || Date.now())), { align: 'center' }),
     text('DELIVERY', { align: 'center', bold: true }),
     LINE,
