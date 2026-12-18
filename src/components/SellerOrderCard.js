@@ -14,6 +14,7 @@ import { customisationRows } from '../utils/customisation';
 import { announce, canSpeak } from '../utils/announceOrders';
 import { printOrderTicket, printState } from '../utils/printOrder';
 import { directPrint, printerErrorKey } from '../utils/printer';
+import PickupQR from './PickupQR';
 import { money, sellerShare, acceptTimer, minutesAgo, orderLabel } from '../screens/vendor/sellerShared';
 
 function IconBtn({ icon, label, onPress, busy, color = colors.ink }) {
@@ -58,6 +59,7 @@ export default function SellerOrderCard({ order: o, now, actions, onChanged }) {
   const navigation = useNavigation();
   const [rejecting, setRejecting] = useState(false);
   const [printing, setPrinting] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const busy = actions.busyId === o.id;
   const online = o.payment_mode === 'online';
   const isNew = o.status === 'placed';
@@ -143,6 +145,13 @@ export default function SellerOrderCard({ order: o, now, actions, onChanged }) {
 
       {o.status === 'delivered' && <Text style={s.earned}>{t('vorders.youEarned', { amount: money(sellerShare(o)) })}</Text>}
 
+      {inKitchen && !!o.pickup_qr && (
+        <TouchableOpacity style={s.qrBtn} onPress={() => setShowQr(true)} accessibilityRole="button">
+          <Ionicons name="qr-code-outline" size={18} color={colors.brand700} />
+          <Text style={s.qrText}>{t('pick.show')}</Text>
+        </TouchableOpacity>
+      )}
+      {showQr && <PickupQR order={o} visible onClose={() => setShowQr(false)} />}
       {inKitchen && <ReadyIn order={o} now={now} onChanged={onChanged} />}
       {inKitchen && !hasPartner && <FindingPartner />}
       {hasPartner && (inKitchen || o.status === 'dispatched') && (
@@ -203,6 +212,8 @@ const s = StyleSheet.create({
   pay: { fontSize: 13, fontWeight: '700' },
   amount: { fontSize: 17, fontWeight: '800', color: colors.ink },
   earned: { fontSize: 13, fontWeight: '700', color: colors.success700, marginTop: 6, textAlign: 'right' },
+  qrBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, marginTop: 10, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line },
+  qrText: { fontSize: 14, fontWeight: '600', color: colors.brand700 },
   partner: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, paddingLeft: 10, minHeight: 44, borderRadius: radius.sm, backgroundColor: colors.brand50 },
   partnerText: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.brand700 },
   actions: { flexDirection: 'row', gap: 10, marginTop: 12 },

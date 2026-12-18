@@ -2,6 +2,7 @@
 // Prints straight to the Bluetooth printer saved in Printer settings. With no saved
 // printer (or an app older than 1.0.4) it opens the phone's print service instead.
 import { shortOrderNo } from './orderNo';
+import qrRows from './qrRows';
 import * as Print from 'expo-print';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -21,6 +22,13 @@ export async function setAutoPrint(on) {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const rs = (n) => `Rs ${Number(n || 0).toFixed(2)}`;
+
+// QR as plain SVG squares, so the print page needs no internet.
+function qrSvg(value) {
+  const rows = qrRows(value);
+  const path = rows.map((r, y) => [...r].map((v, x) => (v === '1' ? `M${x} ${y}h1v1h-1z` : '')).join('')).join('');
+  return `<svg viewBox="-2 -2 ${rows.length + 4} ${rows.length + 4}" width="32mm" height="32mm" shape-rendering="crispEdges"><path d="${path}" fill="#000"/></svg>`;
+}
 
 export function kotHtml(order, shop) {
   const when = new Date(order.created_at || Date.now());
@@ -59,6 +67,7 @@ export function kotHtml(order, shop) {
     <div>Total: ${rs(order.total_amount)}</div>
     <div>Customer: ${esc(order.buyer_name || '')}</div>
     <div class="line"></div>
+    ${order.pickup_qr ? `<div class="c">${qrSvg(order.pickup_qr)}<div class="b">Pickup code: ${esc(order.pickup_code)}</div></div><div class="line"></div>` : ''}
     <div class="c">Thank you!</div>
   </body></html>`;
 }

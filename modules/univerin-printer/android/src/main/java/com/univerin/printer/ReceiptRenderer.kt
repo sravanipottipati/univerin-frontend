@@ -21,6 +21,7 @@ import kotlin.math.ceil
  * Line types (from src/utils/receipt.js):
  *   {t:'text', text, size, bold, align, indent}   {t:'row', left, right, size, bold}
  *   {t:'box', text, size}   {t:'line'}   {t:'space', h}
+ *   {t:'qr', rows: ['1011…', …], size}   size = largest width in dots
  */
 internal object ReceiptRenderer {
   private const val GAP = 6
@@ -81,6 +82,31 @@ internal object ReceiptRenderer {
           pathEffect = DashPathEffect(floatArrayOf(10f, 6f), 0f)
         }
         return Block(22) { c, y -> c.drawLine(0f, y + 10f, width.toFloat(), y + 10f, p) }
+      }
+      "qr" -> {
+        val rows = line.optJSONArray("rows") ?: return Block(0) { _, _ -> }
+        val n = rows.length()
+        if (n == 0) return Block(0) { _, _ -> }
+        // Whole dots per square and no smoothing, so the edges stay sharp for the camera.
+        val cell = (line.optInt("size", 240).coerceAtMost(width) / n).coerceAtLeast(1)
+        val quiet = cell * 3
+        val left = ((width - n * cell) / 2).toFloat()
+        val p = Paint().apply {
+          color = Color.BLACK
+          isAntiAlias = false
+        }
+        return Block(n * cell + 2 * quiet) { c, y ->
+          for (r in 0 until n) {
+            val row = rows.getString(r)
+            for (i in row.indices) {
+              if (row[i] == '1') {
+                val x0 = left + i * cell
+                val y0 = y + quiet + r * cell
+                c.drawRect(x0, y0, x0 + cell, y0 + cell, p)
+              }
+            }
+          }
+        }
       }
       "row" -> {
         val p = paint(line)

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Platform, StatusBar, Linking,
@@ -46,9 +46,11 @@ export default function DPActiveOrderScreen({ route, navigation }) {
     }
   };
 
-  useEffect(() => {
+  // Also after coming back from the pickup scan.
+  useFocusEffect(useCallback(() => {
     fetchOrder();
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []));
 
   // If the customer cancels, take the partner home instead of leaving an old order open.
   const activeId = order?.id;
@@ -105,6 +107,11 @@ export default function DPActiveOrderScreen({ route, navigation }) {
 
     if (currentStep.next === null) {
       navigation.navigate('DPDeliveryOtp', { orderId: order.id });
+      return;
+    }
+
+    if (currentStep.next === 'picked_up') {
+      navigation.navigate('DPPickup', { orderId: order.id, number: shortOrderNo(order) });
       return;
     }
 

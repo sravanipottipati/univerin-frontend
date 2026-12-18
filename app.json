@@ -2,7 +2,7 @@
   "expo": {
     "name": "Univerin",
     "slug": "univerin",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "orientation": "default",
     "icon": "./assets/app-icon.png",
     "userInterfaceStyle": "light",
@@ -64,7 +64,10 @@
         "expo-notifications",
         {
           "icon": "./assets/app-icon.png",
-          "color": "#1669ef"
+          "color": "#1669ef",
+          "sounds": [
+            "./assets/sounds/univerin_order.wav"
+          ]
         }
       ],
       [

@@ -21,6 +21,7 @@ import { colors, radius } from '../../theme';
 import { Button, StatusBadge } from '../../components/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { shortOrderNo } from '../../utils/orderNo';
+import PickupQR from '../../components/PickupQR';
 const STATUS_INFO = {
   placed:     { label: 'New Order',        icon: 'receipt-outline',          color: '#B45309', bg: '#FFF7ED' },
   accepted:   { label: 'Accepted',         icon: 'checkmark-circle-outline', color: '#1257C7', bg: '#EFF6FF' },
@@ -70,6 +71,7 @@ const NEXT_ACTION = {
 export default function VendorOrderDetailScreen({ navigation, route }) {
   const { t } = useLanguage();
   const insets = useSafeAreaInsets();
+  const [showQr, setShowQr] = useState(false);
   const { orderId }             = route.params;
   const [order, setOrder]       = useState(null);
   const [loading, setLoading]   = useState(true);
@@ -441,6 +443,12 @@ ${order.delivery_address}
               <Ionicons name="print-outline" size={16} color={colors.brand700} />
               <Text style={styles.linkText}>{printBusy ? t('prn.printing') : printed ? t('prn.reprint') : t('vorder.print')}</Text>
             </TouchableOpacity>
+            {['accepted', 'preparing'].includes(order.status) && !!order.pickup_qr && (
+              <TouchableOpacity style={styles.linkBtn} onPress={() => setShowQr(true)}>
+                <Ionicons name="qr-code-outline" size={16} color={colors.brand700} />
+                <Text style={styles.linkText}>{t('pick.showShort')}</Text>
+              </TouchableOpacity>
+            )}
             <TouchableOpacity style={styles.linkBtn} onPress={handleShareOrder}>
               <Ionicons name="share-social-outline" size={16} color={colors.brand700} />
               <Text style={styles.linkText}>{t('vorder.shareShort')}</Text>
@@ -478,6 +486,7 @@ ${order.delivery_address}
         )}
       </ScrollView>
 
+      {showQr && <PickupQR order={order} visible onClose={() => setShowQr(false)} />}
       {bottom && <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}>{bottom}</View>}
 
       <Modal visible={showReject} transparent animationType="slide" onRequestClose={() => setShowReject(false)}>

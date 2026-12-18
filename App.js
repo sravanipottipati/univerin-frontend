@@ -24,6 +24,16 @@ async function registerForPushNotificationsAsync() {
       lightColor: '#1669ef',
       sound: 'default',
     });
+    // New orders and delivery offers ring with UNIVERIN's own sound (app 1.0.5). Android fixes a
+    // channel's sound when it is first made: a different sound later needs a new channel id here
+    // and in the backend's push worker.
+    await Notifications.setNotificationChannelAsync('new-orders', {
+      name: 'New orders',
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: [0, 400, 200, 400],
+      lightColor: '#1669ef',
+      sound: 'univerin_order.wav',
+    });
   }
   const { status: existingStatus } = await Notifications.getPermissionsAsync();
   let finalStatus = existingStatus;
@@ -95,6 +105,7 @@ import DPPendingVerificationScreen from './src/screens/deliveryPartner/DPPending
 import DPOrderOfferScreen from './src/screens/deliveryPartner/DPOrderOfferScreen';
 import DPActiveOrderScreen from './src/screens/deliveryPartner/DPActiveOrderScreen';
 import DPDeliveryOtpScreen from './src/screens/deliveryPartner/DPDeliveryOtpScreen';
+import DPPickupScreen from './src/screens/deliveryPartner/DPPickupScreen';
 import DPProfileScreen from './src/screens/deliveryPartner/DPProfileScreen';
 import DPHelpScreen from './src/screens/deliveryPartner/DPHelpScreen';
 import DPEarningsScreen from './src/screens/deliveryPartner/DPEarningsScreen';
@@ -171,7 +182,7 @@ function AppNavigator() {
     if (!user) return;
     registerForPushNotificationsAsync().then(token => {
       if (token) {
-        client.post('/users/save-push-token/', { push_token: token })
+        client.post('/users/save-push-token/', { push_token: token, order_sound: true })
           .catch(e => console.log('Save push token error:', e.message));
       }
     });
@@ -234,6 +245,7 @@ function AppNavigator() {
         <Stack.Screen name="DPOrderOffer"  component={DPOrderOfferScreen} />
         <Stack.Screen name="DPActiveOrder" component={DPActiveOrderScreen} />
         <Stack.Screen name="DPDeliveryOtp" component={DPDeliveryOtpScreen} />
+        <Stack.Screen name="DPPickup" component={DPPickupScreen} />
         <Stack.Screen name="DPProfile" component={DPProfileScreen} />
         <Stack.Screen name="DPHelp"    component={DPHelpScreen} />
         <Stack.Screen name="DPEarnings" component={DPEarningsScreen} />
