@@ -12,6 +12,7 @@ import { useLanguage } from '../../i18n';
 import { selectionFromLines } from '../../utils/customisation';
 import { colors, radius, type, statusColors } from '../../theme';
 import { Button, StatusBadge } from '../../components/ui';
+import useMultiRecovery from '../../hooks/useMultiRecovery';
 
 const STATUS_LABELS = {
   placed:     'Order Placed',
@@ -41,6 +42,7 @@ export default function MyOrdersScreen({ navigation }) {
   const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
+  useMultiRecovery(navigation);
   const [orders, setOrders]         = useState([]);
   const [loading, setLoading]       = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -155,6 +157,12 @@ export default function MyOrdersScreen({ navigation }) {
             <Text style={styles.shopName} numberOfLines={1}>{shopName}</Text>
             <Text style={styles.orderDate}>{when}</Text>
             <Text style={styles.orderDate}>{t('order.id')}: #{order.order_number}</Text>
+            {!!order.multi_checkout && (
+              <TouchableOpacity style={styles.detailBtn} onPress={() => navigation.navigate('MultiOrder', { checkoutId: order.multi_checkout })}>
+                <Text style={styles.detailBtnText}>{t('multi.seeAll')}</Text>
+                <Ionicons name="chevron-forward" size={15} color={colors.brand600} />
+              </TouchableOpacity>
+            )}
           </View>
           <View style={styles.topRight}>
             <StatusBadge status={order.status} label={statusLabel}

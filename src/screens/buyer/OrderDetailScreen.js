@@ -203,7 +203,7 @@ export default function OrderDetailScreen({ navigation, route }) {
 
   const handleCancelOrder = () => {
     const online = order.payment_mode === 'online';
-    Alert.alert(t('order.cancelTitle'), t(online ? 'cancel.askRefund' : 'order.cancelConfirm'), [
+    Alert.alert(t('order.cancelTitle'), t(order.multi_checkout ? 'multi.cancelAsk' : online ? 'cancel.askRefund' : 'order.cancelConfirm'), [
       { text: t('order.no'), style: 'cancel' },
       {
         text: t('order.yesCancel'), style: 'destructive',
@@ -322,6 +322,17 @@ export default function OrderDetailScreen({ navigation, route }) {
             </View>
           </View>
         </View>
+        {!!order.multi_checkout && (
+          <TouchableOpacity style={[styles.card, styles.shopRow]} accessibilityRole="button"
+            onPress={() => navigation.navigate('MultiOrder', { checkoutId: order.multi_checkout })}>
+            <View style={styles.shopIcon}><Ionicons name="layers-outline" size={22} color={colors.brand600} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.shopName}>{t('multi.partOf')}</Text>
+              <Text style={styles.orderId}>{t('multi.seeAll')}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+          </TouchableOpacity>
+        )}
         {order.delivery_otp && ['picked_up', 'arrived_at_buyer'].includes(order.dp_status) && (
           <View style={styles.deliveryOtpCard}>
             <Ionicons name="shield-checkmark-outline" size={28} color="#1669ef" />
@@ -431,10 +442,12 @@ export default function OrderDetailScreen({ navigation, route }) {
               ? <Text style={[styles.billValue, { color: colors.success700, fontWeight: '700' }]}>{t('checkout.free')}</Text>
               : <Text style={styles.billValue}>{money(deliveryFee)}</Text>}
           </View>
-          <View style={styles.billRow}>
-            <Text style={styles.billLabel}>{t('checkout.platformFee')}</Text>
-            <Text style={styles.billValue}>{money(platformFee)}</Text>
-          </View>
+          {order.multi_checkout ? <Text style={styles.orderId}>{t('multi.feeElsewhere')}</Text> : (
+            <View style={styles.billRow}>
+              <Text style={styles.billLabel}>{t('checkout.platformFee')}</Text>
+              <Text style={styles.billValue}>{money(platformFee)}</Text>
+            </View>
+          )}
           <View style={styles.billTotal}>
             <Text style={styles.billTotalLabel}>{t('checkout.totalAmount')}</Text>
             <Text style={styles.billTotalValue}>{money(total)}</Text>

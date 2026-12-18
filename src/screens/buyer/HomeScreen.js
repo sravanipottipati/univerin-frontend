@@ -27,6 +27,7 @@ import { hs, styles } from './home/styles';
 import { DEFAULT_RADIUS, TEAL, BUSINESS_TYPES, EXPLORE, getTownCoords, isCoordInIndia } from './home/data';
 import HomeShopCard from './home/HomeShopCard';
 import HomeEmptyState from './home/HomeEmptyState';
+import useMultiRecovery from '../../hooks/useMultiRecovery';
 
 // Shown at most once per app session (see the location check below).
 let servicesAlertShown = false;
@@ -55,6 +56,7 @@ export default function HomeScreen({ navigation, route }) {
   const [locationReady, setLocationReady] = useState(false);
 
   const { user }                                 = useAuth();
+  useMultiRecovery(navigation);
   const { shop: cartShop, cartCount, cartTotal, fetchCartFromDb, carts, addToCart, removeFromCart } = useCart();
   const [wishlistCount, setWishlistCount] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0);
