@@ -1,6 +1,6 @@
 // Cart (buyer redesign, Dec 2026): one card per shop with its items, a
 // free-delivery nudge and a bill summary that uses the same sums as Checkout.
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Image, Alert } from 'react-native';
@@ -10,6 +10,9 @@ import { useLanguage } from '../../i18n';
 import CustomisationLines from '../../components/CustomisationLines';
 import { colors, radius, type } from '../../theme';
 import { Button, EmptyState } from '../../components/ui';
+import BottomSpace from '../../components/BottomSpace';
+import useMultiRecovery from '../../hooks/useMultiRecovery';
+import { multiShopStatus } from '../../utils/multiShop';
 
 const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
 // Same as Checkout: ₹10 platform fee plus 18% GST.
@@ -34,7 +37,27 @@ export default function CartScreen({ navigation }) {
 
   useFocusEffect(useCallback(() => { fetchCartFromDb(); }, []));
 
+  useMultiRecovery(navigation);
+
   const shopIds = Object.keys(carts);
+
+  // Multi-shop cart (founder, 17 Dec 2026). Off at the server = this screen stays exactly as before.
+  const [multi, setMulti] = useState({ enabled: false, max: 3 });
+  const [picked, setPicked] = useState(null);       // null = the buyer has not chosen: the first shops
+  const manyShops = shopIds.length > 1;
+  useFocusEffect(useCallback(() => {
+    if (!manyShops) return undefined;
+    let live = true;
+    multiShopStatus().then((m) => { if (live) setMulti(m); });
+    return () => { live = false; };
+  }, [manyShops]));
+  const together = multi.enabled && manyShops;
+  const selected = together ? (picked ? shopIds.filter(id => picked.includes(id)) : shopIds.slice(0, multi.max)) : [];
+  const togglePick = (id) => {
+    if (selected.includes(id)) { setPicked(selected.filter(x => x !== id)); return; }
+    if (selected.length >= multi.max) { Alert.alert(t('multi.title'), t('multi.max', { max: multi.max })); return; }
+    setPicked([...selected, id]);
+  };
 
   const Header = (
     <View style={[s.header, { paddingTop: insets.top + 8 }]}>
@@ -76,7 +99,7 @@ export default function CartScreen({ navigation }) {
       {shopIds.length > 1 && (
         <View style={s.notice}>
           <Ionicons name="information-circle-outline" size={18} color={colors.warning700} />
-          <Text style={s.noticeText}>{t('cart.multiShop', { count: shopIds.length })}</Text>
+          <Text style={s.noticeText}>{together ? t('multi.cartNotice', { max: multi.max }) : t('cart.multiShop', { count: shopIds.length })}</Text>
         </View>
       )}
 
@@ -103,6 +126,12 @@ export default function CartScreen({ navigation }) {
             <View key={vid} style={s.card}>
               {/* Shop */}
               <View style={s.shopRow}>
+                {together && (
+                  <TouchableOpacity style={s.pick} onPress={() => togglePick(vid)} accessibilityRole="checkbox"
+                    accessibilityState={{ checked: selected.includes(vid) }} accessibilityLabel={name}>
+                    <Ionicons name={selected.includes(vid) ? 'checkbox' : 'square-outline'} size={26} color={selected.includes(vid) ? colors.brand600 : colors.muted} />
+                  </TouchableOpacity>
+                )}
                 <View style={s.logo}><Text style={s.logoText}>{name.trim().charAt(0).toUpperCase() || '🏪'}</Text></View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.shopName} numberOfLines={1}>{name}</Text>
@@ -175,24 +204,37 @@ export default function CartScreen({ navigation }) {
                   </>
                 )}
                 <Row label={hasGST ? `${t('cart.subtotal')}${t('checkout.inclGst')}` : t('cart.subtotal')} value={rupees(subtotal)} />
-                <Row label={t('checkout.platformFee')} value={rupees(PLATFORM_FEE_GST)} />
+                {!together && <Row label={t('checkout.platformFee')} value={rupees(PLATFORM_FEE_GST)} />}
                 <Row label={t('cart.deliveryFee')} value={freeDelivery ? t('checkout.free') : t('cart.deliveryAtCheckout')} tone={freeDelivery ? 'success' : 'muted'} />
-                <View style={s.totalRow}>
-                  <Text style={s.totalLabel}>{freeDelivery ? t('cart.toPay') : t('cart.toPayPlusDelivery')}</Text>
-                  <Text style={s.totalValue}>{rupees(toPay)}</Text>
-                </View>
+                {!together && (
+                  <View style={s.totalRow}>
+                    <Text style={s.totalLabel}>{freeDelivery ? t('cart.toPay') : t('cart.toPayPlusDelivery')}</Text>
+                    <Text style={s.totalValue}>{rupees(toPay)}</Text>
+                  </View>
+                )}
               </View>
 
               <Button
                 onPress={() => navigation.navigate('Checkout', { cart: items, products, shop, cartTotal: subtotal, distance: null })}
+                variant={together ? 'secondary' : 'primary'}
                 style={s.checkoutBtn}
               >
-                {t('cart.continueCheckout')}  →
+                {together ? t('multi.onlyThisShop') : `${t('cart.continueCheckout')}  →`}
               </Button>
             </View>
           );
         })}
       </ScrollView>
+
+      {together && (
+        <View style={s.footer}>
+          <Text style={s.footerText}>{t(selected.length < 2 ? 'multi.pickTwo' : 'multi.onePayment')}</Text>
+          <Button disabled={selected.length < 2} onPress={() => navigation.navigate('MultiCheckout', { vendorIds: selected })}>
+            {t('multi.orderTogether', { count: selected.length })}
+          </Button>
+          <BottomSpace have={12} />
+        </View>
+      )}
     </View>
   );
 }
@@ -225,8 +267,8 @@ const s = StyleSheet.create({
   shopSub:     { ...type.small, color: colors.muted, marginTop: 2 },
   iconBtn:     { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 
-  item:        { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
-  itemImg:     { width: 76, height: 76, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },
+  item:        { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
+  itemImg:     { width: 64, height: 64, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },
   itemPlaceholder: { width: 48, height: 48, opacity: 0.65 },
   itemOffTag:  { position: 'absolute', top: 4, left: 4, backgroundColor: colors.danger600, color: '#fff', ...type.caption, fontWeight: '700',
                  borderRadius: radius.sm, paddingHorizontal: 5, overflow: 'hidden' },
@@ -254,4 +296,7 @@ const s = StyleSheet.create({
   totalLabel:  { ...type.bodyBold, color: colors.ink, flex: 1 },
   totalValue:  { ...type.heading, color: colors.brand700 },
   checkoutBtn: { marginTop: 14 },
+  pick:        { width: 44, height: 48, marginLeft: -10, marginRight: -8, alignItems: 'center', justifyContent: 'center' },
+  footer:      { paddingHorizontal: 16, paddingVertical: 12, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line },
+  footerText:  { ...type.small, color: colors.ink2, textAlign: 'center', marginBottom: 8 },
 });

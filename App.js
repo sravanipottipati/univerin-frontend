@@ -71,6 +71,8 @@ import ForgotPasswordScreen from './src/screens/auth/ForgotPasswordScreen';
 import HomeScreen from './src/screens/buyer/HomeScreen';
 import ShopDetailScreen from './src/screens/buyer/ShopDetailScreen';
 import CheckoutScreen from './src/screens/buyer/CheckoutScreen';
+import MultiCheckoutScreen from './src/screens/buyer/MultiCheckoutScreen';
+import MultiOrderScreen from './src/screens/buyer/MultiOrderScreen';
 import MyOrdersScreen from './src/screens/buyer/MyOrdersScreen';
 import OrderSuccessScreen from './src/screens/buyer/OrderSuccessScreen';
 import ProfileScreen from './src/screens/buyer/ProfileScreen';
@@ -214,6 +216,8 @@ function AppNavigator() {
         <Stack.Screen name="BuyerTabs" component={BuyerTabNavigator} options={{ animation: "none" }} />
         <Stack.Screen name="ShopDetail"    component={ShopDetailScreen} />
         <Stack.Screen name="Checkout"      component={CheckoutScreen} />
+        <Stack.Screen name="MultiCheckout" component={MultiCheckoutScreen} />
+        <Stack.Screen name="MultiOrder"    component={MultiOrderScreen} />
         <Stack.Screen name="OrderSuccess"  component={OrderSuccessScreen} />
         <Stack.Screen name="EditProfile"   component={EditProfileScreen} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />

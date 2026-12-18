@@ -42,11 +42,11 @@ export default function DeliveryAddressCard({
           {locatingCurrent
             ? <ActivityIndicator size="small" color={colors.brand600} />
             : <Ionicons name="locate-outline" size={18} color={colors.brand600} />}
-          <Text style={styles.locText}>{locatingCurrent ? t('checkout.locating') : t('checkout.currentLocation')}</Text>
+          <Text style={[styles.locText, { flexShrink: 1, textAlign: 'center' }]}>{locatingCurrent ? t('checkout.locating') : t('checkout.currentLocation')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.locBtn} onPress={() => navigation.navigate('MapPicker', { isCheckout: true, onLocationSelected: null })}>
           <Ionicons name="map-outline" size={18} color={colors.brand600} />
-          <Text style={styles.locText}>{t('checkout.pickOnMap')}</Text>
+          <Text style={[styles.locText, { flexShrink: 1, textAlign: 'center' }]}>{t('checkout.pickOnMap')}</Text>
         </TouchableOpacity>
       </View>
       <TouchableOpacity style={styles.addNew} onPress={() => navigation.navigate('Address')}>
