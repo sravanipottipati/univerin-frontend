@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { View, Text, StyleSheet, TouchableOpacity, Alert, Switch, AppState, ScrollView, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,10 +10,23 @@ import * as TaskManager from 'expo-task-manager';
 import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 import { DP_LOCATION_TASK } from '../../tasks/locationTask';
+import { dutyAction, readDutyChoice, saveDutyChoice } from '../../tasks/duty';
 
 import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import { shortOrderNo } from '../../utils/orderNo';
+
+const startLocationTask = () => Location.startLocationUpdatesAsync(DP_LOCATION_TASK, {
+  accuracy: Location.Accuracy.High,
+  timeInterval: 15000, // every 15 seconds
+  distanceInterval: 30, // or every 30 meters, whichever comes first
+  foregroundService: {
+    notificationTitle: 'Univerin — You are Online',
+    notificationBody: 'Sharing your location to receive delivery orders',
+  },
+  showsBackgroundLocationIndicator: true,
+});
+
 export default function DPHomeScreen({ navigation }) {
   const { t } = useLanguage();
   const { user, logout } = useAuth();
@@ -30,10 +43,58 @@ export default function DPHomeScreen({ navigation }) {
   const [availableOrderCount, setAvailableOrderCount] = useState(0);
   // Today's online time and any peak/rain bonus running now (12 Dec 2026).
   const [today, setToday] = useState(null);
+  // Counts On/Off taps, so an answer asked for before a tap can never undo it.
+  const taps = useRef(0);
+  const tapping = useRef(false);
+
+  // The server knows if the partner is Online. The phone can stop the location task by
+  // itself, so after a delivery the screen showed Offline (founder, 18 Dec 2026).
+  const syncDuty = useCallback(async () => {
+    const tapsBefore = taps.current;
+    const tapped = () => tapping.current || taps.current !== tapsBefore;
+    let info;
+    try {
+      info = (await client.get('/dp/availability/')).data?.today;
+    } catch { return; } // no network: keep what the screen shows
+    if (!info) return;
+    setToday(info);
+    try {
+      const running = await TaskManager.isTaskRegisteredAsync(DP_LOCATION_TASK);
+      const choice = await readDutyChoice();
+      if (tapped()) return;
+      const action = dutyAction({
+        serverOnline: !!info.online_since, running, choice, activeDeliveries: info.active_deliveries || 0,
+      });
+      if (action === 'resume') {
+        // Only with the permissions already given; never ask here.
+        const fg = await Location.getForegroundPermissionsAsync();
+        const bg = await Location.getBackgroundPermissionsAsync();
+        if (tapped() || AppState.currentState !== 'active') return;
+        if (fg.status !== 'granted' || bg.status !== 'granted') { setIsOnline(false); return; }
+        await startLocationTask();
+        // Switched Off or logged out while it was starting: stop it again.
+        if (tapped() || (await readDutyChoice()) === 'off') {
+          if (await TaskManager.isTaskRegisteredAsync(DP_LOCATION_TASK)) await Location.stopLocationUpdatesAsync(DP_LOCATION_TASK);
+          return;
+        }
+        setIsOnline(true);
+      } else if (action === 'stop') {
+        await Location.stopLocationUpdatesAsync(DP_LOCATION_TASK);
+        setIsOnline(false);
+      } else {
+        setIsOnline(action === 'online');
+      }
+    } catch (error) {
+      console.warn('Could not check the Online status:', error.message);
+    }
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
-      client.get('/dp/availability/').then((r) => setToday(r.data?.today || null)).catch(() => {});
-    }, [isOnline])
+      syncDuty();
+      const subscription = AppState.addEventListener('change', (state) => { if (state === 'active') syncDuty(); });
+      return () => subscription.remove();
+    }, [syncDuty, isOnline])
   );
 
   useEffect(() => {
@@ -187,16 +248,7 @@ export default function DPHomeScreen({ navigation }) {
       return false;
     }
 
-    await Location.startLocationUpdatesAsync(DP_LOCATION_TASK, {
-      accuracy: Location.Accuracy.High,
-      timeInterval: 15000, // every 15 seconds
-      distanceInterval: 30, // or every 30 meters, whichever comes first
-      foregroundService: {
-        notificationTitle: 'Univerin — You are Online',
-        notificationBody: 'Sharing your location to receive delivery orders',
-      },
-      showsBackgroundLocationIndicator: true,
-    });
+    await startLocationTask();
     return true;
   };
 
@@ -209,14 +261,18 @@ export default function DPHomeScreen({ navigation }) {
 
   const handleToggle = async (value) => {
     setToggling(true);
+    taps.current += 1;
+    tapping.current = true;
     let trackingStoppedForOffline = false;
     try {
+      if (!value) await saveDutyChoice('off');
       if (value) {
         const started = await startLocationTracking();
         if (!started) {
           setToggling(false);
           return; // permission denied, don't flip the switch or call backend
         }
+        await saveDutyChoice('on');
       }
 
       const token = await AsyncStorage.getItem('access_token');
@@ -286,6 +342,7 @@ export default function DPHomeScreen({ navigation }) {
         );
       }
     } finally {
+      tapping.current = false;
       setToggling(false);
     }
   };
@@ -298,6 +355,8 @@ export default function DPHomeScreen({ navigation }) {
         style: 'destructive',
         onPress: async () => {
           try {
+            taps.current += 1;
+            await saveDutyChoice('off');
             await stopLocationTracking();
           } catch (error) {
             console.warn('Could not stop location tracking during logout:', error);

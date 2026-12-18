@@ -13,6 +13,7 @@ import { useLanguage, LANGUAGES } from '../../i18n';
 import { colors, radius } from '../../theme';
 import PartnerTabs from '../../components/PartnerTabs';
 import { DP_LOCATION_TASK } from '../../tasks/locationTask';
+import { saveDutyChoice } from '../../tasks/duty';
 
 const STATUS = {
   pending_kyc: [colors.warning700, colors.warning50],
@@ -48,6 +49,7 @@ export default function DPProfileScreen({ navigation }) {
     { text: t('dpprof.cancel'), style: 'cancel' },
     { text: t('dpprof.logout'), style: 'destructive', onPress: async () => {
       try {
+        await saveDutyChoice('off');
         if (await TaskManager.isTaskRegisteredAsync(DP_LOCATION_TASK)) await Location.stopLocationUpdatesAsync(DP_LOCATION_TASK);
       } catch (e) {
         Alert.alert(t('dphome.unable_to_logout'), t('dphome.location_tracking_could_not_be'));
