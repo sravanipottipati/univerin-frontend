@@ -2,7 +2,9 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { View, Text, StyleSheet, TouchableOpacity, Alert, Switch, AppState, ScrollView, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GoalCard, GoingHome, clockHour } from '../../components/PartnerGoal';
 import PartnerTabs from '../../components/PartnerTabs';
+import SosButton from '../../components/SosButton';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
@@ -39,7 +41,10 @@ export default function DPHomeScreen({ navigation }) {
   const [earn, setEarn] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const loadEarn = () => client.get('/dp/earnings/').then((r) => setEarn(r.data)).catch(() => {});
-  useFocusEffect(useCallback(() => { loadEarn(); }, []));
+  // Target, level, busy time, going home and SOS (sir, 18 Dec 2026). Older servers do not have it.
+  const [smart, setSmart] = useState(null);
+  const loadSmart = () => client.get('/dp/assistant/').then((r) => setSmart(r.data)).catch(() => {});
+  useFocusEffect(useCallback(() => { loadEarn(); loadSmart(); }, []));
   const [isOnline, setIsOnline] = useState(false);
   const [toggling, setToggling] = useState(false);
 
@@ -390,7 +395,7 @@ export default function DPHomeScreen({ navigation }) {
 
   const mins = today?.online_minutes || 0;
   const firstName = (user?.full_name || '').split(' ')[0];
-  const onRefresh = async () => { setRefreshing(true); await loadEarn(); setRefreshing(false); };
+  const onRefresh = async () => { setRefreshing(true); await Promise.all([loadEarn(), loadSmart()]); setRefreshing(false); };
 
   return (
     <View style={styles.container}>
@@ -400,6 +405,7 @@ export default function DPHomeScreen({ navigation }) {
           <Text style={styles.hello} numberOfLines={1}>{t('dphome.hello', { name: firstName || t('vorder.delivery_partner') })}</Text>
           <Text style={styles.meta} numberOfLines={1}>{user?.town || t('dphome.univerin')}</Text>
         </View>
+        <SosButton active={!!smart?.sos} onChange={(sos) => setSmart((x) => ({ ...x, sos }))} />
         <TouchableOpacity style={styles.bell} onPress={() => navigation.navigate('DPNotifications')} accessibilityLabel={t('vhome.notifications')}>
           <Ionicons name="notifications-outline" size={22} color={colors.ink} />
         </TouchableOpacity>
@@ -461,6 +467,8 @@ export default function DPHomeScreen({ navigation }) {
           </View>
         </View>
 
+        {!!smart?.target && <GoalCard data={smart} onPress={() => navigation.navigate('DPWeek')} />}
+
         {/* Orders */}
         <View style={styles.card}>
           <View style={styles.waitIcon}><Ionicons name={isOnline ? 'radio-outline' : 'moon-outline'} size={26} color={isOnline ? colors.brand600 : colors.muted} /></View>
@@ -471,7 +479,12 @@ export default function DPHomeScreen({ navigation }) {
               <Text style={[styles.offersText, { flexShrink: 1 }]}>{availableOrderCount > 0 ? t('dphome.incoming', { count: availableOrderCount }) : t('dphome.checkOrders')}</Text>
             </TouchableOpacity>
           )}
+          {isOnline && !!smart?.busy && (
+            <Text style={styles.busy}>{t('busy.best', { from: clockHour(smart.busy.best_from), to: clockHour(smart.busy.best_to) })}</Text>
+          )}
         </View>
+
+        {isOnline && !!smart?.home && <GoingHome home={smart.home} onChange={(home) => setSmart((x) => ({ ...x, home }))} />}
       </ScrollView>
 
       <PartnerTabs navigation={navigation} active="home" />
@@ -513,6 +526,7 @@ const styles = StyleSheet.create({
 
   card: { marginTop: 12, alignItems: 'center', gap: 10, padding: 20, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line },
   waitIcon: { width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },
+  busy: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: colors.success700, textAlign: 'center' },
   waitTitle: { fontSize: 14, color: colors.ink2, textAlign: 'center', paddingHorizontal: 20 },
   offersBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, alignSelf: 'stretch', height: 52, borderRadius: radius.md, backgroundColor: colors.brand600, marginTop: 4 },
   offersBtnHot: { backgroundColor: colors.success700 },

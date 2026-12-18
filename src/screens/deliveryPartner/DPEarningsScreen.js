@@ -72,6 +72,15 @@ export default function DPEarningsScreen({ navigation }) {
             </View>
           </View>
 
+          <TouchableOpacity style={[s.card, s.row]} onPress={() => navigation.navigate('DPWeek')}>
+            <View style={[s.icon, { backgroundColor: colors.success50 }]}><Ionicons name="bar-chart-outline" size={20} color={colors.success700} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.cardTitle}>{t('goal.myWeek')}</Text>
+              <Text style={s.meta}>{t('week.linkSub')}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.disabled} />
+          </TouchableOpacity>
+
           {e?.balance != null && (
             <View style={s.card}>
               <View style={s.balRow}><Text style={[s.meta, { flexShrink: 1 }]}>{t('earn.unpaidPay')}</Text><Text style={s.balValue}>{rupees(e.unpaid_pay)}</Text></View>

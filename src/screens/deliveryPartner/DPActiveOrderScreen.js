@@ -12,6 +12,7 @@ import { comboOf, comboLine } from '../../utils/combo';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SwipeButton from '../../components/SwipeButton';
 import RouteStrip, { useKm } from '../../components/RouteStrip';
+import SosButton from '../../components/SosButton';
 import PartnerHelp from '../../components/PartnerHelp';
 import useNear from '../../hooks/useNear';
 import { say, sayOffers, setVoice, voiceOn } from '../../utils/partnerVoice';
@@ -35,6 +36,8 @@ export default function DPActiveOrderScreen({ navigation }) {
   const [offer, setOffer] = useState(null);     // one more order to take on the way
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
+  const [sos, setSos] = useState(false);
+  useEffect(() => { client.get('/dp/assistant/').then((r) => setSos(!!r.data?.sos)).catch(() => {}); }, []);
 
   const many = orders.length > 1;
   const order = orders.find((o) => o.id === chosen) || orders.find((o) => o.id === stops[0]?.order_id) || orders[0] || null;
@@ -301,8 +304,12 @@ export default function DPActiveOrderScreen({ navigation }) {
           )) : <Text style={styles.addr}>{t('dpact.item_details_unavailable')}</Text>}
         </View>
 
-        {/* Ready messages and the Problem button */}
+        {/* Ready messages, the Problem button and SOS */}
         <PartnerHelp order={order} onChanged={() => fetchOrder()} />
+        <View style={styles.sosRow}>
+          <Text style={styles.sosText}>{t('sos.hint')}</Text>
+          <SosButton active={sos} onChange={setSos} />
+        </View>
 
         {/* Where the food goes next. After pickup the shop is no longer needed, so nothing is shown. */}
         {toShop && (
@@ -342,6 +349,8 @@ const styles = StyleSheet.create({
   earnPill: { paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.success50 },
   earnPillText: { fontSize: 14, fontWeight: '800', color: colors.success700 },
 
+  sosRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, paddingHorizontal: 4 },
+  sosText: { flex: 1, fontSize: 13, lineHeight: 18, color: colors.ink2 },
   near: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, marginBottom: 10, borderRadius: radius.md, backgroundColor: colors.success50 },
   nearText: { flex: 1, fontSize: 15, lineHeight: 20, fontWeight: '800', color: colors.success700 },
   offer: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12, padding: 14, borderRadius: radius.lg, backgroundColor: colors.success700 },

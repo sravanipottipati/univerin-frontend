@@ -110,6 +110,7 @@ import DPDeliveryOtpScreen from './src/screens/deliveryPartner/DPDeliveryOtpScre
 import DPPickupScreen from './src/screens/deliveryPartner/DPPickupScreen';
 import DPProfileScreen from './src/screens/deliveryPartner/DPProfileScreen';
 import DPHelpScreen from './src/screens/deliveryPartner/DPHelpScreen';
+import DPWeekScreen from './src/screens/deliveryPartner/DPWeekScreen';
 import DPEarningsScreen from './src/screens/deliveryPartner/DPEarningsScreen';
 import DPAvailabilityScreen from './src/screens/deliveryPartner/DPAvailabilityScreen';
 import DPPayoutScreen from './src/screens/deliveryPartner/DPPayoutScreen';
@@ -252,6 +253,7 @@ function AppNavigator() {
         <Stack.Screen name="DPPickup" component={DPPickupScreen} />
         <Stack.Screen name="DPProfile" component={DPProfileScreen} />
         <Stack.Screen name="DPHelp"    component={DPHelpScreen} />
+        <Stack.Screen name="DPWeek" component={DPWeekScreen} />
         <Stack.Screen name="DPEarnings" component={DPEarningsScreen} />
         <Stack.Screen name="DPAvailability" component={DPAvailabilityScreen} />
         <Stack.Screen name="DPPayout" component={DPPayoutScreen} />
