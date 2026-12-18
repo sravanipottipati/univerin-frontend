@@ -1367,7 +1367,7 @@ export default {
   // Delivery partner: active order
   "dpact.updateFailed": "స్టేటస్ మార్చలేకపోయాం",
   "dpact.collectCod": "₹{amount} వసూలు చేయండి (క్యాష్ ఆన్ డెలివరీ)",
-  "dpact.prepaid": "ముందే చెల్లించారు — వసూలు అవసరం లేదు",
+  "dpact.prepaid": "పేమెంట్ పూర్తయింది",
 
   // Delivery partner: OTP
   "dpotp.incorrect": "OTP తప్పు. దయచేసి కస్టమర్‌తో చెక్ చేయండి.",
@@ -2031,7 +2031,7 @@ export default {
   "dpoffer.pickupFrom": "ఇక్కడ తీసుకోండి",
   "dpoffer.dropAt": "ఇక్కడ ఇవ్వండి",
   "dpoffer.collectCash": "కస్టమర్ నుండి {amount} క్యాష్ తీసుకోండి",
-  "dpoffer.paidOnline": "ఆన్‌లైన్‌లో చెల్లించారు · క్యాష్ తీసుకోవద్దు",
+  "dpoffer.paidOnline": "పేమెంట్ పూర్తయింది",
   "dpreg.stepOf": "దశ {n} / {total}",
   "combo.kind": "ఐటమ్ రకం",
   "combo.single": "ఒక ఐటమ్",
@@ -2223,7 +2223,7 @@ export default {
   "vorder.step.preparing": "తయారీ",
   "vorder.step.dispatched": "దారిలో ఉంది",
   "vorder.step.delivered": "డెలివరీ",
-  "dpact.short.accepted": "షాప్‌కి దారి",
+  "dpact.short.accepted": "షాప్ దారి",
   "dpact.short.arrived_at_shop": "షాప్ వద్ద",
   "dpact.short.picked_up": "కస్టమర్ దారి",
   "dpact.short.arrived_at_buyer": "కస్టమర్ వద్ద",

@@ -259,7 +259,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
       </ScrollView>
 
       {/* Next step */}
-      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+      <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
         <SwipeButton key={order.dp_status} height={60} label={currentStep ? t(`dpact.btn.${currentStep.key}`) : ''}
           color={currentStep?.next === null ? colors.success700 : colors.brand600}
           disabled={!currentStep} busy={updating} onDone={handleAdvance} />
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
   steps: { flexDirection: 'row', gap: 6 },
   stepCol: { flex: 1, gap: 6 },
   stepBar: { height: 6, borderRadius: 3, backgroundColor: colors.line },
-  stepText: { fontSize: 12, lineHeight: 15, color: colors.muted },
+  stepText: { textAlign: 'center', fontSize: 12, lineHeight: 15, color: colors.muted },
   stepTextOn: { color: colors.ink, fontWeight: '700' },
 
   card: { marginTop: 12, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14 },

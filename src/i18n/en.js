@@ -1365,7 +1365,7 @@ export default {
   // Delivery partner: active order
   "dpact.updateFailed": "Failed to update status",
   "dpact.collectCod": "Collect ₹{amount} (Cash on Delivery)",
-  "dpact.prepaid": "Prepaid — no collection needed",
+  "dpact.prepaid": "Payment completed",
 
   // Delivery partner: OTP
   "dpotp.incorrect": "Incorrect OTP. Please check with the customer.",
@@ -2029,7 +2029,7 @@ export default {
   "dpoffer.pickupFrom": "Pick up from",
   "dpoffer.dropAt": "Deliver to",
   "dpoffer.collectCash": "Collect cash {amount} from the customer",
-  "dpoffer.paidOnline": "Paid online · no cash to collect",
+  "dpoffer.paidOnline": "Payment completed",
   "dpreg.stepOf": "Step {n} of {total}",
   "combo.kind": "Item type",
   "combo.single": "Single item",
@@ -2221,8 +2221,8 @@ export default {
   "vorder.step.preparing": "Preparing",
   "vorder.step.dispatched": "Out for Delivery",
   "vorder.step.delivered": "Delivered",
-  "dpact.short.accepted": "Going to shop",
-  "dpact.short.arrived_at_shop": "At the shop",
-  "dpact.short.picked_up": "Going to customer",
-  "dpact.short.arrived_at_buyer": "At the customer",
+  "dpact.short.accepted": "To shop",
+  "dpact.short.arrived_at_shop": "At shop",
+  "dpact.short.picked_up": "To customer",
+  "dpact.short.arrived_at_buyer": "At customer",
 };

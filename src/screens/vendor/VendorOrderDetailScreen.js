@@ -493,7 +493,7 @@ ${order.delivery_address}
       </ScrollView>
 
       {showQr && <PickupQR order={order} visible onClose={() => setShowQr(false)} />}
-      {bottom && <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}>{bottom}</View>}
+      {bottom && <View style={[styles.bar, { paddingBottom: insets.bottom + 12 }]}>{bottom}</View>}
 
       <Modal visible={showReject} transparent animationType="slide" onRequestClose={() => setShowReject(false)}>
         <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
