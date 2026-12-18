@@ -2213,4 +2213,10 @@ export default {
   "loginNo.retry": "మళ్లీ ప్రయత్నించండి",
   "checkout.notPaidTitle": "పేమెంట్ పూర్తి కాలేదు",
   "checkout.notPaidMsg": "పేమెంట్ అందలేదు. మీరు మళ్లీ ప్రయత్నించవచ్చు.",
+  "route.you": "మీరు",
+  "route.shop": "షాప్",
+  "route.customer": "కస్టమర్",
+  "route.near": "< 100 మీ",
+  "route.fromShop": "షాప్ నుంచి {km}",
+  "route.atCustomer": "మీరు కస్టమర్ దగ్గరకు చేరుకున్నారు. OTP అడిగి ఫుడ్ ఇవ్వండి.",
 };

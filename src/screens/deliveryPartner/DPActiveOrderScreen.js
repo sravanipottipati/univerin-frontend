@@ -12,6 +12,7 @@ import { colors, radius } from '../../theme';
 import { comboOf, comboLine } from '../../utils/combo';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SwipeButton from '../../components/SwipeButton';
+import RouteStrip, { useKm } from '../../components/RouteStrip';
 import { shortOrderNo } from '../../utils/orderNo';
 const STEPS = [
   { key: 'accepted',         label: 'Heading to Shop',   next: 'arrived_at_shop',  buttonLabel: 'Arrived at Shop' },
@@ -22,6 +23,7 @@ const STEPS = [
 
 export default function DPActiveOrderScreen({ route, navigation }) {
   const { t } = useLanguage();
+  const km = useKm();
   const insets = useSafeAreaInsets();
   const { orderId } = route.params;
   const [order, setOrder] = useState(null);
@@ -60,7 +62,13 @@ export default function DPActiveOrderScreen({ route, navigation }) {
     const timer = setInterval(async () => {
       try {
         const res = await client.get('/dp/orders/active/');
-        if (!live || res.data) return;
+        if (!live) return;
+        if (res.data) {
+          // Still running: keep the distances and the food-ready time fresh while riding.
+          const { to_shop_km, to_customer_km, shop_to_buyer_km, ready_in_minutes } = res.data;
+          setOrder((o) => (o?.id === res.data.id ? { ...o, to_shop_km, to_customer_km, shop_to_buyer_km, ready_in_minutes } : o));
+          return;
+        }
         live = false;
         clearInterval(timer);
         Alert.alert(t('cancel.dpTitle'), t('cancel.dpMsg'));
@@ -190,16 +198,22 @@ export default function DPActiveOrderScreen({ route, navigation }) {
             </View>
           </View>
           <Text style={styles.addr}>{dest.addr}</Text>
-          <Text style={styles.distText}>
-            {toShop
-              ? `${t('dpoffer.distLine', { a: order.to_shop_km ?? '–', b: order.shop_to_buyer_km ?? '–' })}${order.ready_in_minutes != null ? ` · ${order.ready_in_minutes > 0 ? t('dpoffer.readyIn', { n: order.ready_in_minutes }) : t('prep.readyNow')}` : ''}`
-              : t('dpact.toCustomerKm', { km: order.shop_to_buyer_km ?? '–' })}
-          </Text>
+          {/* Only the part of the route that is still ahead (sir, 18 Dec 2026) */}
+          <RouteStrip order={order} stage={order.dp_status} style={styles.route} />
+          {order.dp_status === 'arrived_at_buyer' && <Text style={styles.stageNote}>{t('route.atCustomer')}</Text>}
+          {toShop && order.ready_in_minutes != null && (
+            <View style={styles.readyRow}>
+              <Ionicons name="flame-outline" size={16} color={colors.warning700} />
+              <Text style={styles.readyText}>{order.ready_in_minutes > 0 ? t('dpoffer.readyIn', { n: order.ready_in_minutes }) : t('prep.readyNow')}</Text>
+            </View>
+          )}
           <View style={styles.destActions}>
-            <TouchableOpacity style={styles.navBtn} onPress={dest.go}>
-              <Ionicons name="navigate" size={18} color="#fff" />
-              <Text style={styles.navText}>{dest.goLabel}</Text>
-            </TouchableOpacity>
+            {order.dp_status !== 'arrived_at_shop' && (
+              <TouchableOpacity style={styles.navBtn} onPress={dest.go}>
+                <Ionicons name="navigate" size={18} color="#fff" />
+                <Text style={styles.navText}>{dest.goLabel}</Text>
+              </TouchableOpacity>
+            )}
             {!toShop && order.contact_phone ? (
               <TouchableOpacity style={styles.callBtn} accessibilityLabel={t('dpo.call')}
                 onPress={() => Linking.openURL(`tel:${order.contact_phone}`).catch(() => Alert.alert(t('dpo.call'), t('dpo.callFailed')))}>
@@ -232,14 +246,16 @@ export default function DPActiveOrderScreen({ route, navigation }) {
           )) : <Text style={styles.addr}>{t('dpact.item_details_unavailable')}</Text>}
         </View>
 
-        {/* The other stop, for reference */}
-        <View style={[styles.card, styles.otherStop]}>
-          <Ionicons name={toShop ? 'home-outline' : 'storefront-outline'} size={18} color={colors.muted} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.destLabel}>{toShop ? t('dpoffer.dropAt') : t('dpoffer.pickupFrom')}</Text>
-            <Text style={styles.otherText} numberOfLines={2}>{toShop ? order.delivery_address : `${order.shop_name} · ${order.shop_address}`}</Text>
+        {/* Where the food goes next. After pickup the shop is no longer needed, so nothing is shown. */}
+        {toShop && (
+          <View style={[styles.card, styles.otherStop]}>
+            <Ionicons name="home-outline" size={18} color={colors.muted} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.destLabel}>{t('dpoffer.dropAt')}{order.dp_status === 'accepted' && order.shop_to_buyer_km != null ? ` · ${t('route.fromShop', { km: km(order.shop_to_buyer_km) })}` : ''}</Text>
+              <Text style={styles.otherText} numberOfLines={2}>{order.delivery_address}</Text>
+            </View>
           </View>
-        </View>
+        )}
       </ScrollView>
 
       {/* Next step */}
@@ -289,7 +305,10 @@ const styles = StyleSheet.create({
   itemsTitle: { fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 6 },
   itemName: { fontSize: 15, color: colors.ink, marginTop: 2 },
   comboLine: { fontSize: 13, color: colors.muted, marginLeft: 14 },
-  distText: { fontSize: 13, fontWeight: '700', color: colors.ink, marginTop: 8 },
+  route: { marginTop: 12 },
+  stageNote: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.success700, marginTop: 10 },
+  readyRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
+  readyText: { fontSize: 14, fontWeight: '700', color: colors.warning700 },
   otherStop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   otherText: { fontSize: 13, lineHeight: 18, color: colors.ink2, marginTop: 2 },
 

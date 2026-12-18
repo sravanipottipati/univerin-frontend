@@ -2211,4 +2211,10 @@ export default {
   "loginNo.retry": "Try again",
   "checkout.notPaidTitle": "Payment not completed",
   "checkout.notPaidMsg": "No payment was received. You can try again.",
+  "route.you": "You",
+  "route.shop": "Shop",
+  "route.customer": "Customer",
+  "route.near": "< 100 m",
+  "route.fromShop": "{km} from the shop",
+  "route.atCustomer": "You have reached the customer. Ask for the OTP and give the food.",
 };

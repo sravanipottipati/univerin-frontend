@@ -12,7 +12,7 @@ import client from '../../api/client';
 import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import { comboOf, comboLine } from '../../utils/combo';
-import { Button } from '../../components/ui';
+import RouteStrip from '../../components/RouteStrip';
 export default function DPOrderOfferScreen({ navigation }) {
   const { t } = useLanguage();
   const [orders, setOrders] = useState([]);
@@ -187,13 +187,8 @@ export default function DPOrderOfferScreen({ navigation }) {
                 )}
               </View>
 
-              {/* Distances in one line + when the food is ready (founder, 13 Dec 2026) */}
-              <View style={styles.distRow}>
-                <Ionicons name="bicycle" size={16} color={colors.ink2} />
-                <Text style={styles.distText} numberOfLines={1}>
-                  {t('dpoffer.distLine', { a: item.to_shop_km ?? '–', b: item.shop_to_buyer_km ?? '–' })}
-                </Text>
-              </View>
+              {/* Distances as pictures (sir, 18 Dec 2026) + when the food is ready */}
+              <RouteStrip order={item} stage="offer" style={styles.route} />
               {item.ready_in_minutes != null && (
                 <View style={styles.readyRow}>
                   <Ionicons name="flame-outline" size={15} color={colors.warning700} />
@@ -294,8 +289,7 @@ const styles = StyleSheet.create({
   itemsTitle: { fontSize: 12, fontWeight: '700', color: colors.muted, marginBottom: 2 },
   itemName: { fontSize: 14, color: colors.ink },
   comboLine: { fontSize: 12, color: colors.muted, marginLeft: 14 },
-  distRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginTop: 12, paddingVertical: 8, paddingHorizontal: 10, borderRadius: radius.md, backgroundColor: colors.page },
-  distText: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.ink },
+  route: { marginHorizontal: 16, marginTop: 12 },
   readyRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 16, marginTop: 8 },
   readyText: { fontSize: 13, fontWeight: '700', color: colors.warning700 },
 
