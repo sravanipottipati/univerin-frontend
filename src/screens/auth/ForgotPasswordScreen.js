@@ -232,7 +232,7 @@ export default function ForgotPasswordScreen({ navigation }) {
 
             {/* Resend Timer */}
             <View style={styles.resendRow}>
-              <Text style={styles.resendText}>{t('forgot.didn_t_receive_otp')}{' '}</Text>
+              <Text style={[styles.resendText, { flexShrink: 1 }]}>{t('forgot.didn_t_receive_otp')}{' '}</Text>
               {canResend ? (
                 <TouchableOpacity onPress={handleResendOTP}>
                   <Text style={styles.resendLink}>{t('forgot.resend_otp')}</Text>

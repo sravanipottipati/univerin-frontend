@@ -4,6 +4,7 @@ import MapView, { Marker } from 'react-native-maps';
 import {
   View, Text, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, Alert, Image,
+  useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Sharing from 'expo-sharing';
@@ -109,7 +110,7 @@ function BuyerLiveTrackingMap({ orderId }) {
     <View style={styles.card}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
         <Ionicons name="navigate-circle-outline" size={23} color="#1669ef" />
-        <Text style={{ fontSize: 16, fontWeight: '700', color: '#111827' }}>
+        <Text style={{ fontSize: 16, fontWeight: '700', color: '#111827', flexShrink: 1 }}>
           {t('order.trackTitle')}
         </Text>
       </View>
@@ -160,6 +161,7 @@ function BuyerLiveTrackingMap({ orderId }) {
 export default function OrderDetailScreen({ navigation, route }) {
   const { t } = useLanguage();
   const { orderId }         = route.params;
+  const { width }           = useWindowDimensions();
   const [order, setOrder]   = useState(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
@@ -308,17 +310,17 @@ export default function OrderDetailScreen({ navigation, route }) {
         <View style={[styles.card, styles.shopRow]}>
           <View style={styles.shopIcon}><Ionicons name="storefront-outline" size={22} color={colors.brand600} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.shopName} numberOfLines={1}>{order.vendor_name || order.shop_name || t('order.shop')}</Text>
+            <Text style={styles.shopName} numberOfLines={2}>{order.vendor_name || order.shop_name || t('order.shop')}</Text>
             <Text style={styles.orderId}>{t('order.id')}: #{order.order_number}</Text>
-          </View>
-          <View style={styles.dateBox}>
-            <View style={styles.dateRow}>
-              <Ionicons name="calendar-outline" size={14} color={colors.muted} />
-              <Text style={styles.dateText}>{dateOnly}</Text>
-            </View>
-            <View style={styles.dateRow}>
-              <Ionicons name="time-outline" size={14} color={colors.muted} />
-              <Text style={styles.dateText}>{timeOnly}</Text>
+            <View style={styles.dateBox}>
+              <View style={styles.dateRow}>
+                <Ionicons name="calendar-outline" size={14} color={colors.muted} />
+                <Text style={styles.dateText}>{dateOnly}</Text>
+              </View>
+              <View style={styles.dateRow}>
+                <Ionicons name="time-outline" size={14} color={colors.muted} />
+                <Text style={styles.dateText}>{timeOnly}</Text>
+              </View>
             </View>
           </View>
         </View>
@@ -380,8 +382,8 @@ export default function OrderDetailScreen({ navigation, route }) {
                           color={isDone ? '#fff' : '#D1D5DB'}
                         />
                       </View>
-                      <Text style={[
-                        styles.stepLabel,
+                      <Text maxFontSizeMultiplier={1} style={[
+                        styles.stepLabel, width < 350 && { fontSize: 10 },
                         isDone ? { color: '#1669ef', fontWeight: '700' } : { color: '#6B7280' },
                       ]}>
                         {t(`step.${step.key}`)}
@@ -414,7 +416,7 @@ export default function OrderDetailScreen({ navigation, route }) {
                 <CustomisationLines lines={item.customisation} />
                 <Text style={styles.itemPrice}>₹{(item.quantity * parseFloat(item.price)).toFixed(0)}</Text>
               </View>
-              <Text style={styles.qtyChip}>{t('order.qty', { count: item.quantity })}</Text>
+              <Text style={[styles.qtyChip, { flexShrink: 1 }]}>{t('order.qty', { count: item.quantity })}</Text>
             </View>
           ))}
         </View>
@@ -422,21 +424,21 @@ export default function OrderDetailScreen({ navigation, route }) {
         <View style={styles.card}>
           <CardHead icon="document-text-outline" title={t('checkout.bill')} />
           <View style={styles.billRow}>
-            <Text style={styles.billLabel}>{t('checkout.itemsTotal')}{shopHasGST ? t('checkout.inclGst') : ''}</Text>
+            <Text style={[styles.billLabel, { flexShrink: 1 }]}>{t('checkout.itemsTotal')}{shopHasGST ? t('checkout.inclGst') : ''}</Text>
             <Text style={styles.billValue}>{money(subtotal)}</Text>
           </View>
           <View style={styles.billRow}>
-            <Text style={styles.billLabel}>{t('checkout.deliveryFee')}</Text>
+            <Text style={[styles.billLabel, { flexShrink: 1 }]}>{t('checkout.deliveryFee')}</Text>
             {deliveryFee === 0
               ? <Text style={[styles.billValue, { color: colors.success700, fontWeight: '700' }]}>{t('checkout.free')}</Text>
               : <Text style={styles.billValue}>{money(deliveryFee)}</Text>}
           </View>
           <View style={styles.billRow}>
-            <Text style={styles.billLabel}>{t('checkout.platformFee')}</Text>
+            <Text style={[styles.billLabel, { flexShrink: 1 }]}>{t('checkout.platformFee')}</Text>
             <Text style={styles.billValue}>{money(platformFee)}</Text>
           </View>
           <View style={styles.billTotal}>
-            <Text style={styles.billTotalLabel}>{t('checkout.totalAmount')}</Text>
+            <Text style={[styles.billTotalLabel, { flexShrink: 1 }]}>{t('checkout.totalAmount')}</Text>
             <Text style={styles.billTotalValue}>{money(total)}</Text>
           </View>
           {totalSavings > 0 && (
@@ -465,8 +467,8 @@ export default function OrderDetailScreen({ navigation, route }) {
 
         <View style={[styles.card, styles.payRow]}>
           <View style={styles.shopIcon}><Ionicons name="card-outline" size={22} color={colors.brand600} /></View>
-          <Text style={[styles.shopName, { flex: 1 }]}>{t('order.payment')}</Text>
-          <Text style={styles.payBadge}>{order.payment_mode === 'online' ? t('order.online') : t('order.cod')}</Text>
+          <Text style={[styles.shopName, { flexGrow: 1 }]}>{t('order.payment')}</Text>
+          <Text style={[styles.payBadge, { flexShrink: 1 }]}>{order.payment_mode === 'online' ? t('order.online') : t('order.cod')}</Text>
         </View>
 
         {canCancel && (
@@ -475,7 +477,7 @@ export default function OrderDetailScreen({ navigation, route }) {
               ? <ActivityIndicator color="#DC2626" />
               : <>
                   <Ionicons name="close-circle-outline" size={18} color="#DC2626" />
-                  <Text style={styles.cancelBtnText}>{t('order.cancelBtn')}</Text>
+                  <Text style={[styles.cancelBtnText, { flexShrink: 1 }]}>{t('order.cancelBtn')}</Text>
                 </>
             }
           </TouchableOpacity>
@@ -664,7 +666,7 @@ const styles = StyleSheet.create({
   shopIcon:  { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.brand50, alignItems: 'center', justifyContent: 'center' },
   shopName:  { ...type.bodyBold, color: colors.ink },
   orderId:   { ...type.small, color: colors.muted, marginTop: 2 },
-  dateBox:   { gap: 4, paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: colors.line },
+  dateBox:   { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4, marginTop: 6 },
   dateRow:   { flexDirection: 'row', alignItems: 'center', gap: 5 },
   dateText:  { ...type.caption, color: colors.ink2 },
   itemImg:   { width: 60, height: 60, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },

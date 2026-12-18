@@ -51,7 +51,7 @@ export default function DPEarningsScreen({ navigation }) {
               const on = x.key === period;
               return (
                 <TouchableOpacity key={x.key} style={[s.chip, on && s.chipOn]} onPress={() => setPeriod(x.key)} accessibilityRole="tab" accessibilityState={{ selected: on }}>
-                  <Text style={[s.chipText, on && s.chipTextOn]}>{t(x.label)}</Text>
+                  <Text style={[s.chipText, on && s.chipTextOn]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>{t(x.label)}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -74,10 +74,10 @@ export default function DPEarningsScreen({ navigation }) {
 
           {e?.balance != null && (
             <View style={s.card}>
-              <View style={s.balRow}><Text style={s.meta}>{t('earn.unpaidPay')}</Text><Text style={s.balValue}>{rupees(e.unpaid_pay)}</Text></View>
-              <View style={s.balRow}><Text style={s.meta}>{t('earn.cashInHand')}</Text><Text style={s.balValue}>−{rupees(e.cash_in_hand)}</Text></View>
+              <View style={s.balRow}><Text style={[s.meta, { flexShrink: 1 }]}>{t('earn.unpaidPay')}</Text><Text style={s.balValue}>{rupees(e.unpaid_pay)}</Text></View>
+              <View style={s.balRow}><Text style={[s.meta, { flexShrink: 1 }]}>{t('earn.cashInHand')}</Text><Text style={s.balValue}>−{rupees(e.cash_in_hand)}</Text></View>
               <View style={[s.balRow, s.balTotal]}>
-                <Text style={s.cardTitle}>{t(Number(e.balance) < 0 ? 'earn.youGive' : 'earn.youGetNext')}</Text>
+                <Text style={[s.cardTitle, { flexShrink: 1 }]}>{t(Number(e.balance) < 0 ? 'earn.youGive' : 'earn.youGetNext')}</Text>
                 <Text style={[s.cardTitle, { color: Number(e.balance) < 0 ? colors.warning700 : colors.success700 }]}>{rupees(Math.abs(Number(e.balance)))}</Text>
               </View>
             </View>
@@ -140,7 +140,7 @@ const s = StyleSheet.create({
   title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.ink },
   bell: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', gap: 8 },
-  chip: { flex: 1, height: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  chip: { flex: 1, height: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.ink2 },
   chipTextOn: { color: '#fff' },

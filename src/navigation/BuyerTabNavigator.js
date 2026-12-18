@@ -65,7 +65,7 @@ function BuyerTabBar({ state, navigation }) {
                 </View>
               )}
             </View>
-            <Text style={[styles.label, active && styles.activeLabel]}>
+            <Text style={[styles.label, active && styles.activeLabel]} numberOfLines={1} maxFontSizeMultiplier={1.1}>
               {t(tab.label)}
             </Text>
           </TouchableOpacity>

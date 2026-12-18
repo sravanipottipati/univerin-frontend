@@ -19,7 +19,7 @@ export default function BillCard({
       {shopHasGST && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
           <Ionicons name="checkmark-circle" size={14} color="#16A34A" />
-          <Text style={{ fontSize: 12, color: '#15803D', fontWeight: '600' }}>{t('checkout.gstShop', { gstin: shop.gstin })}</Text>
+          <Text style={{ fontSize: 12, color: '#15803D', fontWeight: '600', flexShrink: 1 }}>{t('checkout.gstShop', { gstin: shop.gstin })}</Text>
         </View>
       )}
       <View style={styles.billRow}>

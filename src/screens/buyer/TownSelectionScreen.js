@@ -181,12 +181,12 @@ export default function TownSelectionScreen({ navigation }) {
 
         <TouchableOpacity style={styles.secondaryBtn} onPress={detectLocation} disabled={detecting}>
           <Ionicons name="refresh" size={16} color="#1669ef" />
-          <Text style={styles.secondaryBtnText}>{t('town.re_detect_my_location')}</Text>
+          <Text style={[styles.secondaryBtnText, { flexShrink: 1 }]}>{t('town.re_detect_my_location')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.secondaryBtn} onPress={openMapPicker}>
           <Ionicons name="map-outline" size={16} color="#1669ef" />
-          <Text style={styles.secondaryBtnText}>{t('town.pick_exact_location_on_map')}</Text>
+          <Text style={[styles.secondaryBtnText, { flexShrink: 1 }]}>{t('town.pick_exact_location_on_map')}</Text>
         </TouchableOpacity>
       </View>
 

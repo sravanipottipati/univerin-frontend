@@ -288,7 +288,7 @@ export default function SearchScreen({ navigation, route }) {
             onPress={() => setActiveTab('products')}
           >
             <Ionicons name="cube-outline" size={14} color={activeTab === 'products' ? '#fff' : '#555'} />
-            <Text style={[styles.tabText, activeTab === 'products' && styles.tabTextActive]}>
+            <Text style={[styles.tabText, activeTab === 'products' && styles.tabTextActive, { flexShrink: 1 }]}>
               {t('search.products', { count: results.products?.length || 0 })}
             </Text>
           </TouchableOpacity>
@@ -297,7 +297,7 @@ export default function SearchScreen({ navigation, route }) {
             onPress={() => setActiveTab('shops')}
           >
             <Ionicons name="storefront-outline" size={14} color={activeTab === 'shops' ? '#fff' : '#555'} />
-            <Text style={[styles.tabText, activeTab === 'shops' && styles.tabTextActive]}>
+            <Text style={[styles.tabText, activeTab === 'shops' && styles.tabTextActive, { flexShrink: 1 }]}>
               {t('search.shops', { count: results.shops?.length || 0 })}
             </Text>
           </TouchableOpacity>
@@ -327,7 +327,7 @@ export default function SearchScreen({ navigation, route }) {
             {recentSearches.length > 0 && (
               <View style={styles.recentSection}>
                 <View style={styles.recentHeader}>
-                  <Text style={styles.recentTitle}>{t('search.recent')}</Text>
+                  <Text style={[styles.recentTitle, { flexShrink: 1 }]}>{t('search.recent')}</Text>
                   <TouchableOpacity onPress={clearAllRecent}>
                     <Text style={styles.clearAllText}>{t('search.clearAll')}</Text>
                   </TouchableOpacity>
@@ -458,7 +458,7 @@ export default function SearchScreen({ navigation, route }) {
                       <View style={styles.deliveryRow}>
                         <View style={styles.deliveryBadge}>
                           <Ionicons name="flash" size={11} color="#fff" />
-                          <Text style={styles.deliveryBadgeText}>
+                          <Text style={[styles.deliveryBadgeText, { flexShrink: 1 }]}>
                             {t('search.deliveryIn', { mins: product.estimated_delivery_time || 30 })}
                           </Text>
                         </View>
@@ -545,7 +545,7 @@ export default function SearchScreen({ navigation, route }) {
             <View style={styles.cartBadge}>
               <Text style={styles.cartBadgeText}>{cartCount}</Text>
             </View>
-            <Text style={styles.cartBarItems}>{cartCount > 1 ? t('search.itemsAdded', { count: cartCount }) : t('search.itemAdded')}</Text>
+            <Text style={[styles.cartBarItems, { flexShrink: 1 }]}>{cartCount > 1 ? t('search.itemsAdded', { count: cartCount }) : t('search.itemAdded')}</Text>
           </View>
           <View style={styles.cartBarRight}>
             <Text style={styles.cartBarShop}>{cartShop?.shop_name || cartShop?.name}</Text>
@@ -561,7 +561,7 @@ export default function SearchScreen({ navigation, route }) {
         <View style={styles.filterModal}>
           <View style={styles.filterModalHandle} />
           <View style={styles.filterModalHeader}>
-            <Text style={styles.filterModalTitle}>{t('search.filterTitle')}</Text>
+            <Text style={[styles.filterModalTitle, { flexShrink: 1 }]}>{t('search.filterTitle')}</Text>
             <TouchableOpacity onPress={resetFilters}>
               <Text style={styles.resetText}>{t('search.reset')}</Text>
             </TouchableOpacity>

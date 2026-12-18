@@ -2217,4 +2217,12 @@ export default {
   "route.near": "< 100 m",
   "route.fromShop": "{km} from the shop",
   "route.atCustomer": "You have reached the customer. Ask for the OTP and give the food.",
+  "vorder.step.placed": "New Order",
+  "vorder.step.preparing": "Preparing",
+  "vorder.step.dispatched": "Out for Delivery",
+  "vorder.step.delivered": "Delivered",
+  "dpact.short.accepted": "Going to shop",
+  "dpact.short.arrived_at_shop": "At the shop",
+  "dpact.short.picked_up": "Going to customer",
+  "dpact.short.arrived_at_buyer": "At the customer",
 };

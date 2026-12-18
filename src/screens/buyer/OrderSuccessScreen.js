@@ -66,7 +66,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
           {/* Estimated Delivery Time */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, backgroundColor: '#EFF6FF', paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill }}>
             <Ionicons name="time-outline" size={16} color="#1669ef" />
-            <Text style={{ fontSize: 13, color: '#1669ef', fontWeight: '700' }}>
+            <Text style={{ fontSize: 13, color: '#1669ef', fontWeight: '700', flexShrink: 1 }}>
               {t('succ.estimated_delivery')}{' '}{order?.estimated_delivery_time || 30}-{(order?.estimated_delivery_time || 30) + 15}{' '}{t('succ.mins')}
             </Text>
           </View>
@@ -79,7 +79,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
           <View style={styles.detailRow}>
             <View style={styles.detailLeft}>
               <Ionicons name="cash-outline" size={16} color="#888" />
-              <Text style={styles.detailLabel}>{t('succ.total_amount')}</Text>
+              <Text style={[styles.detailLabel, { flexShrink: 1 }]}>{t('succ.total_amount')}</Text>
             </View>
             <Text style={[styles.detailValue, { color: '#1669ef', fontWeight: '800', fontSize: 16 }]}>
               ₹{calculatedTotal ? calculatedTotal.toFixed(1) : order?.total_amount || '0'}
@@ -92,7 +92,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
               <Ionicons name="wallet-outline" size={16} color="#888" />
               <Text style={styles.detailLabel}>{t('succ.payment')}</Text>
             </View>
-            <Text style={styles.detailValue}>{order?.payment_mode === 'online' ? t('order.online') : t('succ.cash_on_delivery')}</Text>
+            <Text style={[styles.detailValue, { flexShrink: 1 }]}>{order?.payment_mode === 'online' ? t('order.online') : t('succ.cash_on_delivery')}</Text>
           </View>
           <View style={styles.divider} />
 
@@ -108,7 +108,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
           <View style={styles.detailRow}>
             <View style={styles.detailLeft}>
               <Ionicons name="bicycle-outline" size={16} color="#888" />
-              <Text style={styles.detailLabel}>{t('succ.est_delivery')}</Text>
+              <Text style={[styles.detailLabel, { flexShrink: 1 }]}>{t('succ.est_delivery')}</Text>
             </View>
             <Text style={[styles.detailValue, { color: '#15803D', fontWeight: '700' }]}>
               {order?.estimated_delivery_time || 30}-{(order?.estimated_delivery_time || 30) + 15} {t('succ.mins')}
@@ -161,7 +161,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
           onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}
         >
           <Ionicons name="home-outline" size={18} color="#1669ef" />
-          <Text style={styles.homeBtnText}>{t('succ.back_to_home')}</Text>
+          <Text style={[styles.homeBtnText, { flexShrink: 1 }]}>{t('succ.back_to_home')}</Text>
         </TouchableOpacity>
 
         <View style={{ height: 76 + Math.max(insets.bottom, 24) }} />
@@ -170,19 +170,19 @@ export default function OrderSuccessScreen({ navigation, route }) {
       <View style={[styles.bottomTab, { paddingBottom: Math.max(insets.bottom, 24) }]}>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>{t('succ.home')}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={styles.tabLabel}>{t('succ.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <Ionicons name="cart-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>{t('succ.cart')}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={styles.tabLabel}>{t('succ.cart')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
           <Ionicons name="receipt" size={22} color="#1669ef" />
-          <Text style={styles.tabLabelActive}>{t('succ.orders')}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={styles.tabLabelActive}>{t('succ.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
           <Ionicons name="person-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>{t('succ.profile')}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={styles.tabLabel}>{t('succ.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>

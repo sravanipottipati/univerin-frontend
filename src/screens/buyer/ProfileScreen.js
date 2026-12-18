@@ -281,7 +281,7 @@ export default function ProfileScreen({ navigation }) {
           </View>
           <TouchableOpacity style={styles.editBtn} onPress={() => navigation.navigate('EditProfile')}>
             <Ionicons name="create-outline" size={16} color="#1669EF" />
-            <Text style={styles.editBtnText}>{t('profile.editShort')}</Text>
+            <Text style={[styles.editBtnText, { flexShrink: 1 }]}>{t('profile.editShort')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -308,7 +308,7 @@ export default function ProfileScreen({ navigation }) {
 
         <TouchableOpacity style={styles.deleteBtn} onPress={handleDeleteAccount}>
           <Ionicons name="trash-outline" size={20} color="#DC2626" />
-          <Text style={styles.deleteText}>{t('profile.deleteAccount')}</Text>
+          <Text style={[styles.deleteText, { flexShrink: 1 }]}>{t('profile.deleteAccount')}</Text>
         </TouchableOpacity>
         <Text style={styles.version}>Univerin v{Constants.expoConfig?.version ?? ''}</Text>
       </ScrollView>

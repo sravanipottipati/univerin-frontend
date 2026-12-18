@@ -158,7 +158,7 @@ export default function VendorProfileScreen({ navigation }) {
             </View>
             <TouchableOpacity style={styles.editBtn} onPress={() => navigation.navigate('VendorEditShop', { shop })}>
               <Ionicons name="create-outline" size={16} color={colors.brand700} />
-              <Text style={styles.editText}>{t('vprof.edit_profile')}</Text>
+              <Text style={[styles.editText, { flexShrink: 1 }]}>{t('vprof.edit_profile')}</Text>
             </TouchableOpacity>
           </View>
         </View>

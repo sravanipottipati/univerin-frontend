@@ -221,13 +221,13 @@ export default function RegisterScreen({ navigation }) {
               </Button>
 
               <View style={styles.resendRow}>
-                <Text style={styles.resendText}>{t('auth.noOtp')} </Text>
+                <Text style={[styles.resendText, { flexShrink: 1 }]}>{t('auth.noOtp')} </Text>
                 {canResend ? (
                   <TouchableOpacity onPress={handleResend}>
                     <Text style={styles.resendLink}>{t('auth.resendOtp')}</Text>
                   </TouchableOpacity>
                 ) : (
-                  <Text style={styles.resendTimer}>{t('auth.resendIn', { seconds: resendTimer })}</Text>
+                  <Text style={[styles.resendTimer, { flexShrink: 1 }]}>{t('auth.resendIn', { seconds: resendTimer })}</Text>
                 )}
               </View>
 

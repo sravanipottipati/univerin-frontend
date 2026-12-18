@@ -166,7 +166,7 @@ export default function DPOrderOfferScreen({ navigation }) {
             <Text style={styles.emptySubtext}>{t('dpoffer.new_delivery_requests_will_appear')}</Text>
             <TouchableOpacity style={styles.refreshButton} onPress={handleRefresh} disabled={refreshing}>
               <Ionicons name="refresh" size={18} color={colors.brand700} />
-              <Text style={styles.refreshButtonText}>{refreshing ? t('dpoffer.refreshing') : t('dpoffer.refresh')}</Text>
+              <Text style={[styles.refreshButtonText, { flexShrink: 1 }]}>{refreshing ? t('dpoffer.refreshing') : t('dpoffer.refresh')}</Text>
             </TouchableOpacity>
           </View>
         }
@@ -192,7 +192,7 @@ export default function DPOrderOfferScreen({ navigation }) {
               {item.ready_in_minutes != null && (
                 <View style={styles.readyRow}>
                   <Ionicons name="flame-outline" size={15} color={colors.warning700} />
-                  <Text style={styles.readyText}>{item.ready_in_minutes > 0 ? t('dpoffer.readyIn', { n: item.ready_in_minutes }) : t('prep.readyNow')}</Text>
+                  <Text style={[styles.readyText, { flexShrink: 1 }]}>{item.ready_in_minutes > 0 ? t('dpoffer.readyIn', { n: item.ready_in_minutes }) : t('prep.readyNow')}</Text>
                 </View>
               )}
 
@@ -234,17 +234,17 @@ export default function DPOrderOfferScreen({ navigation }) {
               {/* Payment */}
               <View style={[styles.payBar, cod ? styles.payCod : styles.payPaid]}>
                 <Ionicons name={cod ? 'cash-outline' : 'checkmark-circle-outline'} size={18} color={cod ? colors.warning700 : colors.success700} />
-                <Text style={[styles.payText, { color: cod ? colors.warning700 : colors.success700 }]}>
+                <Text style={[styles.payText, { color: cod ? colors.warning700 : colors.success700 }, { flexShrink: 1 }]}>
                   {cod ? t('dpoffer.collectCash', { amount: money(item.total_amount) }) : t('dpoffer.paidOnline')}
                 </Text>
               </View>
 
               <View style={styles.actionRow}>
                 <TouchableOpacity style={styles.declineBtn} onPress={() => handleReject(item.id)}>
-                  <Text style={styles.declineText}>{t('dpoffer.decline')}</Text>
+                  <Text style={styles.declineText} numberOfLines={1} adjustsFontSizeToFit>{t('dpoffer.decline')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.acceptBtn} onPress={() => handleAccept(item.id)} disabled={acceptingId === item.id}>
-                  {acceptingId === item.id ? <ActivityIndicator color="#fff" /> : <Text style={styles.acceptText}>{t('dpoffer.accept')}</Text>}
+                  {acceptingId === item.id ? <ActivityIndicator color="#fff" /> : <Text style={styles.acceptText} numberOfLines={1} adjustsFontSizeToFit>{t('dpoffer.accept')}</Text>}
                 </TouchableOpacity>
               </View>
             </View>
@@ -299,8 +299,8 @@ const styles = StyleSheet.create({
   payText: { fontSize: 14, fontWeight: '700' },
 
   actionRow: { flexDirection: 'row', gap: 10, padding: 16 },
-  declineBtn: { flex: 1, height: 52, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
+  declineBtn: { flex: 1, minHeight: 52, paddingHorizontal: 4, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
   declineText: { fontSize: 15, fontWeight: '700', color: colors.ink2 },
-  acceptBtn: { flex: 2, height: 52, borderRadius: radius.md, backgroundColor: colors.success700, alignItems: 'center', justifyContent: 'center' },
+  acceptBtn: { flex: 2, minHeight: 52, paddingHorizontal: 4, borderRadius: radius.md, backgroundColor: colors.success700, alignItems: 'center', justifyContent: 'center' },
   acceptText: { fontSize: 17, fontWeight: '800', color: '#fff' },
 });

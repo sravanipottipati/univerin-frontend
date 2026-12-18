@@ -361,8 +361,8 @@ ${order.delivery_address}
                       </View>
                       <View style={[styles.stepLine, i === STEPS.length - 1 && styles.hidden, i < stepIndex && styles.lineDone]} />
                     </View>
-                    <Text style={[styles.stepLabel, done && { color: colors.ink2, fontWeight: '600' }, now && { color: colors.brand700, fontWeight: '800' }]} numberOfLines={2}>
-                      {t(`vorder.status.${s}`)}
+                    <Text style={[styles.stepLabel, done && { color: colors.ink2, fontWeight: '600' }, now && { color: colors.brand700, fontWeight: '800' }]} numberOfLines={2} maxFontSizeMultiplier={1.1}>
+                      {t(`vorder.step.${s}`)}
                     </Text>
                   </View>
                 );
@@ -436,27 +436,27 @@ ${order.delivery_address}
           </View>
           <View style={styles.linkRow}>
             <TouchableOpacity style={styles.linkBtn} onPress={handleOpenMaps}>
-              <Ionicons name="map-outline" size={16} color={colors.brand700} />
+              <Ionicons name="map-outline" size={20} color={colors.brand700} />
               <Text style={styles.linkText}>{t('vorder.openMap')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.linkBtn} onPress={handlePrint} disabled={printBusy}>
-              <Ionicons name="print-outline" size={16} color={colors.brand700} />
+              <Ionicons name="print-outline" size={20} color={colors.brand700} />
               <Text style={styles.linkText}>{printBusy ? t('prn.printing') : printed ? t('prn.reprint') : t('vorder.print')}</Text>
             </TouchableOpacity>
             {canSpeak() && (
               <TouchableOpacity style={styles.linkBtn} onPress={() => announce([order], lang)}>
-                <Ionicons name="volume-high-outline" size={16} color={colors.brand700} />
+                <Ionicons name="volume-high-outline" size={20} color={colors.brand700} />
                 <Text style={styles.linkText}>{t('card.listen')}</Text>
               </TouchableOpacity>
             )}
             {inKitchen && !!order.pickup_qr && (
               <TouchableOpacity style={styles.linkBtn} onPress={() => setShowQr(true)}>
-                <Ionicons name="qr-code-outline" size={16} color={colors.brand700} />
+                <Ionicons name="qr-code-outline" size={20} color={colors.brand700} />
                 <Text style={styles.linkText}>{t('pick.showShort')}</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity style={styles.linkBtn} onPress={handleShareOrder}>
-              <Ionicons name="share-social-outline" size={16} color={colors.brand700} />
+              <Ionicons name="share-social-outline" size={20} color={colors.brand700} />
               <Text style={styles.linkText}>{t('vorder.shareShort')}</Text>
             </TouchableOpacity>
           </View>
@@ -479,11 +479,11 @@ ${order.delivery_address}
             {isDelivered && (
               <View style={styles.linkRow}>
                 <TouchableOpacity style={styles.linkBtn} onPress={() => downloadInvoice('doc2')}>
-                  <Ionicons name="document-text-outline" size={16} color={colors.brand700} />
+                  <Ionicons name="document-text-outline" size={20} color={colors.brand700} />
                   <Text style={styles.linkText}>{t('vorder.seller_invoice')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.linkBtn} onPress={() => downloadInvoice('doc4')}>
-                  <Ionicons name="receipt-outline" size={16} color={colors.brand700} />
+                  <Ionicons name="receipt-outline" size={20} color={colors.brand700} />
                   <Text style={styles.linkText}>{t('vorder.commission_invoice')}</Text>
                 </TouchableOpacity>
               </View>
@@ -568,9 +568,10 @@ const styles = StyleSheet.create({
   callBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: '#BBF7D0', backgroundColor: colors.success50, alignItems: 'center', justifyContent: 'center' },
   addrRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingTop: 10, marginTop: 6 },
   addrText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.ink2 },
-  linkRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  linkBtn: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.brand100, backgroundColor: colors.brand50, paddingHorizontal: 8 },
-  linkText: { fontSize: 13, fontWeight: '700', color: colors.brand700, flexShrink: 1 },
+  // Picture on top, words under it, at most 3 in a line: fits every phone and text size (sir, 18 Dec 2026).
+  linkRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  linkBtn: { flexGrow: 1, flexBasis: '30%', gap: 4, alignItems: 'center', justifyContent: 'center', minHeight: 64, paddingVertical: 8, borderRadius: radius.md, borderWidth: 1, borderColor: colors.brand100, backgroundColor: colors.brand50, paddingHorizontal: 4 },
+  linkText: { fontSize: 13, lineHeight: 17, fontWeight: '700', color: colors.brand700, textAlign: 'center' },
 
   billRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, gap: 12 },
   billLabel: { fontSize: 14, color: colors.ink2, flexShrink: 1 },
@@ -580,9 +581,9 @@ const styles = StyleSheet.create({
   receiveValue: { fontSize: 20, fontWeight: '800', color: colors.success700 },
 
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line },
-  barPrimary: { flex: 2, height: 52, borderRadius: radius.md, backgroundColor: colors.brand600, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  barPrimary: { flex: 2, minHeight: 52, paddingVertical: 4, borderRadius: radius.md, backgroundColor: colors.brand600, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   barPrimaryText: { fontSize: 16, fontWeight: '700', color: '#fff', textAlign: 'center' },
-  barSecondary: { flex: 1, height: 52, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  barSecondary: { flex: 1, minHeight: 52, paddingVertical: 4, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   barSecondaryText: { fontSize: 14, fontWeight: '600', color: colors.ink, textAlign: 'center' },
 
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },

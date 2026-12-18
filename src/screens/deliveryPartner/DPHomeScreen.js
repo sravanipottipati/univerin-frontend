@@ -462,7 +462,7 @@ export default function DPHomeScreen({ navigation }) {
           {isOnline && (
             <TouchableOpacity style={[styles.offersBtn, availableOrderCount > 0 && styles.offersBtnHot]} onPress={() => navigation.navigate('DPOrderOffer')}>
               <Ionicons name="list" size={18} color="#fff" />
-              <Text style={styles.offersText}>{availableOrderCount > 0 ? t('dphome.incoming', { count: availableOrderCount }) : t('dphome.checkOrders')}</Text>
+              <Text style={[styles.offersText, { flexShrink: 1 }]}>{availableOrderCount > 0 ? t('dphome.incoming', { count: availableOrderCount }) : t('dphome.checkOrders')}</Text>
             </TouchableOpacity>
           )}
         </View>

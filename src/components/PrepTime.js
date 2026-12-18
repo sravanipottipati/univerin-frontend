@@ -71,7 +71,7 @@ export function FindingPartner() {
   return (
     <View style={s.finding}>
       <ActivityIndicator size="small" color={colors.brand600} />
-      <Text style={s.findingText}>{t('prep.findingPartner')}</Text>
+      <Text style={[s.findingText, { flexShrink: 1 }]}>{t('prep.findingPartner')}</Text>
     </View>
   );
 }

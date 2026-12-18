@@ -97,7 +97,7 @@ export default function EditProfileScreen({ navigation }) {
             style={styles.townBtn}
             onPress={() => navigation.navigate('TownSelection')}
           >
-            <Text style={styles.townBtnText}>
+            <Text style={[styles.townBtnText, { flexShrink: 1 }]}>
               {user?.town || t('editp.selectTown')}
             </Text>
             <Text style={styles.townBtnArrow}>›</Text>

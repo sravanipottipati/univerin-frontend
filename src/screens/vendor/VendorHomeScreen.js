@@ -165,7 +165,7 @@ export default function VendorHomeScreen({ navigation }) {
         {!isConnected && (
           <View style={styles.offline}>
             <Ionicons name="wifi-outline" size={18} color="#fff" />
-            <Text style={styles.offlineText}>{t('vhome.no_internet_connection')}</Text>
+            <Text style={[styles.offlineText, { flexShrink: 1 }]}>{t('vhome.no_internet_connection')}</Text>
           </View>
         )}
         {shop?.status === 'pending' && (
@@ -208,7 +208,7 @@ export default function VendorHomeScreen({ navigation }) {
           {today.length === 0 ? (
             <View style={styles.chartEmpty}>
               <Ionicons name="bar-chart-outline" size={18} color="#9CA3AF" />
-              <Text style={styles.chartEmptyText}>{t('vhome.noOrdersToday')}</Text>
+              <Text style={[styles.chartEmptyText, { flexShrink: 1 }]}>{t('vhome.noOrdersToday')}</Text>
             </View>
           ) : (
           <View style={styles.chart} accessibilityLabel={t('vhome.ordersByHour')}>

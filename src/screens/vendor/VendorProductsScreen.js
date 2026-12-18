@@ -172,7 +172,7 @@ export default function VendorProductsScreen({ navigation }) {
             </View>
             {!!where && <Text style={st.where} numberOfLines={1}>{where}</Text>}
             <View style={st.priceRow}>
-              <Text style={st.price}>{price.from ? t('shop.fromPrice', { price: rupees(price.price) }) : rupees(price.price)}</Text>
+              <Text style={[st.price, { flexShrink: 1 }]}>{price.from ? t('shop.fromPrice', { price: rupees(price.price) }) : rupees(price.price)}</Text>
               {off > 0 && <Text style={st.mrp}>{rupees(price.mrp)}</Text>}
               {off > 0 && <Text style={st.off}>{off}{t('vprod.off')}</Text>}
             </View>
@@ -193,7 +193,7 @@ export default function VendorProductsScreen({ navigation }) {
           <View style={st.stockRow}>
             <Switch value={!!product.is_available} onValueChange={() => handleToggleAvailable(product)}
               trackColor={{ false: '#D1D5DB', true: '#86EFAC' }} thumbColor={product.is_available ? '#16A34A' : '#F9FAFB'} />
-            <Text style={[st.stockText, { color: product.is_available ? '#15803D' : '#B91C1C' }]}>
+            <Text style={[st.stockText, { color: product.is_available ? '#15803D' : '#B91C1C' }, { flexShrink: 1 }]}>
               {product.is_available ? t('vprod.inStock') : t('shop.outOfStock')}
             </Text>
           </View>

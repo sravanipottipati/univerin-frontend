@@ -32,7 +32,7 @@ export default function SellerTabs({ navigation, active, newCount = 0 }) {
                 <View style={styles.badge}><Text style={styles.badgeText}>{newCount > 99 ? '99+' : newCount}</Text></View>
               )}
             </View>
-            <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1}>{t(tab.label)}</Text>
+            <Text maxFontSizeMultiplier={1.1} style={[styles.label, on && styles.labelOn]} numberOfLines={1}>{t(tab.label)}</Text>
           </TouchableOpacity>
         );
       })}

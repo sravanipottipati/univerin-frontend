@@ -90,7 +90,7 @@ export default function DPAvailabilityScreen({ navigation }) {
         {today && (
           <View style={s.todayCard}>
             <Ionicons name="time-outline" size={20} color={colors.brand700} />
-            <Text style={s.todayText}>{t('dpavail.onlineToday', { h: Math.floor(today.online_minutes / 60), m: today.online_minutes % 60 })}</Text>
+            <Text style={[s.todayText, { flexShrink: 1 }]}>{t('dpavail.onlineToday', { h: Math.floor(today.online_minutes / 60), m: today.online_minutes % 60 })}</Text>
           </View>
         )}
 

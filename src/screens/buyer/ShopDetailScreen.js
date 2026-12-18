@@ -259,7 +259,7 @@ export default function ShopDetailScreen({ navigation, route }) {
       <View style={[styles.bottomTab, { paddingBottom: Math.max(insets.bottom, 24) }]}>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>{t('tabs.home')}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={styles.tabLabel}>{t('tabs.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <View style={{ position: 'relative' }}>
@@ -270,15 +270,15 @@ export default function ShopDetailScreen({ navigation, route }) {
               </View>
             )}
           </View>
-          <Text style={[styles.tabLabel, cartCount > 0 && { color: '#1669ef' }]}>{t('tabs.cart')}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={[styles.tabLabel, cartCount > 0 && { color: '#1669ef' }]}>{t('tabs.cart')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
           <Ionicons name="receipt-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>{t('tabs.orders')}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={styles.tabLabel}>{t('tabs.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.tabItem} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
           <Ionicons name="person-outline" size={22} color="#9CA3AF" />
-          <Text style={styles.tabLabel}>{t('tabs.profile')}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={styles.tabLabel}>{t('tabs.profile')}</Text>
         </TouchableOpacity>
       </View>
 

@@ -67,7 +67,7 @@ export function EmptyState({ emoji, title, subtitle, action }) {
 const ui = StyleSheet.create({
   btn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: radius.md, borderWidth: 1.5, paddingVertical: 13, paddingHorizontal: 18 },
   btnOff:  { opacity: 0.5 },
-  btnText: { ...type.bodyBold, fontWeight: '700' },
+  btnText: { ...type.bodyBold, fontWeight: '700', flexShrink: 1, textAlign: 'center' },
   card:    { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 16 },
   badge:   { ...type.caption, fontWeight: '700', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden', alignSelf: 'flex-start' },
   badgeBox: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },

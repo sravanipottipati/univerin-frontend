@@ -131,7 +131,7 @@ export default function NotificationsScreen({ navigation, seller = false }) {
         {anyUnread && (
           <TouchableOpacity onPress={markAllRead} style={s.markAll}>
             <Ionicons name="checkmark" size={18} color={colors.brand600} />
-            <Text style={s.markAllText}>{t('notif.markAllRead')}</Text>
+            <Text style={[s.markAllText, { flexShrink: 1 }]}>{t('notif.markAllRead')}</Text>
           </TouchableOpacity>
         )}
         {notifications.length > 0 && (
@@ -192,7 +192,7 @@ export default function NotificationsScreen({ navigation, seller = false }) {
         ].map(([screen, icon, label]) => (
           <TouchableOpacity key={screen} style={s.tab} onPress={() => navigation.navigate('BuyerTabs', { screen })}>
             <Ionicons name={icon} size={24} color={colors.muted} />
-            <Text style={s.tabLabel}>{t(label)}</Text>
+            <Text maxFontSizeMultiplier={1.1} style={s.tabLabel}>{t(label)}</Text>
           </TouchableOpacity>
         ))}
       </View>

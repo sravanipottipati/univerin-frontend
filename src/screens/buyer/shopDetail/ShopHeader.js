@@ -64,7 +64,7 @@ export default function ShopHeader({ shop, shopName, distance, onBack, onShare, 
           <TouchableOpacity style={s.metaItem} onPress={hasRating ? onOpenReviews : undefined} disabled={!hasRating}>
             <Ionicons name="star" size={15} color="#F59E0B" />
             {hasRating ? (
-              <Text style={s.metaStrong}>
+              <Text style={[s.metaStrong, { flexShrink: 1 }]}>
                 {parseFloat(shop.rating).toFixed(1)}
                 {shop?.total_reviews > 0 ? <Text style={s.metaSoft}> {t('shop.ratingsCount', { count: shop.total_reviews })}</Text> : null}
               </Text>

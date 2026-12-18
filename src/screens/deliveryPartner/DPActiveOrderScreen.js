@@ -182,7 +182,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
             return (
               <View key={step.key} style={styles.stepCol}>
                 <View style={[styles.stepBar, (done || cur) && { backgroundColor: done ? colors.success700 : colors.brand600 }]} />
-                <Text style={[styles.stepText, cur && styles.stepTextOn]} numberOfLines={2}>{t(`dpact.step.${step.key}`)}</Text>
+                <Text style={[styles.stepText, cur && styles.stepTextOn]} numberOfLines={2} maxFontSizeMultiplier={1.1}>{t(`dpact.short.${step.key}`)}</Text>
               </View>
             );
           })}
@@ -204,7 +204,7 @@ export default function DPActiveOrderScreen({ route, navigation }) {
           {toShop && order.ready_in_minutes != null && (
             <View style={styles.readyRow}>
               <Ionicons name="flame-outline" size={16} color={colors.warning700} />
-              <Text style={styles.readyText}>{order.ready_in_minutes > 0 ? t('dpoffer.readyIn', { n: order.ready_in_minutes }) : t('prep.readyNow')}</Text>
+              <Text style={[styles.readyText, { flexShrink: 1 }]}>{order.ready_in_minutes > 0 ? t('dpoffer.readyIn', { n: order.ready_in_minutes }) : t('prep.readyNow')}</Text>
             </View>
           )}
           <View style={styles.destActions}>
@@ -291,9 +291,9 @@ const styles = StyleSheet.create({
   destTitle: { fontSize: 17, fontWeight: '800', color: colors.ink, marginTop: 1 },
   addr: { fontSize: 14, lineHeight: 20, color: colors.ink2, marginTop: 10 },
   destActions: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  navBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: radius.md, backgroundColor: colors.brand600 },
-  navText: { fontSize: 15, fontWeight: '700', color: '#fff' },
-  callBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 48, paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: '#BBF7D0', backgroundColor: colors.success50 },
+  navBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, paddingHorizontal: 8, borderRadius: radius.md, backgroundColor: colors.brand600 },
+  navText: { flexShrink: 1, textAlign: 'center', fontSize: 15, fontWeight: '700', color: '#fff' },
+  callBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: '#BBF7D0', backgroundColor: colors.success50 },
   callText: { fontSize: 15, fontWeight: '700', color: colors.success700 },
   contact: { fontSize: 12, color: colors.muted, marginTop: 8 },
 

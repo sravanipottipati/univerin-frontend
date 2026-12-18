@@ -117,7 +117,7 @@ export default function VendorCouponScanScreen({ navigation }) {
             <Text style={s.okLine}>{t('vcoup.customer')}: {result.customer}</Text>
             <View style={s.sum}><Text>{t('vcoup.billAmount')}</Text><Text>₹{Number(result.bill).toFixed(2)}</Text></View>
             <View style={s.sum}><Text style={{ color: '#15803D' }}>{t('vcoup.discount')}</Text><Text style={{ color: '#15803D' }}>− ₹{Number(result.discount).toFixed(2)}</Text></View>
-            <View style={s.sum}><Text style={s.payText}>{t('vcoup.toPay')}</Text><Text style={s.payText}>₹{Number(result.to_pay).toFixed(2)}</Text></View>
+            <View style={s.sum}><Text style={[s.payText, { flexShrink: 1 }]}>{t('vcoup.toPay')}</Text><Text style={s.payText}>₹{Number(result.to_pay).toFixed(2)}</Text></View>
             <Button onPress={redeem} loading={busy} disabled={busy} style={{ marginTop: 12 }}>{t('vcoup.confirmApply')}</Button>
           </View>
         ) : (

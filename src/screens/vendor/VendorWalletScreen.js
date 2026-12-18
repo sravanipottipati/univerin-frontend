@@ -225,7 +225,7 @@ export default function VendorWalletScreen({ navigation }) {
             return (
               <TouchableOpacity key={p.key} style={[styles.chip, on && styles.chipOn]} onPress={() => setPeriod(p.key)}
                 accessibilityRole="tab" accessibilityState={{ selected: on }}>
-                <Text style={[styles.chipText, on && styles.chipTextOn]}>{t(p.label)}</Text>
+                <Text style={[styles.chipText, on && styles.chipTextOn]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>{t(p.label)}</Text>
               </TouchableOpacity>
             );
           })}
@@ -302,7 +302,7 @@ export default function VendorWalletScreen({ navigation }) {
               const on = selectedMonth === i + 1;
               return (
                 <TouchableOpacity key={m} onPress={() => setSelectedMonth(i + 1)} style={[styles.month, on && styles.chipOn]}>
-                  <Text style={[styles.chipText, on && styles.chipTextOn]}>{m}</Text>
+                  <Text style={[styles.chipText, on && styles.chipTextOn]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>{m}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -385,7 +385,7 @@ export default function VendorWalletScreen({ navigation }) {
             <View style={styles.sheet}>
               <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                 <View style={styles.rowBetween}>
-                  <Text style={styles.sheetTitle}>{t('vwallet.bank_details')}</Text>
+                  <Text style={[styles.sheetTitle, { flexShrink: 1 }]}>{t('vwallet.bank_details')}</Text>
                   <TouchableOpacity onPress={() => setShowBankModal(false)} style={styles.close}>
                     <Ionicons name="close" size={22} color={colors.muted} />
                   </TouchableOpacity>
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
   bell: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
 
   chips: { flexDirection: 'row', gap: 8 },
-  chip: { flex: 1, height: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  chip: { flex: 1, height: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.ink2 },
   chipTextOn: { color: '#fff' },
@@ -459,8 +459,8 @@ const styles = StyleSheet.create({
 
   month: { paddingHorizontal: 14, height: 36, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   twoBtns: { flexDirection: 'row', gap: 8, marginTop: 10 },
-  outlineBtn: { flex: 1, flexDirection: 'row', gap: 6, height: 44, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-  outlineText: { fontSize: 13, fontWeight: '600', color: colors.ink, flexShrink: 1 },
+  outlineBtn: { flex: 1, flexDirection: 'row', gap: 6, minHeight: 44, paddingVertical: 4, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  outlineText: { fontSize: 13, fontWeight: '600', color: colors.ink, flexShrink: 1, textAlign: 'center' },
 
   line: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
   lineBorder: { borderBottomWidth: 1, borderBottomColor: colors.line },

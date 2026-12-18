@@ -101,7 +101,7 @@ export default function DPProfileScreen({ navigation }) {
             {loading ? <ActivityIndicator color={colors.brand600} /> : (
               <>
                 <View style={s.fact}>
-                  <Text style={s.factLabel}>{t('dpprof.verification_status')}</Text>
+                  <Text style={[s.factLabel, { flexShrink: 1 }]}>{t('dpprof.verification_status')}</Text>
                   {dp?.status ? <Text style={[s.pill, { color: fg, backgroundColor: bg }]}>{t(`dpprof.status.${dp.status}`)}</Text> : <Text style={s.factValue}>—</Text>}
                 </View>
                 {dp?.vehicle_type ? (

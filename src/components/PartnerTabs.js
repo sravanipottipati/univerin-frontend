@@ -24,7 +24,7 @@ export default function PartnerTabs({ navigation, active }) {
           <TouchableOpacity key={tab.key} style={styles.tab} accessibilityRole="tab" accessibilityState={{ selected: on }}
             onPress={() => { if (!on) navigation.navigate(tab.route); }}>
             <Ionicons name={on ? tab.icon : tab.iconOff} size={22} color={on ? colors.brand600 : colors.muted} />
-            <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1}>{t(tab.label)}</Text>
+            <Text maxFontSizeMultiplier={1.1} style={[styles.label, on && styles.labelOn]} numberOfLines={1}>{t(tab.label)}</Text>
           </TouchableOpacity>
         );
       })}

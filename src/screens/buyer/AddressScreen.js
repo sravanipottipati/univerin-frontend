@@ -220,7 +220,7 @@ export default function AddressScreen({ navigation, route }) {
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>
+              <Text style={[styles.modalTitle, { flexShrink: 1 }]}>
                 {editAddress ? t('addr.editTitle') : t('addr.addTitle')}
               </Text>
               <TouchableOpacity onPress={() => setModal(false)}>
@@ -250,14 +250,14 @@ export default function AddressScreen({ navigation, route }) {
                 returnScreen: 'AddressScreen'
               })}>
                 <Ionicons name="map-outline" size={18} color="#1669ef" />
-                <Text style={styles.locationBtnText}>{t('addr.pick_from_map')}</Text>
+                <Text style={[styles.locationBtnText, { flexShrink: 1 }]}>{t('addr.pick_from_map')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.locationBtn} onPress={useCurrentLocation} disabled={locating}>
                 {locating
                   ? <ActivityIndicator size="small" color="#1669ef" />
                   : <Ionicons name="location-outline" size={18} color="#1669ef" />
                 }
-                <Text style={styles.locationBtnText}>{locating ? t('addr.detecting') : t('checkout.currentLocation')}</Text>
+                <Text style={[styles.locationBtnText, { flexShrink: 1 }]}>{locating ? t('addr.detecting') : t('checkout.currentLocation')}</Text>
               </TouchableOpacity>
             </View>
             <Text style={styles.fieldLabel}>{t('addr.full_address')}</Text>

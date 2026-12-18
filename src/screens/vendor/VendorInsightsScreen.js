@@ -163,7 +163,7 @@ export default function VendorInsightsScreen({ navigation }) {
                 <View style={s.ratingRow}>
                   <Ionicons name="star" size={22} color="#F59E0B" />
                   <Text style={s.ratingValue}>{d.rating.average}</Text>
-                  <Text style={s.sub}>{t('vins.ratingFrom', { n: d.rating.count })}</Text>
+                  <Text style={[s.sub, { flexShrink: 1 }]}>{t('vins.ratingFrom', { n: d.rating.count })}</Text>
                 </View>
                 {d.rating.liked.length > 0 && (
                   <View style={s.tags}>
