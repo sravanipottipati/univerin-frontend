@@ -2362,7 +2362,6 @@ export default {
   "sos.hint": "Accident or danger? Press SOS.",
   "sos.ask": "Do you need urgent help?",
   "sos.msg": "It calls now, and UNIVERIN can see where you are.",
-  "sos.call112": "Call 112 (emergency)",
   "sos.callSupport": "Call UNIVERIN support",
   "sos.on": "SOS is on",
   "sos.onMsg": "UNIVERIN can see where you are. Press \"I am safe\" when the problem is over.",
