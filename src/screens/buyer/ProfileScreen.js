@@ -250,11 +250,11 @@ export default function ProfileScreen({ navigation }) {
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} accessibilityLabel={t('shop.back')}>
-          <Ionicons name="arrow-back" size={22} color="#0B1F4D" />
+          <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('profile.title')}</Text>
         <TouchableOpacity style={styles.logoutTop} onPress={handleLogout}>
-          <Ionicons name="log-out-outline" size={20} color="#1669EF" />
+          <Ionicons name="log-out-outline" size={20} color="#fff" />
           <Text style={styles.logoutTopText}>{t('profile.logout')}</Text>
         </TouchableOpacity>
       </View>
@@ -321,8 +321,8 @@ export default function ProfileScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F7FC' },
 
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 8, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line },
-  headerTitle: { ...type.title, color: colors.ink, flex: 1, marginLeft: 4 },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 16, backgroundColor: '#0A2472', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  headerTitle: { ...type.title, color: '#fff', flex: 1, marginLeft: 4 },
   bellBtn:     { width: 30, height: 30, justifyContent: 'center', alignItems: 'center', position: 'relative' },
   notifBadge:     { position: 'absolute', top: -4, right: -4, backgroundColor: '#EF4444', borderRadius: radius.md, minWidth: 16, height: 16, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3, borderWidth: 1.5, borderColor: '#fff' },
   notifBadgeText: { color: '#fff', fontSize: 12, fontWeight: '800' },
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
 
   bottomTab: {
     flexDirection: 'row', backgroundColor: '#fff',
-    borderTopWidth: 1, borderTopColor: '#E6EAF2',
+    borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0px -6px 24px rgba(11,31,77,0.09)',
     paddingBottom: 24, paddingTop: 10,
     position: 'absolute', bottom: 0, left: 0, right: 0,
   },
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
   // Buyer redesign (Dec 2026)
   headerBtn:     { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   logoutTop:     { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 6 },
-  logoutTopText: { ...type.small, fontWeight: '700', color: colors.brand600 },
+  logoutTopText: { ...type.small, fontWeight: '700', color: '#fff'},
   cameraBadge:   { position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: radius.pill, backgroundColor: colors.brand600,
                    borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   townChip:      { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginTop: 6, backgroundColor: colors.surface,

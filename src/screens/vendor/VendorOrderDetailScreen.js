@@ -335,7 +335,7 @@ ${order.delivery_address}
     <View style={styles.container}>
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconBtn} accessibilityLabel={t('shop.back')}>
-          <Ionicons name="arrow-back" size={22} color={colors.ink} />
+          <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.headerTitle} numberOfLines={1}>#{shortOrderNo(order)}</Text>
@@ -528,10 +528,10 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.page },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.page },
   errorText: { fontSize: 16, color: colors.muted },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingBottom: 12, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingBottom: 16, backgroundColor: '#0A2472', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 17, fontWeight: '700', color: colors.ink },
-  headerSub: { fontSize: 12, color: colors.muted, marginTop: 1 },
+  headerTitle: { fontSize: 17, fontWeight: '700', color: '#fff'},
+  headerSub: { fontSize: 12, color: '#FFD9A6', marginTop: 1 },
 
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, padding: 14 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: colors.ink, marginBottom: 8 },
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
 
   itemRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', paddingVertical: 10 },
   itemBorder: { borderTopWidth: 1, borderTopColor: colors.line },
-  qty: { width: 30, height: 30, borderRadius: radius.sm, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  qty: { width: 30, height: 30, borderRadius: radius.sm, backgroundColor: colors.deep, alignItems: 'center', justifyContent: 'center' },
   qtyText: { color: '#fff', fontSize: 14, fontWeight: '800' },
   itemName: { fontSize: 15, fontWeight: '600', color: colors.ink },
   itemUnit: { fontSize: 12, color: colors.muted, marginTop: 2 },

@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
 import CustomisationLines from '../../components/CustomisationLines';
-import { colors, radius, type, lift } from '../../theme';
+import { colors, radius, type, lift, blend } from '../../theme';
 import { Button, EmptyState } from '../../components/ui';
 import BottomSpace from '../../components/BottomSpace';
 import useMultiRecovery from '../../hooks/useMultiRecovery';
@@ -63,7 +63,7 @@ export default function CartScreen({ navigation }) {
   const Header = (
     <View style={[s.header, { paddingTop: insets.top + 8 }]}>
       <TouchableOpacity onPress={() => navigation.goBack()} style={s.headerBtn} accessibilityLabel={t('shop.back')}>
-        <Ionicons name="arrow-back" size={22} color={colors.ink} />
+        <Ionicons name="arrow-back" size={22} color="#fff" />
       </TouchableOpacity>
       <Text style={s.headerTitle}>{cartCount > 0 ? `${t('cart.title')} (${cartCount})` : t('cart.title')}</Text>
       <View style={s.headerBtn} />
@@ -188,9 +188,14 @@ export default function CartScreen({ navigation }) {
                   </View>
                 ) : (
                   <TouchableOpacity style={s.nudge} onPress={() => navigation.navigate('ShopDetail', { vendorId: vid, shopName: name })}>
-                    <Ionicons name="bicycle" size={20} color={colors.brand600} />
-                    <Text style={s.nudgeText}>{t('cart.addMore', { amount: amountLeft })}</Text>
-                    <Ionicons name="chevron-forward" size={18} color={colors.brand600} />
+                    <View style={{ flex: 1 }}>
+                      <View style={s.nudgeRow}>
+                        <Ionicons name="bicycle" size={20} color={colors.rose} />
+                        <Text style={s.nudgeText}>{t('cart.addMore', { amount: amountLeft })}</Text>
+                        <Ionicons name="chevron-forward" size={18} color={colors.rose} />
+                      </View>
+                      <View style={s.barBack}><View style={[s.barFill, { width: `${Math.min(100, Math.round((subtotal / mov) * 100))}%` }]} /></View>
+                    </View>
                   </TouchableOpacity>
                 )
               )}
@@ -252,10 +257,9 @@ function Row({ label, value, tone }) {
 
 const s = StyleSheet.create({
   container:   { flex: 1, backgroundColor: colors.page },
-  header:      { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 8, backgroundColor: colors.surface,
-                 borderBottomWidth: 1, borderBottomColor: colors.line },
+  header:      { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 16, backgroundColor: '#0A2472', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   headerBtn:   { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { ...type.title, color: colors.ink, flex: 1, textAlign: 'center' },
+  headerTitle: { ...type.title, color: '#fff', flex: 1, textAlign: 'center' },
   notice:      { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.warning50, paddingHorizontal: 16, paddingVertical: 10 },
   noticeText:  { ...type.small, color: colors.warning700, flex: 1 },
 
@@ -269,7 +273,7 @@ const s = StyleSheet.create({
   iconBtn:     { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 
   item:        { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
-  itemImg:     { width: 64, height: 64, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },
+  itemImg:     { width: 76, height: 76, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },
   itemPlaceholder: { width: 48, height: 48, opacity: 0.65 },
   itemOffTag:  { position: 'absolute', top: 4, left: 4, backgroundColor: colors.danger600, color: '#fff', ...type.caption, fontWeight: '700',
                  borderRadius: radius.sm, paddingHorizontal: 5, overflow: 'hidden' },
@@ -282,10 +286,13 @@ const s = StyleSheet.create({
   stepBtn:     { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
   stepNum:     { ...type.bodyBold, color: colors.ink, minWidth: 20, textAlign: 'center' },
 
-  nudge:       { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, backgroundColor: colors.brand50, borderRadius: radius.md,
-                 paddingHorizontal: 12, minHeight: 48 },
+  nudge:       { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, backgroundColor: '#FFF3E0', borderRadius: radius.md,
+                 paddingHorizontal: 14, paddingVertical: 12, minHeight: 48 },
+  nudgeRow:    { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  barBack:     { height: 8, borderRadius: 8, backgroundColor: colors.sand, marginTop: 10, overflow: 'hidden' },
+  barFill:     { height: 8, borderRadius: 8, ...blend('linear-gradient(90deg, #FFB648, #B5305A)', '#FFB648') },
   nudgeDone:   { backgroundColor: colors.success50 },
-  nudgeText:   { ...type.small, fontWeight: '600', color: colors.brand700, flex: 1 },
+  nudgeText:   { ...type.body, fontWeight: '700', color: colors.ink, flex: 1 },
 
   bill:        { marginTop: 12, backgroundColor: colors.page, borderRadius: radius.md, padding: 12 },
   billTitle:   { ...type.bodyBold, color: colors.ink, marginBottom: 6 },

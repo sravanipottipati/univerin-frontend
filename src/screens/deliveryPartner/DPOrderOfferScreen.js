@@ -11,7 +11,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
-import { colors, radius, lift } from '../../theme';
+import { colors, radius, lift, sunset } from '../../theme';
 import { comboOf, comboLine } from '../../utils/combo';
 import RouteStrip from '../../components/RouteStrip';
 export default function DPOrderOfferScreen({ navigation }) {
@@ -145,14 +145,14 @@ export default function DPOrderOfferScreen({ navigation }) {
         <TouchableOpacity style={styles.iconBtn}
           onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate('DPHome')}
           accessibilityLabel={t('dpoffer.backA11y')}>
-          <Ionicons name="arrow-back" size={22} color={colors.ink} />
+          <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>{t('dpoffer.available_orders')}</Text>
           <Text style={styles.subtitle}>{t('dpoffer.delivery_opportunities_near_you')}</Text>
         </View>
         <TouchableOpacity style={styles.iconBtn} onPress={handleRefresh} disabled={refreshing} accessibilityLabel={t('dpoffer.refreshA11y')}>
-          <Ionicons name="refresh" size={21} color={colors.ink} />
+          <Ionicons name="refresh" size={21} color="#fff" />
         </TouchableOpacity>
       </View>
       <FlatList
@@ -270,10 +270,10 @@ export default function DPOrderOfferScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.page },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line },
-  iconBtn: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 18, fontWeight: '700', color: colors.ink },
-  subtitle: { fontSize: 12, color: colors.muted, marginTop: 2 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#0A2472', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  iconBtn: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 18, fontWeight: '700', color: '#fff'},
+  subtitle: { fontSize: 12, color: '#FFD9A6', marginTop: 2 },
 
   emptyState: { alignItems: 'center', marginTop: 60, padding: 24, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, gap: 10 },
   emptyIcon: { width: 72, height: 72, borderRadius: radius.pill, backgroundColor: colors.brand50, alignItems: 'center', justifyContent: 'center' },
@@ -283,8 +283,8 @@ const styles = StyleSheet.create({
   refreshButtonText: { color: colors.brand700, fontWeight: '700', fontSize: 14 },
 
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, marginBottom: 14, overflow: 'hidden' },
-  earnBar: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.ink, paddingHorizontal: 16, paddingVertical: 12 },
-  earnLabel: { fontSize: 12, color: '#CBD3E3' },
+  earnBar: { flexDirection: 'row', alignItems: 'center', gap: 10, ...sunset, paddingHorizontal: 16, paddingVertical: 12 },
+  earnLabel: { fontSize: 12, color: '#FFD9A6' },
   earnValue: { fontSize: 28, lineHeight: 34, fontWeight: '800', color: '#fff' },
   bonusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.warning50 },
   bonusText: { fontSize: 12, fontWeight: '800', color: colors.warning700 },

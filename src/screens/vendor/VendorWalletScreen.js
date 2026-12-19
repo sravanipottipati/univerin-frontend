@@ -12,7 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '../../i18n';
-import { colors, radius, lift } from '../../theme';
+import { colors, radius, lift, sunset } from '../../theme';
 import { Button } from '../../components/ui';
 import SellerTabs from '../../components/SellerTabs';
 import { money, sellerShare, orderLabel } from './sellerShared';
@@ -211,7 +211,7 @@ export default function VendorWalletScreen({ navigation }) {
         <Text style={styles.title}>{t('vwallet.earnings')}</Text>
         <TouchableOpacity style={styles.bell} onPress={() => navigation.navigate('VendorNotifications')}
           accessibilityLabel={t('vhome.notifications')}>
-          <Ionicons name="notifications-outline" size={22} color={colors.ink} />
+          <Ionicons name="notifications-outline" size={22} color="#fff" />
         </TouchableOpacity>
       </View>
 
@@ -420,24 +420,24 @@ export default function VendorWalletScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.page },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.page },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
-  title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.ink },
-  bell: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#0A2472', paddingHorizontal: 16, paddingBottom: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: '#fff'},
+  bell: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
 
   chips: { flexDirection: 'row', gap: 8 },
   chip: { flex: 1, height: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipOn: { backgroundColor: colors.deep, borderColor: colors.deep },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.ink2 },
   chipTextOn: { color: '#fff' },
 
-  hero: { marginTop: 12, backgroundColor: colors.ink, borderRadius: radius.lg, padding: 16 },
-  heroLabel: { fontSize: 12, fontWeight: '500', color: '#CBD3E3' },
+  hero: { marginTop: 12, ...sunset, borderRadius: radius.lg, padding: 16 },
+  heroLabel: { fontSize: 12, fontWeight: '500', color: '#FFD9A6' },
   heroValue: { fontSize: 34, lineHeight: 40, fontWeight: '800', color: '#fff', marginTop: 2 },
-  heroSub: { fontSize: 12, color: '#CBD3E3', marginTop: 2 },
+  heroSub: { fontSize: 12, color: '#FFD9A6', marginTop: 2 },
   tiles: { flexDirection: 'row', gap: 8, marginTop: 14 },
-  tile: { flex: 1, backgroundColor: '#1F2937', borderRadius: radius.md, padding: 10 },
+  tile: { flex: 1, backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: radius.md, padding: 10 },
   tileValue: { fontSize: 18, fontWeight: '800', color: '#fff' },
-  tileLabel: { fontSize: 12, color: '#CBD3E3', marginTop: 2 },
+  tileLabel: { fontSize: 12, color: '#FFD9A6', marginTop: 2 },
 
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, overflow: 'hidden' },
   twoUp: { flexDirection: 'row', gap: 12, marginTop: 12 },

@@ -254,7 +254,7 @@ export default function VendorProductsScreen({ navigation }) {
           <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 8 }}>
             {sections.map(s => (
               <TouchableOpacity key={s} onPress={() => setSection(s)} style={[st.section, section === s && st.sectionOn]}>
-                <Text style={[st.sectionText, section === s && { color: '#fff' }]}>{s === 'All' ? t('shop.all') : foodName(s, lang)}</Text>
+                <Text style={[st.sectionText, section === s && { color: colors.deep }]}>{s === 'All' ? t('shop.all') : foodName(s, lang)}</Text>
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -299,29 +299,29 @@ export default function VendorProductsScreen({ navigation }) {
 
 const st = StyleSheet.create({
   container:   { flex: 1, backgroundColor: colors.page },
-  header:      { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 10, backgroundColor: colors.surface },
+  header:      { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 10, backgroundColor: '#0A2472' },
   addBtn:      { flexDirection: 'row', alignItems: 'center', gap: 4, height: 44, paddingHorizontal: 14, borderRadius: radius.md, backgroundColor: BLUE },
   addText:     { color: '#fff', fontSize: 14, fontWeight: '700' },
   bestCard:    { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.brand50, borderWidth: 1, borderColor: colors.brand100, borderRadius: radius.md, padding: 12, marginBottom: 12 },
   bestText:    { flex: 1, fontSize: 13, color: colors.brand700, fontWeight: '600' },
   noPhoto:     { fontSize: 11, fontWeight: '600', color: colors.warning700 },
-  headerTitle: { fontSize: 20, fontWeight: '700', color: colors.ink },
-  headerSub:   { fontSize: 13, color: '#42506F', marginTop: 2 },
-  toolbar:     { backgroundColor: '#fff', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E6EAF2' },
-  searchBox:   { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#EEF2F9', borderRadius: radius.md, paddingHorizontal: 12 },
+  headerTitle: { fontSize: 20, fontWeight: '700', color: '#fff'},
+  headerSub:   { fontSize: 13, color: '#FFD9A6', marginTop: 2 },
+  toolbar: { backgroundColor: colors.deep, paddingHorizontal: 16, paddingBottom: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  searchBox:   { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: radius.md, paddingHorizontal: 12 },
   searchInput: { flex: 1, paddingVertical: 10, fontSize: 15, color: '#0B1F4D' },
   chipRow:     { flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' },
-  chip:        { borderWidth: 1.5, borderColor: '#E6EAF2', borderRadius: radius.lg, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: '#fff' },
-  chipOn:      { borderColor: BLUE, backgroundColor: '#EAF1FE' },
-  chipRed:     { borderColor: '#DC2626', backgroundColor: '#FEF2F2' },
-  chipText:    { fontSize: 12, fontWeight: '600', color: '#42506F' },
-  section:     { borderRadius: radius.lg, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#EEF2F9' },
-  sectionOn:   { backgroundColor: BLUE },
-  sectionText: { fontSize: 13, fontWeight: '600', color: '#42506F' },
+  chip: { borderRadius: radius.lg, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: 'rgba(255,255,255,0.14)' },
+  chipOn: { backgroundColor: '#fff' },
+  chipRed: { backgroundColor: '#FEF2F2' },
+  chipText: { fontSize: 13, fontWeight: '600', color: '#fff' },
+  section: { borderRadius: radius.lg, paddingHorizontal: 13, paddingVertical: 7, backgroundColor: 'rgba(255,255,255,0.14)' },
+  sectionOn: { backgroundColor: colors.sun },
+  sectionText: { fontSize: 14, fontWeight: '600', color: '#fff' },
   center:      { flex: 1, alignItems: 'center', justifyContent: 'center' },
   card:        { backgroundColor: '#fff', borderRadius: radius.lg, marginBottom: 12, borderWidth: 1, borderColor: '#E6EAF2', overflow: 'hidden' },
   cardTop:     { flexDirection: 'row', gap: 12, padding: 12 },
-  thumb:       { width: 92, height: 92, borderRadius: radius.md, backgroundColor: '#EAF1FE', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  thumb:       { width: 100, height: 100, borderRadius: radius.md, backgroundColor: '#EAF1FE', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbImg:    { width: '100%', height: '100%' },
   soldOut:     { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(17,24,39,0.72)', paddingVertical: 3 },
   soldOutText: { color: '#fff', fontSize: 12, fontWeight: '700', textAlign: 'center' },

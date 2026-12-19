@@ -126,18 +126,18 @@ export default function NotificationsScreen({ navigation, seller = false }) {
       {/* Header */}
       <View style={[s.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={s.headerBtn} accessibilityLabel={t('shop.back')}>
-          <Ionicons name="arrow-back" size={22} color={colors.ink} />
+          <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
         <Text style={s.headerTitle}>{t('notif.notifications')}</Text>
         {anyUnread && (
           <TouchableOpacity onPress={markAllRead} style={s.markAll}>
-            <Ionicons name="checkmark" size={18} color={colors.brand600} />
+            <Ionicons name="checkmark" size={18} color="#fff" />
             <Text style={[s.markAllText, { flexShrink: 1 }]}>{t('notif.markAllRead')}</Text>
           </TouchableOpacity>
         )}
         {notifications.length > 0 && (
           <TouchableOpacity onPress={clearAll} style={s.headerBtn} accessibilityLabel={t('notif.clearTitle')}>
-            <Ionicons name="trash-outline" size={20} color={colors.danger600} />
+            <Ionicons name="trash-outline" size={20} color="#fff" />
           </TouchableOpacity>
         )}
       </View>
@@ -204,11 +204,11 @@ export default function NotificationsScreen({ navigation, seller = false }) {
 
 const s = StyleSheet.create({
   container:   { flex: 1, backgroundColor: colors.page },
-  header:      { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 8, backgroundColor: colors.surface },
+  header:      { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 16, backgroundColor: '#0A2472', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   headerBtn:   { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { ...type.title, color: colors.ink, flex: 1, marginLeft: 4 },
+  headerTitle: { ...type.title, color: '#fff', flex: 1, marginLeft: 4 },
   markAll:     { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 6 },
-  markAllText: { ...type.small, fontWeight: '700', color: colors.brand600 },
+  markAllText: { ...type.small, fontWeight: '700', color: '#fff'},
 
   chipsWrap:   { backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line },
   chips:       { paddingHorizontal: 16, paddingVertical: 10, gap: 8 },
@@ -234,7 +234,7 @@ const s = StyleSheet.create({
   emptyTitle:  { ...type.title, color: colors.ink, marginTop: 14, textAlign: 'center' },
   emptySub:    { ...type.small, color: colors.muted, marginTop: 6, textAlign: 'center' },
 
-  tabs:        { flexDirection: 'row', backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8,
+  tabs:        { flexDirection: 'row', backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0px -6px 24px rgba(11,31,77,0.09)', paddingTop: 8,
                  position: 'absolute', bottom: 0, left: 0, right: 0 },
   tab:         { flex: 1, alignItems: 'center', minHeight: 44 },
   tabLabel:    { ...type.caption, color: colors.muted },

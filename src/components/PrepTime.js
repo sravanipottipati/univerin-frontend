@@ -81,7 +81,7 @@ const s = StyleSheet.create({
   chipsRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, flexWrap: 'wrap' },
   chipsLabel: { fontSize: 13, fontWeight: '700', color: colors.ink2, marginRight: 2 },
   chip: { paddingHorizontal: 12, height: 40, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface },
-  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipOn: { backgroundColor: colors.deep, borderColor: colors.deep },
   chipText: { fontSize: 13, fontWeight: '700', color: colors.ink2 },
   chipTextOn: { color: '#fff' },
   readyRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, padding: 8, borderRadius: radius.sm, backgroundColor: colors.warning50 },

@@ -85,9 +85,9 @@ export default function AdminCategoriesScreen({ navigation }) {
   return (
     <View style={st.container}>
       <View style={st.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={st.iconBtn}><Ionicons name="arrow-back" size={22} color="#0B1F4D" /></TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={st.iconBtn}><Ionicons name="arrow-back" size={22} color="#fff" /></TouchableOpacity>
         <Text style={st.headerTitle}>Food Categories</Text>
-        <View style={st.iconBtn}>{busy && <ActivityIndicator color={BLUE} />}</View>
+        <View style={st.iconBtn}>{busy && <ActivityIndicator color="#fff" />}</View>
       </View>
 
       <View style={st.tabs}>
@@ -161,9 +161,9 @@ export default function AdminCategoriesScreen({ navigation }) {
 
 const st = StyleSheet.create({
   container:  { flex: 1, backgroundColor: '#F5F7FC' },
-  header:     { flexDirection: 'row', alignItems: 'center', paddingTop: 52, paddingHorizontal: 12, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2' },
+  header:     { flexDirection: 'row', alignItems: 'center', paddingTop: 52, paddingHorizontal: 12, paddingBottom: 16, backgroundColor: '#0A2472', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   iconBtn:    { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle:{ flex: 1, textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#0B1F4D' },
+  headerTitle:{ flex: 1, textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#fff'},
   tabs:       { flexDirection: 'row', gap: 6, paddingHorizontal: 12, paddingTop: 12 },
   tab:        { flex: 1, paddingVertical: 9, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#CBD3E3', alignItems: 'center', backgroundColor: '#fff' },
   tabOn:      { backgroundColor: BLUE, borderColor: BLUE },

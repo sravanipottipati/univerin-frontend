@@ -207,7 +207,7 @@ export default function SearchScreen({ navigation, route }) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#111" />
+          <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
         <View style={[styles.searchBar, isFocused && styles.searchBarFocused]}>
           <Ionicons name="search-outline" size={18} color={isFocused ? TEAL : GRAY} />
@@ -641,18 +641,16 @@ const styles = StyleSheet.create({
 
   header: {
     flexDirection: 'row', alignItems: 'center',
-    paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1,
-    borderBottomColor: '#E6EAF2', gap: 10,
-  },
+    paddingTop: 52, paddingHorizontal: 16, paddingBottom: 16,
+    backgroundColor: '#0A2472', gap: 10, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   backBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   searchBar: {
     flex: 1, flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#EEF2F9', borderRadius: radius.md,
+    backgroundColor: '#fff', borderRadius: radius.md,
     paddingHorizontal: 12, height: 44, gap: 8,
     borderWidth: 1.5, borderColor: 'transparent',
   },
-  searchBarFocused: { backgroundColor: '#EEF2F9', borderColor: 'transparent' },
+  searchBarFocused: { backgroundColor: '#fff', borderColor: 'transparent' },
   searchInput: {
     flex: 1, fontSize: 14, color: '#111',
     outlineWidth: 0, borderWidth: 0,
@@ -660,7 +658,7 @@ const styles = StyleSheet.create({
   clearBtn:     { padding: 2 },
   filterBtn: {
     width: 44, height: 44, borderRadius: radius.md,
-    backgroundColor: '#EEF2F9', justifyContent: 'center',
+    backgroundColor: '#fff', justifyContent: 'center',
     alignItems: 'center', position: 'relative',
   },
   filterBtnActive: { backgroundColor: '#EAF1FE', borderWidth: 1.5, borderColor: TEAL },

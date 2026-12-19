@@ -249,7 +249,7 @@ export default function LoginScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#EAF1FE' },
+  container: { flex: 1, backgroundColor: '#0A2472' },
   otpHiddenInput: {
     ...StyleSheet.absoluteFillObject,
     opacity: 0.01,

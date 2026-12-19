@@ -4,6 +4,7 @@ import {
   Alert, ActivityIndicator, ScrollView,
 } from 'react-native';
 import { Text } from '../../components/AppText';
+import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -81,6 +82,7 @@ export default function DPDocumentUploadScreen({ navigation }) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.inner}>
+      <StatusBar style="dark" />
       <Text style={styles.step}>{t('dpreg.stepOf', { n: 3, total: 3 })}</Text>
       <Text style={styles.title}>{t('dpdoc.upload_documents')}</Text>
       <Text style={styles.subtitle}>{t('dpdoc.we_need_these_to_verify')}</Text>

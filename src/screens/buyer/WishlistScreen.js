@@ -181,7 +181,7 @@ export default function WishlistScreen({ navigation }) {
         </ScrollView>
       )}
       {/* Bottom Tab */}
-      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#E6EAF2', paddingBottom: Math.max(insets.bottom, 20), paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 }}>
+      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0px -6px 24px rgba(11,31,77,0.09)', paddingBottom: Math.max(insets.bottom, 20), paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
           <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 12, color: '#5B6785' }}>{t('wish.home')}</Text>

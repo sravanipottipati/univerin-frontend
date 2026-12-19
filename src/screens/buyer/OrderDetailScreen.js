@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import MapView, { Marker } from 'react-native-maps';
 import {
   View, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, Alert, Image,
-  useWindowDimensions,
+  useWindowDimensions, Platform,
 } from 'react-native';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
@@ -53,6 +53,18 @@ function BuyerLiveTrackingMap({ orderId }) {
   const [location, setLocation] = useState(null);
   const [message, setMessage] = useState('Finding your delivery partner...');
   const [updatedAt, setUpdatedAt] = useState(null);
+
+  // The partner glides to each new GPS place instead of jumping, and the map follows.
+  const map = useRef(null);
+  const pin = useRef(null);
+  const first = useRef(null);
+  if (location && !first.current) first.current = location;
+  if (!location) first.current = null;
+  useEffect(() => {
+    if (!location || location === first.current) return;
+    map.current?.animateToRegion({ ...location, latitudeDelta: 0.012, longitudeDelta: 0.012 }, 1500);
+    if (Platform.OS === 'android') pin.current?.animateMarkerToCoordinate?.(location, 1500);
+  }, [location]);
 
   useFocusEffect(
     useCallback(() => {
@@ -119,21 +131,20 @@ function BuyerLiveTrackingMap({ orderId }) {
       {location ? (
         <>
           <MapView
-            style={{ width: '100%', height: 240, borderRadius: radius.md }}
-            region={{
-              ...location,
-              latitudeDelta: 0.012,
-              longitudeDelta: 0.012,
-            }}
+            style={{ width: '100%', height: 290, borderRadius: radius.md }}
+            initialRegion={{ ...first.current, latitudeDelta: 0.012, longitudeDelta: 0.012 }}
+            ref={map}
             scrollEnabled
             zoomEnabled
           >
             <Marker
-              coordinate={location}
+              ref={pin}
+              coordinate={Platform.OS === 'android' ? first.current : location}
+              anchor={{ x: 0.5, y: 0.5 }}
               title={t('order.partnerMarker')}
               description="Latest available GPS location"
             >
-              <Ionicons name="bicycle" size={29} color="#1669ef" />
+              <View style={styles.pin}><Ionicons name="bicycle" size={24} color="#fff" /></View>
             </Marker>
           </MapView>
           <Text style={{ color: '#64748B', fontSize: 12, marginTop: 10 }}>
@@ -288,13 +299,49 @@ export default function OrderDetailScreen({ navigation, route }) {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#111" />
+          <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('order.detailsTitle')}</Text>
         <View style={{ width: 36 }} />
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+
+        {/* First what the buyer wants to know: where, when, and the OTP */}
+        <View style={{ height: 16 }} />
+        {order.delivery_partner &&
+          !['cancelled', 'rejected', 'delivered'].includes(order.status) &&
+          TRACKING_STAGES.includes(order.dp_status) && (
+            <BuyerLiveTrackingMap orderId={orderId} />
+          )}
+
+        {/* Estimated delivery (founder, 13 Dec 2026): prep time + partner to shop + shop to you */}
+        {!isCancelled && !isDelivered && order?.eta?.eta_minutes != null && (
+          <View style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 12, }]}>
+            <Ionicons name="time-outline" size={32} color={colors.success700} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 13, color: colors.ink2 }}>{t('order.etaLabel')}</Text>
+              <Text style={{ fontSize: 30, lineHeight: 40, fontWeight: '800', color: colors.ink }}>
+                {t('order.etaMin', { n: Math.max(1, order.eta.eta_minutes) })}
+                <Text style={{ fontSize: 14, fontWeight: '600', color: colors.ink2 }}>
+                  {'  ·  '}{new Date(order.eta.eta_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}
+                </Text>
+              </Text>
+              {order.eta.stops_before > 0 && <Text style={{ fontSize: 13, lineHeight: 18, color: colors.ink2, marginTop: 2 }}>{t('many.buyerNote', { count: order.eta.stops_before })}</Text>}
+            </View>
+          </View>
+        )}
+
+        {order.delivery_otp && ['picked_up', 'arrived_at_buyer'].includes(order.dp_status) && (
+          <View style={styles.deliveryOtpCard}>
+            <Ionicons name="shield-checkmark-outline" size={26} color="#0A2472" />
+            <Text style={styles.deliveryOtpTitle}>{t('order.deliveryOtp')}</Text>
+            <Text style={styles.deliveryOtpCode}>{order.delivery_otp}</Text>
+            <Text style={styles.deliveryOtpHint}>
+              {t('order.otpHint')}
+            </Text>
+          </View>
+        )}
 
         <View style={[styles.statusBanner, { backgroundColor: statusInfo.bg, borderColor: statusInfo.color + '30' }]}>
           <View style={[styles.statusIconBox, { backgroundColor: statusInfo.color }]}>
@@ -307,66 +354,9 @@ export default function OrderDetailScreen({ navigation, route }) {
           <Text style={styles.statusAmount}>₹{total % 1 === 0 ? total.toFixed(0) : total.toFixed(1)}</Text>
         </View>
 
-        {/* Shop, order number and date */}
-        <View style={[styles.card, styles.shopRow]}>
-          <View style={styles.shopIcon}><Ionicons name="storefront-outline" size={22} color={colors.brand600} /></View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.shopName} numberOfLines={2}>{order.vendor_name || order.shop_name || t('order.shop')}</Text>
-            <Text style={styles.orderId}>{t('order.id')}: #{order.order_number}</Text>
-            <View style={styles.dateBox}>
-              <View style={styles.dateRow}>
-                <Ionicons name="calendar-outline" size={14} color={colors.muted} />
-                <Text style={styles.dateText}>{dateOnly}</Text>
-              </View>
-              <View style={styles.dateRow}>
-                <Ionicons name="time-outline" size={14} color={colors.muted} />
-                <Text style={styles.dateText}>{timeOnly}</Text>
-              </View>
-            </View>
-          </View>
-        </View>
-        {!!order.multi_checkout && (
-          <TouchableOpacity style={[styles.card, styles.shopRow]} accessibilityRole="button"
-            onPress={() => navigation.navigate('MultiOrder', { checkoutId: order.multi_checkout })}>
-            <View style={styles.shopIcon}><Ionicons name="layers-outline" size={22} color={colors.brand600} /></View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.shopName}>{t('multi.partOf')}</Text>
-              <Text style={styles.orderId}>{t('multi.seeAll')}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-          </TouchableOpacity>
-        )}
-        {order.delivery_otp && ['picked_up', 'arrived_at_buyer'].includes(order.dp_status) && (
-          <View style={styles.deliveryOtpCard}>
-            <Ionicons name="shield-checkmark-outline" size={28} color="#1669ef" />
-            <Text style={styles.deliveryOtpTitle}>{t('order.deliveryOtp')}</Text>
-            <Text style={styles.deliveryOtpCode}>{order.delivery_otp}</Text>
-            <Text style={styles.deliveryOtpHint}>
-              {t('order.otpHint')}
-            </Text>
-          </View>
-        )}
-
         {isDelivered && (
           <View style={{ paddingHorizontal: 16, paddingVertical: 8, alignItems: 'center' }}>
             <Text style={{ fontSize: 13, color: '#15803D', fontWeight: '600' }}>{t('order.thanks')}</Text>
-          </View>
-        )}
-
-        {/* Estimated delivery (founder, 13 Dec 2026): prep time + partner to shop + shop to you */}
-        {!isCancelled && !isDelivered && order?.eta?.eta_minutes != null && (
-          <View style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.success50, borderColor: '#BBF7D0' }]}>
-            <Ionicons name="time-outline" size={26} color={colors.success700} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 13, color: colors.ink2 }}>{t('order.etaLabel')}</Text>
-              <Text style={{ fontSize: 20, fontWeight: '800', color: colors.success700 }}>
-                {t('order.etaMin', { n: Math.max(1, order.eta.eta_minutes) })}
-                <Text style={{ fontSize: 14, fontWeight: '600', color: colors.ink2 }}>
-                  {'  ·  '}{new Date(order.eta.eta_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}
-                </Text>
-              </Text>
-              {order.eta.stops_before > 0 && <Text style={{ fontSize: 13, lineHeight: 18, color: colors.ink2, marginTop: 2 }}>{t('many.buyerNote', { count: order.eta.stops_before })}</Text>}
-            </View>
           </View>
         )}
 
@@ -409,12 +399,35 @@ export default function OrderDetailScreen({ navigation, route }) {
           </View>
         )}
 
-        {order.delivery_partner &&
-          !['cancelled', 'rejected', 'delivered'].includes(order.status) &&
-          TRACKING_STAGES.includes(order.dp_status) && (
-            <BuyerLiveTrackingMap orderId={orderId} />
-          )}
-
+        {/* Shop, order number and date */}
+        <View style={[styles.card, styles.shopRow]}>
+          <View style={styles.shopIcon}><Ionicons name="storefront-outline" size={22} color={colors.brand600} /></View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.shopName} numberOfLines={2}>{order.vendor_name || order.shop_name || t('order.shop')}</Text>
+            <Text style={styles.orderId}>{t('order.id')}: #{order.order_number}</Text>
+            <View style={styles.dateBox}>
+              <View style={styles.dateRow}>
+                <Ionicons name="calendar-outline" size={14} color={colors.muted} />
+                <Text style={styles.dateText}>{dateOnly}</Text>
+              </View>
+              <View style={styles.dateRow}>
+                <Ionicons name="time-outline" size={14} color={colors.muted} />
+                <Text style={styles.dateText}>{timeOnly}</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+        {!!order.multi_checkout && (
+          <TouchableOpacity style={[styles.card, styles.shopRow]} accessibilityRole="button"
+            onPress={() => navigation.navigate('MultiOrder', { checkoutId: order.multi_checkout })}>
+            <View style={styles.shopIcon}><Ionicons name="layers-outline" size={22} color={colors.brand600} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.shopName}>{t('multi.partOf')}</Text>
+              <Text style={styles.orderId}>{t('multi.seeAll')}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+          </TouchableOpacity>
+        )}
         <View style={styles.card}>
           <CardHead icon="fast-food-outline" title={t('order.items', { count: order.items?.length || 0 })} />
           {order.items?.map((item, i) => (
@@ -576,26 +589,23 @@ const styles = StyleSheet.create({
   errorText: { fontSize: 16, color: '#5B6785' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingTop: 52, paddingHorizontal: 16, paddingBottom: 14,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2',
-  },
+    paddingTop: 52, paddingHorizontal: 16, paddingBottom: 16,
+    backgroundColor: '#0A2472', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   backBtn:     { width: 36, height: 36, justifyContent: 'center' },
-  headerTitle: { ...type.title, color: colors.ink, flex: 1, textAlign: 'center' },
+  headerTitle: { ...type.title, color: '#fff', flex: 1, textAlign: 'center' },
   headerSub:   { fontSize: 12, color: '#5B6785', marginTop: 2 },
   deliveryOtpCard: {
     marginHorizontal: 16,
-    marginBottom: 16,
-    padding: 20,
-    backgroundColor: '#EAF1FE',
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
+    marginBottom: 12,
+    padding: 16,
+    backgroundColor: '#FFD9A6',
     borderRadius: radius.lg,
     alignItems: 'center',
   },
   deliveryOtpTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#1E40AF',
+    color: '#0A2472',
     marginTop: 8,
   },
   deliveryOtpCode: {
@@ -603,17 +613,18 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#0B1F4D',
     letterSpacing: 8,
-    marginVertical: 12,
+    marginVertical: 8,
   },
   deliveryOtpHint: {
     fontSize: 12,
-    color: '#475569',
+    color: '#0B1F4D',
     textAlign: 'center',
     lineHeight: 18,
   },
+  pin: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.brand600, borderWidth: 3, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   statusBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    margin: 16, borderRadius: radius.lg, padding: 16, borderWidth: 1,
+    marginHorizontal: 16, marginBottom: 12, borderRadius: radius.lg, padding: 16, borderWidth: 1,
   },
   statusIconBox: { width: 48, height: 48, borderRadius: radius.pill, justifyContent: 'center', alignItems: 'center' },
   statusLabel:   { fontSize: 16, fontWeight: '800', marginBottom: 2 },

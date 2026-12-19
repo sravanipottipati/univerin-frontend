@@ -2405,4 +2405,5 @@ export default {
   "fb.thanksMsg": "We got your feedback. If we reply, you will see it here.",
   "fb.write": "Please write your feedback first.",
   "fb.tooMany": "You sent many messages today. Please call support if it is urgent.",
+  'home.hero': 'What will you\neat today?',
 };

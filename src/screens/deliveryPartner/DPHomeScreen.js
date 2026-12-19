@@ -16,7 +16,7 @@ import { DP_LOCATION_TASK } from '../../tasks/locationTask';
 import { dutyAction, readDutyChoice, saveDutyChoice } from '../../tasks/duty';
 
 import { useLanguage } from '../../i18n';
-import { colors, radius, lift } from '../../theme';
+import { colors, radius, lift, sunset } from '../../theme';
 import { sayOffers } from '../../utils/partnerVoice';
 import { loadPartnerOrders } from '../../utils/partnerOrders';
 import { shortOrderNo } from '../../utils/orderNo';
@@ -408,7 +408,7 @@ export default function DPHomeScreen({ navigation }) {
         </View>
         <SosButton active={!!smart?.sos} numbers={smart?.sos_numbers} onChange={(sos) => setSmart((x) => ({ ...x, sos }))} />
         <TouchableOpacity style={styles.bell} onPress={() => navigation.navigate('DPNotifications')} accessibilityLabel={t('vhome.notifications')}>
-          <Ionicons name="notifications-outline" size={22} color={colors.ink} />
+          <Ionicons name="notifications-outline" size={22} color="#fff" />
         </TouchableOpacity>
       </View>
 
@@ -495,12 +495,12 @@ export default function DPHomeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.page },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
-  logo: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.brand50, borderWidth: 1, borderColor: colors.brand100, alignItems: 'center', justifyContent: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#0A2472', paddingHorizontal: 16, paddingBottom: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  logo: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   logoText: { fontSize: 20, fontWeight: '800', color: colors.brand700 },
-  hello: { fontSize: 17, fontWeight: '700', color: colors.ink },
-  meta: { fontSize: 12, fontWeight: '500', color: colors.muted, marginTop: 1 },
-  bell: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  hello: { fontSize: 17, fontWeight: '700', color: '#fff'},
+  meta: { fontSize: 12, fontWeight: '500', color: '#FFD9A6', marginTop: 1 },
+  bell: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
 
   duty: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.lg, borderWidth: 1 },
   dutyOn: { backgroundColor: colors.success50, borderColor: '#BBF7D0' },
@@ -517,13 +517,13 @@ const styles = StyleSheet.create({
   activeTitle: { fontSize: 15, fontWeight: '800', color: colors.brand700 },
   activeSub: { fontSize: 12, color: colors.ink2, marginTop: 2 },
 
-  hero: { marginTop: 12, backgroundColor: colors.ink, borderRadius: radius.lg, padding: 16 },
-  heroLabel: { fontSize: 12, fontWeight: '500', color: '#CBD3E3' },
+  hero: { marginTop: 12, ...sunset, borderRadius: radius.lg, padding: 16 },
+  heroLabel: { fontSize: 12, fontWeight: '500', color: '#FFD9A6' },
   heroValue: { fontSize: 34, lineHeight: 40, fontWeight: '800', color: '#fff', marginTop: 2 },
   tiles: { flexDirection: 'row', gap: 8, marginTop: 14 },
-  tile: { flex: 1, backgroundColor: '#1F2937', borderRadius: radius.md, padding: 10 },
+  tile: { flex: 1, backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: radius.md, padding: 10 },
   tileValue: { fontSize: 17, fontWeight: '800', color: '#fff' },
-  tileLabel: { fontSize: 12, color: '#CBD3E3', marginTop: 2 },
+  tileLabel: { fontSize: 12, color: '#FFD9A6', marginTop: 2 },
 
   card: { marginTop: 12, alignItems: 'center', gap: 10, padding: 20, backgroundColor: colors.surface, borderRadius: radius.lg, ...lift },
   waitIcon: { width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },

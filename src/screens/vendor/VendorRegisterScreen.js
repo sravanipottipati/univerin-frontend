@@ -4,6 +4,7 @@ import {
   Alert, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform, Modal, Image, Linking
 } from 'react-native';
 import { Text, TextInput } from '../../components/AppText';
+import { StatusBar } from 'expo-status-bar';
 import * as Location from 'expo-location';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -802,6 +803,7 @@ export default function VendorRegisterScreen({ navigation }) {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <StatusBar style="dark" />
 
       <View style={styles.header}>
         <TouchableOpacity onPress={goBack} style={styles.backBtn}>

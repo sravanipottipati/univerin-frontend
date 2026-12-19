@@ -134,10 +134,10 @@ export default function ShopDetailScreen({ navigation, route }) {
     ? categoryProducts
     : categoryProducts.filter(p => p.subcategory === activeSubcategory);
 
-  // Build 2-column grid rows
+  // One dish per row, like a menu
   const gridRows = [];
-  for (let i = 0; i < filteredProducts.length; i += 2) {
-    gridRows.push(filteredProducts.slice(i, i + 2));
+  for (let i = 0; i < filteredProducts.length; i += 1) {
+    gridRows.push(filteredProducts.slice(i, i + 1));
   }
 
   if (loading) return (
@@ -162,21 +162,20 @@ export default function ShopDetailScreen({ navigation, route }) {
           <ShopOffers vendorId={shop?.id} navigation={navigation} />
         </View>
 
-        <View style={[styles.stickyTabs, tabsStuck && { paddingTop: insets.top }]}>
+        <View style={[styles.stickyTabs, tabsStuck && { paddingTop: insets.top, backgroundColor: '#0A2472' }]}>
       {/* Category Tabs */}
       {productCategories.length > 1 && (
         <View style={styles.categoryTabsWrapper}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}
             style={styles.categoryTabs} contentContainerStyle={{ paddingHorizontal: 16 }}>
             {productCategories.map(cat => {
-              const { label, emoji } = getCatLabel(cat, lang, t);
+              const { label } = getCatLabel(cat, lang, t);
               const isActive = activeCategory === cat;
               return (
                 <TouchableOpacity key={cat}
-                  style={[styles.categoryTab, isActive && { borderBottomColor: shopColor, borderBottomWidth: 2 }]}
+                  style={[styles.categoryTab, isActive && styles.categoryTabOn]}
                   onPress={() => { setActiveCategory(cat); setActiveSubcategory('all'); }}>
-                  <Text style={styles.categoryTabEmoji}>{emoji}</Text>
-                  <Text style={[styles.categoryTabText, isActive && { color: shopColor, fontWeight: '700' }]}>{label}</Text>
+                  <Text style={[styles.categoryTabText, isActive && { color: '#fff' }]}>{label}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -231,17 +230,16 @@ export default function ShopDetailScreen({ navigation, route }) {
                     setShowDetailModal(true);
                   }} />
               ))}
-              {row.length === 1 && <View style={{ width: CARD_WIDTH }} />}
             </View>
           ))
         )}
-        <View style={{ height: 136 + Math.max(insets.bottom, 24) }} />
+        <View style={{ height: 148 + Math.max(insets.bottom, 24) }} />
         </View>
       </ScrollView>
 
       {/* Cart Footer */}
       {shopCartCount > 0 && (
-        <TouchableOpacity style={[styles.cartFooter, { backgroundColor: shopColor, bottom: 50 + Math.max(insets.bottom, 24) }]}
+        <TouchableOpacity style={[styles.cartFooter, { backgroundColor: shopColor, bottom: 62 + Math.max(insets.bottom, 24) }]}
           onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <View style={styles.cartFooterLeft}>
             <View style={styles.cartCountBadge}>

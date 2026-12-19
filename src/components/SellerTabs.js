@@ -42,7 +42,7 @@ export default function SellerTabs({ navigation, active, newCount = 0 }) {
 }
 
 const styles = StyleSheet.create({
-  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 },
+  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0px -6px 24px rgba(11,31,77,0.09)', paddingTop: 10 },
   rail: { position: 'absolute', left: 0, top: 0, bottom: 0, width: RAIL_WIDTH, backgroundColor: colors.surface, borderRightWidth: 1, borderRightColor: colors.line, gap: 8, paddingHorizontal: 8 },
   railTab: { alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 64, borderRadius: 12 },
   railOn: { backgroundColor: colors.brand50 },

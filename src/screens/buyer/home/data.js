@@ -17,6 +17,10 @@ export const BUSINESS_TYPES = [
   { id: 'juice_shop', label: 'Juice Shops', sub: 'Fresh Juices, Milkshakes & More',  img: require('../../../../assets/categories/juice_shop.webp'), emoji: '🥤', bg: '#EAF7E6' },
 ];
 
+// The big dish on top of Home: tiffins in the morning, biryani later, coffee in the evening.
+export const heroDish = (hour = new Date().getHours()) =>
+  (hour >= 4 && hour < 11 ? BUSINESS_TYPES[0].img : hour >= 16 && hour < 19 ? EXPLORE[4].img : EXPLORE[0].img);
+
 // "Explore by Category": each opens search for that kind of food.
 export const EXPLORE = [
   { label: 'home.explore.biryani', q: 'Biryani',   img: require('../../../../assets/categories/biryani.webp'), emoji: '🍗', bg: '#FFF1E6' },

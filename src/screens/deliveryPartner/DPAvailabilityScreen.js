@@ -136,8 +136,8 @@ export default function DPAvailabilityScreen({ navigation }) {
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.page },
-  header: { backgroundColor: colors.surface, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
-  title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.ink },
+  header: { backgroundColor: '#0A2472', paddingHorizontal: 16, paddingBottom: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: '#fff'},
   sub: { fontSize: 13, lineHeight: 18, color: colors.ink2 },
   todayCard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.brand50, borderRadius: radius.md, padding: 12, marginTop: 12 },
   todayText: { fontSize: 14, color: colors.brand700, fontWeight: '700' },
@@ -145,7 +145,7 @@ const s = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '700', color: colors.ink, marginTop: 16, marginBottom: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingHorizontal: 14, height: 40, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface },
-  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipOn: { backgroundColor: colors.deep, borderColor: colors.deep },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.ink2 },
   chipTextOn: { color: '#fff' },
   input: { borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm, paddingHorizontal: 12, height: 48, fontSize: 15, color: colors.ink },

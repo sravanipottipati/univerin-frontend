@@ -1,34 +1,34 @@
 // Part of ShopDetailScreen (split out of ShopDetailScreen.js, no change in behaviour).
 import { StyleSheet, Modal } from 'react-native';
-import { radius, colors, type } from '../../../theme';
-import { CARD_WIDTH } from './data';
+import { radius, colors, type, lift } from '../../../theme';
 
 export const styles = StyleSheet.create({
   container:        { flex: 1, backgroundColor: '#F5F7FC' },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   stickyTabs:          { backgroundColor: '#F5F7FC', paddingTop: 0 },
-  categoryTabsWrapper: { backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2' },
-  categoryTabs:        { paddingVertical: 4 },
-  categoryTab:         { alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, marginRight: 4, borderBottomWidth: 2, borderBottomColor: 'transparent', gap: 4 },
+  categoryTabsWrapper: { backgroundColor: '#fff', boxShadow: '0px 5px 14px rgba(11,31,77,0.06)' },
+  categoryTabs:        { paddingVertical: 12 },
+  categoryTab:         { alignItems: 'center', justifyContent: 'center', minHeight: 38, paddingHorizontal: 16, marginRight: 8, borderRadius: 13, backgroundColor: '#EEF2F9' },
+  categoryTabOn:       { backgroundColor: colors.deep },
   categoryTabEmoji:    { fontSize: 18 },
   subcatChip: {
     paddingHorizontal: 14, paddingVertical: 7, borderRadius: radius.pill,
     backgroundColor: '#F5F7FC', borderWidth: 1.5, borderColor: '#E6EAF2',
   },
   subcatChipText: { fontSize: 12, fontWeight: '600', color: '#42506F' },
-  categoryTabText:     { fontSize: 12, color: '#5B6785', fontWeight: '500' },
+  categoryTabText:     { fontSize: 14.5, color: colors.ink, fontWeight: '600' },
   productsList:        { flex: 1 },
-  itemsCount:          { fontSize: 12, color: '#5B6785', fontWeight: '500', paddingBottom: 8 },
+  itemsCount:          { fontSize: 13.5, color: '#5B6785', fontWeight: '500', paddingBottom: 8 },
 
   // ── Grid ──
-  gridRow:  { flexDirection: 'row', gap: 16, marginBottom: 16 },
+  gridRow:  { marginBottom: 12 },
 
   // ── Grid Card ──
   gridCard: {
-    width: CARD_WIDTH, backgroundColor: colors.surface, borderRadius: radius.lg,
-    overflow: 'hidden', borderWidth: 1, borderColor: colors.line,
+    flexDirection: 'row-reverse', backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, padding: 12, gap: 12,
   },
-  gridImageBox: { width: '100%', height: CARD_WIDTH * 0.8, justifyContent: 'center', alignItems: 'center', position: 'relative', backgroundColor: colors.page },
+  gridImageCol: { width: 126 },
+  gridImageBox: { width: 126, height: 112, borderRadius: 18, overflow: 'hidden', justifyContent: 'center', alignItems: 'center', position: 'relative', backgroundColor: colors.page },
   gridImage:    { width: '100%', height: '100%' },
   gridEmoji:    { fontSize: 52 },
 
@@ -47,27 +47,28 @@ export const styles = StyleSheet.create({
   gridVegInner:       { width: 6, height: 6, borderRadius: 3, backgroundColor: '#16A34A' },
   gridNonVegInner:    { backgroundColor: '#dc2626' },
 
-  gridInfo:     { padding: 10, flex: 1 },
+  gridInfo:     { flex: 1, justifyContent: 'center' },
+  gridControl:  { alignItems: 'center', marginTop: -20 },
   gridNameRow:  { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginBottom: 2 },
-  gridName:     { ...type.bodyBold, color: colors.ink, flex: 1, fontSize: 14, lineHeight: 19 },
-  gridDesc:     { ...type.small, color: colors.muted, marginBottom: 8 },
+  gridName:     { ...type.bodyBold, color: colors.ink, flex: 1, fontSize: 17, lineHeight: 23, fontWeight: '700' },
+  gridDesc:     { ...type.small, color: colors.muted, marginBottom: 4 },
 
   gridVariantPill:       { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   gridVariantPillActive: { backgroundColor: colors.brand50, borderColor: colors.brand600 },
   gridVariantText:       { fontSize: 12, fontWeight: '600', color: colors.ink2 },
   gridVariantTextActive: { color: colors.brand700 },
 
-  gridBottomRow:  { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 6, marginTop: 'auto', paddingTop: 4 },
+  gridBottomRow:  { flexDirection: 'row', alignItems: 'flex-end', gap: 6, paddingTop: 4 },
   gridFrom:       { fontSize: 12, color: colors.muted, fontWeight: '600' },
-  gridPrice:      { fontSize: 16, fontWeight: '800', color: colors.ink },
-  gridMrp:        { fontSize: 12, color: colors.muted, textDecorationLine: 'line-through' },
+  gridPrice:      { fontSize: 18, fontWeight: '800', color: colors.ink },
+  gridMrp:        { fontSize: 14, color: colors.muted, textDecorationLine: 'line-through' },
 
-  gridAddBtn:     { flexDirection: 'row', alignItems: 'center', gap: 2, borderWidth: 1.5, borderColor: colors.brand600, backgroundColor: colors.brand50, borderRadius: radius.md, paddingHorizontal: 12, minHeight: 36 },
-  gridAddBtnText: { color: colors.brand600, fontSize: 13, fontWeight: '800', letterSpacing: 0.5 },
-  gridQtyControl: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.brand600, borderRadius: radius.md, minHeight: 36 },
-  gridQtyBtn:     { paddingHorizontal: 8, minHeight: 36, justifyContent: 'center' },
-  gridQtyText:    { fontSize: 14, fontWeight: '800', color: '#fff', minWidth: 18, textAlign: 'center' },
-  gridOOSBtn:     { borderRadius: radius.md, paddingHorizontal: 8, minHeight: 36, justifyContent: 'center', backgroundColor: '#EEF2F9' },
+  gridAddBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: '#fff', boxShadow: '0px 4px 14px rgba(11,31,77,0.2)', borderRadius: 14, paddingHorizontal: 16, minHeight: 40, minWidth: 96 },
+  gridAddBtnText: { color: colors.brand600, fontSize: 15, fontWeight: '800', letterSpacing: 0.5 },
+  gridQtyControl: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.brand600, borderRadius: 14, minHeight: 40, minWidth: 96 },
+  gridQtyBtn:     { paddingHorizontal: 9, minHeight: 40, justifyContent: 'center' },
+  gridQtyText:    { fontSize: 16, fontWeight: '800', color: '#fff', minWidth: 18, textAlign: 'center' },
+  gridOOSBtn:     { borderRadius: 14, paddingHorizontal: 8, minHeight: 36, justifyContent: 'center', backgroundColor: '#EEF2F9' },
   gridOOSBtnText: { fontSize: 12, color: '#5B6785', fontWeight: '600' },
 
   emptyState:    { alignItems: 'center', marginTop: 60, paddingHorizontal: 32 },
@@ -105,7 +106,7 @@ export const styles = StyleSheet.create({
   cartFooterTotal: { color: '#fff', fontSize: 15, fontWeight: 'bold' },
 
   // ── Bottom Tab ──
-  bottomTab:    { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#E6EAF2', paddingBottom: 24, paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 },
+  bottomTab:    { flexDirection: 'row', backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0px -6px 24px rgba(11,31,77,0.09)', paddingBottom: 24, paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 },
   tabItem:      { flex: 1, alignItems: 'center', gap: 3 },
   tabBadge:     { position: 'absolute', top: -7, right: -10, backgroundColor: '#EF4444', borderRadius: 10, minWidth: 20, height: 20, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 4, borderWidth: 1.5, borderColor: '#fff' },
   tabBadgeText: { color: '#fff', fontSize: 11, lineHeight: 13, fontWeight: '800', textAlign: 'center', includeFontPadding: false, textAlignVertical: 'center' },

@@ -56,6 +56,7 @@ import BuyerTabNavigator from './src/navigation/BuyerTabNavigator';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { CartProvider } from './src/context/CartContext';
 import { Platform } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import BrandScreen, { BRAND_MS } from './src/components/BrandScreen';
 import * as SplashScreen from 'expo-splash-screen';
 
@@ -276,6 +277,7 @@ function AppNavigator() {
 export default function App() {
   return (
     <SafeAreaProvider>
+      <StatusBar style="light" />
       <AuthProvider>
       <LanguageProvider>
       <CartProvider>

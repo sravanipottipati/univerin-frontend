@@ -13,7 +13,7 @@ import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
-import { colors, radius, lift } from '../../theme';
+import { colors, radius, lift, sunset } from '../../theme';
 import Constants from 'expo-constants';
 import SellerTabs from '../../components/SellerTabs';
 import { READABLE } from '../../components/wide';
@@ -140,7 +140,7 @@ export default function VendorProfileScreen({ navigation }) {
         <Text style={styles.title}>{t('vprof.profile')}</Text>
         <TouchableOpacity style={styles.bell} onPress={() => navigation.navigate('VendorNotifications')}
           accessibilityLabel={t('vhome.notifications')}>
-          <Ionicons name="notifications-outline" size={22} color={colors.ink} />
+          <Ionicons name="notifications-outline" size={22} color="#fff" />
         </TouchableOpacity>
       </View>
 
@@ -255,9 +255,9 @@ export default function VendorProfileScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.page },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
-  title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.ink },
-  bell: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#0A2472', paddingHorizontal: 16, paddingBottom: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: '#fff'},
+  bell: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
 
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, overflow: 'hidden' },
   who: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
@@ -270,11 +270,11 @@ const styles = StyleSheet.create({
   editBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, height: 34, borderRadius: radius.pill, backgroundColor: colors.brand50 },
   editText: { fontSize: 12, fontWeight: '700', color: colors.brand700 },
 
-  hero: { flexDirection: 'row', alignItems: 'center', marginTop: 12, backgroundColor: colors.ink, borderRadius: radius.lg, padding: 16 },
-  heroLabel: { fontSize: 12, fontWeight: '500', color: '#CBD3E3' },
+  hero: { flexDirection: 'row', alignItems: 'center', marginTop: 12, ...sunset, borderRadius: radius.lg, padding: 16 },
+  heroLabel: { fontSize: 12, fontWeight: '500', color: '#FFD9A6' },
   heroValue: { fontSize: 28, lineHeight: 34, fontWeight: '800', color: '#fff', marginTop: 2 },
   heroLink: { fontSize: 13, fontWeight: '600', color: '#CBD3E3', marginTop: 4 },
-  heroIcon: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: '#1F2937', alignItems: 'center', justifyContent: 'center' },
+  heroIcon: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.13)', alignItems: 'center', justifyContent: 'center' },
 
   notice: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, padding: 14, borderRadius: radius.md, backgroundColor: colors.warning50, borderWidth: 1, borderColor: '#FED7AA' },
   noticeTitle: { fontSize: 14, fontWeight: '700', color: colors.warning700 },

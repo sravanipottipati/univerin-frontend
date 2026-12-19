@@ -15,7 +15,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';
-import { colors, radius, lift } from '../../theme';
+import { colors, radius, lift, sunset } from '../../theme';
 import { StatusBadge } from '../../components/ui';
 import SellerTabs from '../../components/SellerTabs';
 import { ReadyIn } from '../../components/PrepTime';
@@ -153,7 +153,7 @@ export default function VendorHomeScreen({ navigation }) {
         </View>
         <TouchableOpacity style={styles.bell} onPress={() => navigation.navigate('VendorNotifications')}
           accessibilityLabel={t('vhome.notifications')}>
-          <Ionicons name="notifications-outline" size={22} color={colors.ink} />
+          <Ionicons name="notifications-outline" size={22} color="#fff" />
           {unreadCount > 0 && (
             <View style={styles.badge}><Text style={styles.badgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text></View>
           )}
@@ -208,7 +208,7 @@ export default function VendorHomeScreen({ navigation }) {
           <Text style={styles.heroSub}>{t('vhome.afterCommission')}</Text>
           {today.length === 0 ? (
             <View style={styles.chartEmpty}>
-              <Ionicons name="bar-chart-outline" size={18} color="#9CA3AF" />
+              <Ionicons name="bar-chart-outline" size={18} color="#FFD9A6" />
               <Text style={[styles.chartEmptyText, { flexShrink: 1 }]}>{t('vhome.noOrdersToday')}</Text>
             </View>
           ) : (
@@ -216,7 +216,7 @@ export default function VendorHomeScreen({ navigation }) {
             {counts.map((c, i) => (
               <View key={CHART_HOURS[i]} style={[styles.bar, {
                 height: `${Math.max(6, (c / maxCount) * 100)}%`,
-                backgroundColor: CHART_HOURS[i] === hourNow ? colors.brand600 : '#42506F',
+                backgroundColor: CHART_HOURS[i] === hourNow ? colors.sun : 'rgba(255,255,255,0.28)',
               }]} />
             ))}
           </View>
@@ -313,12 +313,12 @@ const styles = StyleSheet.create({
   newGrid: { paddingHorizontal: 16 },
   loading: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.page },
 
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
-  logo: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.brand50, borderWidth: 1, borderColor: colors.brand100, alignItems: 'center', justifyContent: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#0A2472', paddingHorizontal: 16, paddingBottom: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  logo: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   logoText: { fontSize: 20, fontWeight: '800', color: colors.brand700 },
-  shopName: { fontSize: 17, fontWeight: '700', color: colors.ink },
-  shopMeta: { fontSize: 12, fontWeight: '500', color: colors.muted, marginTop: 1 },
-  bell: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  shopName: { fontSize: 17, fontWeight: '700', color: '#fff'},
+  shopMeta: { fontSize: 12, fontWeight: '500', color: '#FFD9A6', marginTop: 1 },
+  bell: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: -5, right: -5, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: '#DC2626', borderWidth: 1.5, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   badgeText: { color: '#fff', fontSize: 11, lineHeight: 13, fontWeight: '800', textAlign: 'center', includeFontPadding: false },
 
@@ -334,20 +334,20 @@ const styles = StyleSheet.create({
   openTitle: { fontSize: 14, fontWeight: '700' },
   openSub: { fontSize: 12, color: colors.ink2 },
 
-  hero: { marginHorizontal: 16, marginTop: 14, backgroundColor: colors.ink, borderRadius: radius.lg, padding: 16 },
-  heroLabel: { fontSize: 12, fontWeight: '500', color: '#CBD3E3' },
+  hero: { marginHorizontal: 16, marginTop: 14, ...sunset, borderRadius: radius.lg, padding: 16 },
+  heroLabel: { fontSize: 12, fontWeight: '500', color: '#FFD9A6' },
   heroValue: { fontSize: 34, lineHeight: 40, fontWeight: '800', color: '#fff', marginTop: 2 },
-  heroSub: { fontSize: 12, color: '#CBD3E3', marginTop: 2 },
+  heroSub: { fontSize: 12, color: '#FFD9A6', marginTop: 2 },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, height: 56, marginTop: 16 },
   bar: { flex: 1, borderRadius: 4 },
-  chartEmpty: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, backgroundColor: '#1F2937', borderRadius: radius.md, padding: 12 },
-  chartEmptyText: { fontSize: 13, color: '#CBD3E3' },
+  chartEmpty: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: radius.md, padding: 12 },
+  chartEmptyText: { fontSize: 13, color: '#FFD9A6' },
   chartAxis: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
-  axisText: { fontSize: 11, color: '#9CA3AF' },
+  axisText: { fontSize: 11, color: '#FFD9A6' },
   tiles: { flexDirection: 'row', gap: 8, marginTop: 14 },
-  tile: { flex: 1, backgroundColor: '#1F2937', borderRadius: radius.md, padding: 10 },
+  tile: { flex: 1, backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: radius.md, padding: 10 },
   tileValue: { fontSize: 20, fontWeight: '800', color: '#fff' },
-  tileLabel: { fontSize: 12, color: '#CBD3E3', marginTop: 2 },
+  tileLabel: { fontSize: 12, color: '#FFD9A6', marginTop: 2 },
 
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 16, marginTop: 22, marginBottom: 10 },
   sectionTitle: { fontSize: 17, fontWeight: '700', color: colors.ink },

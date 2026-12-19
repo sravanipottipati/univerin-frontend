@@ -206,7 +206,7 @@ export default function DPActiveOrderScreen({ navigation }) {
     <View style={styles.container}>
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('DPHome')} accessibilityLabel={t('dpoffer.backA11y')}>
-          <Ionicons name="arrow-back" size={22} color={colors.ink} />
+          <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>{t('dpact.order')}{shortOrderNo(order)}</Text>
@@ -214,7 +214,7 @@ export default function DPActiveOrderScreen({ navigation }) {
         </View>
         <TouchableOpacity style={styles.iconBtn} onPress={() => { setVoice(!voice); setVoiceState(!voice); }}
           accessibilityRole="switch" accessibilityState={{ checked: voice }} accessibilityLabel={t('help.voice')}>
-          <Ionicons name={voice ? 'volume-high' : 'volume-mute-outline'} size={20} color={voice ? colors.brand600 : colors.muted} />
+          <Ionicons name={voice ? 'volume-high' : 'volume-mute-outline'} size={20} color={voice ? colors.sun : '#fff'} />
         </TouchableOpacity>
         {order.pay_total ? <View style={styles.earnPill}><Text style={styles.earnPillText}>{money(orders.reduce((sum, o) => sum + (Number(o.pay_total) || 0), 0))}</Text></View> : null}
       </View>
@@ -344,10 +344,10 @@ export default function DPActiveOrderScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.page },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.page },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line },
-  iconBtn: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 17, fontWeight: '700', color: colors.ink },
-  subtitle: { fontSize: 13, fontWeight: '600', color: colors.brand700, marginTop: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 16, backgroundColor: '#0A2472', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  iconBtn: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 17, fontWeight: '700', color: '#fff'},
+  subtitle: { fontSize: 13, fontWeight: '600', color: '#FFD9A6', marginTop: 1 },
   earnPill: { paddingHorizontal: 12, height: 32, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.success50 },
   earnPillText: { fontSize: 14, fontWeight: '800', color: colors.success700 },
 

@@ -31,6 +31,10 @@ export const radius = { sm: 10, md: 15, lg: 22, pill: 999 };
 // Soft shadow for cards, in place of a grey border.
 export const lift = { boxShadow: '0px 6px 20px rgba(11,31,77,0.07)' };
 
+// Colour blends from the website. Phones that cannot draw a blend show the plain deep blue.
+export const blend = (css, plain) => ({ backgroundColor: plain, experimental_backgroundImage: css });
+export const sunset = blend('linear-gradient(125deg, #0A2472 38%, #4A2A6B 78%, #B5305A 118%)', '#0A2472');
+
 export const space = { xs: 4, sm: 10, md: 15, lg: 22, xl: 24 };
 
 // Order status colours, the same on every screen.

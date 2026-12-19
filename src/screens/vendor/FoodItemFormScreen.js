@@ -298,11 +298,11 @@ export default function FoodItemFormScreen({ navigation, route }) {
       <View style={s.container}>
         <View style={[s.header, { paddingTop: insets.top + 10 }]}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={s.iconBtn}>
-            <Ionicons name="arrow-back" size={22} color="#0B1F4D" />
+            <Ionicons name="arrow-back" size={22} color="#fff" />
           </TouchableOpacity>
           <Text style={s.headerTitle}>{editing ? tr('food.editTitle') : tr('food.addTitle')}</Text>
           {editing ? (
-            <TouchableOpacity onPress={remove} style={s.iconBtn}><Ionicons name="trash-outline" size={21} color="#DC2626" /></TouchableOpacity>
+            <TouchableOpacity onPress={remove} style={s.iconBtn}><Ionicons name="trash-outline" size={21} color="#fff" /></TouchableOpacity>
           ) : <View style={s.iconBtn} />}
         </View>
 
@@ -484,9 +484,9 @@ export default function FoodItemFormScreen({ navigation, route }) {
 
 const s = StyleSheet.create({
   container:   { flex: 1, backgroundColor: '#F5F7FC' },
-  header:      { flexDirection: 'row', alignItems: 'center', paddingTop: 52, paddingHorizontal: 12, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2' },
+  header:      { flexDirection: 'row', alignItems: 'center', paddingTop: 52, paddingHorizontal: 12, paddingBottom: 16, backgroundColor: '#0A2472', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   iconBtn:     { width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#0B1F4D' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#fff'},
   card:        { backgroundColor: '#fff', borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: '#E6EAF2' },
   upload:      { width: 112, height: 112, borderRadius: radius.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: BLUE, backgroundColor: '#EAF1FE', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   uploadImg:   { width: '100%', height: '100%' },

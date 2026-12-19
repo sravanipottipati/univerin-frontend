@@ -162,7 +162,7 @@ export default function AddressScreen({ navigation, route }) {
     <View style={styles.container}>
 
       {/* Header */}
-      <ScreenHeader title={t('addr.my_addresses')} onBack={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })} right={<HeaderIcon icon="add-circle-outline" color="#1669EF" onPress={openAdd} label={t('addr.add')} />} />
+      <ScreenHeader title={t('addr.my_addresses')} onBack={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })} right={<HeaderIcon icon="add-circle-outline" onPress={openAdd} label={t('addr.add')} />} />
 
       {loading ? (
         <ActivityIndicator size="large" color="#1669ef" style={{ marginTop: 40 }} />

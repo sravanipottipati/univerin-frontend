@@ -213,7 +213,7 @@ export default function HelpSupportScreen({ navigation }) {
         <View style={{ height: 80 }} />
       </ScrollView>
       {/* Bottom Tab */}
-      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#E6EAF2', paddingBottom: Math.max(insets.bottom, 20), paddingTop: 10 }}>
+      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0px -6px 24px rgba(11,31,77,0.09)', paddingBottom: Math.max(insets.bottom, 20), paddingTop: 10 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
           <Text style={{ fontSize: 12, color: '#5B6785' }}>{t('help.home')}</Text>
@@ -260,10 +260,10 @@ const styles = StyleSheet.create({
   },
   whatsappBadgeText: { fontSize: 12, color: '#fff', fontWeight: '600' },
 
-  searchBar: {
+  searchBar: { marginTop: 16, marginBottom: 16, marginHorizontal: 16,
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: '#fff', borderRadius: radius.md,
-    marginHorizontal: 16, marginBottom: 16, padding: 12,
+      padding: 12,
   },
   searchIcon:  { fontSize: 16, marginRight: 8 },
   searchInput: { flex: 1, fontSize: 14, color: '#111' },

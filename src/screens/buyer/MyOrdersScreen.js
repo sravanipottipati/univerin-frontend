@@ -235,7 +235,7 @@ export default function MyOrdersScreen({ navigation }) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#111" />
+          <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('orders.title')}</Text>
         <View style={{ width: 36 }} />
@@ -308,12 +308,11 @@ const styles = StyleSheet.create({
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2',
-  },
+    paddingTop: 52, paddingHorizontal: 16, paddingBottom: 16,
+    backgroundColor: '#0A2472', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   backBtn:     { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   backText:    { fontSize: 24, color: '#111' },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: '#fff', flex: 1, textAlign: 'center' },
 
   tabs: { flexDirection: 'row', backgroundColor: colors.surface, margin: 16, marginBottom: 0, borderRadius: radius.pill, padding: 4, borderWidth: 1, borderColor: colors.line },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: radius.pill },
@@ -363,7 +362,7 @@ const styles = StyleSheet.create({
 
   bottomTab: {
     flexDirection: 'row', backgroundColor: '#fff',
-    borderTopWidth: 1, borderTopColor: '#E6EAF2',
+    borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0px -6px 24px rgba(11,31,77,0.09)',
     paddingBottom: 24, paddingTop: 10,
     position: 'absolute', bottom: 0, left: 0, right: 0,
   },

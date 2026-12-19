@@ -4,6 +4,7 @@ import {
   Alert, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { Text, TextInput } from '../../components/AppText';
+import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
@@ -59,6 +60,7 @@ export default function DPVehicleDetailsScreen({ navigation }) {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior="padding">
+      <StatusBar style="dark" />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.inner} showsVerticalScrollIndicator={false}>
         <Text style={styles.step}>{t('dpreg.stepOf', { n: 2, total: 3 })}</Text>
         <Text style={styles.title}>{t('dpveh.vehicle_details')}</Text>

@@ -25,7 +25,7 @@ import ProductDetailModal from '../../components/ProductDetailModal';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
 import { hs, styles } from './home/styles';
-import { DEFAULT_RADIUS, TEAL, BUSINESS_TYPES, EXPLORE, getTownCoords, isCoordInIndia } from './home/data';
+import { heroDish, DEFAULT_RADIUS, TEAL, BUSINESS_TYPES, EXPLORE, getTownCoords, isCoordInIndia } from './home/data';
 import HomeShopCard from './home/HomeShopCard';
 import HomeEmptyState from './home/HomeEmptyState';
 import useMultiRecovery from '../../hooks/useMultiRecovery';
@@ -460,17 +460,17 @@ export default function HomeScreen({ navigation, route }) {
 
       <View style={[styles.header, { alignItems: 'center' }]}>
         <TouchableOpacity style={[styles.locationRow, { flex: 1 }]} onPress={() => navigation.navigate('MapPicker', { isHomeScreen: true, onLocationSelected: null })}>
-          <Ionicons name="location-sharp" size={18} color={TEAL} />
+          <Ionicons name="location-sharp" size={20} color="#FFB648" />
           <Text style={[styles.locationText, { flexShrink: 1 }]} numberOfLines={1}>{town}</Text>
-          <Ionicons name="chevron-down" size={16} color="#42506F" />
+          <Ionicons name="chevron-down" size={16} color="#fff" />
         </TouchableOpacity>
         <View style={styles.headerRight}>
           <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('Wishlist')}>
-            <Ionicons name="heart-outline" size={20} color="#42506F" />
+            <Ionicons name="heart-outline" size={21} color="#fff" />
             {wishlistCount > 0 && <View style={styles.wishlistDot} />}
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('Notifications')}>
-            <Ionicons name="notifications-outline" size={20} color="#42506F" />
+            <Ionicons name="notifications-outline" size={21} color="#fff" />
             {unreadCount > 0 && (
               <View style={styles.headerBadge}>
                 <Text style={styles.tabBadgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
@@ -480,15 +480,23 @@ export default function HomeScreen({ navigation, route }) {
         </View>
       </View>
 
+      <View style={styles.searchWrap}>
       <TouchableOpacity style={styles.searchBar} onPress={() => navigation.navigate('Search')} activeOpacity={0.8}>
         <Ionicons name="search-outline" size={18} color="#42506F" />
-        <Text style={styles.searchPlaceholder}>{t('home.search')}</Text>
+        <Text style={styles.searchPlaceholder} numberOfLines={1}>{t('home.search')}</Text>
       </TouchableOpacity>
+      </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={TEAL} colors={[TEAL]} />}
       >
+        {/* ── Welcome: a dish for this time of day ── */}
+        <View style={hs.hero}>
+          <Text style={hs.heroText} numberOfLines={2} adjustsFontSizeToFit maxFontSizeMultiplier={1.15}>{t('home.hero')}</Text>
+          <Image source={heroDish()} style={hs.heroImg} resizeMode="contain" />
+        </View>
+
         {/* ── Business types (sir's design) ── */}
         <View style={hs.typesRow}>
           {BUSINESS_TYPES.map(bt => {

@@ -100,7 +100,7 @@ const s = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '700', color: colors.ink, marginTop: 14, marginBottom: 6 },
   row: { flexDirection: 'row', gap: 8 },
   chip: { paddingHorizontal: 18, height: 40, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface },
-  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipOn: { backgroundColor: colors.deep, borderColor: colors.deep },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.ink2 },
   chipTextOn: { color: '#fff' },
   input: { borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.sm, paddingHorizontal: 12, height: 48, fontSize: 15, color: colors.ink },

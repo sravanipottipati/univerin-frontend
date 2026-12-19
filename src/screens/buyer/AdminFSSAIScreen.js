@@ -75,11 +75,11 @@ export default function AdminFSSAIScreen({ navigation }) {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#111" />
+          <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Seller FSSAI Verification</Text>
         <TouchableOpacity onPress={() => { setRefreshing(true); fetchSellers(); }} style={styles.refreshBtn}>
-          <Ionicons name="refresh" size={22} color="#1669ef" />
+          <Ionicons name="refresh" size={22} color="#fff" />
         </TouchableOpacity>
       </View>
 
@@ -179,10 +179,10 @@ export default function AdminFSSAIScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F7FC' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 16, backgroundColor: '#0A2472', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   backBtn: { width: 36, height: 36, justifyContent: 'center' },
   refreshBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'flex-end' },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
+  headerTitle: { fontSize: 16, fontWeight: '700', color: '#fff', flex: 1, textAlign: 'center' },
   summaryRow: { flexDirection: 'row', padding: 12, gap: 8 },
   summaryBox: { flex: 1, backgroundColor: '#EAF1FE', borderRadius: radius.md, padding: 10, alignItems: 'center' },
   summaryNum: { fontSize: 20, fontWeight: '700', color: '#1669ef' },

@@ -304,7 +304,7 @@ export default function ForgotPasswordScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#EAF1FE' },
+  container: { flex: 1, backgroundColor: '#0A2472' },
   otpHiddenInput: {
     ...StyleSheet.absoluteFillObject,
     opacity: 0.01,
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   inner:     { flexGrow: 1, alignItems: 'center', padding: 24, paddingTop: 20 },
   header:    { width: '100%', marginBottom: 16 },
   backBtn:   { padding: 4 },
-  backText:  { color: '#1669ef', fontSize: 15, fontWeight: '600' },
+  backText:  { color: '#fff', fontSize: 15, fontWeight: '600' },
   logoSection: {
     backgroundColor: '#ffffff', borderRadius: radius.lg, padding: 24,
     alignItems: 'center', justifyContent: 'center',
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   stepLine:      { flex: 1, height: 3, backgroundColor: '#E6EAF2', marginHorizontal: 6 },
   stepLineActive:{ backgroundColor: '#1669ef' },
   stepLabels:    { flexDirection: 'row', justifyContent: 'space-between', width: '70%', marginBottom: 20 },
-  stepLabel:     { fontSize: 12, color: '#5B6785' },
+  stepLabel:     { fontSize: 12, color: '#FFD9A6'},
   card:     { backgroundColor: '#fff', borderRadius: radius.lg, padding: 24, width: '100%', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 3 },
   title:    { fontSize: 22, fontWeight: '700', color: '#111', marginBottom: 6 },
   subtitle: { fontSize: 13, color: '#5B6785', marginBottom: 22, lineHeight: 20 },
@@ -358,5 +358,5 @@ const styles = StyleSheet.create({
   button:         { marginBottom: 16 },
   link:           { textAlign: 'center', color: '#42506F', fontSize: 14 },
   linkBold:       { color: '#1669ef', fontWeight: '700' },
-  footer:         { fontSize: 12, color: '#5B6785', marginTop: 24, textAlign: 'center' },
+  footer:         { fontSize: 12, color: '#FFD9A6', marginTop: 24, textAlign: 'center' },
 });

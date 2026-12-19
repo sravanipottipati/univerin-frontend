@@ -69,7 +69,7 @@ export default function SosButton({ active, numbers, onChange }) {
 
 const row = { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 54, paddingHorizontal: 12, borderRadius: radius.md, marginTop: 10 };
 const s = StyleSheet.create({
-  btn: { minWidth: 44, height: 44, paddingHorizontal: 8, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.danger600, alignItems: 'center', justifyContent: 'center' },
+  btn: { minWidth: 44, height: 44, paddingHorizontal: 8, borderRadius: radius.pill, backgroundColor: '#fff', borderWidth: 1.5, borderColor: colors.danger600, alignItems: 'center', justifyContent: 'center' },
   btnOn: { backgroundColor: colors.danger600 },
   btnText: { fontSize: 13, fontWeight: '900', color: colors.danger600 },
   white: { color: '#fff' },

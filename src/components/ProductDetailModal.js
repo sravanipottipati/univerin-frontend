@@ -193,10 +193,10 @@ export default function ProductDetailModal({ product, visible, onClose, navigati
 
 const s = StyleSheet.create({
   overlay:      { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)' },
-  sheet:        { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: colors.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, maxHeight: '92%', paddingBottom: 16 },
-  handle:       { width: 40, height: 4, borderRadius: radius.pill, backgroundColor: colors.lineStrong, alignSelf: 'center', marginVertical: 10 },
+  sheet:        { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: colors.surface, borderTopLeftRadius: 30, borderTopRightRadius: 30, maxHeight: '92%', paddingBottom: 16 },
+  handle:       { width: 44, height: 5, borderRadius: radius.pill, backgroundColor: colors.lineStrong, alignSelf: 'center', marginVertical: 10 },
 
-  imgBox:       { height: 220, marginHorizontal: 16, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },
+  imgBox:       { height: 290, marginHorizontal: 0, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },
   placeholderImg: { width: 140, height: 140, opacity: 0.65 },
   offTag:       { position: 'absolute', top: 12, left: 12, backgroundColor: colors.danger600, color: '#fff', ...type.caption, fontWeight: '700',
                   borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
@@ -209,7 +209,7 @@ const s = StyleSheet.create({
   nonVegMark:   { borderColor: colors.danger600 },
   vegDot:       { width: 9, height: 9, borderRadius: radius.pill, backgroundColor: colors.success700 },
   nonVegDot:    { backgroundColor: colors.danger600 },
-  name:         { ...type.heading, color: colors.ink, flex: 1 },
+  name:         { fontSize: 26, lineHeight: 34, fontWeight: '800', color: colors.ink, flex: 1 },
   desc:         { ...type.small, color: colors.ink2, marginTop: 6 },
   shopChip:     { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', marginTop: 10, backgroundColor: colors.brand50,
                   borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6, maxWidth: '100%' },
@@ -217,7 +217,7 @@ const s = StyleSheet.create({
 
   priceRow:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, gap: 12 },
   priceLeft:    { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', flex: 1 },
-  price:        { ...type.display, color: colors.ink },
+  price:        { fontSize: 28, lineHeight: 36, fontWeight: '800', color: colors.ink },
   mrp:          { ...type.body, color: colors.muted, textDecorationLine: 'line-through' },
   offPill:      { ...type.caption, fontWeight: '700', color: colors.success700, backgroundColor: colors.success50, borderRadius: radius.pill,
                   paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden' },

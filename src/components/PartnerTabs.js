@@ -34,7 +34,7 @@ export default function PartnerTabs({ navigation, active }) {
 }
 
 const styles = StyleSheet.create({
-  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8 },
+  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0px -6px 24px rgba(11,31,77,0.09)', paddingTop: 10 },
   tab: { flex: 1, alignItems: 'center', gap: 3, minHeight: 48 },
   label: { fontSize: 12, color: colors.muted, fontWeight: '500' },
   labelOn: { color: colors.brand600, fontWeight: '700' },

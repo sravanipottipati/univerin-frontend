@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { Text } from '../../components/AppText';
+import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 
@@ -19,6 +20,7 @@ export default function DPPendingVerificationScreen() {
 
   return (
     <View style={styles.container}>
+      <StatusBar style="dark" />
       <Ionicons name="time-outline" size={56} color="#f59e0b" />
       <Text style={styles.title}>{t('dppend.verification_in_progress')}</Text>
       <Text style={styles.subtitle}>

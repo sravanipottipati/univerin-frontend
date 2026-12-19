@@ -211,11 +211,11 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center', paddingTop: 60,
     paddingBottom: 24, paddingHorizontal: 24,
-    backgroundColor: '#EAF1FE',
+    backgroundColor: '#0A2472', borderBottomLeftRadius: 40, borderBottomRightRadius: 40,
   },
   headerEmoji:    { fontSize: 48, marginBottom: 12 },
-  headerTitle:    { fontSize: 18, fontWeight: '700', color: '#111', marginBottom: 8 },
-  headerSubtitle: { fontSize: 14, color: '#42506F', textAlign: 'center', lineHeight: 20 },
+  headerTitle:    { fontSize: 18, fontWeight: '700', color: '#fff', marginBottom: 8 },
+  headerSubtitle: { fontSize: 14, color: '#FFD9A6', textAlign: 'center', lineHeight: 20 },
   content: { flex: 1, paddingHorizontal: 20, paddingTop: 24 },
   detectingBox: {
     alignItems: 'center', justifyContent: 'center',

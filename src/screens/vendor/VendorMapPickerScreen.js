@@ -80,7 +80,7 @@ export default function VendorMapPickerScreen({ navigation, route }) {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color="#111" />
+          <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('vmap.set_shop_location')}</Text>
         <View style={{ width: 36 }} />
@@ -105,9 +105,9 @@ export default function VendorMapPickerScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   container:      { flex: 1, backgroundColor: '#fff' },
-  header:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2' },
+  header:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 16, backgroundColor: '#0A2472', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   backBtn:        { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
-  headerTitle:    { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
+  headerTitle:    { fontSize: 18, fontWeight: '700', color: '#fff', flex: 1, textAlign: 'center' },
   map:            { flex: 1 },
   locationBtn:    { position: 'absolute', right: 16, top: 120, backgroundColor: '#fff', width: 44, height: 44, borderRadius: radius.pill, justifyContent: 'center', alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4, elevation: 4 },
   card:           { backgroundColor: '#fff', padding: 16, paddingBottom: 34 },

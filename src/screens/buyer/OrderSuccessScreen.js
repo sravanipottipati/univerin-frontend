@@ -7,7 +7,7 @@ import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, blend } from '../../theme';
 import CardHead from '../../components/CardHead';
 import { Button } from '../../components/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -47,7 +47,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
 
           {/* Animated checkmark circle */}
           <Animated.View style={[styles.successCircle, { transform: [{ scale: scaleAnim }] }]}>
-            <Ionicons name="checkmark" size={50} color="#fff" />
+            <Ionicons name="checkmark" size={54} color="#0A2472" />
           </Animated.View>
 
           <Animated.View style={{ opacity: fadeAnim, alignItems: 'center' }}>
@@ -195,21 +195,22 @@ const styles = StyleSheet.create({
 
   successTop: {
     alignItems: 'center', paddingTop: 60,
-    paddingBottom: 30, paddingHorizontal: 24,
+    paddingBottom: 34, paddingHorizontal: 24, marginBottom: 16,
+    borderBottomLeftRadius: 64, borderBottomRightRadius: 64,
+    ...blend('linear-gradient(180deg, #0A2472 42%, #33296F 78%, #7A2D63)', '#0A2472'),
   },
   successCircle: {
     width: 100, height: 100, borderRadius: radius.pill,
-    backgroundColor: '#1669ef', justifyContent: 'center',
-    alignItems: 'center', marginBottom: 24,
-    shadowColor: '#1669ef', shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4, shadowRadius: 16, elevation: 10,
+    backgroundColor: '#FFB648', justifyContent: 'center',
+    alignItems: 'center', marginBottom: 34, marginTop: 12,
+    boxShadow: '0px 0px 0px 12px rgba(255,182,72,0.2), 0px 0px 0px 26px rgba(255,182,72,0.1)',
   },
   successTitle: {
-    fontSize: 24, fontWeight: '900', color: '#111',
+    fontSize: 30, lineHeight: 40, fontWeight: '800', color: '#fff',
     marginBottom: 10, textAlign: 'center',
   },
   successSubtitle: {
-    fontSize: 14, color: '#5B6785',
+    fontSize: 15, color: '#FFD9A6',
     textAlign: 'center', lineHeight: 22, marginBottom: 20,
   },
   orderIdPill: {
@@ -269,7 +270,7 @@ const styles = StyleSheet.create({
   homeBtnText: { color: '#1669ef', fontSize: 16, fontWeight: '600' },
   bottomTab: {
     flexDirection: 'row', backgroundColor: '#fff',
-    borderTopWidth: 1, borderTopColor: '#E6EAF2',
+    borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0px -6px 24px rgba(11,31,77,0.09)',
     paddingBottom: 24, paddingTop: 10,
     position: 'absolute', bottom: 0, left: 0, right: 0,
   },

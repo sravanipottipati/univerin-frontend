@@ -911,7 +911,7 @@ export default function CheckoutScreen({ navigation, route }) {
             setShowRazorpay(false);
             recoverPendingPayment(pendingPayment);
           }} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={22} color="#111" />
+            <Ionicons name="arrow-back" size={22} color="#fff" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>{t('checkout.pay', { amount: v2 ? total.toFixed(2) : total.toFixed(0) })}</Text>
           <View style={{ width: 36 }} />
@@ -979,7 +979,7 @@ export default function CheckoutScreen({ navigation, route }) {
       <View style={[styles.container, { flex: 1 }]}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={22} color="#111" />
+            <Ionicons name="arrow-back" size={22} color="#fff" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>{t('checkout.title')}</Text>
           <View style={{ width: 36 }} />
