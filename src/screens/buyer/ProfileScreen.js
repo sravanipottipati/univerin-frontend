@@ -213,6 +213,12 @@ export default function ProfileScreen({ navigation }) {
     }
   };
 
+  // Buyer rewards: the row shows only when they are on for this buyer and town.
+  const [hasRewards, setHasRewards] = useState(false);
+  useEffect(() => {
+    client.get('/offers/rewards/', { params: { town: user?.town || '' } }).then((r) => setHasRewards(!!r.data?.enabled)).catch(() => {});
+  }, [user?.town]);
+
   const isAdmin = !!(user && (user.user_type === 'admin' || user.is_staff));
   const chooseLanguage = () => Alert.alert(t('lang.title'), t('lang.choose'), [
     ...LANGUAGES.map(l => ({ text: l.native, onPress: () => setLang(l.id) })),
@@ -228,6 +234,7 @@ export default function ProfileScreen({ navigation }) {
       { icon: 'receipt-outline', tint: '#EAF1FE', color: '#1257C7', label: t('orders.title'), sub: t('profile.ordersSub'), screen: 'MyOrders' },
       { icon: 'heart-outline', tint: '#FEF2F2', color: '#DC2626', label: t('profile.wishlist'), sub: t('profile.wishlistSub'), screen: 'Wishlist' },
       { icon: 'ticket-outline', tint: '#FFFBEB', color: '#B45309', label: t('coupons.mine'), sub: t('coupons.mineSub'), screen: 'MyCoupons' },
+      ...(hasRewards ? [{ icon: 'gift-outline', tint: '#FDF0F3', color: '#B5305A', label: t('rw.title'), sub: t('rw.profileSub'), screen: 'Rewards' }] : []),
     ] },
     { title: t('profile.sec.support'), rows: [
       { icon: 'headset-outline', tint: '#EAF1FE', color: '#1257C7', label: t('profile.help'), sub: t('profile.helpSub'), screen: 'HelpSupport' },

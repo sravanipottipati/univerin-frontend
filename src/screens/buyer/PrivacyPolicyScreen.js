@@ -104,7 +104,7 @@ const sections = [
       'Email: support@univerin.in',
       'Phone: 9000869619',
       'Address: 4/11, Sankarapuram, Govindampalli, Obulavaripalle - 516105, Andhra Pradesh',
-      'Grievance Officer: Univerin Private Limited',
+      'Grievance Officer: Amudala Subramanyam, Univerin Private Limited. Email: grievance@univerin.in. Phone: 9000869619.',
       'Governing Law: This policy is governed by the laws of India.',
     ],
   },

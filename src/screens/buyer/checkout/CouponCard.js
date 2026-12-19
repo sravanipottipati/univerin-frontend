@@ -8,6 +8,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../../i18n';
 import { radius, lift } from '../../../theme';
 
+// A buyer reward shows its name, not its long code.
+const label = (t, c) => (!c.reward ? c.code : c.kind === 'repeat' ? t('rw.forOrders', { n: c.milestone }) : c.kind === 'first' ? t('rw.first') : c.name);
+
 export default function CouponCard({ meta, choice, setChoice }) {
   const { t } = useLanguage();
   const [typed, setTyped] = useState('');
@@ -20,9 +23,9 @@ export default function CouponCard({ meta, choice, setChoice }) {
       {applied ? (
         <View style={s.applied}>
           <View style={{ flex: 1 }}>
-            <Text style={s.appliedCode}>{applied.code} · {t('checkout.youSave', { amount: Number(applied.discount).toFixed(2) })}</Text>
+            <Text style={s.appliedCode}>{label(t, applied)} · {t('checkout.youSave', { amount: Number(applied.discount).toFixed(2) })}</Text>
             <Text style={s.sub}>{applied.headline}</Text>
-            {applied.paid_by === 'univerin' && <Text style={s.ours}>{t('checkout.univerinOffer')}</Text>}
+            {applied.paid_by === 'univerin' && <Text style={s.ours}>{t(applied.reward ? 'rw.yours' : 'checkout.univerinOffer')}</Text>}
           </View>
           <TouchableOpacity onPress={() => setChoice('')}><Text style={s.remove}>{t('checkout.removeCoupon')}</Text></TouchableOpacity>
         </View>
@@ -30,8 +33,8 @@ export default function CouponCard({ meta, choice, setChoice }) {
       {meta?.error ? <Text style={s.error}>{meta.error}</Text> : null}
       {available.map((c) => (
         <TouchableOpacity key={c.code} style={s.option} onPress={() => setChoice(c.code)}>
-          <View style={{ flex: 1 }}><Text style={s.optCode}>{c.code}</Text><Text style={s.sub}>{c.headline}</Text>
-            {c.paid_by === 'univerin' && <Text style={s.ours}>{t('checkout.univerinOffer')}</Text>}</View>
+          <View style={{ flex: 1 }}><Text style={s.optCode}>{label(t, c)}</Text><Text style={s.sub}>{c.headline}</Text>
+            {c.paid_by === 'univerin' && <Text style={s.ours}>{t(c.reward ? 'rw.yours' : 'checkout.univerinOffer')}</Text>}</View>
           <Text style={s.apply}>{t('checkout.applyCoupon')}</Text>
         </TouchableOpacity>
       ))}
@@ -60,7 +63,7 @@ const s = StyleSheet.create({
   optCode: { fontSize: 14, fontWeight: '700', color: '#92400E' },
   apply: { color: '#1669ef', fontWeight: '700', fontSize: 13 },
   row: { flexDirection: 'row', gap: 8, marginTop: 10 },
-  input: { flex: 1, borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
+  input: { flex: 1, minWidth: 0, borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14 },
   btn: { backgroundColor: '#1669ef', borderRadius: radius.md, paddingHorizontal: 16, justifyContent: 'center' },
   btnText: { color: '#fff', fontWeight: '700' },
 });

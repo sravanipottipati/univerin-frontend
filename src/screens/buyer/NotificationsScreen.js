@@ -29,7 +29,7 @@ const FALLBACK = { icon: 'notifications-outline', tint: '#EEF2F9', color: colors
 
 const groupOf = (n) => {
   if (/^(order_|new_order|delivery_offer|refund)/.test(n.type)) return 'orders';
-  if (/^(offer|promo|coupon)/.test(n.type)) return 'offers';
+  if (/^(offer|promo|coupon|reward)/.test(n.type)) return 'offers';
   return 'updates';
 };
 const FILTERS = [

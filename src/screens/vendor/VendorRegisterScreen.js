@@ -139,7 +139,9 @@ export default function VendorRegisterScreen({ navigation }) {
   const [weeklyOff, setWeeklyOff] = useState('None');
 
   const getMOV = () => terms?.free_delivery_above || MOV_RUPEES;
-  const commissionText = terms
+  // New billing: a new shop starts on Model A. It gets its full price; UNIVERIN's margin is added for the customer.
+  const modelA = terms?.model === 'A';
+  const commissionText = modelA ? t('vreg.modelA', { pct: terms.margin }) : terms
     ? t('vreg.perOrder', { pct: terms.commission }) + (Number(terms.delivery_share) > 0 ? ` + ${t('vreg.deliveryShare', { pct: terms.delivery_share })}` : '')
     : '—';
   const categoryLabel = CATEGORIES.some(c => c.id === category) ? t(`vreg.cat.${category}`) : category;
@@ -640,7 +642,7 @@ export default function VendorRegisterScreen({ navigation }) {
 
       <View style={styles.feeInfo}>
         <Text style={styles.feeInfoText}>
-          {t('vreg.commission')}{' '}<Text style={{ fontWeight: 'bold' }}>{commissionText}</Text>
+          {modelA ? '' : `${t('vreg.commission')} `}<Text style={{ fontWeight: 'bold' }}>{commissionText}</Text>
         </Text>
       </View>
 
@@ -779,7 +781,7 @@ export default function VendorRegisterScreen({ navigation }) {
 
       <ReviewCard title={t('vreg.business_details')} editStep={2}>
         <Row k={t('vreg.row.category')} v={categoryLabel} />
-        <Row k={t('vreg.row.commission')} v={commissionText} />
+        <Row k={t(modelA ? 'vreg.row.model' : 'vreg.row.commission')} v={modelA ? t('vagr.modelA') : commissionText} />
         <Row k={t('vreg.row.mov')} v={`₹${getMOV()}`} />
         <Row k={t('vreg.row.deliveryTime')} v={t('vreg.minsValue', { mins: deliveryTime })} />
         <Row k={t('vreg.row.deliveryRadius')} v={`${deliveryRadius} ${t('common.km')}`} />

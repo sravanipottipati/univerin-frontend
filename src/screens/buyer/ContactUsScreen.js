@@ -10,6 +10,8 @@ import ScreenHeader from '../../components/ScreenHeader';
 import BottomSpace from '../../components/BottomSpace';
 const SUPPORT_EMAIL = 'support@univerin.in';
 const SUPPORT_PHONE = '9000869619';
+// Grievance officer (E-Commerce Rules, 2020), from the founder, 19 Dec 2026.
+const GRIEVANCE = { name: 'Amudala Subramanyam', phone: '9000869619', email: 'grievance@univerin.in' };
 
 const openEmail = () => Linking.openURL('mailto:' + SUPPORT_EMAIL).catch(() => Alert.alert(translate('common.error'), translate('contact.emailFailed')));
 const openCall = () => Linking.openURL('tel:' + SUPPORT_PHONE).catch(() => Alert.alert(translate('common.error'), translate('contact.phoneFailed')));
@@ -21,7 +23,7 @@ export default function ContactUsScreen({ navigation }) {
       <ScreenHeader title={t('contact.contact_us')} onBack={() => navigation.goBack()} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <View style={styles.banner}>
-          <Ionicons name="headset-outline" size={40} color="#1669EF" />
+          <Ionicons name="headset-outline" size={40} color="#fff" />
           <Text style={styles.bannerTitle}>{t('contact.we_are_here_to_help')}</Text>
           <Text style={styles.bannerSub}>{t('contact.reach_us_via_email_or')}</Text>
         </View>
@@ -47,6 +49,21 @@ export default function ContactUsScreen({ navigation }) {
               <Text style={styles.contactTitle}>{t('contact.call_us')}</Text>
               <Text style={styles.contactSub}>+91 {SUPPORT_PHONE}</Text>
               <Text style={styles.contactHint}>{t('contact.mon_sat_9am_6pm')}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+          </TouchableOpacity>
+        </View>
+        <Text style={styles.sectionTitle}>{t('contact.grievance')}</Text>
+        <View style={styles.contactCard}>
+          <TouchableOpacity style={styles.contactItem} onPress={() => Linking.openURL('mailto:' + GRIEVANCE.email).catch(() => Alert.alert(t('common.error'), t('contact.emailFailed')))}>
+            <View style={[styles.contactIconBox, { backgroundColor: '#FFF3E0' }]}>
+              <Ionicons name="person-outline" size={24} color="#B45309" />
+            </View>
+            <View style={styles.contactInfo}>
+              <Text style={styles.contactTitle}>{GRIEVANCE.name}</Text>
+              <Text style={styles.contactSub}>{GRIEVANCE.email}</Text>
+              <Text style={styles.contactSub}>+91 {GRIEVANCE.phone}</Text>
+              <Text style={styles.contactHint}>{t('contact.grievanceHint')}</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
           </TouchableOpacity>

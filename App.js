@@ -124,6 +124,7 @@ import VendorInsightsScreen from './src/screens/vendor/VendorInsightsScreen';
 import VendorCouponFormScreen from './src/screens/vendor/coupons/VendorCouponFormScreen';
 import VendorCouponScanScreen from './src/screens/vendor/coupons/VendorCouponScanScreen';
 import MyCouponsScreen from './src/screens/buyer/coupons/MyCouponsScreen';
+import RewardsScreen from './src/screens/buyer/rewards/RewardsScreen';
 import DPNotificationsScreen from './src/screens/deliveryPartner/DPNotificationsScreen';
 import VendorOrdersScreen from './src/screens/vendor/VendorOrdersScreen';
 import VendorOrderDetailScreen from './src/screens/vendor/VendorOrderDetailScreen';
@@ -216,6 +217,7 @@ function AppNavigator() {
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         <Stack.Screen name="Wishlist"      component={WishlistScreen} />
         <Stack.Screen name="MyCoupons"     component={MyCouponsScreen} />
+        <Stack.Screen name="Rewards"       component={RewardsScreen} />
         <Stack.Screen name="Address"       component={AddressScreen} options={{ animation: "slide_from_right", tabBarVisible: false }} />
         <Stack.Screen name="Feedback"      component={Wide.Feedback} />
         <Stack.Screen name="HelpSupport"   component={HelpSupportScreen} />
