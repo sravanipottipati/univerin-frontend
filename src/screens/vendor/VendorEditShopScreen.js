@@ -41,12 +41,8 @@ export default function VendorEditShopScreen({ navigation, route }) {
   const [phone, setPhone]               = useState(shop?.phone_number || '');
   const [category, setCategory]         = useState(shop?.category || 'restaurant');
   const [deliveryRadius, setDeliveryRadius] = useState(shop?.delivery_radius?.toString() || '5');
-  const getDefaultMOV = (cat) => {
-    const mov = { 'restaurant': '499', 'bakery': '399' };
-    return mov[cat?.toLowerCase()] || '199';
-  };
-  const storedMOV = parseFloat(shop?.min_order || shop?.min_order_value || 0);
-  const [minOrder, setMinOrder] = useState(storedMOV > 100 ? storedMOV.toString() : getDefaultMOV(shop?.category));
+  // Set by UNIVERIN; shown only. The limit customers really get comes from the server.
+  const minOrder = Number(shop?.min_order_value || shop?.min_order || 0);
   const [deliveryTime, setDeliveryTime] = useState(`${shop?.estimated_delivery_time || 30} mins`);
   const [bannerImage, setBannerImage]   = useState(null);
 
@@ -119,7 +115,6 @@ export default function VendorEditShopScreen({ navigation, route }) {
         formData.append('delivery_radius', parseFloat(deliveryRadius) || 5);
         formData.append('estimated_delivery_time', inMinutes(deliveryTime));
         formData.append('owner_name', ownerName.trim());
-        formData.append('min_order', parseFloat(minOrder) || 100);
         formData.append('opening_time', openTime);
         formData.append('closing_time', closeTime);
         formData.append('weekly_off', weeklyOff);
@@ -151,7 +146,6 @@ export default function VendorEditShopScreen({ navigation, route }) {
           delivery_radius: parseFloat(deliveryRadius) || 5,
           estimated_delivery_time: inMinutes(deliveryTime),
           owner_name:      ownerName.trim(),
-          min_order:       parseFloat(minOrder) || 100,
           opening_time:    openTime,
           closing_time:    closeTime,
           weekly_off:      weeklyOff,

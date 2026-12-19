@@ -99,14 +99,8 @@ export default function VendorProfileScreen({ navigation }) {
     ? user.full_name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
     : 'V';
 
-  const getMinOrderValue = (category) => {
-    if (!category) return 199;
-    const cat = category.toLowerCase();
-    const mov = { 'restaurant': 499, 'bakery': 399 };
-    return mov[cat] || 199;
-  };
-  const storedMOV = parseFloat(shop?.min_order || shop?.min_order_value || 0);
-  const minOrderValue = storedMOV > 100 ? storedMOV : getMinOrderValue(shop?.category);
+  // The limit customers really get, from the server.
+  const minOrderValue = Number(shop?.min_order_value || shop?.min_order || 0);
 
   const version = Constants.expoConfig?.version || '';
 
@@ -228,7 +222,7 @@ export default function VendorProfileScreen({ navigation }) {
           <Info label={t('vprof.category')} value={shop?.category || '—'} />
           <Info label={t('vprof.delivery_type')} value={shop?.delivery_type || '—'} />
           <Info label={t('vprof.est_delivery_time')} value={`${shop?.estimated_delivery_time || 30} ${t('vprof.mins')}`} />
-          <Info label={t('vprof.minimum_order_value')} hint={t('vprof.set_by_platform')} value={`₹${minOrderValue}`} strong last />
+          <Info label={t('vprof.minimum_order_value')} hint={t('vprof.set_by_platform')} value={minOrderValue ? `₹${minOrderValue}` : '—'} strong last />
         </View>
 
         <Text style={styles.section}>{t('vprof.secHelp')}</Text>

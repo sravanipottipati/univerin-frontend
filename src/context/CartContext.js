@@ -47,6 +47,7 @@ export const CartProvider = ({ children }) => {
             id: vid,
             shop_name: item.vendor_name,
             min_order_value: item.vendor_mov || 0,
+            billing: item.vendor_billing || null,      // new billing: GST on food and the platform fee
             latitude: item.vendor_lat,
             longitude: item.vendor_lng,
             gstin: item.vendor_gstin,

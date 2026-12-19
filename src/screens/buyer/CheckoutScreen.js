@@ -468,6 +468,7 @@ export default function CheckoutScreen({ navigation, route }) {
   }, [quoteKey]);
   const v2 = quote && !quote.notServiceable ? quote : null;
   const total = v2 ? Number(v2.customer_total) : legacyTotal;
+  const billWaiting = !!shop?.billing && !quote;
   // Cash on delivery is switched off together with the new billing.
   useEffect(() => {
     if (quote && payment === 'cod') setPayment('online');
@@ -1031,6 +1032,7 @@ export default function CheckoutScreen({ navigation, route }) {
             totalSavings={totalSavings}
             total={total}
             quote={v2}
+            waiting={billWaiting}
           />
 
           {v2 && <CouponCard meta={couponMeta} choice={couponChoice} setChoice={setCouponChoice} />}
@@ -1053,7 +1055,7 @@ export default function CheckoutScreen({ navigation, route }) {
             icon={<Ionicons name={payment === 'online' ? 'card-outline' : 'bag-check-outline'} size={20} color="#fff" />}
             style={styles.placeOrderBtn}
           >
-            {payment === 'online' ? t('checkout.payBtn', { amount: v2 ? total.toFixed(2) : total.toFixed(0) }) : t('checkout.placeBtn', { amount: v2 ? total.toFixed(2) : total.toFixed(0) })}
+            {billWaiting ? t('checkout.payOnline') : payment === 'online' ? t('checkout.payBtn', { amount: v2 ? total.toFixed(2) : total.toFixed(0) }) : t('checkout.placeBtn', { amount: v2 ? total.toFixed(2) : total.toFixed(0) })}
           </Button>
           <BottomSpace have={24} />
         </View>

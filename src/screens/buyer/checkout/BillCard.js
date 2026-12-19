@@ -10,10 +10,19 @@ import { styles } from './styles';
 // Bill details: items, delivery fee, platform fee, savings and total.
 export default function BillCard({
   shop, shopHasGST, subtotal, calcDistance, distance, deliveryInfo,
-  deliveryFeeGST, platformFeeGST, totalSavings, total, quote,
+  deliveryFeeGST, platformFeeGST, totalSavings, total, quote, waiting,
 }) {
   const { t } = useLanguage();
   if (quote) return <ServerBill quote={quote} calcDistance={calcDistance} distance={distance} />;
+  // New billing, but the server's bill is not here yet: never show the old amounts meanwhile.
+  if (waiting) {
+    return (
+      <View style={styles.card}>
+        <CardHead icon="document-text-outline" title={t('checkout.bill')} />
+        <Text style={styles.billLabel}>{t('checkout.billSoon')}</Text>
+      </View>
+    );
+  }
   return (
     <View style={styles.card}>
       <CardHead icon="document-text-outline" title={t('checkout.bill')} />
@@ -58,7 +67,7 @@ export default function BillCard({
 // Billing phase 1: the bill exactly as the server worked it out.
 const rupees = (v) => `₹${Number(v).toFixed(2)}`;
 
-function ServerBill({ quote, calcDistance, distance }) {
+export function ServerBill({ quote, calcDistance, distance, feeNote, style, children }) {
   const { t } = useLanguage();
   const km = calcDistance || distance;
   const Row = ({ label, sub, value, free }) => (
@@ -73,7 +82,7 @@ function ServerBill({ quote, calcDistance, distance }) {
     </View>
   );
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, style]}>
       <CardHead icon="document-text-outline" title={t('checkout.bill')} />
       <Row label={t('checkout.itemsTotal')} value={rupees(quote.food_value)} />
       {Number(quote.restaurant_discount) > 0 && (
@@ -89,8 +98,12 @@ function ServerBill({ quote, calcDistance, distance }) {
       {Number(quote.delivery_gst) > 0 && (
         <Row label={withRate(t('checkout.deliveryGst'), quote.gst_rates?.delivery)} value={rupees(quote.delivery_gst)} />
       )}
-      <Row label={t('checkout.platformFeeV2')} value={rupees(quote.platform_fee)} />
-      <Row label={withRate(t('checkout.platformGst'), quote.gst_rates?.platform)} value={rupees(quote.platform_gst)} />
+      {feeNote ? <Text style={styles.billLabelSub}>{feeNote}</Text> : (
+        <>
+          <Row label={t('checkout.platformFeeV2')} value={rupees(quote.platform_fee)} />
+          <Row label={withRate(t('checkout.platformGst'), quote.gst_rates?.platform)} value={rupees(quote.platform_gst)} />
+        </>
+      )}
       {Number(quote.univerin_discount) > 0 && (
         <Row label={t('checkout.univerinOffer')} value={`−${rupees(quote.univerin_discount)}`} />
       )}
@@ -99,6 +112,7 @@ function ServerBill({ quote, calcDistance, distance }) {
         <Text style={styles.billTotalLabel}>{t('checkout.totalAmount')}</Text>
         <Text style={styles.billTotalValue}>{rupees(quote.customer_total)}</Text>
       </View>
+      {children}
     </View>
   );
 }

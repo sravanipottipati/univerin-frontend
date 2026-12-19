@@ -1511,7 +1511,7 @@ export default {
   "vhelp.faq.openclose.q": "How do I open or close my shop?",
   "vhelp.faq.openclose.a": "On the Dashboard, use the Shop Status toggle to open or close your shop instantly.",
   "vhelp.faq.fee.q": "What is the platform fee?",
-  "vhelp.faq.fee.a": "Univerin charges a commission of 20% per order. GST at 18% applies on the commission.",
+  "vhelp.faq.fee.a": "UNIVERIN takes a commission on the food value, plus GST on the commission. Your exact terms are in Profile → My agreement.",
   "vhelp.faq.approval.q": "When will my shop be approved?",
   "vhelp.faq.approval.a": "Shop approval usually takes within 24 hours after registration. Contact support if it takes longer.",
   "vhelp.faq.tcs.q": "What is TCS deduction?",
@@ -2406,4 +2406,7 @@ export default {
   "fb.write": "Please write your feedback first.",
   "fb.tooMany": "You sent many messages today. Please call support if it is urgent.",
   'home.hero': 'What will you\neat today?',
+  'vreg.deliveryShare': '{pct}% delivery share',
+  'checkout.billSoon': 'The bill shows here as soon as your delivery place is ready.',
+  'checkout.payOnline': 'Pay online',
 };

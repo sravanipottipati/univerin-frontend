@@ -21,6 +21,13 @@ const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
 const PLATFORM_FEE_GST = parseFloat((10 * 1.18).toFixed(1));
 const rupees = (v) => `₹${(Math.round(v * 10) / 10).toFixed(v % 1 === 0 ? 0 : 1)}`;
 
+// New billing: prices without GST; the GST on food is its own line, like in Checkout.
+const beforeGst = (p, qty, rate) => {
+  const price = parseFloat(p.price) || 0;
+  const unit = p.gst_pricing_mode === 'inclusive' ? Math.round((price * 10000) / (100 + rate)) / 100 : price;
+  return Math.round(unit * qty * 100) / 100;
+};
+
 // Line total as Checkout works it out (GST added for GST shops when prices exclude it).
 const lineTotal = (p, qty, hasGST) => {
   const base = Math.round((parseFloat(p.price) || 0) * qty * 100) / 100;
@@ -108,10 +115,14 @@ export default function CartScreen({ navigation }) {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingBottom: 32, gap: 16 }}>
         {shopIds.map(vid => {
           const { shop, items, products } = carts[vid];
-          const hasGST = !!shop?.gstin?.trim();
+          const bill = shop?.billing || null;
+          const hasGST = !bill && !!shop?.gstin?.trim();
+          const foodGstRate = bill ? Number(bill.food_gst) || 0 : 0;
           const lines = products.filter(p => (items[p.id] || 0) > 0);
           const itemCount = lines.reduce((n, p) => n + items[p.id], 0);
-          const subtotal = lines.reduce((sum, p) => sum + lineTotal(p, items[p.id], hasGST), 0);
+          const subtotal = lines.reduce((sum, p) => sum + (bill ? beforeGst(p, items[p.id], foodGstRate) : lineTotal(p, items[p.id], hasGST)), 0);
+          const foodGst = Math.round(subtotal * foodGstRate) / 100;
+          const platformFee = bill ? Number(bill.platform_fee) : PLATFORM_FEE_GST;
           const mrpTotal = lines.reduce((sum, p) => {
             const price = parseFloat(p.price) || 0;
             const mrp = parseFloat(p.mrp) || 0;
@@ -121,7 +132,7 @@ export default function CartScreen({ navigation }) {
           const mov = parseFloat(shop?.min_order_value || 0);
           const freeDelivery = mov > 0 && subtotal >= mov;
           const amountLeft = mov > 0 ? Math.max(0, Math.ceil(mov - subtotal)) : 0;
-          const toPay = subtotal + PLATFORM_FEE_GST;
+          const toPay = subtotal + foodGst + platformFee;
           const name = shop?.shop_name || '';
 
           return (
@@ -211,7 +222,8 @@ export default function CartScreen({ navigation }) {
                   </>
                 )}
                 <Row label={hasGST ? `${t('cart.subtotal')}${t('checkout.inclGst')}` : t('cart.subtotal')} value={rupees(subtotal)} />
-                {!together && <Row label={t('checkout.platformFee')} value={rupees(PLATFORM_FEE_GST)} />}
+                {foodGst > 0 && <Row label={`${t('checkout.foodGst')} (${bill.food_gst}%)`} value={rupees(foodGst)} />}
+                {!together && <Row label={t('checkout.platformFee')} value={rupees(platformFee)} />}
                 <Row label={t('cart.deliveryFee')} value={freeDelivery ? t('checkout.free') : t('cart.deliveryAtCheckout')} tone={freeDelivery ? 'success' : 'muted'} />
                 {!together && (
                   <View style={s.totalRow}>

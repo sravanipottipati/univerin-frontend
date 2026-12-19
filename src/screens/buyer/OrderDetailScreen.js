@@ -21,6 +21,7 @@ import CardHead from '../../components/CardHead';
 
 const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
 import { Button } from '../../components/ui';
+import { ServerBill } from './checkout/BillCard';
 import CancelOtpSheet from '../../components/CancelOtpSheet';
 import BottomSpace from '../../components/BottomSpace';
 
@@ -448,32 +449,39 @@ export default function OrderDetailScreen({ navigation, route }) {
           ))}
         </View>
 
+        {/* New billing: the bill exactly as it was paid, line by line */}
+        {order.bill ? (
+          <ServerBill quote={order.bill} style={styles.billCard} feeNote={order.multi_checkout ? t('multi.feeElsewhere') : ''}>
+            {totalSavings > 0 && <Text style={styles.savings}>{t('checkout.saved', { amount: Math.round(totalSavings) })}</Text>}
+          </ServerBill>
+        ) : (
         <View style={styles.card}>
-          <CardHead icon="document-text-outline" title={t('checkout.bill')} />
-          <View style={styles.billRow}>
-            <Text style={[styles.billLabel, { flexShrink: 1 }]}>{t('checkout.itemsTotal')}{shopHasGST ? t('checkout.inclGst') : ''}</Text>
-            <Text style={styles.billValue}>{money(subtotal)}</Text>
-          </View>
-          <View style={styles.billRow}>
-            <Text style={[styles.billLabel, { flexShrink: 1 }]}>{t('checkout.deliveryFee')}</Text>
-            {deliveryFee === 0
-              ? <Text style={[styles.billValue, { color: colors.success700, fontWeight: '700' }]}>{t('checkout.free')}</Text>
-              : <Text style={styles.billValue}>{money(deliveryFee)}</Text>}
-          </View>
-          {order.multi_checkout ? <Text style={styles.orderId}>{t('multi.feeElsewhere')}</Text> : (
+            <CardHead icon="document-text-outline" title={t('checkout.bill')} />
             <View style={styles.billRow}>
-              <Text style={[styles.billLabel, { flexShrink: 1 }]}>{t('checkout.platformFee')}</Text>
-              <Text style={styles.billValue}>{money(platformFee)}</Text>
+              <Text style={[styles.billLabel, { flexShrink: 1 }]}>{t('checkout.itemsTotal')}{shopHasGST ? t('checkout.inclGst') : ''}</Text>
+              <Text style={styles.billValue}>{money(subtotal)}</Text>
             </View>
-          )}
-          <View style={styles.billTotal}>
-            <Text style={[styles.billTotalLabel, { flexShrink: 1 }]}>{t('checkout.totalAmount')}</Text>
-            <Text style={styles.billTotalValue}>{money(total)}</Text>
+            <View style={styles.billRow}>
+              <Text style={[styles.billLabel, { flexShrink: 1 }]}>{t('checkout.deliveryFee')}</Text>
+              {deliveryFee === 0
+                ? <Text style={[styles.billValue, { color: colors.success700, fontWeight: '700' }]}>{t('checkout.free')}</Text>
+                : <Text style={styles.billValue}>{money(deliveryFee)}</Text>}
+            </View>
+            {order.multi_checkout ? <Text style={styles.orderId}>{t('multi.feeElsewhere')}</Text> : (
+              <View style={styles.billRow}>
+                <Text style={[styles.billLabel, { flexShrink: 1 }]}>{t('checkout.platformFee')}</Text>
+                <Text style={styles.billValue}>{money(platformFee)}</Text>
+              </View>
+            )}
+            <View style={styles.billTotal}>
+              <Text style={[styles.billTotalLabel, { flexShrink: 1 }]}>{t('checkout.totalAmount')}</Text>
+              <Text style={styles.billTotalValue}>{money(total)}</Text>
+            </View>
+            {totalSavings > 0 && (
+              <Text style={styles.savings}>{t('checkout.saved', { amount: Math.round(totalSavings) })}</Text>
+            )}
           </View>
-          {totalSavings > 0 && (
-            <Text style={styles.savings}>{t('checkout.saved', { amount: Math.round(totalSavings) })}</Text>
-          )}
-        </View>
+        )}
 
         <View style={styles.card}>
           <CardHead icon="location-outline" title={t('order.deliveringTo')} />
@@ -623,6 +631,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   pin: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.brand600, borderWidth: 3, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  billCard: { marginTop: 0, marginBottom: 12 },
   statusBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
     marginHorizontal: 16, marginBottom: 12, borderRadius: radius.lg, padding: 16, borderWidth: 1,

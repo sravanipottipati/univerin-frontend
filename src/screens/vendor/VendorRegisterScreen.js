@@ -18,9 +18,8 @@ import { useLanguage } from '../../i18n';
 import { radius } from '../../theme';
 import { Button } from '../../components/ui';
 import BottomSpace from '../../components/BottomSpace';
-// Food business types (Dec 2026). Commission is 20% for every type; MOV is
-// the free-delivery threshold: orders below it pay the normal delivery fee.
-const COMMISSION_PERCENT = 20;
+// Food business types (Dec 2026). The commission and the free-delivery limit come from the
+// server (billing/terms/), so this page always shows the terms in use.
 const MOV_RUPEES = 350;
 const CATEGORIES = [
   { id: 'restaurant', label: 'Restaurant', icon: 'silverware-fork-knife', color: '#DC2626', bg: '#FEF2F2' },
@@ -98,6 +97,7 @@ export default function VendorRegisterScreen({ navigation }) {
   // Towns set up by UNIVERIN, shown as suggestions so every shop uses one spelling.
   const [knownTowns, setKnownTowns] = useState([]);
   useEffect(() => {
+    client.get('/billing/terms/').then(r => setTerms(r.data)).catch(() => {});
     client.get('/towns/').then(r => setKnownTowns(r.data?.towns || [])).catch(() => {});
   }, []);
   const [state,     setState]     = useState('Andhra Pradesh');
@@ -123,6 +123,7 @@ export default function VendorRegisterScreen({ navigation }) {
   // MOV auto-set based on category
   const [deliveryType,    setDeliveryType]    = useState('delivery');
   const [minOrder,        setMinOrder]        = useState(String(MOV_RUPEES));
+  const [terms, setTerms] = useState(null);
   const [deliveryTime,    setDeliveryTime]    = useState('30');
   const [deliveryRadius,  setDeliveryRadius]  = useState('6');
 
@@ -137,8 +138,10 @@ export default function VendorRegisterScreen({ navigation }) {
   const [closeTime, setCloseTime] = useState('9:00 PM');
   const [weeklyOff, setWeeklyOff] = useState('None');
 
-  const getCommission = () => COMMISSION_PERCENT;
-  const getMOV = () => MOV_RUPEES;
+  const getMOV = () => terms?.free_delivery_above || MOV_RUPEES;
+  const commissionText = terms
+    ? t('vreg.perOrder', { pct: terms.commission }) + (Number(terms.delivery_share) > 0 ? ` + ${t('vreg.deliveryShare', { pct: terms.delivery_share })}` : '')
+    : '—';
   const categoryLabel = CATEGORIES.some(c => c.id === category) ? t(`vreg.cat.${category}`) : category;
 
   // ── Draft: resume registration after closing the app. The bank account
@@ -637,7 +640,7 @@ export default function VendorRegisterScreen({ navigation }) {
 
       <View style={styles.feeInfo}>
         <Text style={styles.feeInfoText}>
-          {t('vreg.commission')}{' '}<Text style={{ fontWeight: 'bold' }}>{getCommission()}{t('vreg.per_order')}</Text>
+          {t('vreg.commission')}{' '}<Text style={{ fontWeight: 'bold' }}>{commissionText}</Text>
         </Text>
       </View>
 
@@ -776,7 +779,7 @@ export default function VendorRegisterScreen({ navigation }) {
 
       <ReviewCard title={t('vreg.business_details')} editStep={2}>
         <Row k={t('vreg.row.category')} v={categoryLabel} />
-        <Row k={t('vreg.row.commission')} v={t('vreg.perOrder', { pct: getCommission() })} />
+        <Row k={t('vreg.row.commission')} v={commissionText} />
         <Row k={t('vreg.row.mov')} v={`₹${getMOV()}`} />
         <Row k={t('vreg.row.deliveryTime')} v={t('vreg.minsValue', { mins: deliveryTime })} />
         <Row k={t('vreg.row.deliveryRadius')} v={`${deliveryRadius} ${t('common.km')}`} />
