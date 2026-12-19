@@ -126,7 +126,8 @@ export default function DPProfileScreen({ navigation }) {
         <View style={s.card}>
           <Row icon="calendar-outline" tint={colors.warning700} bg={colors.warning50} label={t('dpavail.title')} onPress={() => navigation.navigate('DPAvailability')} />
           {canChoose && <Row icon="language-outline" tint="#6D28D9" bg="#F5F3FF" label={t('lang.title')} sub={current?.native} onPress={chooseLanguage} />}
-          <Row icon="help-circle-outline" label={t('dpprof.help_support')} onPress={() => navigation.navigate('DPHelp')} last />
+          <Row icon="help-circle-outline" label={t('dpprof.help_support')} onPress={() => navigation.navigate('DPHelp')} />
+          <Row icon="chatbubble-ellipses-outline" tint={colors.warning700} bg={colors.warning50} label={t('fb.title')} sub={t('fb.sub')} onPress={() => navigation.navigate('Feedback')} last />
         </View>
 
         <Text style={s.section}>{t('vprof.secHelp')}</Text>

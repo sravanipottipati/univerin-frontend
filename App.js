@@ -80,6 +80,7 @@ import EditProfileScreen from './src/screens/buyer/EditProfileScreen';
 import NotificationsScreen from './src/screens/buyer/NotificationsScreen';
 import WishlistScreen from './src/screens/buyer/WishlistScreen';
 import AddressScreen from './src/screens/buyer/AddressScreen';
+import FeedbackScreen from './src/screens/FeedbackScreen';
 import HelpSupportScreen from './src/screens/buyer/HelpSupportScreen';
 import SearchScreen from './src/screens/buyer/SearchScreen';
 import OrderDetailScreen from './src/screens/buyer/OrderDetailScreen';
@@ -148,6 +149,7 @@ const Wide = {
   Register: wide(VendorRegisterScreen),
   Notifications: wide(VendorNotificationsScreen),
   Help: wide(VendorHelpScreen),
+  Feedback: wide(FeedbackScreen),
   EditShop: wide(VendorEditShopScreen),
   Printer: wide(VendorPrinterScreen),
   LoginNumber: wide(VendorLoginNumberScreen),
@@ -225,6 +227,7 @@ function AppNavigator() {
         <Stack.Screen name="Wishlist"      component={WishlistScreen} />
         <Stack.Screen name="MyCoupons"     component={MyCouponsScreen} />
         <Stack.Screen name="Address"       component={AddressScreen} options={{ animation: "slide_from_right", tabBarVisible: false }} />
+        <Stack.Screen name="Feedback"      component={Wide.Feedback} />
         <Stack.Screen name="HelpSupport"   component={HelpSupportScreen} />
       <Stack.Screen name="Search"        component={SearchScreen} />
         <Stack.Screen name="OrderDetail"   component={OrderDetailScreen} />

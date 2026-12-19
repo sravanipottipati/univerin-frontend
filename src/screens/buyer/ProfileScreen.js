@@ -229,6 +229,7 @@ export default function ProfileScreen({ navigation }) {
     ] },
     { title: t('profile.sec.support'), rows: [
       { icon: 'headset-outline', tint: '#EFF6FF', color: '#1257C7', label: t('profile.help'), sub: t('profile.helpSub'), screen: 'HelpSupport' },
+      { icon: 'chatbubble-ellipses-outline', tint: '#FFFBEB', color: '#B45309', label: t('fb.title'), sub: t('fb.sub'), screen: 'Feedback' },
       { icon: 'call-outline', tint: '#F0FDF4', color: '#15803D', label: t('profile.contact'), sub: t('profile.contactSub'), screen: 'ContactUs' },
       ...(canChoose ? [{ icon: 'language-outline', tint: '#F5F3FF', color: '#6D28D9', label: t('lang.title'),
         value: lang === 'te' ? 'తెలుగు' : 'English', onPress: chooseLanguage }] : []),

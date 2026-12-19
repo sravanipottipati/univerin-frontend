@@ -232,6 +232,7 @@ export default function VendorProfileScreen({ navigation }) {
         <Text style={styles.section}>{t('vprof.secHelp')}</Text>
         <View style={styles.card}>
           <Row icon="help-circle-outline" label={t('vprof.help_support')} onPress={() => navigation.navigate('VendorHelp')} />
+          <Row icon="chatbubble-ellipses-outline" tint={colors.warning700} bg={colors.warning50} label={t('fb.title')} sub={t('fb.sub')} onPress={() => navigation.navigate('Feedback')} />
           <Row icon="document-text-outline" tint={colors.muted} bg={colors.page} label={t('vprof.privacy_policy')} onPress={() => navigation.navigate('PrivacyPolicy')} />
           <Row icon="shield-checkmark-outline" tint={colors.muted} bg={colors.page} label={t('vprof.terms_conditions')} onPress={() => navigation.navigate('TermsAndConditions')} last />
         </View>
