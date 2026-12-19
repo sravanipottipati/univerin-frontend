@@ -8,6 +8,7 @@ import { Text, TextInput } from '../../components/AppText';
 import MapView, { Marker } from 'react-native-maps';
 import * as Location from 'expo-location';
 import { getDevicePosition } from '../../utils/location';
+import { townOf } from '../../utils/townArea';
 import { globalStore } from '../../utils/globalStore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
@@ -162,7 +163,7 @@ export default function MapPickerScreen({ navigation, route }) {
     }
     const { isTownSelection } = route.params || {};
     if (isTownSelection) {
-      const townGuess = address.split(',').slice(-3, -2)[0]?.trim() || address.split(',')[0]?.trim() || '';
+      const townGuess = (await townOf(marker.latitude, marker.longitude)) || address.split(',').slice(-3, -2)[0]?.trim() || address.split(',')[0]?.trim() || '';
       globalStore.townSelectionLocation = {
         lat: marker.latitude,
         lng: marker.longitude,
@@ -179,7 +180,7 @@ export default function MapPickerScreen({ navigation, route }) {
         lat: marker.latitude,
         lng: marker.longitude,
         full_address: fullAddress,
-        town: address.split(',').slice(-3, -2)[0]?.trim() || '',
+        town: (await townOf(marker.latitude, marker.longitude)) || address.split(',').slice(-3, -2)[0]?.trim() || '',
         pincode: address.match(/\d{6}/)?.[0] || '',
       }
     });

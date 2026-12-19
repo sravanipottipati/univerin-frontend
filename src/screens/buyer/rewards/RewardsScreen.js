@@ -14,6 +14,7 @@ import ScreenHeader from '../../../components/ScreenHeader';
 import BottomSpace from '../../../components/BottomSpace';
 import { TERMS } from './terms';
 import InviteCard from './InviteCard';
+import BirthdayCard from './BirthdayCard';
 
 const rupees = (v) => `₹${Number(v).toFixed(2).replace(/\.00$/, '')}`;
 const day = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -48,6 +49,7 @@ export default function RewardsScreen({ navigation }) {
         {data && !p && !data.ready?.length && <View style={s.empty}><Text style={s.emptyText}>{t('rw.notHere')}</Text></View>}
         {p && <Progress p={p} t={t} />}
         {!!data?.invite && <InviteCard invite={data.invite} rupees={rupees} t={t} onDone={load} />}
+        {!!data?.birthday && <BirthdayCard birthday={data.birthday} rupees={rupees} t={t} onDone={load} />}
         {!!p?.level && <Level l={p.level} t={t} />}
         {!!p?.order_steps?.length && <Bigger p={p} t={t} />}
 

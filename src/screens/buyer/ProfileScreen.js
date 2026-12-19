@@ -1,5 +1,5 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import {
   View, TouchableOpacity, StyleSheet,
@@ -12,7 +12,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage, LANGUAGES } from '../../i18n';
 import { useIsFocused } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
+import { birthdayText } from './rewards/BirthdayCard';
 import { colors, radius, type, lift } from '../../theme';
 import Constants from 'expo-constants';
 
@@ -215,9 +217,11 @@ export default function ProfileScreen({ navigation }) {
 
   // Buyer rewards: the row shows only when they are on for this buyer and town.
   const [hasRewards, setHasRewards] = useState(false);
-  useEffect(() => {
-    client.get('/offers/rewards/', { params: { town: user?.town || '' } }).then((r) => setHasRewards(!!r.data?.enabled)).catch(() => {});
-  }, [user?.town]);
+  const [birthday, setBirthday] = useState(null);
+  useFocusEffect(useCallback(() => {
+    client.get('/offers/rewards/', { params: { town: user?.town || '' } })
+      .then((r) => { setHasRewards(!!r.data?.enabled); setBirthday(r.data?.birthday || null); }).catch(() => {});
+  }, [user?.town]));
 
   const isAdmin = !!(user && (user.user_type === 'admin' || user.is_staff));
   const chooseLanguage = () => Alert.alert(t('lang.title'), t('lang.choose'), [
@@ -229,6 +233,8 @@ export default function ProfileScreen({ navigation }) {
   const sections = [
     { title: t('profile.sec.account'), rows: [
       { icon: 'location-outline', tint: '#EAF1FE', color: '#1257C7', label: t('profile.addresses'), sub: t('profile.addressesSub'), screen: 'Address' },
+      ...(birthday ? [{ icon: 'balloon-outline', tint: '#FDF0F3', color: '#B5305A', label: t('bday.row'), sub: birthday.day ? null : t('bday.rowSub'),
+        value: birthday.day ? birthdayText(t, birthday) : null, screen: 'Rewards' }] : []),
     ] },
     { title: t('profile.sec.orders'), rows: [
       { icon: 'receipt-outline', tint: '#EAF1FE', color: '#1257C7', label: t('orders.title'), sub: t('profile.ordersSub'), screen: 'MyOrders' },

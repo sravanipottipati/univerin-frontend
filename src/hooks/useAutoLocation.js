@@ -52,9 +52,9 @@ export function useAutoLocation({
       if (!force && distanceMetres(lastAppliedRef.current, here) < minMoveMetres) {
         return;
       }
-      const { town, address } = await describePosition(here.lat, here.lng);
+      const { town, address, area } = await describePosition(here.lat, here.lng);
       lastAppliedRef.current = here;
-      onMoveRef.current?.({ ...here, town, address });
+      onMoveRef.current?.({ ...here, town, address, area });
     } catch (e) {
       console.log('Auto location check failed:', e.message);
     } finally {

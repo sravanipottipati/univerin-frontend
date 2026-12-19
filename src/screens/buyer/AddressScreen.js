@@ -10,6 +10,7 @@ import { Text, TextInput } from '../../components/AppText';
 import client from '../../api/client';
 import * as Location from 'expo-location';
 import { getDevicePosition } from '../../utils/location';
+import { townOf } from '../../utils/townArea';
 
 import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
@@ -49,7 +50,7 @@ export default function AddressScreen({ navigation, route }) {
         const g = geo[0];
         const addr = [g.name, g.street, g.district, g.city, g.region].filter(Boolean).join(', ');
         setFullAddr(addr);
-        setTown(g.city || g.district || g.region || '');
+        setTown((await townOf(latitude, longitude)) || g.city || g.district || g.region || '');
         setPincode(g.postalCode || '');
       }
     } catch (e) {

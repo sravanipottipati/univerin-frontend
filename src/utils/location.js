@@ -1,4 +1,5 @@
 import * as Location from 'expo-location';
+import { townOf } from './townArea';
 
 // The location prompt is shown at most once per app session. Android shows
 // it again whenever the app asks while permission is not granted (for
@@ -104,6 +105,12 @@ export async function getDevicePosition({ timeoutMs = 12000, precise = false } =
  * caller still uses the coordinates. Never throws.
  */
 export async function describePosition(latitude, longitude) {
+  // `area` is the UNIVERIN town of this place; it goes before the village name the phone gives.
+  const [place, area] = await Promise.all([phonePlace(latitude, longitude), townOf(latitude, longitude)]);
+  return { ...place, town: area || place.town, area };
+}
+
+async function phonePlace(latitude, longitude) {
   try {
     const results = await withTimeout(
       Location.reverseGeocodeAsync({ latitude, longitude }),

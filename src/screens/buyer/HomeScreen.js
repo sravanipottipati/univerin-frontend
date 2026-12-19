@@ -57,7 +57,7 @@ export default function HomeScreen({ navigation, route }) {
   const hasCustomLocationRef          = useRef(false);
   const [locationReady, setLocationReady] = useState(false);
 
-  const { user }                                 = useAuth();
+  const { user, setUser }                        = useAuth();
   useMultiRecovery(navigation);
   const { shop: cartShop, cartCount, cartTotal, fetchCartFromDb, carts, addToCart, removeFromCart } = useCart();
   const [wishlistCount, setWishlistCount] = useState(0);
@@ -393,6 +393,15 @@ export default function HomeScreen({ navigation, route }) {
     // A location the buyer picked by hand stays while they are near it.
     if (manual && distanceMetres(manual, live) < 1000) return;
 
+    // Keep the buyer's town right by itself: a village inside a town's area is that town.
+    if (user && live.area && live.area !== user.town) {
+      client.patch('/users/profile/', { town: live.area }).then((r) => {
+        const updated = { ...user, town: r.data?.user?.town || live.area };
+        setUser(updated);
+        AsyncStorage.setItem('user', JSON.stringify(updated)).catch(() => {});
+      }).catch(() => {});
+    }
+
     const shortAddress =
       (live.address || '').split(',').slice(0, 2).join(',') ||
       live.town ||
@@ -416,7 +425,7 @@ export default function HomeScreen({ navigation, route }) {
     if (manual && Platform.OS === 'android') {
       ToastAndroid.show(t('home.locationUpdated'), ToastAndroid.SHORT);
     }
-  }, [fetchShops, user?.town]);
+  }, [fetchShops, user]);
 
   const { recheck: recheckLocation } = useAutoLocation({
     enabled: locationReady && isFocused,

@@ -11,6 +11,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
 import client from '../../api/client';
+import { townOf } from '../../utils/townArea';
 import { useAuth } from '../../context/AuthContext';
 import * as ImagePicker from 'expo-image-picker';
 
@@ -199,7 +200,7 @@ export default function VendorRegisterScreen({ navigation }) {
       });
       if (geocode.length > 0) {
         const place = geocode[0];
-        const detectedTown    = place.city || place.subregion || place.district || place.region || '';
+        const detectedTown    = (await townOf(location.coords.latitude, location.coords.longitude)) || place.city || place.subregion || place.district || place.region || '';
         const detectedState   = place.region || '';
         const detectedAddress = [
           place.streetNumber,
