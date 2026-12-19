@@ -60,7 +60,7 @@ const sections = [
       'Access: You can access your personal information through the app profile section.',
       'Correction: You can update your name, address, and other details in the app.',
       'Deletion: You may request deletion of your account by emailing support@univerin.in.',
-      'Opt-out: You may opt out of promotional SMS by contacting us.',
+      'Offer messages: we send offers to your phone only if you say yes. You can change this any time in Profile. Messages about your orders are always sent.',
       'Data Portability: You may request a copy of your data in a readable format.',
     ],
   },

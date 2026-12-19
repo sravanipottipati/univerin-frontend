@@ -69,6 +69,18 @@ export default function HomeScreen({ navigation, route }) {
       client.get('/orders/notifications/').then(res => setUnreadCount(res.data.unread || 0)).catch(() => {});
     }, [])
   );
+  // Offer messages: asked once, after the first delivered order. Both answers are equal, nothing is chosen for them.
+  useEffect(() => {
+    const answer = (yes) => client.post('/users/offer-messages/', { yes, place: 'ask' }).catch(() => {});
+    client.get('/users/offer-messages/').then((r) => {
+      if (!r.data?.ask) return;
+      Alert.alert(t('offmsg.askTitle'), t('offmsg.askBody'), [
+        { text: t('offmsg.no'), style: 'cancel', onPress: () => answer(false) },
+        { text: t('offmsg.yes'), onPress: () => answer(true) },
+      ]);
+    }).catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [town, setTown]                          = useState(globalStore.hasCustomLocation && globalStore.lastPickedLocation ? (globalStore.lastPickedLocation.address?.split(',').slice(0, 2).join(',') || 'Selected Location') : (user?.town || 'Nellore'));
 
   // Show the shops from the last visit straight away while fresh ones load.

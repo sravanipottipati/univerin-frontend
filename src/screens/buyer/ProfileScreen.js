@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import {
   View, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, Image,
+  ScrollView, ActivityIndicator, Image, Switch,
 } from 'react-native';
 import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
@@ -218,7 +218,16 @@ export default function ProfileScreen({ navigation }) {
   // Buyer rewards: the row shows only when they are on for this buyer and town.
   const [hasRewards, setHasRewards] = useState(false);
   const [birthday, setBirthday] = useState(null);
+  // Offer messages: the buyer's own yes or no. Order messages always come.
+  const [offerMessages, setOfferMessages] = useState(undefined);       // undefined = not loaded
+  const changeOfferMessages = async (yes) => {
+    const before = offerMessages;
+    setOfferMessages(yes);
+    try { await client.post('/users/offer-messages/', { yes, place: 'profile' }); }
+    catch (e) { setOfferMessages(before); Alert.alert(t('common.error'), t('offmsg.failed')); }
+  };
   useFocusEffect(useCallback(() => {
+    client.get('/users/offer-messages/').then((r) => setOfferMessages(!!r.data?.choice)).catch(() => {});
     client.get('/offers/rewards/', { params: { town: user?.town || '' } })
       .then((r) => { setHasRewards(!!r.data?.enabled); setBirthday(r.data?.birthday || null); }).catch(() => {});
   }, [user?.town]));
@@ -246,6 +255,8 @@ export default function ProfileScreen({ navigation }) {
       { icon: 'headset-outline', tint: '#EAF1FE', color: '#1257C7', label: t('profile.help'), sub: t('profile.helpSub'), screen: 'HelpSupport' },
       { icon: 'chatbubble-ellipses-outline', tint: '#FFFBEB', color: '#B45309', label: t('fb.title'), sub: t('fb.sub'), screen: 'Feedback' },
       { icon: 'call-outline', tint: '#F0FDF4', color: '#15803D', label: t('profile.contact'), sub: t('profile.contactSub'), screen: 'ContactUs' },
+      ...(offerMessages === undefined ? [] : [{ icon: 'megaphone-outline', tint: '#EAF1FE', color: '#1257C7', label: t('offmsg.title'), sub: t('offmsg.sub'),
+        on: offerMessages, onPress: () => changeOfferMessages(!offerMessages) }]),
       ...(canChoose ? [{ icon: 'language-outline', tint: '#F5F3FF', color: '#6D28D9', label: t('lang.title'),
         value: lang === 'te' ? 'తెలుగు' : 'English', onPress: chooseLanguage }] : []),
     ] },
@@ -307,7 +318,8 @@ export default function ProfileScreen({ navigation }) {
             <Text style={styles.sectionTitle}>{sec.title}</Text>
             {sec.rows.map((row, i) => (
               <TouchableOpacity key={row.label} style={[styles.row, i < sec.rows.length - 1 && styles.rowBorder]}
-                onPress={() => (row.onPress ? row.onPress() : navigation.navigate(row.screen))}>
+                onPress={() => (row.onPress ? row.onPress() : navigation.navigate(row.screen))}
+                {...(row.on === undefined ? {} : { accessibilityRole: 'switch', accessibilityState: { checked: row.on } })}>
                 <View style={[styles.rowIcon, { backgroundColor: row.tint }]}>
                   <Ionicons name={row.icon} size={20} color={row.color} />
                 </View>
@@ -316,7 +328,8 @@ export default function ProfileScreen({ navigation }) {
                   {row.sub ? <Text style={styles.rowSub}>{row.sub}</Text> : null}
                 </View>
                 {row.value ? <Text style={styles.rowValue}>{row.value}</Text> : null}
-                <Ionicons name="chevron-forward" size={18} color="#5B6785" />
+                {row.on === undefined ? <Ionicons name="chevron-forward" size={18} color="#5B6785" />
+                  : <Switch value={row.on} onValueChange={row.onPress} trackColor={{ false: '#CBD3E3', true: '#1669EF' }} thumbColor="#fff" />}
               </TouchableOpacity>
             ))}
           </View>

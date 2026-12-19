@@ -2511,4 +2511,11 @@ export default {
   'again.closed': 'This shop is closed now. Please try later.',
   'again.gone': 'These items are not available now.',
   'again.failed': 'Could not add the items. Please try again.',
+  'offmsg.title': 'Offer messages',
+  'offmsg.sub': 'Offers and news. Order messages always come.',
+  'offmsg.askTitle': 'Send you offers?',
+  'offmsg.askBody': 'We can send discounts and festival offers to your phone. Messages about your orders always come. You can change this in Profile.',
+  'offmsg.yes': 'Yes, send',
+  'offmsg.no': 'No, thanks',
+  'offmsg.failed': 'Could not save your choice. Please try again.',
 };
