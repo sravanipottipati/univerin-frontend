@@ -16,7 +16,7 @@ import { TERMS } from './terms';
 
 const rupees = (v) => `₹${Number(v).toFixed(2).replace(/\.00$/, '')}`;
 const day = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-export const rewardName = (t, r) => (r.kind === 'first' ? t('rw.first') : t('rw.forOrders', { n: r.milestone }));
+export const rewardName = (t, r) => (r.kind === 'repeat' ? t('rw.forOrders', { n: r.milestone }) : t(`rw.${r.kind}`));
 
 export default function RewardsScreen({ navigation }) {
   const { t } = useLanguage();
@@ -46,6 +46,8 @@ export default function RewardsScreen({ navigation }) {
         )}
         {data && !p && !data.ready?.length && <View style={s.empty}><Text style={s.emptyText}>{t('rw.notHere')}</Text></View>}
         {p && <Progress p={p} t={t} />}
+        {!!p?.level && <Level l={p.level} t={t} />}
+        {!!p?.order_steps?.length && <Bigger p={p} t={t} />}
 
         {!!data && (!!p || !!data.ready?.length) && <Text style={s.section}>{t('rw.ready')}</Text>}
         {data?.ready?.map((r) => <Reward key={r.code} r={r} t={t} />)}
@@ -108,6 +110,42 @@ function Progress({ p, t }) {
   );
 }
 
+// Silver and Gold: one coupon a month for regular buyers.
+function Level({ l, t }) {
+  const gold = l.name === 'gold';
+  const next = gold ? null : l.name === 'silver' ? ['gold', l.gold_at] : ['silver', l.silver_at];
+  const row = (k, at, amount) => Number(amount) > 0 && (
+    <View style={s.levelRow}>
+      <Ionicons name={l.name === k ? 'medal' : 'medal-outline'} size={20} color={k === 'gold' ? colors.warning700 : colors.muted} />
+      <Text style={[s.howText, { flex: 1 }, l.name === k && { fontWeight: '700', color: colors.ink }]}>{t('rw.levelRow', { name: t(`rw.${k}`), n: at })}</Text>
+      <Text style={s.value}>{t('rw.perMonth', { amount: rupees(amount) })}</Text>
+    </View>
+  );
+  return (
+    <View style={s.card}>
+      <Text style={s.cardTitle}>{l.name ? t('rw.levelNow', { name: t(`rw.${l.name}`) }) : t('rw.levels')}</Text>
+      <Text style={s.sub}>{t('rw.levelCount', { n: l.count, days: l.days })}{next ? ` ${t('rw.levelNext', { n: Math.max(1, next[1] - l.count), name: t(`rw.${next[0]}`) })}` : ''}</Text>
+      <View style={{ marginTop: 6 }}>{row('silver', l.silver_at, l.silver_amount)}{row('gold', l.gold_at, l.gold_amount)}</View>
+    </View>
+  );
+}
+
+const Bigger = ({ p, t }) => (
+  <View style={s.card}>
+    <Text style={s.cardTitle}>{t('rw.biggerTitle')}</Text>
+    <Text style={s.sub}>{t('rw.biggerSub')}</Text>
+    <View style={{ marginTop: 6 }}>
+      {p.order_steps.map((x, i) => (
+        <View key={x.min} style={s.levelRow}>
+          <Text style={[s.howText, { flex: 1 }]}>{p.order_steps[i + 1] ? `${rupees(x.min)} – ${rupees(p.order_steps[i + 1].min - 1)}` : t('rw.orMore', { min: rupees(x.min) })}</Text>
+          <Text style={s.value}>{t('rw.off', { amount: rupees(x.amount) })}</Text>
+        </View>
+      ))}
+    </View>
+    <Text style={s.sub}>{t('rw.biggerNote', { cap: rupees(p.order_cap) })}</Text>
+  </View>
+);
+
 const Reward = ({ r, t }) => (
   <View style={s.reward}>
     <View style={s.amountBox}><Text style={s.amount}>{rupees(r.amount)}</Text><Text style={s.offText}>{t('rw.offWord')}</Text></View>
@@ -130,6 +168,9 @@ const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.page },
   card: { backgroundColor: '#fff', borderRadius: radius.lg, ...lift, padding: 16, marginBottom: 12 },
   big: { fontSize: 20, fontWeight: '800', color: colors.ink },
+  cardTitle: { fontSize: 17, fontWeight: '700', color: colors.ink },
+  levelRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7 },
+  value: { fontSize: 14, fontWeight: '700', color: colors.ink },
   sub: { fontSize: 13, color: colors.muted, marginTop: 3 },
   track: { height: 10, borderRadius: radius.pill, backgroundColor: colors.line, marginTop: 16, overflow: 'hidden' },
   fill: { height: 10, borderRadius: radius.pill, backgroundColor: colors.sun },

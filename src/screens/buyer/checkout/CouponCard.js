@@ -9,7 +9,7 @@ import { useLanguage } from '../../../i18n';
 import { radius, lift } from '../../../theme';
 
 // A buyer reward shows its name, not its long code.
-const label = (t, c) => (!c.reward ? c.code : c.kind === 'repeat' ? t('rw.forOrders', { n: c.milestone }) : c.kind === 'first' ? t('rw.first') : c.name);
+const label = (t, c) => (!c.reward ? c.code : c.kind === 'repeat' ? t('rw.forOrders', { n: c.milestone }) : c.kind ? t(`rw.${c.kind}`) : c.name);
 
 export default function CouponCard({ meta, choice, setChoice }) {
   const { t } = useLanguage();
