@@ -1,7 +1,8 @@
 // Part of ShopDetailScreen (split out of ShopDetailScreen.js, no change in behaviour).
 // One product in a shop: picture, veg mark, name, price, discount and the add or quantity control.
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Modal, Image } from 'react-native';
+import { View, TouchableOpacity, ScrollView, Modal, Image } from 'react-native';
+import { Text } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../../i18n';
 import { DEFAULT_PRODUCT_IMG, getDiscount, formatPrice } from './data';
@@ -94,7 +95,7 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
           <View style={[styles.gridVegDot, product.is_veg === false && styles.gridNonVegDot]}>
             <View style={[styles.gridVegInner, product.is_veg === false && styles.gridNonVegInner]} />
           </View>
-          <Text style={[styles.gridName, isOutOfStock && { color: '#6B7280' }]} numberOfLines={2}>
+          <Text style={[styles.gridName, isOutOfStock && { color: '#5B6785' }]} numberOfLines={2}>
             {product.name}
           </Text>
         </View>
@@ -132,7 +133,7 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
                   <Text style={[
                     styles.gridVariantText,
                     isActive && styles.gridVariantTextActive,
-                    isVarOOS && { textDecorationLine: 'line-through', color: '#6B7280' },
+                    isVarOOS && { textDecorationLine: 'line-through', color: '#5B6785' },
                   ]}>
                     {v.name}
                   </Text>
@@ -146,7 +147,7 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
         <View style={styles.gridBottomRow}>
           <View style={{ flex: 1 }}>
             {hasVariants && !isOutOfStock ? <Text style={styles.gridFrom}>{t('shop.startsAt')}</Text> : null}
-            <Text style={[styles.gridPrice, isOutOfStock && { color: '#6B7280' }]}>{formatPrice(activePrice)}</Text>
+            <Text style={[styles.gridPrice, isOutOfStock && { color: '#5B6785' }]}>{formatPrice(activePrice)}</Text>
             {!isOutOfStock && activeMrp && parseFloat(activeMrp) > parseFloat(activePrice) ? (
               <Text style={styles.gridMrp}>{formatPrice(activeMrp)}</Text>
             ) : null}
@@ -194,7 +195,7 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
                 onPress={() => !isVarOOS && handleVariantSelect(v)} disabled={isVarOOS}>
                 <View style={styles.variantOptionLeft}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Text style={[styles.variantOptionName, isVarOOS && { color: '#6B7280' }]}>{v.name}</Text>
+                    <Text style={[styles.variantOptionName, isVarOOS && { color: '#5B6785' }]}>{v.name}</Text>
                     {isVarOOS ? (
                       <View style={styles.modalOOSBadge}><Text style={styles.modalOOSText}>{t('shop.outOfStockLower')}</Text></View>
                     ) : vDiscount ? (

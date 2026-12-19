@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import { Text } from './AppText';
 import { radius } from '../theme';
 
 export default function ProductCard({ product, quantity, onAdd, onRemove }) {
@@ -62,13 +63,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff', borderRadius: radius.lg, padding: 16,
     marginBottom: 12, flexDirection: 'row',
     alignItems: 'center', elevation: 1,
-    borderWidth: 1, borderColor: '#f0f0f0',
+    borderWidth: 1, borderColor: '#E6EAF2',
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04, shadowRadius: 4,
   },
   info: { flex: 1, paddingRight: 12 },
   name: { fontSize: 15, fontWeight: '700', color: '#111', marginBottom: 4 },
-  desc: { fontSize: 12, color: '#6B7280', marginBottom: 6, lineHeight: 18 },
+  desc: { fontSize: 12, color: '#5B6785', marginBottom: 6, lineHeight: 18 },
   price: { fontSize: 16, fontWeight: 'bold', color: '#111' },
   right: { alignItems: 'center', gap: 10 },
   imageContainer: {
@@ -80,7 +81,7 @@ const styles = StyleSheet.create({
   },
   imagePlaceholder: {
     width: 80, height: 80, borderRadius: radius.md,
-    backgroundColor: '#f5f5f5', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#F5F7FC', justifyContent: 'center', alignItems: 'center',
     marginBottom: 8,
   },
   imagePlaceholderText: { fontSize: 30 },

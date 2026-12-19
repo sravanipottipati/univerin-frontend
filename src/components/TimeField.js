@@ -1,6 +1,7 @@
 // A tap-to-pick time like "2:30 PM" (hour, minutes, AM/PM chips in a sheet).
 import React, { useState } from 'react';
-import { Modal, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { Modal, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../i18n';
@@ -27,7 +28,7 @@ export default function TimeField({ label, value, onChange, style }) {
     <View style={style}>
       {label ? <Text style={s.label}>{label}</Text> : null}
       <TouchableOpacity style={s.input} onPress={() => setOpen(true)}>
-        <Ionicons name="time-outline" size={18} color="#4B5563" />
+        <Ionicons name="time-outline" size={18} color="#42506F" />
         <Text style={s.value}>{value}</Text>
       </TouchableOpacity>
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
@@ -51,15 +52,15 @@ export default function TimeField({ label, value, onChange, style }) {
 }
 
 const s = StyleSheet.create({
-  label: { fontSize: 13, fontWeight: '600', color: '#4B5563', marginBottom: 6, marginTop: 12 },
-  input: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: '#fff' },
-  value: { fontSize: 15, color: '#111827' },
+  label: { fontSize: 13, fontWeight: '600', color: '#42506F', marginBottom: 6, marginTop: 12 },
+  input: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: '#fff' },
+  value: { fontSize: 15, color: '#0B1F4D' },
   back: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: '#fff', borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: 20 },
-  title: { fontSize: 17, fontWeight: '700', color: '#111827', marginBottom: 4 },
+  title: { fontSize: 17, fontWeight: '700', color: '#0B1F4D', marginBottom: 4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minWidth: 48, alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' },
+  chip: { minWidth: 48, alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: '#E6EAF2', backgroundColor: '#F5F7FC' },
   chipOn: { backgroundColor: '#1669ef', borderColor: '#1669ef' },
-  chipText: { fontSize: 14, fontWeight: '600', color: '#4B5563' },
+  chipText: { fontSize: 14, fontWeight: '600', color: '#42506F' },
   chipTextOn: { color: '#fff' },
 });

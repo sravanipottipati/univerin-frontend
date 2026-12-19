@@ -7,7 +7,7 @@ export const TEAL       = '#1669ef';
 
 export const GRAY       = '#9CA3AF';
 
-export const DARK       = '#111827';
+export const DARK       = '#0B1F4D';
 
 // Home page (Dec 2026, sir's design): the four food business types.
 export const BUSINESS_TYPES = [
@@ -28,7 +28,7 @@ export const EXPLORE = [
 ];
 
 export const CATEGORIES = [
-  { id: 'all', label: 'All', icon: 'grid', color: '#1669ef', bg: '#eff6ff' },
+  { id: 'all', label: 'All', icon: 'grid', color: '#1669ef', bg: '#EAF1FE' },
   { id: 'restaurant',  label: 'Restaurant',   icon: 'restaurant',  color: '#dc2626', bg: '#FEF2F2' },
   { id: 'bakery',      label: 'Bakery',       icon: 'cafe',        color: '#d97706', bg: '#FFFBEB' },
   { id: 'cafe',        label: 'Cafe',         icon: 'cafe-outline', color: '#92400E', bg: '#FFFBEB' },

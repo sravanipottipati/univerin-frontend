@@ -1,12 +1,13 @@
 // Help for a delivery partner during a delivery (sir, 18 Dec 2026): ready messages to the
 // customer, and a Problem button that does something about the problem.
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import client from '../api/client';
 import { useLanguage } from '../i18n';
-import { colors, radius } from '../theme';
+import { colors, radius, lift } from '../theme';
 import BottomSpace from './BottomSpace';
 
 const SUPPORT = 'tel:+919010056936';
@@ -136,7 +137,7 @@ export default function PartnerHelp({ order, onChanged, style }) {
 
 const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  card: { marginTop: 12, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14 },
+  card: { marginTop: 12, backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, padding: 14 },
   title: { fontSize: 13, fontWeight: '700', color: colors.muted, marginBottom: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.brand50, borderWidth: 1, borderColor: colors.brand100 },

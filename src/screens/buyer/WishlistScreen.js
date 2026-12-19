@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, RefreshControl, Alert, Image,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 import { useCart } from '../../context/CartContext';
@@ -122,8 +123,8 @@ export default function WishlistScreen({ navigation }) {
                         onError={(e) => console.log('Image load error:', e.nativeEvent.error)}
                       />
                     ) : (
-                      <View style={[styles.productImage, { backgroundColor: '#f3f4f6', justifyContent: 'center', alignItems: 'center' }]}>
-                        <Ionicons name="fast-food-outline" size={28} color="#6B7280" />
+                      <View style={[styles.productImage, { backgroundColor: '#EEF2F9', justifyContent: 'center', alignItems: 'center' }]}>
+                        <Ionicons name="fast-food-outline" size={28} color="#5B6785" />
                       </View>
                     )}
                   </View>
@@ -131,9 +132,9 @@ export default function WishlistScreen({ navigation }) {
                   {/* Info */}
                   <View style={styles.productInfo}>
                     <Text style={styles.productName} numberOfLines={1}>{item.name}</Text>
-                    <Text style={styles.shopName}><Ionicons name="storefront-outline" size={13} color="#6B7280" /> {item.shop_name}</Text>
-                    <Text style={styles.townName}><Ionicons name="location-outline" size={13} color="#6B7280" /> {item.town}</Text>
-                    <View style={[styles.availBadge, { backgroundColor: item.is_available ? '#DCFCE7' : '#F3F4F6' }]}>
+                    <Text style={styles.shopName}><Ionicons name="storefront-outline" size={13} color="#5B6785" /> {item.shop_name}</Text>
+                    <Text style={styles.townName}><Ionicons name="location-outline" size={13} color="#5B6785" /> {item.town}</Text>
+                    <View style={[styles.availBadge, { backgroundColor: item.is_available ? '#DCFCE7' : '#EEF2F9' }]}>
                       <Text style={[styles.availText, { color: item.is_available ? '#16A34A' : '#9CA3AF' }]}>
                         {item.is_available ? t('wish.inStock') : t('wish.outOfStockDot')}
                       </Text>
@@ -168,7 +169,7 @@ export default function WishlistScreen({ navigation }) {
                   />
                   <Text style={[
                     styles.addToCartBtnText,
-                    !item.is_available && { color: '#6B7280' }, { flexShrink: 1 }]}>
+                    !item.is_available && { color: '#5B6785' }, { flexShrink: 1 }]}>
                     {item.is_available ? t('pdm.add_to_cart') : t('shop.outOfStock')}
                   </Text>
                 </TouchableOpacity>
@@ -180,22 +181,22 @@ export default function WishlistScreen({ navigation }) {
         </ScrollView>
       )}
       {/* Bottom Tab */}
-      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: Math.max(insets.bottom, 20), paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 }}>
+      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#E6EAF2', paddingBottom: Math.max(insets.bottom, 20), paddingTop: 10, position: 'absolute', bottom: 0, left: 0, right: 0 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 12, color: '#6B7280' }}>{t('wish.home')}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 12, color: '#5B6785' }}>{t('wish.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <Ionicons name="cart-outline" size={25} color="#9CA3AF" />
-          <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 12, color: '#6B7280' }}>{t('wish.cart')}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 12, color: '#5B6785' }}>{t('wish.cart')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
           <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 12, color: '#6B7280' }}>{t('wish.orders')}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 12, color: '#5B6785' }}>{t('wish.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
           <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 12, color: '#6B7280' }}>{t('wish.profile')}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 12, color: '#5B6785' }}>{t('wish.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -207,17 +208,17 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
+    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2',
   },
   backBtn:     { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
-  countBadge:  { backgroundColor: '#eff6ff', borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 4 },
+  countBadge:  { backgroundColor: '#EAF1FE', borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 4 },
   countText:   { fontSize: 13, color: '#1669ef', fontWeight: 'bold' },
 
   emptyState:    { alignItems: 'center', marginTop: 60, paddingHorizontal: 32 },
   emptyEmoji:    { fontSize: 52, marginBottom: 12 },
   emptyTitle:    { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 6 },
-  emptySubtitle: { fontSize: 14, color: '#6B7280', textAlign: 'center', marginBottom: 24, lineHeight: 20 },
+  emptySubtitle: { fontSize: 14, color: '#5B6785', textAlign: 'center', marginBottom: 24, lineHeight: 20 },
   shopBtn:       { },
 
   productCard: {
@@ -226,14 +227,14 @@ const styles = StyleSheet.create({
   productTop:      { flexDirection: 'row', alignItems: 'center', padding: 14, gap: 12 },
   productImageBox: {
     width: 60, height: 60, borderRadius: radius.md,
-    backgroundColor: '#eff6ff', justifyContent: 'center',
+    backgroundColor: '#EAF1FE', justifyContent: 'center',
     alignItems: 'center', overflow: 'hidden',
   },
   productImage:  { width: 60, height: 60 },
   productInfo:   { flex: 1 },
   productName:   { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 3 },
-  shopName:      { fontSize: 12, color: '#4B5563', marginBottom: 2 },
-  townName:      { fontSize: 12, color: '#6B7280', marginBottom: 6 },
+  shopName:      { fontSize: 12, color: '#42506F', marginBottom: 2 },
+  townName:      { fontSize: 12, color: '#5B6785', marginBottom: 6 },
   availBadge:    { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill },
   availText:     { fontSize: 12, fontWeight: '600' },
   productRight:  { alignItems: 'flex-end', gap: 10 },
@@ -243,9 +244,9 @@ const styles = StyleSheet.create({
   addToCartBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: 8, paddingVertical: 12,
-    borderTopWidth: 1, borderTopColor: '#F0F0F0',
+    borderTopWidth: 1, borderTopColor: '#E6EAF2',
     backgroundColor: '#F8FAFF',
   },
-  addToCartBtnDisabled: { backgroundColor: '#F9FAFB' },
+  addToCartBtnDisabled: { backgroundColor: '#F5F7FC' },
   addToCartBtnText:     { fontSize: 14, color: '#1669ef', fontWeight: '700' },
 });

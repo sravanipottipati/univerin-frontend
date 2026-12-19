@@ -5,9 +5,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, RefreshControl, Alert, Switch, Image, TextInput,
+  View, TouchableOpacity, StyleSheet,
+  ScrollView, ActivityIndicator, RefreshControl, Alert, Switch, Image, 
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import client from '../../api/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -192,7 +193,7 @@ export default function VendorProductsScreen({ navigation }) {
         <View style={st.cardBottom}>
           <View style={st.stockRow}>
             <Switch value={!!product.is_available} onValueChange={() => handleToggleAvailable(product)}
-              trackColor={{ false: '#D1D5DB', true: '#86EFAC' }} thumbColor={product.is_available ? '#16A34A' : '#F9FAFB'} />
+              trackColor={{ false: '#CBD3E3', true: '#86EFAC' }} thumbColor={product.is_available ? '#16A34A' : '#F5F7FC'} />
             <Text style={[st.stockText, { color: product.is_available ? '#15803D' : '#B91C1C' }, { flexShrink: 1 }]}>
               {product.is_available ? t('vprod.inStock') : t('shop.outOfStock')}
             </Text>
@@ -237,8 +238,8 @@ export default function VendorProductsScreen({ navigation }) {
 
       <View style={st.toolbar}>
         <View style={st.searchBox}>
-          <Ionicons name="search-outline" size={18} color="#6B7280" />
-          <TextInput style={st.searchInput} placeholder={t('vprod.search_your_items')} placeholderTextColor="#6B7280"
+          <Ionicons name="search-outline" size={18} color="#5B6785" />
+          <TextInput style={st.searchInput} placeholder={t('vprod.search_your_items')} placeholderTextColor="#5B6785"
             value={search} onChangeText={setSearch} />
           {!!search && (
             <TouchableOpacity onPress={() => setSearch('')}><Ionicons name="close-circle" size={18} color="#9CA3AF" /></TouchableOpacity>
@@ -305,49 +306,49 @@ const st = StyleSheet.create({
   bestText:    { flex: 1, fontSize: 13, color: colors.brand700, fontWeight: '600' },
   noPhoto:     { fontSize: 11, fontWeight: '600', color: colors.warning700 },
   headerTitle: { fontSize: 20, fontWeight: '700', color: colors.ink },
-  headerSub:   { fontSize: 13, color: '#4B5563', marginTop: 2 },
-  toolbar:     { backgroundColor: '#fff', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
-  searchBox:   { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F3F4F6', borderRadius: radius.md, paddingHorizontal: 12 },
-  searchInput: { flex: 1, paddingVertical: 10, fontSize: 15, color: '#111827' },
+  headerSub:   { fontSize: 13, color: '#42506F', marginTop: 2 },
+  toolbar:     { backgroundColor: '#fff', paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E6EAF2' },
+  searchBox:   { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#EEF2F9', borderRadius: radius.md, paddingHorizontal: 12 },
+  searchInput: { flex: 1, paddingVertical: 10, fontSize: 15, color: '#0B1F4D' },
   chipRow:     { flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' },
-  chip:        { borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.lg, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: '#fff' },
-  chipOn:      { borderColor: BLUE, backgroundColor: '#EFF6FF' },
+  chip:        { borderWidth: 1.5, borderColor: '#E6EAF2', borderRadius: radius.lg, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: '#fff' },
+  chipOn:      { borderColor: BLUE, backgroundColor: '#EAF1FE' },
   chipRed:     { borderColor: '#DC2626', backgroundColor: '#FEF2F2' },
-  chipText:    { fontSize: 12, fontWeight: '600', color: '#4B5563' },
-  section:     { borderRadius: radius.lg, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#F3F4F6' },
+  chipText:    { fontSize: 12, fontWeight: '600', color: '#42506F' },
+  section:     { borderRadius: radius.lg, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#EEF2F9' },
   sectionOn:   { backgroundColor: BLUE },
-  sectionText: { fontSize: 13, fontWeight: '600', color: '#374151' },
+  sectionText: { fontSize: 13, fontWeight: '600', color: '#42506F' },
   center:      { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  card:        { backgroundColor: '#fff', borderRadius: radius.lg, marginBottom: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden' },
+  card:        { backgroundColor: '#fff', borderRadius: radius.lg, marginBottom: 12, borderWidth: 1, borderColor: '#E6EAF2', overflow: 'hidden' },
   cardTop:     { flexDirection: 'row', gap: 12, padding: 12 },
-  thumb:       { width: 92, height: 92, borderRadius: radius.md, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  thumb:       { width: 92, height: 92, borderRadius: radius.md, backgroundColor: '#EAF1FE', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbImg:    { width: '100%', height: '100%' },
   soldOut:     { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(17,24,39,0.72)', paddingVertical: 3 },
   soldOutText: { color: '#fff', fontSize: 12, fontWeight: '700', textAlign: 'center' },
   nameRow:     { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   dotBox:      { width: 14, height: 14, borderWidth: 1.5, borderRadius: 3, alignItems: 'center', justifyContent: 'center', marginTop: 3 },
   dot:         { width: 6, height: 6, borderRadius: radius.sm },
-  name:        { flex: 1, fontSize: 16, fontWeight: '700', color: '#111827' },
-  where:       { fontSize: 12, color: '#4B5563', marginTop: 3 },
+  name:        { flex: 1, fontSize: 16, fontWeight: '700', color: '#0B1F4D' },
+  where:       { fontSize: 12, color: '#42506F', marginTop: 3 },
   priceRow:    { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
-  price:       { fontSize: 16, fontWeight: '800', color: '#111827' },
-  mrp:         { fontSize: 13, color: '#6B7280', textDecorationLine: 'line-through' },
+  price:       { fontSize: 16, fontWeight: '800', color: '#0B1F4D' },
+  mrp:         { fontSize: 13, color: '#5B6785', textDecorationLine: 'line-through' },
   off:         { fontSize: 12, fontWeight: '700', color: '#15803D', backgroundColor: '#DCFCE7', borderRadius: radius.sm, paddingHorizontal: 5, paddingVertical: 1 },
   badges:      { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 7 },
-  badge:       { fontSize: 12, color: '#1257C7', backgroundColor: '#EFF6FF', borderRadius: radius.sm, paddingHorizontal: 7, paddingVertical: 2, maxWidth: '100%' },
+  badge:       { fontSize: 12, color: '#1257C7', backgroundColor: '#EAF1FE', borderRadius: radius.sm, paddingHorizontal: 7, paddingVertical: 2, maxWidth: '100%' },
   badgeCustom: { color: '#92400E', backgroundColor: '#FFFBEB' },
-  badgeDraft:  { color: '#4B5563', backgroundColor: '#F3F4F6' },
-  cardBottom:  { flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingHorizontal: 12, paddingVertical: 6 },
+  badgeDraft:  { color: '#42506F', backgroundColor: '#EEF2F9' },
+  cardBottom:  { flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: '#EEF2F9', paddingHorizontal: 12, paddingVertical: 6 },
   stockRow:    { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
   stockText:   { fontSize: 14, fontWeight: '700' },
   publishBtn:  { backgroundColor: '#16A34A', borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 7 },
   publishText: { color: '#fff', fontWeight: '700', fontSize: 13 },
-  actionBtn:   { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EFF6FF', borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 7 },
+  actionBtn:   { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#EAF1FE', borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 7 },
   actionText:  { color: BLUE, fontWeight: '700', fontSize: 14 },
   deleteBtn:   { backgroundColor: '#FEF2F2', paddingHorizontal: 10 },
   empty:       { alignItems: 'center', paddingVertical: 60, paddingHorizontal: 24 },
-  emptyTitle:  { fontSize: 18, fontWeight: '700', color: '#111827', marginTop: 12 },
-  emptySub:    { fontSize: 14, color: '#4B5563', textAlign: 'center', marginTop: 6 },
+  emptyTitle:  { fontSize: 18, fontWeight: '700', color: '#0B1F4D', marginTop: 12 },
+  emptySub:    { fontSize: 14, color: '#42506F', textAlign: 'center', marginTop: 6 },
   emptyBtn:    { backgroundColor: BLUE, borderRadius: radius.md, paddingHorizontal: 24, paddingVertical: 12, marginTop: 18 },
   emptyBtnText:{ color: '#fff', fontWeight: '700', fontSize: 15 },
 });

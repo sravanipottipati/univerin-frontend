@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   Alert, ActivityIndicator,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
@@ -210,33 +211,33 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center', paddingTop: 60,
     paddingBottom: 24, paddingHorizontal: 24,
-    backgroundColor: '#eff6ff',
+    backgroundColor: '#EAF1FE',
   },
   headerEmoji:    { fontSize: 48, marginBottom: 12 },
   headerTitle:    { fontSize: 18, fontWeight: '700', color: '#111', marginBottom: 8 },
-  headerSubtitle: { fontSize: 14, color: '#4B5563', textAlign: 'center', lineHeight: 20 },
+  headerSubtitle: { fontSize: 14, color: '#42506F', textAlign: 'center', lineHeight: 20 },
   content: { flex: 1, paddingHorizontal: 20, paddingTop: 24 },
   detectingBox: {
     alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#F9FAFB', borderRadius: radius.lg, padding: 32,
-    borderWidth: 1.5, borderColor: '#F3F4F6', marginBottom: 16,
+    backgroundColor: '#F5F7FC', borderRadius: radius.lg, padding: 32,
+    borderWidth: 1.5, borderColor: '#EEF2F9', marginBottom: 16,
   },
-  detectingText: { fontSize: 14, color: '#6B7280', marginTop: 12, fontWeight: '500' },
+  detectingText: { fontSize: 14, color: '#5B6785', marginTop: 12, fontWeight: '500' },
   detectedBox: {
     alignItems: 'center', backgroundColor: '#F0FDF4', borderRadius: radius.lg,
     padding: 24, borderWidth: 1.5, borderColor: '#BBF7D0', marginBottom: 16,
   },
   detectedTitle:   { fontSize: 16, fontWeight: '700', color: '#15803D', marginTop: 8, marginBottom: 6 },
-  detectedAddress: { fontSize: 13, color: '#4B5563', textAlign: 'center', lineHeight: 19 },
+  detectedAddress: { fontSize: 13, color: '#42506F', textAlign: 'center', lineHeight: 19 },
   secondaryBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: '#EFF6FF', borderRadius: radius.md, padding: 14,
+    backgroundColor: '#EAF1FE', borderRadius: radius.md, padding: 14,
     borderWidth: 1.5, borderColor: '#BFDBFE', marginBottom: 12,
   },
   secondaryBtnText: { fontSize: 14, color: '#1669ef', fontWeight: '600' },
   footer: {
     padding: 16, paddingBottom: 36,
-    backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0',
+    backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#E6EAF2',
   },
   confirmBtn: { },
 });

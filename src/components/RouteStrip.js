@@ -6,7 +6,8 @@
 //   picked_up        You → Customer (the distance left)
 //   arrived_at_buyer nothing: the partner is there
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../i18n';

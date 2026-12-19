@@ -1,6 +1,7 @@
 // Part of the Home screen (split out of HomeScreen.js, no change in behaviour).
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, } from 'react-native';
+import { Text } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../../i18n';
 import { Button } from '../../../components/ui';

@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { closedLabel } from '../../utils/shopOpen';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, Modal, Image, Dimensions, Alert, Share,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
@@ -286,7 +287,7 @@ export default function ShopDetailScreen({ navigation, route }) {
       <Modal visible={showReviews} animationType="slide" transparent onRequestClose={() => setShowReviews(false)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
           <View style={{ backgroundColor: '#fff', borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, maxHeight: '75%', paddingTop: 16 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#E6EAF2' }}>
               <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#111' }}>
                 {t('shop.reviews')} {shop?.total_reviews > 0 ? `(${shop.total_reviews})` : ''}
               </Text>
@@ -300,13 +301,13 @@ export default function ShopDetailScreen({ navigation, route }) {
               </View>
             ) : reviews.length === 0 ? (
               <View style={{ padding: 40, alignItems: 'center' }}>
-                <Ionicons name="chatbubble-ellipses-outline" size={40} color="#D1D5DB" />
-                <Text style={{ marginTop: 12, color: '#6B7280', fontSize: 14 }}>{t('shop.noReviews')}</Text>
+                <Ionicons name="chatbubble-ellipses-outline" size={40} color="#CBD3E3" />
+                <Text style={{ marginTop: 12, color: '#5B6785', fontSize: 14 }}>{t('shop.noReviews')}</Text>
               </View>
             ) : (
               <ScrollView style={{ paddingHorizontal: 20 }}>
                 {reviews.map(r => (
-                  <View key={r.id} style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' }}>
+                  <View key={r.id} style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#EEF2F9' }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                       <Text style={{ fontSize: 14, fontWeight: '600', color: '#111' }}>{r.buyer_name}</Text>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
@@ -314,8 +315,8 @@ export default function ShopDetailScreen({ navigation, route }) {
                         <Text style={{ fontSize: 13, fontWeight: '700', color: '#111' }}>{r.rating}</Text>
                       </View>
                     </View>
-                    {r.comment ? <Text style={{ fontSize: 13, color: '#4B5563', lineHeight: 19 }}>{r.comment}</Text> : null}
-                    <Text style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>
+                    {r.comment ? <Text style={{ fontSize: 13, color: '#42506F', lineHeight: 19 }}>{r.comment}</Text> : null}
+                    <Text style={{ fontSize: 12, color: '#5B6785', marginTop: 4 }}>
                       {new Date(r.created_at).toLocaleDateString()}
                     </Text>
                   </View>

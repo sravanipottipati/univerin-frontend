@@ -87,14 +87,36 @@
           "isAndroidForegroundServiceEnabled": true
         }
       ],
-      "expo-font",
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+          { "fontFamily": "Anek", "fontDefinitions": [
+            { "path": "./assets/fonts/anek_en_400.ttf", "weight": 400 },
+            { "path": "./assets/fonts/anek_en_500.ttf", "weight": 500 },
+            { "path": "./assets/fonts/anek_en_600.ttf", "weight": 600 },
+            { "path": "./assets/fonts/anek_en_700.ttf", "weight": 700 },
+            { "path": "./assets/fonts/anek_en_800.ttf", "weight": 800 }
+          ] },
+          { "fontFamily": "AnekTe", "fontDefinitions": [
+            { "path": "./assets/fonts/anek_te_400.ttf", "weight": 400 },
+            { "path": "./assets/fonts/anek_te_600.ttf", "weight": 600 },
+            { "path": "./assets/fonts/anek_te_700.ttf", "weight": 700 },
+            { "path": "./assets/fonts/anek_te_800.ttf", "weight": 800 }
+          ] }
+            ]
+          },
+          "ios": { "fonts": [] }
+        }
+      ],
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
+          "image": "./assets/splash-u.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#1669EF"
         }
       ]
     ],

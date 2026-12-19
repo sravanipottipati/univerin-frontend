@@ -1,6 +1,7 @@
 // Checkout: online payment only (Razorpay). Cash on Delivery was removed on 18 Dec 2026.
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { Text } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../../i18n';
 import { colors } from '../../../theme';

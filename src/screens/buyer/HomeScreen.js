@@ -1,10 +1,11 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   ScrollView, RefreshControl, Image,
   Dimensions, FlatList, Alert, Platform, Linking, ToastAndroid, Modal,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import * as Location from 'expo-location';
 import { getDevicePosition, describePosition, locationPermission } from '../../utils/location';
@@ -461,15 +462,15 @@ export default function HomeScreen({ navigation, route }) {
         <TouchableOpacity style={[styles.locationRow, { flex: 1 }]} onPress={() => navigation.navigate('MapPicker', { isHomeScreen: true, onLocationSelected: null })}>
           <Ionicons name="location-sharp" size={18} color={TEAL} />
           <Text style={[styles.locationText, { flexShrink: 1 }]} numberOfLines={1}>{town}</Text>
-          <Ionicons name="chevron-down" size={16} color="#4B5563" />
+          <Ionicons name="chevron-down" size={16} color="#42506F" />
         </TouchableOpacity>
         <View style={styles.headerRight}>
           <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('Wishlist')}>
-            <Ionicons name="heart-outline" size={20} color="#374151" />
+            <Ionicons name="heart-outline" size={20} color="#42506F" />
             {wishlistCount > 0 && <View style={styles.wishlistDot} />}
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('Notifications')}>
-            <Ionicons name="notifications-outline" size={20} color="#374151" />
+            <Ionicons name="notifications-outline" size={20} color="#42506F" />
             {unreadCount > 0 && (
               <View style={styles.headerBadge}>
                 <Text style={styles.tabBadgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
@@ -480,7 +481,7 @@ export default function HomeScreen({ navigation, route }) {
       </View>
 
       <TouchableOpacity style={styles.searchBar} onPress={() => navigation.navigate('Search')} activeOpacity={0.8}>
-        <Ionicons name="search-outline" size={18} color="#4B5563" />
+        <Ionicons name="search-outline" size={18} color="#42506F" />
         <Text style={styles.searchPlaceholder}>{t('home.search')}</Text>
       </TouchableOpacity>
 
@@ -519,7 +520,7 @@ export default function HomeScreen({ navigation, route }) {
             </TouchableOpacity>
           ))}
           <TouchableOpacity style={hs.exploreItem} onPress={() => navigation.navigate('Search')}>
-            <View style={[hs.exploreCircle, { backgroundColor: '#EFF6FF' }]}><Ionicons name="grid-outline" size={28} color={TEAL} /></View>
+            <View style={[hs.exploreCircle, { backgroundColor: '#EAF1FE' }]}><Ionicons name="grid-outline" size={28} color={TEAL} /></View>
             <Text style={hs.exploreLabel} numberOfLines={2}>{t('home.explore.all')}</Text>
           </TouchableOpacity>
         </ScrollView>

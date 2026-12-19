@@ -1,13 +1,14 @@
 // Today's target, the level and going home mode, on the delivery partner's home screen
 // (sir, 18 Dec 2026). They count deliveries only, never speed.
 import React, { useState } from 'react';
-import { Alert, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet, Switch, TouchableOpacity, View } from 'react-native';
+import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 
 import client from '../api/client';
 import { useLanguage } from '../i18n';
-import { colors, radius } from '../theme';
+import { colors, radius, lift } from '../theme';
 
 export const LEVELS = { bronze: '#B45309', silver: '#64748B', gold: '#CA8A04' };
 export const Bar = ({ value, color }) => (
@@ -86,7 +87,7 @@ export function GoingHome({ home, onChange }) {
 
 const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  card: { marginTop: 12, padding: 14, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line },
+  card: { marginTop: 12, padding: 14, backgroundColor: colors.surface, borderRadius: radius.lg, ...lift },
   homeOn: { backgroundColor: colors.success50, borderColor: '#BBF7D0' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   title: { flex: 1, fontSize: 15, fontWeight: '800', color: colors.ink },

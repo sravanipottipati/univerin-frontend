@@ -1,17 +1,18 @@
 // Restaurant offers & coupons (founder's addendum A, 12 Dec 2026).
 import React, { useCallback, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator, RefreshControl } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator, RefreshControl } from 'react-native';
+import { Text } from '../../../components/AppText';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
 import client from '../../../api/client';
 import { useLanguage } from '../../../i18n';
-import { colors, radius } from '../../../theme';
+import { colors, radius, lift } from '../../../theme';
 import ScreenHeader from '../../../components/ScreenHeader';
 import BottomSpace from '../../../components/BottomSpace';
 
-const TONE = { active: ['#DCFCE7', '#15803D'], pending: ['#FEF3C7', '#B45309'], paused: ['#F3F4F6', '#4B5563'],
-  rejected: ['#FEE2E2', '#B91C1C'], suspended: ['#FEE2E2', '#B91C1C'], ended: ['#F3F4F6', '#6B7280'] };
+const TONE = { active: ['#DCFCE7', '#15803D'], pending: ['#FEF3C7', '#B45309'], paused: ['#EEF2F9', '#42506F'],
+  rejected: ['#FEE2E2', '#B91C1C'], suspended: ['#FEE2E2', '#B91C1C'], ended: ['#EEF2F9', '#5B6785'] };
 
 export default function VendorCouponsScreen({ navigation }) {
   const { t } = useLanguage();
@@ -37,7 +38,7 @@ export default function VendorCouponsScreen({ navigation }) {
             <Ionicons name="qr-code-outline" size={22} color="#fff" />
             <Text style={s.bigBtnText}>{t('vcoup.scan')}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[s.bigBtn, { backgroundColor: '#111827' }]} onPress={() => navigation.navigate('VendorCouponForm')}>
+          <TouchableOpacity style={[s.bigBtn, { backgroundColor: '#0B1F4D' }]} onPress={() => navigation.navigate('VendorCouponForm')}>
             <Ionicons name="add-circle-outline" size={22} color="#fff" />
             <Text style={s.bigBtnText}>{t('vcoup.new')}</Text>
           </TouchableOpacity>
@@ -92,24 +93,24 @@ const Small = ({ label, onPress, danger }) => (
 );
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F5F7FC' },
   actions: { flexDirection: 'row', gap: 12, marginBottom: 16 },
   bigBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, borderRadius: radius.md },
   bigBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
   empty: { alignItems: 'center', padding: 32, gap: 8 },
-  emptyTitle: { fontSize: 16, fontWeight: '700', color: '#111827' },
-  emptySub: { fontSize: 13, color: '#6B7280', textAlign: 'center' },
-  card: { backgroundColor: '#fff', borderRadius: radius.lg, borderWidth: 1, borderColor: '#E5E7EB', padding: 16, marginBottom: 12 },
+  emptyTitle: { fontSize: 16, fontWeight: '700', color: '#0B1F4D' },
+  emptySub: { fontSize: 13, color: '#5B6785', textAlign: 'center' },
+  card: { backgroundColor: '#fff', borderRadius: radius.lg, ...lift, padding: 16, marginBottom: 12 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  name: { flex: 1, fontSize: 16, fontWeight: '700', color: '#111827' },
+  name: { flex: 1, fontSize: 16, fontWeight: '700', color: '#0B1F4D' },
   badge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill },
   badgeText: { fontSize: 12, fontWeight: '700' },
   headline: { fontSize: 15, color: '#1669ef', fontWeight: '700', marginTop: 6 },
-  meta: { fontSize: 12, color: '#6B7280', marginTop: 4 },
-  stats: { flexDirection: 'row', marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#F3F4F6' },
-  statValue: { fontSize: 16, fontWeight: '700', color: '#111827' },
-  statLabel: { fontSize: 11, color: '#6B7280', marginTop: 2 },
+  meta: { fontSize: 12, color: '#5B6785', marginTop: 4 },
+  stats: { flexDirection: 'row', marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#EEF2F9' },
+  statValue: { fontSize: 16, fontWeight: '700', color: '#0B1F4D' },
+  statLabel: { fontSize: 11, color: '#5B6785', marginTop: 2 },
   rowEnd: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 12 },
-  small: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 6 },
-  smallText: { fontSize: 13, fontWeight: '600', color: '#374151' },
+  small: { borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 6 },
+  smallText: { fontSize: 13, fontWeight: '600', color: '#42506F' },
 });

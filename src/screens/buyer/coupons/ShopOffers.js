@@ -1,7 +1,8 @@
 // Offers on a restaurant's page: UNIVERIN's own for online orders (used at checkout),
 // and the restaurant's dine-in offers with "Get coupon" (founder's addendum A).
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { Text } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import client from '../../../api/client';
@@ -69,9 +70,9 @@ export default function ShopOffers({ vendorId, navigation }) {
 
 const s = StyleSheet.create({
   wrap: { paddingVertical: 12 },
-  title: { fontSize: 15, fontWeight: '700', color: '#111827', marginBottom: 8, paddingHorizontal: 16 },
+  title: { fontSize: 15, fontWeight: '700', color: '#0B1F4D', marginBottom: 8, paddingHorizontal: 16 },
   card: { width: 240, backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#FDE68A', borderStyle: 'dashed', borderRadius: radius.md, padding: 12 },
-  ourCard: { backgroundColor: '#EFF6FF', borderColor: '#BFDBFE' },
+  ourCard: { backgroundColor: '#EAF1FE', borderColor: '#BFDBFE' },
   ourHead: { color: '#1E40AF' },
   row: { flexDirection: 'row', gap: 6, alignItems: 'flex-start' },
   head: { flex: 1, fontSize: 14, fontWeight: '700', color: '#92400E' },

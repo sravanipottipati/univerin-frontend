@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, Alert, RefreshControl, Linking,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 import { radius } from '../../theme';
@@ -64,7 +65,7 @@ export default function AdminFSSAIScreen({ navigation }) {
   const StatusBadge = ({ status }) => {
     const colors = { approved: '#16a34a', pending: '#ea580c', rejected: '#dc2626' };
     return (
-      <View style={{ backgroundColor: colors[status] || '#6b7280', borderRadius: radius.md, paddingHorizontal: 8, paddingVertical: 3 }}>
+      <View style={{ backgroundColor: colors[status] || '#5B6785', borderRadius: radius.md, paddingHorizontal: 8, paddingVertical: 3 }}>
         <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700', textTransform: 'uppercase' }}>{status}</Text>
       </View>
     );
@@ -140,7 +141,7 @@ export default function AdminFSSAIScreen({ navigation }) {
                 <Text style={styles.infoText}>GSTIN: {seller.gstin || 'Not registered'}</Text>
               </View>
               <View style={styles.infoRow}>
-                <Ionicons name="call-outline" size={16} color="#6b7280" />
+                <Ionicons name="call-outline" size={16} color="#5B6785" />
                 <Text style={styles.infoText}>{seller.phone_number} • Joined: {seller.created_at}</Text>
               </View>
 
@@ -177,27 +178,27 @@ export default function AdminFSSAIScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  container: { flex: 1, backgroundColor: '#F5F7FC' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2' },
   backBtn: { width: 36, height: 36, justifyContent: 'center' },
   refreshBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'flex-end' },
   headerTitle: { fontSize: 16, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
   summaryRow: { flexDirection: 'row', padding: 12, gap: 8 },
-  summaryBox: { flex: 1, backgroundColor: '#eff6ff', borderRadius: radius.md, padding: 10, alignItems: 'center' },
+  summaryBox: { flex: 1, backgroundColor: '#EAF1FE', borderRadius: radius.md, padding: 10, alignItems: 'center' },
   summaryNum: { fontSize: 20, fontWeight: '700', color: '#1669ef' },
-  summaryLabel: { fontSize: 12, color: '#6b7280', marginTop: 2 },
+  summaryLabel: { fontSize: 12, color: '#5B6785', marginTop: 2 },
   filterRow: { paddingHorizontal: 12, paddingVertical: 8, maxHeight: 50 },
-  filterBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: '#F3F4F6', marginRight: 8 },
+  filterBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: '#EEF2F9', marginRight: 8 },
   filterBtnActive: { backgroundColor: '#1669ef' },
-  filterText: { fontSize: 12, color: '#4B5563', fontWeight: '500' },
+  filterText: { fontSize: 12, color: '#42506F', fontWeight: '500' },
   filterTextActive: { color: '#fff' },
   card: { backgroundColor: '#fff', margin: 12, marginBottom: 0, borderRadius: radius.lg, padding: 16, elevation: 1 },
   cardHeader: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 10 },
   shopName: { fontSize: 15, fontWeight: '700', color: '#111' },
-  shopCategory: { fontSize: 12, color: '#6b7280', marginTop: 2 },
+  shopCategory: { fontSize: 12, color: '#5B6785', marginTop: 2 },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   infoText: { fontSize: 12, color: '#444', flex: 1 },
-  certBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#eff6ff', borderRadius: radius.sm, padding: 8, marginVertical: 8 },
+  certBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#EAF1FE', borderRadius: radius.sm, padding: 8, marginVertical: 8 },
   certBtnText: { color: '#1669ef', fontSize: 12, fontWeight: '600' },
   noCertBadge: { backgroundColor: '#fef2f2', borderRadius: radius.sm, padding: 8, marginVertical: 8 },
   noCertText: { color: '#dc2626', fontSize: 12, textAlign: 'center' },

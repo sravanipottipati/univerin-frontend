@@ -3,9 +3,10 @@
 // orders in the kitchen with their next step, and the open/closed switch.
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator,
+  View, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator,
   RefreshControl, Switch, Alert,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
@@ -14,7 +15,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import { StatusBadge } from '../../components/ui';
 import SellerTabs from '../../components/SellerTabs';
 import { ReadyIn } from '../../components/PrepTime';
@@ -197,7 +198,7 @@ export default function VendorHomeScreen({ navigation }) {
             <Text style={styles.openSub}>{isOpen ? t('vhome.accepting') : t('vhome.notAccepting')}</Text>
           </View>
           <Switch value={isOpen} onValueChange={handleToggleShop} disabled={toggling}
-            trackColor={{ false: '#D1D5DB', true: colors.success700 }} thumbColor="#fff" />
+            trackColor={{ false: '#CBD3E3', true: colors.success700 }} thumbColor="#fff" />
         </View>
 
         {/* Today hero */}
@@ -215,7 +216,7 @@ export default function VendorHomeScreen({ navigation }) {
             {counts.map((c, i) => (
               <View key={CHART_HOURS[i]} style={[styles.bar, {
                 height: `${Math.max(6, (c / maxCount) * 100)}%`,
-                backgroundColor: CHART_HOURS[i] === hourNow ? colors.brand600 : '#374151',
+                backgroundColor: CHART_HOURS[i] === hourNow ? colors.brand600 : '#42506F',
               }]} />
             ))}
           </View>
@@ -305,7 +306,7 @@ export default function VendorHomeScreen({ navigation }) {
   );
 }
 
-const card = { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line };
+const card = { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift };
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.page },
@@ -334,19 +335,19 @@ const styles = StyleSheet.create({
   openSub: { fontSize: 12, color: colors.ink2 },
 
   hero: { marginHorizontal: 16, marginTop: 14, backgroundColor: colors.ink, borderRadius: radius.lg, padding: 16 },
-  heroLabel: { fontSize: 12, fontWeight: '500', color: '#D1D5DB' },
+  heroLabel: { fontSize: 12, fontWeight: '500', color: '#CBD3E3' },
   heroValue: { fontSize: 34, lineHeight: 40, fontWeight: '800', color: '#fff', marginTop: 2 },
-  heroSub: { fontSize: 12, color: '#D1D5DB', marginTop: 2 },
+  heroSub: { fontSize: 12, color: '#CBD3E3', marginTop: 2 },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 5, height: 56, marginTop: 16 },
   bar: { flex: 1, borderRadius: 4 },
   chartEmpty: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, backgroundColor: '#1F2937', borderRadius: radius.md, padding: 12 },
-  chartEmptyText: { fontSize: 13, color: '#D1D5DB' },
+  chartEmptyText: { fontSize: 13, color: '#CBD3E3' },
   chartAxis: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
   axisText: { fontSize: 11, color: '#9CA3AF' },
   tiles: { flexDirection: 'row', gap: 8, marginTop: 14 },
   tile: { flex: 1, backgroundColor: '#1F2937', borderRadius: radius.md, padding: 10 },
   tileValue: { fontSize: 20, fontWeight: '800', color: '#fff' },
-  tileLabel: { fontSize: 12, color: '#D1D5DB', marginTop: 2 },
+  tileLabel: { fontSize: 12, color: '#CBD3E3', marginTop: 2 },
 
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 16, marginTop: 22, marginBottom: 10 },
   sectionTitle: { fontSize: 17, fontWeight: '700', color: colors.ink },

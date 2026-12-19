@@ -4,7 +4,7 @@ import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import qrcode from 'qrcode-generator';
 
-export default function QRCode({ value, size = 220, color = '#111827', background = '#fff' }) {
+export default function QRCode({ value, size = 220, color = '#0B1F4D', background = '#fff' }) {
   const matrix = useMemo(() => {
     const qr = qrcode(0, 'M');
     qr.addData(String(value || ''));

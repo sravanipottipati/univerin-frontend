@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, Switch, AppState, ScrollView, RefreshControl } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Alert, Switch, AppState, ScrollView, RefreshControl } from 'react-native';
+import { Text } from '../../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GoalCard, GoingHome, clockHour } from '../../components/PartnerGoal';
 import PartnerTabs from '../../components/PartnerTabs';
@@ -15,7 +16,7 @@ import { DP_LOCATION_TASK } from '../../tasks/locationTask';
 import { dutyAction, readDutyChoice, saveDutyChoice } from '../../tasks/duty';
 
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import { sayOffers } from '../../utils/partnerVoice';
 import { loadPartnerOrders } from '../../utils/partnerOrders';
 import { shortOrderNo } from '../../utils/orderNo';
@@ -517,14 +518,14 @@ const styles = StyleSheet.create({
   activeSub: { fontSize: 12, color: colors.ink2, marginTop: 2 },
 
   hero: { marginTop: 12, backgroundColor: colors.ink, borderRadius: radius.lg, padding: 16 },
-  heroLabel: { fontSize: 12, fontWeight: '500', color: '#D1D5DB' },
+  heroLabel: { fontSize: 12, fontWeight: '500', color: '#CBD3E3' },
   heroValue: { fontSize: 34, lineHeight: 40, fontWeight: '800', color: '#fff', marginTop: 2 },
   tiles: { flexDirection: 'row', gap: 8, marginTop: 14 },
   tile: { flex: 1, backgroundColor: '#1F2937', borderRadius: radius.md, padding: 10 },
   tileValue: { fontSize: 17, fontWeight: '800', color: '#fff' },
-  tileLabel: { fontSize: 12, color: '#D1D5DB', marginTop: 2 },
+  tileLabel: { fontSize: 12, color: '#CBD3E3', marginTop: 2 },
 
-  card: { marginTop: 12, alignItems: 'center', gap: 10, padding: 20, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line },
+  card: { marginTop: 12, alignItems: 'center', gap: 10, padding: 20, backgroundColor: colors.surface, borderRadius: radius.lg, ...lift },
   waitIcon: { width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.page, alignItems: 'center', justifyContent: 'center' },
   busy: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: colors.success700, textAlign: 'center' },
   waitTitle: { fontSize: 14, color: colors.ink2, textAlign: 'center', paddingHorizontal: 20 },

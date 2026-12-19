@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 
@@ -31,9 +32,9 @@ export default function DPPendingVerificationScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 32, backgroundColor: '#F6F7F9' },
-  title: { fontSize: 20, fontWeight: '700', color: '#111827', marginTop: 16, marginBottom: 8, textAlign: 'center' },
-  subtitle: { fontSize: 14, color: '#6B7280', textAlign: 'center', lineHeight: 20, marginBottom: 32 },
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 32, backgroundColor: '#F5F7FC' },
+  title: { fontSize: 20, fontWeight: '700', color: '#0B1F4D', marginTop: 16, marginBottom: 8, textAlign: 'center' },
+  subtitle: { fontSize: 14, color: '#5B6785', textAlign: 'center', lineHeight: 20, marginBottom: 32 },
   logoutBtn: {
     borderWidth: 1, borderColor: '#1669ef', borderRadius: radius.md,
     paddingHorizontal: 24, paddingVertical: 12,

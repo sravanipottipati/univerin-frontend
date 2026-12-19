@@ -3,16 +3,17 @@ import React, { useState, useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useIsFocused } from '@react-navigation/native';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, RefreshControl, Alert, Image,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import client from '../../api/client';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
 import { selectionFromLines } from '../../utils/customisation';
 import { findLatePayments } from '../../utils/unpaidPayments';
 import { useAuth } from '../../context/AuthContext';
-import { colors, radius, type, statusColors } from '../../theme';
+import { colors, radius, type, statusColors, lift } from '../../theme';
 import { Button, StatusBadge } from '../../components/ui';
 import useMultiRecovery from '../../hooks/useMultiRecovery';
 
@@ -303,12 +304,12 @@ export default function MyOrdersScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
+  container: { flex: 1, backgroundColor: '#F5F7FC' },
 
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
+    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2',
   },
   backBtn:     { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   backText:    { fontSize: 24, color: '#111' },
@@ -320,7 +321,7 @@ const styles = StyleSheet.create({
   tabText: { ...type.small, fontWeight: '600', color: colors.ink2 },
   tabTextActive: { color: '#fff', fontWeight: '700' },
 
-  orderCard: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14, marginBottom: 12 },
+  orderCard: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, padding: 14, marginBottom: 12 },
   orderTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   shopIconBox: {
     width: 48, height: 48, borderRadius: radius.pill,
@@ -332,21 +333,21 @@ const styles = StyleSheet.create({
   shopName: { ...type.bodyBold, color: colors.ink },
   orderDate: { ...type.caption, color: colors.muted, marginTop: 2 },
 
-  divider: { height: 1, backgroundColor: '#F6F7F9', marginBottom: 10 },
+  divider: { height: 1, backgroundColor: '#F5F7FC', marginBottom: 10 },
 
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, padding: 10, backgroundColor: colors.page, borderRadius: radius.md },
-  itemDot:  { width: 6, height: 6, borderRadius: radius.sm, backgroundColor: '#D1D5DB' },
-  itemText: { flex: 1, fontSize: 13, color: '#4B5563' },
+  itemDot:  { width: 6, height: 6, borderRadius: radius.sm, backgroundColor: '#CBD3E3' },
+  itemText: { flex: 1, fontSize: 13, color: '#42506F' },
   itemPrice:{ fontSize: 13, color: '#111', fontWeight: '500' },
-  moreItems:{ fontSize: 12, color: '#6B7280', marginBottom: 6 },
+  moreItems:{ fontSize: 12, color: '#5B6785', marginBottom: 6 },
 
   orderBottom: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
   totalText: { ...type.title, color: colors.ink },
-  itemCount: { fontSize: 12, color: '#6B7280', marginTop: 2 },
+  itemCount: { fontSize: 12, color: '#5B6785', marginTop: 2 },
 
   actionBtns:  { flexDirection: 'row', gap: 8, alignItems: 'center' },
   reorderBtn: {
-    backgroundColor: '#eff6ff', borderRadius: radius.md,
+    backgroundColor: '#EAF1FE', borderRadius: radius.md,
     paddingHorizontal: 12, paddingVertical: 8,
     borderWidth: 1.5, borderColor: '#1669ef',
   },
@@ -357,18 +358,18 @@ const styles = StyleSheet.create({
   emptyState:   { alignItems: 'center', marginTop: 60, paddingHorizontal: 32 },
   emptyEmoji:   { fontSize: 60, marginBottom: 16 },
   emptyTitle:   { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 8 },
-  emptySubtitle:{ fontSize: 13, color: '#6B7280', marginBottom: 24, textAlign: 'center' },
+  emptySubtitle:{ fontSize: 13, color: '#5B6785', marginBottom: 24, textAlign: 'center' },
   shopNowBtn: { },
 
   bottomTab: {
     flexDirection: 'row', backgroundColor: '#fff',
-    borderTopWidth: 1, borderTopColor: '#F0F0F0',
+    borderTopWidth: 1, borderTopColor: '#E6EAF2',
     paddingBottom: 24, paddingTop: 10,
     position: 'absolute', bottom: 0, left: 0, right: 0,
   },
   tabItem:       { flex: 1, alignItems: 'center' },
-  tabIcon:       { fontSize: 22, marginBottom: 2, color: '#6B7280' },
-  tabLabel:      { fontSize: 12, color: '#6B7280' },
+  tabIcon:       { fontSize: 22, marginBottom: 2, color: '#5B6785' },
+  tabLabel:      { fontSize: 12, color: '#5B6785' },
   tabLabelActive:{ fontSize: 12, color: '#1669ef', fontWeight: 'bold' },
 
   // Buyer redesign (Dec 2026)

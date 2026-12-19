@@ -1,8 +1,9 @@
 import React, { useState, useRef } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Image,
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import client from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
@@ -186,7 +187,7 @@ export default function DPRegisterScreen({ navigation }) {
                   >
                     <Text style={{
                       fontSize: 22,
-                      color: '#111827',
+                      color: '#0B1F4D',
                       fontWeight: '600'
                     }}>
                       {digit}
@@ -239,7 +240,7 @@ const styles = StyleSheet.create({
     opacity: 0.01,
     color: 'transparent',
   },
-  container: { flex: 1, backgroundColor: '#eff6ff' },
+  container: { flex: 1, backgroundColor: '#EAF1FE' },
   keyboardContainer: { flex: 1 },
   inner: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 24, justifyContent: 'flex-start' },
   logoSection: {
@@ -251,7 +252,7 @@ const styles = StyleSheet.create({
     width: '100%',
     marginBottom: 22,
     borderWidth: 1.5,
-    borderColor: '#dbeafe',
+    borderColor: '#D6E4FD',
     shadowColor: '#1669ef',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
@@ -270,28 +271,28 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 3,
   },
-  title: { fontSize: 22, fontWeight: '700', color: '#111827', marginBottom: 4 },
-  subtitle: { fontSize: 14, color: '#6B7280', marginBottom: 14 },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 5, marginTop: 10 },
+  title: { fontSize: 22, fontWeight: '700', color: '#0B1F4D', marginBottom: 4 },
+  subtitle: { fontSize: 14, color: '#5B6785', marginBottom: 14 },
+  label: { fontSize: 13, fontWeight: '600', color: '#42506F', marginBottom: 5, marginTop: 10 },
   input: {
-    backgroundColor: '#F9FAFB', borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.md,
-    paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#111827',
+    backgroundColor: '#F5F7FC', borderWidth: 1.5, borderColor: '#E6EAF2', borderRadius: radius.md,
+    paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#0B1F4D',
   },
   phoneRow: {
     flexDirection: 'row', alignItems: 'center', borderWidth: 1,
-    backgroundColor: '#F9FAFB', borderColor: '#E5E7EB', borderRadius: radius.md, paddingHorizontal: 14,
+    backgroundColor: '#F5F7FC', borderColor: '#E6EAF2', borderRadius: radius.md, paddingHorizontal: 14,
   },
-  phonePrefix: { fontSize: 15, color: '#6B7280', marginRight: 8 },
-  phoneInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: '#111827' },
+  phonePrefix: { fontSize: 15, color: '#5B6785', marginRight: 8 },
+  phoneInput: { flex: 1, paddingVertical: 12, fontSize: 15, color: '#0B1F4D' },
   checkboxRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 12 },
-  checkboxText: { flex: 1, fontSize: 13, color: '#374151', lineHeight: 18 },
+  checkboxText: { flex: 1, fontSize: 13, color: '#42506F', lineHeight: 18 },
   primaryBtn: { marginTop: 16 },
   loginLink: { textAlign: 'center', color: '#1669ef', fontSize: 13, marginTop: 12, fontWeight: '600' },
   otpRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 20 },
   otpBox: {
-    width: 44, height: 52, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
-    textAlign: 'center', fontSize: 20, fontWeight: '700', color: '#111827',
+    width: 44, height: 52, borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md,
+    textAlign: 'center', fontSize: 20, fontWeight: '700', color: '#0B1F4D',
   },
   resendText: { textAlign: 'center', color: '#1669ef', fontSize: 13, marginTop: 16, fontWeight: '600' },
-  backLink: { textAlign: 'center', color: '#6B7280', fontSize: 13, marginTop: 12 },
+  backLink: { textAlign: 'center', color: '#5B6785', fontSize: 13, marginTop: 12 },
 });

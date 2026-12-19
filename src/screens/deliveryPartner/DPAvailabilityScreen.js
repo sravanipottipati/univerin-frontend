@@ -1,12 +1,13 @@
 // "My availability" (founder's addendum B, 12 Dec 2026): optional preferences
 // only. Partners always choose when to go online; nothing here is a shift.
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PartnerTabs from '../../components/PartnerTabs';
 import { Button } from '../../components/ui';
@@ -140,7 +141,7 @@ const s = StyleSheet.create({
   sub: { fontSize: 13, lineHeight: 18, color: colors.ink2 },
   todayCard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.brand50, borderRadius: radius.md, padding: 12, marginTop: 12 },
   todayText: { fontSize: 14, color: colors.brand700, fontWeight: '700' },
-  card: { marginTop: 12, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14 },
+  card: { marginTop: 12, backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, padding: 14 },
   label: { fontSize: 13, fontWeight: '700', color: colors.ink, marginTop: 16, marginBottom: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingHorizontal: 14, height: 40, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface },

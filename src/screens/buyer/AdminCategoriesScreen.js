@@ -2,9 +2,10 @@
 // Add Food Item (Dec 2026). Changes reach sellers at once — no app update.
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, ScrollView, TextInput, ActivityIndicator,
+  View, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator,
   Alert, Modal, RefreshControl, KeyboardAvoidingView, Platform,
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 import { radius } from '../../theme';
@@ -84,7 +85,7 @@ export default function AdminCategoriesScreen({ navigation }) {
   return (
     <View style={st.container}>
       <View style={st.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={st.iconBtn}><Ionicons name="arrow-back" size={22} color="#111827" /></TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={st.iconBtn}><Ionicons name="arrow-back" size={22} color="#0B1F4D" /></TouchableOpacity>
         <Text style={st.headerTitle}>Food Categories</Text>
         <View style={st.iconBtn}>{busy && <ActivityIndicator color={BLUE} />}</View>
       </View>
@@ -104,22 +105,22 @@ export default function AdminCategoriesScreen({ navigation }) {
           <View key={cat.id} style={[st.card, !cat.is_active && { opacity: 0.55 }]}>
             <View style={st.catRow}>
               <TouchableOpacity style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }} onPress={() => setOpen(o => ({ ...o, [cat.id]: !o[cat.id] }))}>
-                <Ionicons name={open[cat.id] ? 'chevron-down' : 'chevron-forward'} size={18} color="#4B5563" />
+                <Ionicons name={open[cat.id] ? 'chevron-down' : 'chevron-forward'} size={18} color="#42506F" />
                 <View style={{ flex: 1 }}>
                   <Text style={st.catName}>{cat.name}</Text>
                   <Text style={st.catSub}>{cat.subcategories.length} subcategories{cat.is_active ? '' : ' · Hidden'}</Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => move(i, -1)} disabled={i === 0} style={[st.small, i === 0 && { opacity: 0.3 }]}><Ionicons name="arrow-up" size={16} color="#374151" /></TouchableOpacity>
-              <TouchableOpacity onPress={() => move(i, 1)} disabled={i === cats.length - 1} style={[st.small, i === cats.length - 1 && { opacity: 0.3 }]}><Ionicons name="arrow-down" size={16} color="#374151" /></TouchableOpacity>
-              <TouchableOpacity onPress={() => catMenu(cat)} style={st.small}><Ionicons name="ellipsis-vertical" size={18} color="#374151" /></TouchableOpacity>
+              <TouchableOpacity onPress={() => move(i, -1)} disabled={i === 0} style={[st.small, i === 0 && { opacity: 0.3 }]}><Ionicons name="arrow-up" size={16} color="#42506F" /></TouchableOpacity>
+              <TouchableOpacity onPress={() => move(i, 1)} disabled={i === cats.length - 1} style={[st.small, i === cats.length - 1 && { opacity: 0.3 }]}><Ionicons name="arrow-down" size={16} color="#42506F" /></TouchableOpacity>
+              <TouchableOpacity onPress={() => catMenu(cat)} style={st.small}><Ionicons name="ellipsis-vertical" size={18} color="#42506F" /></TouchableOpacity>
             </View>
             {open[cat.id] && (
               <View style={st.subs}>
                 {cat.subcategories.map(sub => (
                   <TouchableOpacity key={sub.id} style={[st.subRow, !sub.is_active && { opacity: 0.5 }]} onPress={() => subMenu(sub)}>
                     <Text style={st.subName}>{sub.name}{sub.is_active ? '' : '  (hidden)'}</Text>
-                    <Ionicons name="ellipsis-horizontal" size={16} color="#6B7280" />
+                    <Ionicons name="ellipsis-horizontal" size={16} color="#5B6785" />
                   </TouchableOpacity>
                 ))}
                 <TouchableOpacity onPress={() => addSub(cat)} style={{ paddingVertical: 10 }}>
@@ -142,9 +143,9 @@ export default function AdminCategoriesScreen({ navigation }) {
           <View style={st.dialog}>
             <Text style={st.dialogTitle}>{dialog?.title}</Text>
             <TextInput style={st.input} value={dialog?.value} autoFocus maxLength={60}
-              onChangeText={v => setDialog(d => ({ ...d, value: v }))} placeholder="Name" placeholderTextColor="#6B7280" />
+              onChangeText={v => setDialog(d => ({ ...d, value: v }))} placeholder="Name" placeholderTextColor="#5B6785" />
             <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 18, marginTop: 16 }}>
-              <TouchableOpacity onPress={() => setDialog(null)}><Text style={[st.link, { color: '#4B5563' }]}>Cancel</Text></TouchableOpacity>
+              <TouchableOpacity onPress={() => setDialog(null)}><Text style={[st.link, { color: '#42506F' }]}>Cancel</Text></TouchableOpacity>
               <TouchableOpacity onPress={() => {
                 const name = (dialog?.value || '').trim();
                 if (!name) return;
@@ -159,28 +160,28 @@ export default function AdminCategoriesScreen({ navigation }) {
 }
 
 const st = StyleSheet.create({
-  container:  { flex: 1, backgroundColor: '#F6F7F9' },
-  header:     { flexDirection: 'row', alignItems: 'center', paddingTop: 52, paddingHorizontal: 12, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  container:  { flex: 1, backgroundColor: '#F5F7FC' },
+  header:     { flexDirection: 'row', alignItems: 'center', paddingTop: 52, paddingHorizontal: 12, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2' },
   iconBtn:    { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerTitle:{ flex: 1, textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#111827' },
+  headerTitle:{ flex: 1, textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#0B1F4D' },
   tabs:       { flexDirection: 'row', gap: 6, paddingHorizontal: 12, paddingTop: 12 },
-  tab:        { flex: 1, paddingVertical: 9, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#D1D5DB', alignItems: 'center', backgroundColor: '#fff' },
+  tab:        { flex: 1, paddingVertical: 9, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#CBD3E3', alignItems: 'center', backgroundColor: '#fff' },
   tabOn:      { backgroundColor: BLUE, borderColor: BLUE },
-  tabText:    { fontSize: 12.5, fontWeight: '700', color: '#374151' },
-  note:       { fontSize: 12, color: '#4B5563', paddingHorizontal: 16, marginTop: 10 },
-  card:       { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: '#E5E7EB', marginBottom: 10 },
+  tabText:    { fontSize: 12.5, fontWeight: '700', color: '#42506F' },
+  note:       { fontSize: 12, color: '#42506F', paddingHorizontal: 16, marginTop: 10 },
+  card:       { backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: '#E6EAF2', marginBottom: 10 },
   catRow:     { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, gap: 4 },
-  catName:    { fontSize: 15, fontWeight: '700', color: '#111827' },
-  catSub:     { fontSize: 12, color: '#4B5563', marginTop: 2 },
+  catName:    { fontSize: 15, fontWeight: '700', color: '#0B1F4D' },
+  catSub:     { fontSize: 12, color: '#42506F', marginTop: 2 },
   small:      { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  subs:       { borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingHorizontal: 38, paddingBottom: 4 },
-  subRow:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
-  subName:    { fontSize: 14, color: '#111827' },
+  subs:       { borderTopWidth: 1, borderTopColor: '#EEF2F9', paddingHorizontal: 38, paddingBottom: 4 },
+  subRow:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#EEF2F9' },
+  subName:    { fontSize: 14, color: '#0B1F4D' },
   link:       { fontSize: 15, fontWeight: '700', color: BLUE },
   addBtn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: BLUE, borderRadius: radius.md, paddingVertical: 14, marginTop: 6 },
   addText:    { color: '#fff', fontSize: 16, fontWeight: '700' },
   dialogBg:   { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 24 },
   dialog:     { backgroundColor: '#fff', borderRadius: radius.lg, padding: 20 },
-  dialogTitle:{ fontSize: 17, fontWeight: '700', color: '#111827', marginBottom: 12 },
-  input:      { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: '#111827' },
+  dialogTitle:{ fontSize: 17, fontWeight: '700', color: '#0B1F4D', marginBottom: 12 },
+  input:      { borderWidth: 1, borderColor: '#CBD3E3', borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: '#0B1F4D' },
 });

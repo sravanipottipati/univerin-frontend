@@ -1,7 +1,8 @@
 // Checkout: "Deliver to" — saved addresses as selectable rows, current
 // location, pick on map, add new address, and the address box.
 import React from 'react';
-import { View, Text, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Text, TextInput } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../../i18n';
 import { colors } from '../../../theme';

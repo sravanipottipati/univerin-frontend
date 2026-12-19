@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, KeyboardAvoidingView, Platform, TextInput, Alert, ActivityIndicator,
+  View, TouchableOpacity, StyleSheet,
+  ScrollView, KeyboardAvoidingView, Platform, Alert, ActivityIndicator,
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
@@ -69,7 +70,7 @@ export default function EditProfileScreen({ navigation }) {
           <TextInput
             style={styles.input}
             placeholder={t('editp.enter_your_full_name')}
-            placeholderTextColor="#6B7280"
+            placeholderTextColor="#5B6785"
             value={fullName}
             onChangeText={setFullName}
           />
@@ -77,7 +78,7 @@ export default function EditProfileScreen({ navigation }) {
           <Text style={styles.fieldLabel}>{t('editp.phone_number')}</Text>
           <View style={styles.inputDisabled}>
             <Text style={styles.inputDisabledText}>+91 {user?.phone_number}</Text>
-            <Ionicons name="lock-closed-outline" size={16} color="#6B7280" />
+            <Ionicons name="lock-closed-outline" size={16} color="#5B6785" />
           </View>
           <Text style={styles.fieldHint}>{t('editp.phone_number_cannot_be_changed')}</Text>
 
@@ -85,7 +86,7 @@ export default function EditProfileScreen({ navigation }) {
           <TextInput
             style={styles.input}
             placeholder={t('editp.enter_your_email_optional')}
-            placeholderTextColor="#6B7280"
+            placeholderTextColor="#5B6785"
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -117,22 +118,22 @@ export default function EditProfileScreen({ navigation }) {
         <View style={{ height: 80 }} />
       </ScrollView>
       {/* Bottom Tab */}
-      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: Math.max(insets.bottom, 20), paddingTop: 10 }}>
+      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#E6EAF2', paddingBottom: Math.max(insets.bottom, 20), paddingTop: 10 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('editp.home')}</Text>
+          <Text style={{ fontSize: 12, color: '#5B6785' }}>{t('editp.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <Ionicons name="cart-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('editp.cart')}</Text>
+          <Text style={{ fontSize: 12, color: '#5B6785' }}>{t('editp.cart')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
           <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('editp.orders')}</Text>
+          <Text style={{ fontSize: 12, color: '#5B6785' }}>{t('editp.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
           <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('editp.profile')}</Text>
+          <Text style={{ fontSize: 12, color: '#5B6785' }}>{t('editp.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -145,7 +146,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
+    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2',
   },
   backBtn:     { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   backText:    { fontSize: 24, color: '#111' },
@@ -161,32 +162,32 @@ const styles = StyleSheet.create({
   },
   avatarText:  { color: '#fff', fontSize: 30, fontWeight: 'bold' },
   avatarName:  { fontSize: 16, fontWeight: 'bold', color: '#111', marginBottom: 4 },
-  avatarPhone: { fontSize: 13, color: '#6B7280' },
+  avatarPhone: { fontSize: 13, color: '#5B6785' },
   formCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg,
     marginHorizontal: 16, padding: 16, marginBottom: 16, borderWidth: 1, borderColor: colors.line },
   fieldLabel: {
-    fontSize: 13, fontWeight: '600', color: '#4B5563',
+    fontSize: 13, fontWeight: '600', color: '#42506F',
     marginBottom: 8, marginTop: 14,
   },
   input: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
-    padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB',
+    borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md,
+    padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F5F7FC',
   },
   inputDisabled: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
-    padding: 12, backgroundColor: '#F3F4F6',
+    borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md,
+    padding: 12, backgroundColor: '#EEF2F9',
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  inputDisabledText: { fontSize: 14, color: '#6B7280' },
+  inputDisabledText: { fontSize: 14, color: '#5B6785' },
   lockedIcon:  { fontSize: 14 },
-  fieldHint:   { fontSize: 12, color: '#6B7280', marginTop: 4 },
+  fieldHint:   { fontSize: 12, color: '#5B6785', marginTop: 4 },
   townBtn: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
-    padding: 12, backgroundColor: '#F9FAFB',
+    borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md,
+    padding: 12, backgroundColor: '#F5F7FC',
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   townBtnText:  { fontSize: 14, color: '#111' },
-  townBtnArrow: { fontSize: 18, color: '#6B7280' },
+  townBtnArrow: { fontSize: 18, color: '#5B6785' },
   saveBtn: { marginHorizontal: 16 },
 });

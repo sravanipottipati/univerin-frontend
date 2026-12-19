@@ -1,6 +1,7 @@
 // All the orders of one multi-shop payment on one page. Each order has its own progress, tracking and refund.
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from '../../components/AppText';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -12,7 +13,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import { Button, EmptyState, StatusBadge } from '../../components/ui';
 import { API_BASE_URL } from '../../config';
 import { useLanguage } from '../../i18n';
-import { colors, radius, type } from '../../theme';
+import { colors, radius, type, lift } from '../../theme';
 import { fetchMultiOrder } from '../../utils/multiShop';
 
 const rupees = (v) => `₹${Number(v).toFixed(2)}`;
@@ -129,7 +130,7 @@ const s = StyleSheet.create({
   doneTitle: { ...type.heading, color: colors.ink, marginTop: 12, textAlign: 'center' },
   doneSub: { ...type.small, color: colors.ink2, marginTop: 4, textAlign: 'center' },
   lead: { ...type.bodyBold, color: colors.ink, marginHorizontal: 16, marginTop: 16 },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, marginHorizontal: 16, marginTop: 12, padding: 14 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, marginHorizontal: 16, marginTop: 12, padding: 14 },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 8 },
   shop: { ...type.title, color: colors.ink },
   small: { ...type.small, color: colors.muted },

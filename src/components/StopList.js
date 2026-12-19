@@ -2,11 +2,12 @@
 // Shown only when they carry more than one order. Orders from the same shop, or for the
 // same customer, are one stop. Tapping a stop opens that order.
 import React from 'react';
-import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../i18n';
-import { colors, radius } from '../theme';
+import { colors, radius, lift } from '../theme';
 import { shortOrderNo } from '../utils/orderNo';
 import { useKm } from './RouteStrip';
 
@@ -64,7 +65,7 @@ export default function StopList({ stops, currentId, onPick, style }) {
 }
 
 const s = StyleSheet.create({
-  box: { padding: 14, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line },
+  box: { padding: 14, backgroundColor: colors.surface, borderRadius: radius.lg, ...lift },
   title: { fontSize: 15, fontWeight: '800', color: colors.ink, marginBottom: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingVertical: 6, paddingHorizontal: 8, borderRadius: radius.md },
   rowOn: { backgroundColor: colors.brand50 },

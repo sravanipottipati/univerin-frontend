@@ -1,6 +1,7 @@
 // Card heading used on buyer cards (Checkout, Order details, Profile …): icon, title, optional subtitle and action.
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, type } from '../theme';
 

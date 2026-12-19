@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   Alert, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform, Modal, Image, Linking
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import * as Location from 'expo-location';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -50,13 +51,13 @@ function TimeField({ label, value, onChange }) {
     <View style={styles.halfField}>
       <Text style={styles.label}>{label} *</Text>
       <TouchableOpacity style={[styles.input, { flexDirection: 'row', alignItems: 'center', gap: 8 }]} onPress={() => setOpen(true)}>
-        <Ionicons name="time-outline" size={18} color="#4B5563" />
-        <Text style={{ fontSize: 15, color: '#111827' }}>{value}</Text>
+        <Ionicons name="time-outline" size={18} color="#42506F" />
+        <Text style={{ fontSize: 15, color: '#0B1F4D' }}>{value}</Text>
       </TouchableOpacity>
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
           <View style={{ backgroundColor: '#fff', borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: 20 }}>
-            <Text style={{ fontSize: 17, fontWeight: '700', color: '#111827', marginBottom: 12 }}>{label}</Text>
+            <Text style={{ fontSize: 17, fontWeight: '700', color: '#0B1F4D', marginBottom: 12 }}>{label}</Text>
             <Text style={styles.label}>{t('vreg.hour')}</Text>
             <View style={styles.weeklyGrid}>{HOURS.map(x => chip(x, h === x, () => setH(x)))}</View>
             <Text style={styles.label}>{t('vreg.minutes')}</Text>
@@ -497,11 +498,11 @@ export default function VendorRegisterScreen({ navigation }) {
 
       <Text style={styles.label}>{t('vreg.shop_name')}</Text>
       <TextInput style={styles.input} placeholder={t('vreg.business_name')}
-        placeholderTextColor="#6B7280" value={shopName} onChangeText={setShopName} />
+        placeholderTextColor="#5B6785" value={shopName} onChangeText={setShopName} />
 
       <Text style={styles.label}>{t('vreg.owner_name')}</Text>
       <TextInput style={styles.input} placeholder={t('vreg.your_full_name')}
-        placeholderTextColor="#6B7280" value={ownerName} onChangeText={setOwnerName} />
+        placeholderTextColor="#5B6785" value={ownerName} onChangeText={setOwnerName} />
 
       <Button
         variant="tonal"
@@ -518,7 +519,7 @@ export default function VendorRegisterScreen({ navigation }) {
           <TextInput
             style={[styles.input, town ? styles.inputFilled : null]}
             placeholder={t('vreg.your_town')}
-            placeholderTextColor="#6B7280"
+            placeholderTextColor="#5B6785"
             value={town}
             onChangeText={text => {
               setTown(text);
@@ -529,7 +530,7 @@ export default function VendorRegisterScreen({ navigation }) {
         <View style={styles.halfField}>
           <Text style={styles.label}>{t('vreg.state')}</Text>
           <TextInput style={styles.input} placeholder={t('vreg.e_g_andhra_pradesh')}
-            placeholderTextColor="#6B7280" value={state} onChangeText={setState} />
+            placeholderTextColor="#5B6785" value={state} onChangeText={setState} />
         </View>
       </View>
       {knownTowns.length > 0 && !knownTowns.includes(town) && (
@@ -550,7 +551,7 @@ export default function VendorRegisterScreen({ navigation }) {
 
       <Text style={styles.label}>{t('vreg.mobile')}</Text>
       <TextInput style={styles.input} placeholder={t('vreg.10_digit')}
-        placeholderTextColor="#6B7280" value={phone} onChangeText={setPhone}
+        placeholderTextColor="#5B6785" value={phone} onChangeText={setPhone}
         keyboardType="phone-pad" maxLength={10} />
 
       <View style={styles.fieldRow}>
@@ -558,17 +559,17 @@ export default function VendorRegisterScreen({ navigation }) {
           <Text style={styles.label}>{t('vreg.gst_registered')}</Text>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
             <TouchableOpacity onPress={() => setGstRegistered(true)}
-              style={{ flex:1, padding:10, borderRadius:radius.sm, borderWidth:1, borderColor: gstRegistered ? '#1669ef':'#D1D5DB', backgroundColor: gstRegistered ? '#eff6ff':'#fff', alignItems:'center' }}>
+              style={{ flex:1, padding:10, borderRadius:radius.sm, borderWidth:1, borderColor: gstRegistered ? '#1669ef':'#CBD3E3', backgroundColor: gstRegistered ? '#EAF1FE':'#fff', alignItems:'center' }}>
               <Text style={{ color: gstRegistered ? '#1669ef':'#555', fontWeight:'600' }}>{t('vreg.yes')}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => { setGstRegistered(false); setGstin(''); }}
-              style={{ flex:1, padding:10, borderRadius:radius.sm, borderWidth:1, borderColor: !gstRegistered ? '#1669ef':'#D1D5DB', backgroundColor: !gstRegistered ? '#eff6ff':'#fff', alignItems:'center' }}>
+              style={{ flex:1, padding:10, borderRadius:radius.sm, borderWidth:1, borderColor: !gstRegistered ? '#1669ef':'#CBD3E3', backgroundColor: !gstRegistered ? '#EAF1FE':'#fff', alignItems:'center' }}>
               <Text style={{ color: !gstRegistered ? '#1669ef':'#555', fontWeight:'600' }}>{t('vreg.no')}</Text>
             </TouchableOpacity>
           </View>
           {gstRegistered && (
             <TextInput style={[styles.input, { marginTop: 8 }]} placeholder={t('vreg.15_digit_gstin')}
-              placeholderTextColor="#6B7280" value={gstin}
+              placeholderTextColor="#5B6785" value={gstin}
               onChangeText={(v) => setGstin(v.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 15))}
               autoCapitalize="characters" autoCorrect={false} />
           )}
@@ -579,13 +580,13 @@ export default function VendorRegisterScreen({ navigation }) {
         <View style={styles.halfField}>
           <Text style={styles.label}>{t('vreg.pan_optional')}</Text>
           <TextInput style={styles.input} placeholder={t('vreg.10_digit_pan')}
-            placeholderTextColor="#6B7280" value={pan} onChangeText={setPan}
+            placeholderTextColor="#5B6785" value={pan} onChangeText={setPan}
             autoCapitalize="characters" maxLength={10} />
         </View>
         <View style={styles.halfField}>
           <Text style={styles.label}>{t('vreg.fssai_number')}</Text>
           <TextInput style={styles.input} placeholder={t('vreg.14_digit_fssai_required')}
-            placeholderTextColor="#6B7280" value={fssai} onChangeText={setFssai}
+            placeholderTextColor="#5B6785" value={fssai} onChangeText={setFssai}
             keyboardType="numeric" maxLength={14} />
         </View>
       </View>
@@ -593,7 +594,7 @@ export default function VendorRegisterScreen({ navigation }) {
         <View style={{ flex: 1 }}>
           <Text style={styles.label}>{t('vreg.fssai_certificate')}</Text>
           <TouchableOpacity onPress={pickFssaiCert}
-            style={{ borderWidth: 1, borderColor: fssaiCert ? '#16a34a' : '#D1D5DB', borderRadius: radius.sm, padding: 12, alignItems: 'center', backgroundColor: fssaiCert ? '#f0fdf4' : '#fff' }}>
+            style={{ borderWidth: 1, borderColor: fssaiCert ? '#16a34a' : '#CBD3E3', borderRadius: radius.sm, padding: 12, alignItems: 'center', backgroundColor: fssaiCert ? '#f0fdf4' : '#fff' }}>
             <Text style={{ color: fssaiCert ? '#16a34a' : '#9CA3AF', fontWeight: '500' }}>
               {fssaiCert ? t('vreg.certSelected') : t('vreg.uploadCert')}
             </Text>
@@ -639,7 +640,7 @@ export default function VendorRegisterScreen({ navigation }) {
       </View>
 
       <Text style={styles.label}>{t('vreg.delivery_time_mins')}</Text>
-          <TextInput style={[styles.input, { color: '#1669ef', fontWeight: 'bold' }]} placeholder="30" placeholderTextColor="#6B7280"
+          <TextInput style={[styles.input, { color: '#1669ef', fontWeight: 'bold' }]} placeholder="30" placeholderTextColor="#5B6785"
             value={deliveryTime}
             onChangeText={(value) => setDeliveryTime(value.replace(/[^0-9]/g, ''))}
             keyboardType="number-pad"
@@ -671,20 +672,20 @@ export default function VendorRegisterScreen({ navigation }) {
 
       <Text style={styles.label}>{t('vreg.account_holder_name')}</Text>
       <TextInput style={styles.input} placeholder={t('vreg.name_as_per_bank')}
-        placeholderTextColor="#6B7280" value={accountName} onChangeText={setAccountName} />
+        placeholderTextColor="#5B6785" value={accountName} onChangeText={setAccountName} />
 
       <Text style={styles.label}>{t('vreg.bank_name')}</Text>
       <TextInput style={styles.input} placeholder={t('vreg.e_g_sbi_hdfc')}
-        placeholderTextColor="#6B7280" value={bankName} onChangeText={setBankName} />
+        placeholderTextColor="#5B6785" value={bankName} onChangeText={setBankName} />
 
       <Text style={styles.label}>{t('vreg.account_number')}</Text>
       <TextInput style={styles.input} placeholder={t('vreg.enter_account_number')}
-        placeholderTextColor="#6B7280" value={accountNo}
+        placeholderTextColor="#5B6785" value={accountNo}
         onChangeText={(v) => setAccountNo(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={18} />
 
       <Text style={styles.label}>{t('vreg.confirm_account_number')}</Text>
       <TextInput style={styles.input} placeholder={t('vreg.re_enter_account_number')}
-        placeholderTextColor="#6B7280" value={accountNoConfirm}
+        placeholderTextColor="#5B6785" value={accountNoConfirm}
         onChangeText={(v) => setAccountNoConfirm(v.replace(/[^0-9]/g, ''))} keyboardType="number-pad" maxLength={18} />
       {accountNoConfirm.length > 0 && accountNoConfirm !== accountNo && (
         <Text style={{ color: '#B91C1C', fontSize: 12, marginTop: 4 }}>{t('vreg.account_numbers_do_not_match')}</Text>
@@ -692,7 +693,7 @@ export default function VendorRegisterScreen({ navigation }) {
 
       <Text style={styles.label}>{t('vreg.ifsc_code')}</Text>
       <TextInput style={styles.input} placeholder={t('vreg.e_g_sbin0001234')}
-        placeholderTextColor="#6B7280" value={ifsc}
+        placeholderTextColor="#5B6785" value={ifsc}
         onChangeText={(v) => setIfsc(v.toUpperCase())} autoCapitalize="characters" maxLength={11} />
 
       <View style={styles.optionalNote}>
@@ -839,7 +840,7 @@ export default function VendorRegisterScreen({ navigation }) {
           <>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12, paddingHorizontal: 4 }}>
             <TouchableOpacity onPress={() => setAgreedToTerms(!agreedToTerms)}
-              style={{ width: 22, height: 22, borderRadius: radius.sm, borderWidth: 2, borderColor: agreedToTerms ? '#1669ef' : '#D1D5DB', backgroundColor: agreedToTerms ? '#1669ef' : '#fff', alignItems: 'center', justifyContent: 'center', marginTop: 2, marginRight: 10 }}>
+              style={{ width: 22, height: 22, borderRadius: radius.sm, borderWidth: 2, borderColor: agreedToTerms ? '#1669ef' : '#CBD3E3', backgroundColor: agreedToTerms ? '#1669ef' : '#fff', alignItems: 'center', justifyContent: 'center', marginTop: 2, marginRight: 10 }}>
               {agreedToTerms && <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>✓</Text>}
             </TouchableOpacity>
             <Text style={{ flex: 1, fontSize: 12, color: '#444', lineHeight: 18 }}>
@@ -879,7 +880,7 @@ export default function VendorRegisterScreen({ navigation }) {
           }}>
           <View style={{ backgroundColor: '#fff', borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: 24, paddingBottom: 40 }}>
             <Text style={{ fontSize: 18, fontWeight: '700', color: '#111', marginBottom: 6 }}>{t('vreg.verify_phone_number')}</Text>
-            <Text style={{ fontSize: 13, color: '#6B7280', marginBottom: 20 }}>{t('vreg.enter_the_6_digit_otp')}{' '}{phone}</Text>
+            <Text style={{ fontSize: 13, color: '#5B6785', marginBottom: 20 }}>{t('vreg.enter_the_6_digit_otp')}{' '}{phone}</Text>
             <View style={{ marginBottom: 24 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                 {vendorOtp.map((digit, index) => (
@@ -891,8 +892,8 @@ export default function VendorRegisterScreen({ navigation }) {
                       height: 56,
                       borderRadius: radius.md,
                       borderWidth: 1.5,
-                      borderColor: digit ? '#1669ef' : '#E5E7EB',
-                      backgroundColor: digit ? '#eff6ff' : '#F9FAFB',
+                      borderColor: digit ? '#1669ef' : '#E6EAF2',
+                      backgroundColor: digit ? '#EAF1FE' : '#F5F7FC',
                       justifyContent: 'center',
                       alignItems: 'center',
                     }}
@@ -933,7 +934,7 @@ export default function VendorRegisterScreen({ navigation }) {
               {loading ? <ActivityIndicator color="#fff" /> : <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>{t('vreg.verify_register_shop')}</Text>}
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setShowOtpModal(false)}>
-              <Text style={{ textAlign: 'center', color: '#6B7280', fontSize: 14 }}>{t('vreg.cancel')}</Text>
+              <Text style={{ textAlign: 'center', color: '#5B6785', fontSize: 14 }}>{t('vreg.cancel')}</Text>
             </TouchableOpacity>
             <BottomSpace have={40} />
           </View>
@@ -945,18 +946,18 @@ export default function VendorRegisterScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#eff6ff' },
+  container: { flex: 1, backgroundColor: '#EAF1FE' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    borderBottomWidth: 1, borderBottomColor: '#dbeafe', backgroundColor: '#eff6ff',
+    borderBottomWidth: 1, borderBottomColor: '#D6E4FD', backgroundColor: '#EAF1FE',
   },
   backBtn:  { padding: 4, width: 60 },
   backText: { color: '#1669ef', fontSize: 15, fontWeight: '600' },
   logoIconBox: { width: 160, height: 40 },
   tabRow: {
     flexDirection: 'row', margin: 16, borderRadius: radius.lg,
-    backgroundColor: '#E5E7EB', padding: 4,
+    backgroundColor: '#E6EAF2', padding: 4,
   },
   tabActive: {
     flex: 1, backgroundColor: '#fff', borderRadius: radius.md, padding: 10,
@@ -965,23 +966,23 @@ const styles = StyleSheet.create({
   },
   tabActiveText:   { fontWeight: '700', color: '#1669ef', fontSize: 14 },
   tabInactive:     { flex: 1, padding: 10, alignItems: 'center' },
-  tabInactiveText: { color: '#6B7280', fontSize: 14, fontWeight: '500' },
+  tabInactiveText: { color: '#5B6785', fontSize: 14, fontWeight: '500' },
   stepContent:  { flex: 1, paddingHorizontal: 16 },
   stepTitle:    { fontSize: 22, fontWeight: '700', color: '#0f172a', marginTop: 16, marginBottom: 4 },
-  stepSubtitle: { fontSize: 13, color: '#6B7280', marginBottom: 12 },
+  stepSubtitle: { fontSize: 13, color: '#5B6785', marginBottom: 12 },
   progressRow:  { flexDirection: 'row', gap: 6, marginBottom: 20, height: 5 },
   progressDot:  { height: 5, borderRadius: radius.sm },
   label: { fontSize: 13, color: '#444', fontWeight: '600', marginBottom: 6, marginTop: 4 },
   input: {
-    borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.md,
-    padding: 13, fontSize: 15, marginBottom: 12, backgroundColor: '#F9FAFB', color: '#111',
+    borderWidth: 1.5, borderColor: '#E6EAF2', borderRadius: radius.md,
+    padding: 13, fontSize: 15, marginBottom: 12, backgroundColor: '#F5F7FC', color: '#111',
   },
-  inputFilled: { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
+  inputFilled: { borderColor: '#1669ef', backgroundColor: '#EAF1FE' },
   row:         { flexDirection: 'row', gap: 12 },
   halfField:   { flex: 1 },
   passwordWrapper: {
     flexDirection: 'row', alignItems: 'center', borderWidth: 1.5,
-    borderColor: '#E5E7EB', borderRadius: radius.md, backgroundColor: '#F9FAFB',
+    borderColor: '#E6EAF2', borderRadius: radius.md, backgroundColor: '#F5F7FC',
     marginBottom: 12, overflow: 'hidden',
   },
   passwordInput: { flex: 1, padding: 13, fontSize: 15, color: '#111' },
@@ -989,9 +990,9 @@ const styles = StyleSheet.create({
   eyeText:       { fontSize: 13, color: '#1669ef', fontWeight: '600' },
   gpsBtn: { marginBottom: 10 },
   townSuggest: { marginTop: -4, marginBottom: 12 },
-  townSuggestLabel: { fontSize: 12, color: '#6B7280', marginBottom: 6 },
+  townSuggestLabel: { fontSize: 12, color: '#5B6785', marginBottom: 6 },
   townChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  townChip: { borderWidth: 1, borderColor: '#BFDBFE', backgroundColor: '#EFF6FF', borderRadius: 16, paddingVertical: 6, paddingHorizontal: 12 },
+  townChip: { borderWidth: 1, borderColor: '#BFDBFE', backgroundColor: '#EAF1FE', borderRadius: 16, paddingVertical: 6, paddingHorizontal: 12 },
   townChipText: { fontSize: 13, color: '#1669ef', fontWeight: '600' },
   townDetected: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
@@ -1008,15 +1009,15 @@ const styles = StyleSheet.create({
   categoryGrid:    { flexDirection: 'row', flexWrap: 'nowrap', gap: 8, marginBottom: 12 },
   categoryCard: {
     flex: 1,
-    borderWidth: 1.5, borderColor: '#E5E7EB',
-    borderRadius: radius.md, padding: 10, alignItems: 'center', backgroundColor: '#F9FAFB',
+    borderWidth: 1.5, borderColor: '#E6EAF2',
+    borderRadius: radius.md, padding: 10, alignItems: 'center', backgroundColor: '#F5F7FC',
   },
-  categoryCardActive:  { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
+  categoryCardActive:  { borderColor: '#1669ef', backgroundColor: '#EAF1FE' },
   categoryIconBox:     { width: 40, height: 40, borderRadius: radius.md, justifyContent: 'center', alignItems: 'center', marginBottom: 6 },
-  categoryLabel:       { fontSize: 12, color: '#4B5563', fontWeight: '600', textAlign: 'center' },
+  categoryLabel:       { fontSize: 12, color: '#42506F', fontWeight: '600', textAlign: 'center' },
   categoryLabelActive: { color: '#1669ef' },
   feeInfo: {
-    backgroundColor: '#eff6ff', borderRadius: radius.md, padding: 10,
+    backgroundColor: '#EAF1FE', borderRadius: radius.md, padding: 10,
     marginBottom: 12, borderWidth: 1, borderColor: '#bfdbfe',
   },
   feeInfoText:  { fontSize: 13, color: '#1669ef' },
@@ -1027,25 +1028,25 @@ const styles = StyleSheet.create({
   optionalNoteText: { fontSize: 12, color: '#854d0e' },
   toggleRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
   toggleBtn: {
-    flex: 1, borderWidth: 1.5, borderColor: '#E5E7EB',
-    borderRadius: radius.md, padding: 10, alignItems: 'center', backgroundColor: '#F9FAFB',
+    flex: 1, borderWidth: 1.5, borderColor: '#E6EAF2',
+    borderRadius: radius.md, padding: 10, alignItems: 'center', backgroundColor: '#F5F7FC',
   },
   toggleBtnActive:     { borderColor: '#1669ef', backgroundColor: '#1669ef' },
-  toggleBtnText:       { fontSize: 12, color: '#4B5563', fontWeight: '600' },
+  toggleBtnText:       { fontSize: 12, color: '#42506F', fontWeight: '600' },
   toggleBtnTextActive: { color: '#fff' },
 
   // ── Delivery Radius ──────────────────────────────────────────────────────────
-  radiusSubLabel: { fontSize: 12, color: '#6B7280', marginBottom: 10, marginTop: -4 },
+  radiusSubLabel: { fontSize: 12, color: '#5B6785', marginBottom: 10, marginTop: -4 },
   radiusRow:      { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
   radiusChip: {
     paddingHorizontal: 16, paddingVertical: 9, borderRadius: radius.pill,
-    borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB',
+    borderWidth: 1.5, borderColor: '#E6EAF2', backgroundColor: '#F5F7FC',
   },
   radiusChipActive:     { borderColor: '#1669ef', backgroundColor: '#1669ef' },
-  radiusChipText:       { fontSize: 13, fontWeight: '700', color: '#4B5563' },
+  radiusChipText:       { fontSize: 13, fontWeight: '700', color: '#42506F' },
   radiusChipTextActive: { color: '#fff' },
   radiusInfo: {
-    backgroundColor: '#eff6ff', borderRadius: radius.md, padding: 12,
+    backgroundColor: '#EAF1FE', borderRadius: radius.md, padding: 12,
     marginBottom: 12, borderWidth: 1, borderColor: '#bfdbfe',
   },
   radiusInfoText: { fontSize: 13, color: '#1669ef', lineHeight: 18 },
@@ -1053,24 +1054,24 @@ const styles = StyleSheet.create({
 
   weeklyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   dayBtn: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.pill,
-    paddingHorizontal: 14, paddingVertical: 7, backgroundColor: '#F9FAFB',
+    borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.pill,
+    paddingHorizontal: 14, paddingVertical: 7, backgroundColor: '#F5F7FC',
   },
   dayBtnActive:     { backgroundColor: '#1669ef', borderColor: '#1669ef' },
-  dayBtnText:       { fontSize: 13, color: '#4B5563' },
+  dayBtnText:       { fontSize: 13, color: '#42506F' },
   dayBtnTextActive: { color: '#fff', fontWeight: '600' },
   reviewCard: {
-    backgroundColor: '#F9FAFB', borderRadius: radius.lg, padding: 14,
-    marginBottom: 12, borderWidth: 1, borderColor: '#F0F0F0',
+    backgroundColor: '#F5F7FC', borderRadius: radius.lg, padding: 14,
+    marginBottom: 12, borderWidth: 1, borderColor: '#E6EAF2',
   },
   reviewSection: { fontSize: 14, fontWeight: '700', color: '#111', marginBottom: 8 },
-  reviewRow:     { fontSize: 13, color: '#4B5563', marginBottom: 4 },
+  reviewRow:     { fontSize: 13, color: '#42506F', marginBottom: 4 },
   reviewKey:     { fontWeight: '600', color: '#333' },
   approvalNote:  { backgroundColor: '#dcfce7', borderRadius: radius.md, padding: 14, marginBottom: 20 },
   approvalText:  { fontSize: 13, color: '#15803D', lineHeight: 18, fontWeight: '500' },
   footer: {
     padding: 16, paddingBottom: 30,
-    borderTopWidth: 1, borderTopColor: '#dbeafe', backgroundColor: '#eff6ff',
+    borderTopWidth: 1, borderTopColor: '#D6E4FD', backgroundColor: '#EAF1FE',
   },
   nextBtn:           { },
   submitBtn:         { },

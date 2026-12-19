@@ -1,7 +1,8 @@
 // Restaurant side of the pickup check (sir, 17 Dec 2026): shows the order's QR and
 // 4-digit code, for shops without a printer. The delivery partner scans or types it.
 import React from 'react';
-import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Modal, View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from './AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import QRCode from './QRCode';

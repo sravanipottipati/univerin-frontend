@@ -1,7 +1,8 @@
 // Feedback to UNIVERIN, the same screen for buyers, sellers and delivery partners
 // (founder, 18 Dec 2026). The Town Admin and Super Admin read it and can reply here.
 import React, { useCallback, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput } from '../components/AppText';
 import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -12,7 +13,7 @@ import ScreenHeader from '../components/ScreenHeader';
 import { Button } from '../components/ui';
 import useKeyboardAwareScroll from '../hooks/useKeyboardAwareScroll';
 import { useLanguage } from '../i18n';
-import { colors, radius } from '../theme';
+import { colors, radius, lift } from '../theme';
 
 const KINDS = [['idea', 'bulb-outline'], ['problem', 'warning-outline'], ['praise', 'heart-outline'], ['other', 'chatbubble-outline']];
 const MAX = 1000;
@@ -100,7 +101,7 @@ export default function FeedbackScreen({ navigation }) {
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.page },
-  card: { marginBottom: 12, padding: 14, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line },
+  card: { marginBottom: 12, padding: 14, backgroundColor: colors.surface, borderRadius: radius.lg, ...lift },
   label: { fontSize: 14, fontWeight: '700', color: colors.ink, marginBottom: 8 },
   kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
   kind: { flexGrow: 1, flexBasis: '45%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 46, paddingHorizontal: 8, paddingVertical: 6, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineStrong },

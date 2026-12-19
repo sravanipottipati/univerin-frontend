@@ -1,7 +1,8 @@
 // My week: this week against last week, the level, and when and where orders are most
 // (sir, 18 Dec 2026, smart assistant for delivery partners).
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Linking, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -10,7 +11,7 @@ import BottomSpace from '../../components/BottomSpace';
 import { Bar, LEVELS, clockHour } from '../../components/PartnerGoal';
 import ScreenHeader from '../../components/ScreenHeader';
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 
 const rupees = (v) => `₹${Math.round(Number(v) || 0).toLocaleString('en-IN')}`;
 const HEAT = { high: '#15803D', medium: '#86EFAC', low: '#DCFCE7' };
@@ -162,12 +163,12 @@ const s = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   retry: { padding: 40, alignItems: 'center' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 },
-  tile: { flexGrow: 1, flexBasis: '45%', padding: 14, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line },
+  tile: { flexGrow: 1, flexBasis: '45%', padding: 14, backgroundColor: colors.surface, borderRadius: radius.lg, ...lift },
   value: { fontSize: 20, lineHeight: 26, fontWeight: '800', color: colors.ink, marginTop: 6 },
   meta: { fontSize: 13, lineHeight: 18, color: colors.ink2 },
   change: { fontSize: 13, fontWeight: '800', marginTop: 4 },
   hint: { fontSize: 12, lineHeight: 17, color: colors.muted, marginTop: 8 },
-  card: { marginTop: 12, padding: 14, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line },
+  card: { marginTop: 12, padding: 14, backgroundColor: colors.surface, borderRadius: radius.lg, ...lift },
   title: { fontSize: 15, fontWeight: '800', color: colors.ink },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 132, marginTop: 8 },
   col: { flex: 1, alignItems: 'center', gap: 4 },

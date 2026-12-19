@@ -2,16 +2,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState, useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   ScrollView, Alert, ActivityIndicator, Image,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage, LANGUAGES } from '../../i18n';
 import { useIsFocused } from '@react-navigation/native';
 import client from '../../api/client';
-import { colors, radius, type } from '../../theme';
+import { colors, radius, type, lift } from '../../theme';
 import Constants from 'expo-constants';
 
 export default function ProfileScreen({ navigation }) {
@@ -220,15 +221,15 @@ export default function ProfileScreen({ navigation }) {
   // Grouped menu (buyer redesign, Dec 2026). Each row: icon tile, title, one-line description.
   const sections = [
     { title: t('profile.sec.account'), rows: [
-      { icon: 'location-outline', tint: '#EFF6FF', color: '#1257C7', label: t('profile.addresses'), sub: t('profile.addressesSub'), screen: 'Address' },
+      { icon: 'location-outline', tint: '#EAF1FE', color: '#1257C7', label: t('profile.addresses'), sub: t('profile.addressesSub'), screen: 'Address' },
     ] },
     { title: t('profile.sec.orders'), rows: [
-      { icon: 'receipt-outline', tint: '#EFF6FF', color: '#1257C7', label: t('orders.title'), sub: t('profile.ordersSub'), screen: 'MyOrders' },
+      { icon: 'receipt-outline', tint: '#EAF1FE', color: '#1257C7', label: t('orders.title'), sub: t('profile.ordersSub'), screen: 'MyOrders' },
       { icon: 'heart-outline', tint: '#FEF2F2', color: '#DC2626', label: t('profile.wishlist'), sub: t('profile.wishlistSub'), screen: 'Wishlist' },
       { icon: 'ticket-outline', tint: '#FFFBEB', color: '#B45309', label: t('coupons.mine'), sub: t('coupons.mineSub'), screen: 'MyCoupons' },
     ] },
     { title: t('profile.sec.support'), rows: [
-      { icon: 'headset-outline', tint: '#EFF6FF', color: '#1257C7', label: t('profile.help'), sub: t('profile.helpSub'), screen: 'HelpSupport' },
+      { icon: 'headset-outline', tint: '#EAF1FE', color: '#1257C7', label: t('profile.help'), sub: t('profile.helpSub'), screen: 'HelpSupport' },
       { icon: 'chatbubble-ellipses-outline', tint: '#FFFBEB', color: '#B45309', label: t('fb.title'), sub: t('fb.sub'), screen: 'Feedback' },
       { icon: 'call-outline', tint: '#F0FDF4', color: '#15803D', label: t('profile.contact'), sub: t('profile.contactSub'), screen: 'ContactUs' },
       ...(canChoose ? [{ icon: 'language-outline', tint: '#F5F3FF', color: '#6D28D9', label: t('lang.title'),
@@ -237,10 +238,10 @@ export default function ProfileScreen({ navigation }) {
     { title: t('profile.sec.policies'), rows: [
       { icon: 'lock-closed-outline', tint: '#FFF7ED', color: '#B45309', label: t('profile.privacy'), screen: 'PrivacyPolicy' },
       { icon: 'document-text-outline', tint: '#F5F3FF', color: '#6D28D9', label: t('profile.terms'), screen: 'TermsAndConditions' },
-      { icon: 'refresh-outline', tint: '#EFF6FF', color: '#1257C7', label: t('profile.refund'), screen: 'RefundPolicy' },
+      { icon: 'refresh-outline', tint: '#EAF1FE', color: '#1257C7', label: t('profile.refund'), screen: 'RefundPolicy' },
     ] },
     ...(isAdmin ? [{ title: t('menu.admin'), rows: [
-      { icon: 'construct-outline', tint: '#F3F4F6', color: '#374151', label: t('menu.admin'), screen: 'Admin' },
+      { icon: 'construct-outline', tint: '#EEF2F9', color: '#42506F', label: t('menu.admin'), screen: 'Admin' },
     ] }] : []),
   ];
 
@@ -249,7 +250,7 @@ export default function ProfileScreen({ navigation }) {
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn} accessibilityLabel={t('shop.back')}>
-          <Ionicons name="arrow-back" size={22} color="#111827" />
+          <Ionicons name="arrow-back" size={22} color="#0B1F4D" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('profile.title')}</Text>
         <TouchableOpacity style={styles.logoutTop} onPress={handleLogout}>
@@ -301,7 +302,7 @@ export default function ProfileScreen({ navigation }) {
                   {row.sub ? <Text style={styles.rowSub}>{row.sub}</Text> : null}
                 </View>
                 {row.value ? <Text style={styles.rowValue}>{row.value}</Text> : null}
-                <Ionicons name="chevron-forward" size={18} color="#6B7280" />
+                <Ionicons name="chevron-forward" size={18} color="#5B6785" />
               </TouchableOpacity>
             ))}
           </View>
@@ -318,7 +319,7 @@ export default function ProfileScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
+  container: { flex: 1, backgroundColor: '#F5F7FC' },
 
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 8, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line },
   headerTitle: { ...type.title, color: colors.ink, flex: 1, marginLeft: 4 },
@@ -343,22 +344,22 @@ const styles = StyleSheet.create({
     position: 'absolute', bottom: 0, right: 0,
     backgroundColor: '#fff', borderRadius: radius.md,
     width: 24, height: 24, justifyContent: 'center', alignItems: 'center',
-    borderWidth: 1, borderColor: '#E5E7EB',
+    borderWidth: 1, borderColor: '#E6EAF2',
   },
   cameraIconText: { fontSize: 12 },
   avatarText:     { color: '#fff', fontSize: 28, fontWeight: 'bold' },
   editIconBtn: {
     position: 'absolute', right: 0, top: 0,
     width: 32, height: 32, borderRadius: radius.lg,
-    backgroundColor: '#F3F4F6', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#EEF2F9', justifyContent: 'center', alignItems: 'center',
   },
   editIcon:     { fontSize: 14 },
-  tapPhotoHint: { fontSize: 12, color: '#6B7280', marginBottom: 8, textAlign: 'center' },
+  tapPhotoHint: { fontSize: 12, color: '#5B6785', marginBottom: 8, textAlign: 'center' },
   userName: { ...type.title, color: colors.ink },
   userPhone: { ...type.small, color: colors.ink2, marginTop: 2 },
-  userEmail:    { fontSize: 13, color: '#6B7280', marginBottom: 6, textAlign: 'center' },
+  userEmail:    { fontSize: 13, color: '#5B6785', marginBottom: 6, textAlign: 'center' },
   townBadge: {
-    backgroundColor: '#eff6ff', borderRadius: radius.pill,
+    backgroundColor: '#EAF1FE', borderRadius: radius.pill,
     paddingHorizontal: 12, paddingVertical: 4, marginTop: 4,
   },
   townBadgeText: { fontSize: 12, color: '#1669ef', fontWeight: '500' },
@@ -371,15 +372,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'center', padding: 16,
   },
-  menuItemBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
+  menuItemBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F7FC' },
   menuLeft:       { flexDirection: 'row', alignItems: 'center', gap: 12 },
   menuIconBox: {
     width: 36, height: 36, borderRadius: radius.pill,
-    backgroundColor: '#F3F4F6', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#EEF2F9', justifyContent: 'center', alignItems: 'center',
   },
   menuIcon:  { fontSize: 18 },
   menuLabel: { fontSize: 14, color: '#111', fontWeight: '500' },
-  menuArrow: { fontSize: 20, color: '#6B7280' },
+  menuArrow: { fontSize: 20, color: '#5B6785' },
 
   logoutBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
@@ -392,13 +393,13 @@ const styles = StyleSheet.create({
 
   bottomTab: {
     flexDirection: 'row', backgroundColor: '#fff',
-    borderTopWidth: 1, borderTopColor: '#F0F0F0',
+    borderTopWidth: 1, borderTopColor: '#E6EAF2',
     paddingBottom: 24, paddingTop: 10,
     position: 'absolute', bottom: 0, left: 0, right: 0,
   },
   tabItem:        { flex: 1, alignItems: 'center' },
-  tabIcon:        { fontSize: 22, marginBottom: 2, color: '#6B7280' },
-  tabLabel:       { fontSize: 12, color: '#6B7280' },
+  tabIcon:        { fontSize: 22, marginBottom: 2, color: '#5B6785' },
+  tabLabel:       { fontSize: 12, color: '#5B6785' },
   tabLabelActive: { fontSize: 12, color: '#1669ef', fontWeight: 'bold' },
 
   // Buyer redesign (Dec 2026)
@@ -413,7 +414,7 @@ const styles = StyleSheet.create({
   editBtn:       { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 40, paddingHorizontal: 12, borderRadius: radius.pill,
                    borderWidth: 1.5, borderColor: colors.brand600, backgroundColor: colors.surface },
   editBtnText:   { ...type.small, fontWeight: '700', color: colors.brand600 },
-  section:       { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, paddingTop: 12, marginTop: 12 },
+  section:       { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, paddingHorizontal: 14, paddingTop: 12, marginTop: 12 },
   sectionTitle:  { ...type.bodyBold, color: colors.ink, marginBottom: 4 },
   row:           { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 8 },
   rowBorder:     { borderBottomWidth: 1, borderBottomColor: colors.line },

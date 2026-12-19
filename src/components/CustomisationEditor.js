@@ -1,6 +1,7 @@
 // Seller side of buyer customisation: option groups on a food item.
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, Switch, StyleSheet, Alert } from 'react-native';
+import { View, TouchableOpacity, Switch, StyleSheet, Alert } from 'react-native';
+import { Text, TextInput } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { CUSTOMISATION_TEMPLATES, TEMPLATE_LABEL } from '../utils/customisation';
 
@@ -79,7 +80,7 @@ export default function CustomisationEditor({ groups, onChange, shopType }) {
         <View key={i} style={s.group}>
           <View style={s.row}>
             <TextInput style={[s.input, { flex: 1 }]} value={g.name} onChangeText={v => set(i, { name: v })}
-              placeholder={tr('cedit.name_e_g_sugar_level')} placeholderTextColor="#6B7280" maxLength={40} />
+              placeholder={tr('cedit.name_e_g_sugar_level')} placeholderTextColor="#5B6785" maxLength={40} />
             <TouchableOpacity onPress={() => removeGroup(i)} style={{ padding: 6 }}>
               <Ionicons name="trash-outline" size={20} color="#DC2626" />
             </TouchableOpacity>
@@ -95,7 +96,7 @@ export default function CustomisationEditor({ groups, onChange, shopType }) {
           <View style={[s.row, { justifyContent: 'space-between', marginTop: 6 }]}>
             <Text style={s.small}>{tr('cedit.buyer_must_choose_required')}</Text>
             <Switch value={!!g.required} onValueChange={v => set(i, { required: v })}
-              trackColor={{ true: '#93C5FD', false: '#D1D5DB' }} thumbColor={g.required ? BLUE : '#F9FAFB'} />
+              trackColor={{ true: '#93C5FD', false: '#CBD3E3' }} thumbColor={g.required ? BLUE : '#F5F7FC'} />
           </View>
 
           {(g.type === 'single' || g.type === 'multi') && (
@@ -108,12 +109,12 @@ export default function CustomisationEditor({ groups, onChange, shopType }) {
               {(g.options || []).map((o, j) => (
                 <View key={j} style={[s.row, { marginTop: 6 }]}>
                   <TextInput style={[s.input, { flex: 1 }]} value={o.name} onChangeText={v => setOption(i, j, { name: v })}
-                    placeholder={tr('cedit.e_g_less_sugar')} placeholderTextColor="#6B7280" maxLength={40} />
+                    placeholder={tr('cedit.e_g_less_sugar')} placeholderTextColor="#5B6785" maxLength={40} />
                   <TextInput style={[s.input, { width: 92 }]} value={String(o.price ?? '')} keyboardType="decimal-pad"
-                    onChangeText={v => setOption(i, j, { price: v.replace(/[^0-9.]/g, '') })} placeholder="0" placeholderTextColor="#6B7280" />
+                    onChangeText={v => setOption(i, j, { price: v.replace(/[^0-9.]/g, '') })} placeholder="0" placeholderTextColor="#5B6785" />
                   <TouchableOpacity style={{ width: 30, alignItems: 'center' }}
                     onPress={() => set(i, { options: g.options.filter((_, k) => k !== j) })}>
-                    <Ionicons name="close-circle-outline" size={20} color="#4B5563" />
+                    <Ionicons name="close-circle-outline" size={20} color="#42506F" />
                   </TouchableOpacity>
                 </View>
               ))}
@@ -142,18 +143,18 @@ export default function CustomisationEditor({ groups, onChange, shopType }) {
 }
 
 const s = StyleSheet.create({
-  title:        { fontSize: 15, fontWeight: '700', color: '#111827' },
-  optional:     { fontSize: 13, fontWeight: '400', color: '#4B5563' },
-  hint:         { fontSize: 12, color: '#4B5563', marginTop: 4 },
-  template:     { flexDirection: 'row', gap: 6, alignItems: 'flex-start', backgroundColor: '#EFF6FF', borderRadius: radius.md, padding: 10, marginTop: 10 },
+  title:        { fontSize: 15, fontWeight: '700', color: '#0B1F4D' },
+  optional:     { fontSize: 13, fontWeight: '400', color: '#42506F' },
+  hint:         { fontSize: 12, color: '#42506F', marginTop: 4 },
+  template:     { flexDirection: 'row', gap: 6, alignItems: 'flex-start', backgroundColor: '#EAF1FE', borderRadius: radius.md, padding: 10, marginTop: 10 },
   templateText: { flex: 1, fontSize: 13, color: '#1257C7', fontWeight: '600' },
-  group:        { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, marginTop: 10 },
+  group:        { borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md, padding: 12, marginTop: 10 },
   row:          { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  input:        { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: '#111827', backgroundColor: '#fff' },
-  type:         { borderWidth: 1.5, borderColor: '#E5E7EB', borderRadius: radius.lg, paddingHorizontal: 10, paddingVertical: 5 },
-  typeOn:       { borderColor: BLUE, backgroundColor: '#EFF6FF' },
-  typeText:     { fontSize: 12.5, fontWeight: '600', color: '#4B5563' },
-  small:        { fontSize: 12.5, color: '#4B5563' },
+  input:        { borderWidth: 1, borderColor: '#CBD3E3', borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: '#0B1F4D', backgroundColor: '#fff' },
+  type:         { borderWidth: 1.5, borderColor: '#E6EAF2', borderRadius: radius.lg, paddingHorizontal: 10, paddingVertical: 5 },
+  typeOn:       { borderColor: BLUE, backgroundColor: '#EAF1FE' },
+  typeText:     { fontSize: 12.5, fontWeight: '600', color: '#42506F' },
+  small:        { fontSize: 12.5, color: '#42506F' },
   link:         { fontSize: 14, fontWeight: '700', color: BLUE },
   add:          { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 10, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: BLUE },
   addText:      { fontSize: 15, fontWeight: '700', color: BLUE },

@@ -1,6 +1,7 @@
 // Delivery partner profile (redesign, 13 Dec 2026). Logout now stops GPS sharing first.
 import React, { useCallback, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Alert, ScrollView, ActivityIndicator } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,7 +11,7 @@ import Constants from 'expo-constants';
 import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 import { useLanguage, LANGUAGES } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import PartnerTabs from '../../components/PartnerTabs';
 import { DP_LOCATION_TASK } from '../../tasks/locationTask';
 import { saveDutyChoice } from '../../tasks/duty';
@@ -155,7 +156,7 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
   title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.ink },
   bell: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, overflow: 'hidden' },
   who: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   logo: { width: 52, height: 52, borderRadius: radius.md, backgroundColor: colors.brand50, borderWidth: 1, borderColor: colors.brand100, alignItems: 'center', justifyContent: 'center' },
   logoText: { fontSize: 20, fontWeight: '800', color: colors.brand700 },

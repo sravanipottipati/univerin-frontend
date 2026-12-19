@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, TextInput, Linking, Alert,
+  View, TouchableOpacity, StyleSheet,
+  ScrollView, Linking, Alert,
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage, translate } from '../../i18n';
@@ -110,11 +111,11 @@ export default function HelpSupportScreen({ navigation }) {
 
         {/* Search */}
         <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color="#6B7280" />
+          <Ionicons name="search" size={18} color="#5B6785" />
           <TextInput
             style={styles.searchInput}
             placeholder={t('help.search_help_topics')}
-            placeholderTextColor="#6B7280"
+            placeholderTextColor="#5B6785"
             value={search}
             onChangeText={setSearch}
           />
@@ -173,7 +174,7 @@ export default function HelpSupportScreen({ navigation }) {
 
           {/* Email */}
           <TouchableOpacity style={styles.contactItem} onPress={openEmail}>
-            <View style={[styles.contactIconBox, { backgroundColor: '#eff6ff' }]}>
+            <View style={[styles.contactIconBox, { backgroundColor: '#EAF1FE' }]}>
               <Ionicons name="mail-outline" size={24} color="#1669EF" />
             </View>
             <View style={styles.contactInfo}>
@@ -212,22 +213,22 @@ export default function HelpSupportScreen({ navigation }) {
         <View style={{ height: 80 }} />
       </ScrollView>
       {/* Bottom Tab */}
-      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingBottom: Math.max(insets.bottom, 20), paddingTop: 10 }}>
+      <View style={{ flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#E6EAF2', paddingBottom: Math.max(insets.bottom, 20), paddingTop: 10 }}>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Home' })}>
           <Ionicons name="home-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('help.home')}</Text>
+          <Text style={{ fontSize: 12, color: '#5B6785' }}>{t('help.home')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Cart' })}>
           <Ionicons name="cart-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('help.cart')}</Text>
+          <Text style={{ fontSize: 12, color: '#5B6785' }}>{t('help.cart')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'MyOrders' })}>
           <Ionicons name="receipt-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('help.orders')}</Text>
+          <Text style={{ fontSize: 12, color: '#5B6785' }}>{t('help.orders')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => navigation.navigate('BuyerTabs', { screen: 'Profile' })}>
           <Ionicons name="person-outline" size={25} color="#9CA3AF" />
-          <Text style={{ fontSize: 12, color: '#6B7280' }}>{t('help.profile')}</Text>
+          <Text style={{ fontSize: 12, color: '#5B6785' }}>{t('help.profile')}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -240,7 +241,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
+    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2',
   },
   backBtn:     { width: 36, height: 36, justifyContent: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
@@ -286,21 +287,21 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.lg,
     marginHorizontal: 16, marginBottom: 16, overflow: 'hidden', borderWidth: 1, borderColor: colors.line },
   faqItem:       { padding: 16 },
-  faqItemBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
+  faqItemBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F7FC' },
   faqRow:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   faqQuestion:   { fontSize: 14, fontWeight: '600', color: '#111', flex: 1, paddingRight: 8 },
-  faqArrow:      { fontSize: 12, color: '#6B7280' },
-  faqAnswer:     { fontSize: 13, color: '#4B5563', marginTop: 10, lineHeight: 20 },
+  faqArrow:      { fontSize: 12, color: '#5B6785' },
+  faqAnswer:     { fontSize: 13, color: '#42506F', marginTop: 10, lineHeight: 20 },
 
   noResult:     { padding: 24, alignItems: 'center' },
-  noResultText: { fontSize: 14, color: '#6B7280', marginBottom: 8 },
+  noResultText: { fontSize: 14, color: '#5B6785', marginBottom: 8 },
   noResultLink: { fontSize: 14, color: '#25D366', fontWeight: '600' },
 
   contactCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg,
     marginHorizontal: 16, marginBottom: 16, overflow: 'hidden', borderWidth: 1, borderColor: colors.line },
   contactItem:    { flexDirection: 'row', alignItems: 'center', padding: 16 },
-  contactDivider: { height: 1, backgroundColor: '#F6F7F9', marginHorizontal: 16 },
+  contactDivider: { height: 1, backgroundColor: '#F5F7FC', marginHorizontal: 16 },
   contactIconBox: {
     width: 44, height: 44, borderRadius: radius.pill,
     justifyContent: 'center', alignItems: 'center', marginRight: 12,
@@ -308,12 +309,12 @@ const styles = StyleSheet.create({
   contactIcon:  { fontSize: 22 },
   contactInfo:  { flex: 1 },
   contactTitle: { fontSize: 14, fontWeight: '600', color: '#111', marginBottom: 2 },
-  contactSub:   { fontSize: 12, color: '#6B7280' },
-  contactArrow: { fontSize: 20, color: '#6B7280' },
+  contactSub:   { fontSize: 12, color: '#5B6785' },
+  contactArrow: { fontSize: 20, color: '#5B6785' },
 
   addressCard: {
     backgroundColor: colors.surface, borderRadius: radius.lg,
     marginHorizontal: 16, marginBottom: 16, padding: 16, borderWidth: 1, borderColor: colors.line },
   addressTitle: { fontSize: 14, fontWeight: 'bold', color: '#111', marginBottom: 10 },
-  addressText:  { fontSize: 13, color: '#4B5563', lineHeight: 22 },
+  addressText:  { fontSize: 13, color: '#42506F', lineHeight: 22 },
 });

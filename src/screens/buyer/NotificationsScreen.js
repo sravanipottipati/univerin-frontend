@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, RefreshControl, Alert } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, RefreshControl, Alert } from 'react-native';
+import { Text } from '../../components/AppText';
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';
 import { colors, radius, type } from '../../theme';
@@ -23,7 +24,7 @@ const TYPE_STYLE = {
   refund:           { icon: 'wallet-outline',           tint: colors.success50, color: colors.success700 },
   welcome:          { icon: 'megaphone-outline',        tint: '#F5F3FF',        color: '#6D28D9' },
 };
-const FALLBACK = { icon: 'notifications-outline', tint: '#F3F4F6', color: colors.ink2 };
+const FALLBACK = { icon: 'notifications-outline', tint: '#EEF2F9', color: colors.ink2 };
 
 const groupOf = (n) => {
   if (/^(order_|new_order|delivery_offer|refund)/.test(n.type)) return 'orders';

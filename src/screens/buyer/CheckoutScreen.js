@@ -3,9 +3,10 @@ import CouponCard from './checkout/CouponCard';
 import CustomisationLines from '../../components/CustomisationLines';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, KeyboardAvoidingView, Platform, TextInput, ActivityIndicator, Alert,
+  View, TouchableOpacity, StyleSheet,
+  ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator, Alert,
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -941,7 +942,7 @@ export default function CheckoutScreen({ navigation, route }) {
           renderLoading={() => (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
               <ActivityIndicator size="large" color="#1669ef" />
-              <Text style={{ marginTop: 12, color: '#6B7280' }}>{t('checkout.loadingPayment')}</Text>
+              <Text style={{ marginTop: 12, color: '#5B6785' }}>{t('checkout.loadingPayment')}</Text>
             </View>
           )}
         />
@@ -1037,7 +1038,7 @@ export default function CheckoutScreen({ navigation, route }) {
 
           <View style={styles.card}>
             <CardHead icon="create-outline" title={t('checkout.instructions')} optional={t('checkout.optional')} />
-            <TextInput style={styles.noteInput} placeholder={t('checkout.instructionsPlaceholder')} placeholderTextColor="#6B7280" value={note} onChangeText={setNote} multiline numberOfLines={2} />
+            <TextInput style={styles.noteInput} placeholder={t('checkout.instructionsPlaceholder')} placeholderTextColor="#5B6785" value={note} onChangeText={setNote} multiline numberOfLines={2} />
           </View>
 
           <View style={{ height: 100 }} />

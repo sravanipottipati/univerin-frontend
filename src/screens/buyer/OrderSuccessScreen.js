@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   ScrollView, Animated,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
@@ -64,7 +65,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
             </Text>
           </View>
           {/* Estimated Delivery Time */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, backgroundColor: '#EFF6FF', paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, backgroundColor: '#EAF1FE', paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill }}>
             <Ionicons name="time-outline" size={16} color="#1669ef" />
             <Text style={{ fontSize: 13, color: '#1669ef', fontWeight: '700', flexShrink: 1 }}>
               {t('succ.estimated_delivery')}{' '}{order?.estimated_delivery_time || 30}-{(order?.estimated_delivery_time || 30) + 15}{' '}{t('succ.mins')}
@@ -190,7 +191,7 @@ export default function OrderSuccessScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
+  container: { flex: 1, backgroundColor: '#F5F7FC' },
 
   successTop: {
     alignItems: 'center', paddingTop: 60,
@@ -208,14 +209,14 @@ const styles = StyleSheet.create({
     marginBottom: 10, textAlign: 'center',
   },
   successSubtitle: {
-    fontSize: 14, color: '#6B7280',
+    fontSize: 14, color: '#5B6785',
     textAlign: 'center', lineHeight: 22, marginBottom: 20,
   },
   orderIdPill: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: '#eff6ff', borderRadius: radius.pill,
+    backgroundColor: '#EAF1FE', borderRadius: radius.pill,
     paddingHorizontal: 16, paddingVertical: 8,
-    borderWidth: 1, borderColor: '#dbeafe',
+    borderWidth: 1, borderColor: '#D6E4FD',
   },
   orderIdText: { fontSize: 13, color: '#1669ef', fontWeight: '700' },
 
@@ -223,14 +224,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: radius.lg,
     marginHorizontal: 16, marginBottom: 12, padding: 16, borderWidth: 1, borderColor: colors.line },
   cardTitle: { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 14 },
-  divider:   { height: 1, backgroundColor: '#F6F7F9', marginVertical: 4 },
+  divider:   { height: 1, backgroundColor: '#F5F7FC', marginVertical: 4 },
 
   detailRow: {
     flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'center', paddingVertical: 8,
   },
   detailLeft:  { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  detailLabel: { fontSize: 13, color: '#6B7280' },
+  detailLabel: { fontSize: 13, color: '#5B6785' },
   detailValue: { fontSize: 13, fontWeight: '600', color: '#111' },
 
   shopRow:       { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -241,26 +242,26 @@ const styles = StyleSheet.create({
   shopAvatarText: { color: '#fff', fontSize: 20, fontWeight: 'bold' },
   shopInfo:       { flex: 1 },
   shopName:       { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 2 },
-  shopLocation:   { fontSize: 12, color: '#6B7280' },
+  shopLocation:   { fontSize: 12, color: '#5B6785' },
   statusBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: '#eff6ff', borderRadius: radius.pill,
+    backgroundColor: '#EAF1FE', borderRadius: radius.pill,
     paddingHorizontal: 12, paddingVertical: 6,
   },
   statusDot: { width: 6, height: 6, borderRadius: radius.sm, backgroundColor: '#1669ef' },
   statusText: { fontSize: 12, color: '#1669ef', fontWeight: '600' },
 
   addressRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  addressText: { fontSize: 14, color: '#4B5563', lineHeight: 20, flex: 1 },
+  addressText: { fontSize: 14, color: '#42506F', lineHeight: 20, flex: 1 },
 
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
-  stepText: { fontSize: 13, color: '#6B7280' },
+  stepText: { fontSize: 13, color: '#5B6785' },
 
   trackBtn: { marginHorizontal: 16, marginBottom: 12 },
 
   homeBtn: {
     backgroundColor: '#fff', borderRadius: radius.lg,
-    borderWidth: 1.5, borderColor: '#dbeafe',
+    borderWidth: 1.5, borderColor: '#D6E4FD',
     marginHorizontal: 16, marginBottom: 12,
     padding: 16, alignItems: 'center',
     flexDirection: 'row', justifyContent: 'center', gap: 8,
@@ -268,11 +269,11 @@ const styles = StyleSheet.create({
   homeBtnText: { color: '#1669ef', fontSize: 16, fontWeight: '600' },
   bottomTab: {
     flexDirection: 'row', backgroundColor: '#fff',
-    borderTopWidth: 1, borderTopColor: '#F0F0F0',
+    borderTopWidth: 1, borderTopColor: '#E6EAF2',
     paddingBottom: 24, paddingTop: 10,
     position: 'absolute', bottom: 0, left: 0, right: 0,
   },
   tabItem:        { flex: 1, alignItems: 'center', gap: 3 },
-  tabLabel:       { fontSize: 12, color: '#6B7280' },
+  tabLabel:       { fontSize: 12, color: '#5B6785' },
   tabLabelActive: { fontSize: 12, color: '#1669ef', fontWeight: 'bold' },
 });

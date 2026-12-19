@@ -1,10 +1,11 @@
 // Printer settings: find, pair, save and test a Bluetooth receipt printer (founder, 15 Dec 2026).
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert, ScrollView, Switch, ActivityIndicator, Linking } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Alert, ScrollView, Switch, ActivityIndicator, Linking } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import { Button, Badge } from '../../components/ui';
 import ScreenHeader from '../../components/ScreenHeader';
 import {
@@ -158,7 +159,7 @@ export default function VendorPrinterScreen({ navigation }) {
 const s = StyleSheet.create({
   page:   { flex: 1, backgroundColor: colors.page },
   body:   { padding: 16, paddingBottom: 40 },
-  card:   { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: 16 },
+  card:   { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, padding: 16 },
   line:   { flexDirection: 'row', alignItems: 'center', gap: 10 },
   flex:   { flex: 1 },
   gap:    { marginTop: 16 },

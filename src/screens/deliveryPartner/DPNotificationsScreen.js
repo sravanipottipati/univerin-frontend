@@ -1,8 +1,9 @@
 import React, { useState, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity, FlatList,
+  View, StyleSheet, TouchableOpacity, FlatList,
   ActivityIndicator, RefreshControl,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
@@ -83,12 +84,12 @@ export default function DPNotificationsScreen({ navigation }) {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
         ListEmptyComponent={
           <View style={styles.emptyState}>
-            <Ionicons name="notifications-outline" size={48} color="#D1D5DB" />
+            <Ionicons name="notifications-outline" size={48} color="#CBD3E3" />
             <Text style={styles.emptyText}>{t('dpnotif.no_notifications_yet')}</Text>
           </View>
         }
         renderItem={({ item }) => {
-          const typeInfo = TYPE_ICONS[item.type] || { icon: 'notifications-outline', color: '#6B7280' };
+          const typeInfo = TYPE_ICONS[item.type] || { icon: 'notifications-outline', color: '#5B6785' };
           return (
             <TouchableOpacity
               style={[styles.notifCard, !item.is_read && styles.notifCardUnread]}
@@ -109,7 +110,7 @@ export default function DPNotificationsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
+  container: { flex: 1, backgroundColor: '#F5F7FC' },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   backBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 2,
@@ -117,15 +118,15 @@ const styles = StyleSheet.create({
     paddingVertical: 8, paddingRight: 12,
   },
   backBtnText: { fontSize: 16, color: '#1669ef', fontWeight: '600' },
-  title: { fontSize: 22, fontWeight: '700', color: '#111827', marginBottom: 16 },
+  title: { fontSize: 22, fontWeight: '700', color: '#0B1F4D', marginBottom: 16 },
   emptyState: { alignItems: 'center', justifyContent: 'center', paddingTop: 80, gap: 8 },
-  emptyText: { fontSize: 15, color: '#6B7280', fontWeight: '600' },
+  emptyText: { fontSize: 15, color: '#5B6785', fontWeight: '600' },
   notifCard: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 12,
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 14, marginBottom: 10, backgroundColor: '#fff',
+    borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md, padding: 14, marginBottom: 10, backgroundColor: '#fff',
   },
-  notifCardUnread: { backgroundColor: '#EFF6FF', borderColor: '#BFDBFE' },
-  notifTitle: { fontSize: 14, fontWeight: '700', color: '#111827' },
-  notifMessage: { fontSize: 13, color: '#6B7280', marginTop: 2 },
+  notifCardUnread: { backgroundColor: '#EAF1FE', borderColor: '#BFDBFE' },
+  notifTitle: { fontSize: 14, fontWeight: '700', color: '#0B1F4D' },
+  notifMessage: { fontSize: 13, color: '#5B6785', marginTop: 2 },
   unreadDot: { width: 8, height: 8, borderRadius: radius.sm, backgroundColor: '#1669ef', marginTop: 4 },
 });

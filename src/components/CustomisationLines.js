@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './AppText';
 import { customisationRows } from '../utils/customisation';
 import { radius } from '../theme';
 
@@ -10,7 +11,7 @@ export default function CustomisationLines({ lines, style, highlight }) {
   return (
     <View style={[highlight && { backgroundColor: '#FFFBEB', borderRadius: radius.sm, padding: 8, marginTop: 6 }, style]}>
       {rows.map(r => (
-        <Text key={r} style={{ fontSize: 12.5, color: highlight ? '#78350F' : '#4B5563', marginTop: 2, lineHeight: 17 }}>{r}</Text>
+        <Text key={r} style={{ fontSize: 12.5, color: highlight ? '#78350F' : '#42506F', marginTop: 2, lineHeight: 17 }}>{r}</Text>
       ))}
     </View>
   );

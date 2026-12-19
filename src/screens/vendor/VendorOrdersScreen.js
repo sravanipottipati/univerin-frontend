@@ -2,15 +2,16 @@
 // with the next step as a button on every order.
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator,
-  RefreshControl, TextInput,
+  View, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator,
+  RefreshControl, 
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import CardGrid from '../../components/CardGrid';
 import SellerOrderCard from '../../components/SellerOrderCard';
 import useOrderActions from '../../hooks/useOrderActions';
@@ -177,7 +178,7 @@ const styles = StyleSheet.create({
 
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
 
-  empty: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, alignItems: 'center', padding: 28, gap: 6 },
+  empty: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, alignItems: 'center', padding: 28, gap: 6 },
   emptyTitle: { fontSize: 15, fontWeight: '700', color: colors.ink, textAlign: 'center' },
   emptySub: { fontSize: 13, color: colors.muted, textAlign: 'center' },
 });

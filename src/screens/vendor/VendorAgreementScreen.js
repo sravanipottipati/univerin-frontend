@@ -1,11 +1,12 @@
 // "My agreement": the commission, fees and rules this restaurant works under.
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import ScreenHeader from '../../components/ScreenHeader';
 import BottomSpace from '../../components/BottomSpace';
 
@@ -116,22 +117,22 @@ export default function VendorAgreementScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
-  card: { backgroundColor: '#fff', borderRadius: radius.lg, borderWidth: 1, borderColor: '#E5E7EB', padding: 16, marginBottom: 12 },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: '#111827', marginBottom: 6 },
-  sub: { fontSize: 12, color: '#6B7280', marginBottom: 6 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F3F4F6', gap: 12 },
-  k: { fontSize: 14, color: '#4B5563', flex: 1 },
-  v: { fontSize: 14, fontWeight: '700', color: '#111827', flexShrink: 1, textAlign: 'right' },
-  line: { fontSize: 13, color: '#374151', flex: 1, lineHeight: 19 },
+  container: { flex: 1, backgroundColor: '#F5F7FC' },
+  card: { backgroundColor: '#fff', borderRadius: radius.lg, ...lift, padding: 16, marginBottom: 12 },
+  cardTitle: { fontSize: 16, fontWeight: '700', color: '#0B1F4D', marginBottom: 6 },
+  sub: { fontSize: 12, color: '#5B6785', marginBottom: 6 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#EEF2F9', gap: 12 },
+  k: { fontSize: 14, color: '#42506F', flex: 1 },
+  v: { fontSize: 14, fontWeight: '700', color: '#0B1F4D', flexShrink: 1, textAlign: 'right' },
+  line: { fontSize: 13, color: '#42506F', flex: 1, lineHeight: 19 },
   ruleRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  note: { fontSize: 12, color: '#6B7280', textAlign: 'center', marginTop: 4 },
-  section: { fontSize: 13, fontWeight: '700', color: '#6B7280', textTransform: 'uppercase', letterSpacing: 0.4, marginTop: 4, marginBottom: 6, marginLeft: 4 },
+  note: { fontSize: 12, color: '#5B6785', textAlign: 'center', marginTop: 4 },
+  section: { fontSize: 13, fontWeight: '700', color: '#5B6785', textTransform: 'uppercase', letterSpacing: 0.4, marginTop: 4, marginBottom: 6, marginLeft: 4 },
   modelHead: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   badge: { fontSize: 12, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, overflow: 'hidden', marginBottom: 6 },
-  example: { backgroundColor: '#F9FAFB', borderRadius: radius.md, padding: 12, marginTop: 10 },
-  exTitle: { fontSize: 12, fontWeight: '700', color: '#6B7280', marginBottom: 4 },
-  exLine: { fontSize: 14, color: '#111827', marginTop: 2 },
+  example: { backgroundColor: '#F5F7FC', borderRadius: radius.md, padding: 12, marginTop: 10 },
+  exTitle: { fontSize: 12, fontWeight: '700', color: '#5B6785', marginBottom: 4 },
+  exLine: { fontSize: 14, color: '#0B1F4D', marginTop: 2 },
   chooseBtn: { marginTop: 12, height: 46, borderRadius: radius.md, backgroundColor: colors.brand600, alignItems: 'center', justifyContent: 'center' },
   chooseText: { fontSize: 15, fontWeight: '700', color: '#fff' },
 });

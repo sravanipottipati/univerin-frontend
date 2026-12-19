@@ -1,7 +1,8 @@
 // Checkout for many shops (founder, 17 Dec 2026): one address, one bill, one online payment.
 // Every rupee comes from the server (/billing/multi-quote/); the app only shows it.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, BackHandler, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, BackHandler, KeyboardAvoidingView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
 import * as Crypto from 'expo-crypto';
@@ -15,7 +16,7 @@ import { Button, EmptyState } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
-import { colors, radius, type } from '../../theme';
+import { colors, radius, type, lift } from '../../theme';
 import { cartLines, checkLastPayment, checkSingleShopPayment, confirmPayment, requestItems, savePending, startPayment } from '../../utils/multiShop';
 import DeliveryAddressCard from './checkout/DeliveryAddressCard';
 import { buildRazorpayHtml } from './checkout/razorpayHtml';
@@ -317,7 +318,7 @@ function ShopCard({ t, cart, part, loading, removed, onOffer, onRemove, note, on
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.page },
   center: { alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: colors.page },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, marginHorizontal: 16, marginTop: 12, padding: 14 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, marginHorizontal: 16, marginTop: 12, padding: 14 },
   cardBad: { borderColor: '#FCA5A5' },
   note: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginHorizontal: 16, marginTop: 12, padding: 12, borderRadius: radius.md, backgroundColor: colors.brand50 },
   warn: { backgroundColor: colors.warning50 },

@@ -1,12 +1,13 @@
 // One order, everything the kitchen needs without opening it (founder, 15 Dec 2026).
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert, Linking, Modal } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Alert, Linking, Modal } from 'react-native';
+import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 
 import { useLanguage } from '../i18n';
-import { colors, radius } from '../theme';
+import { colors, radius, lift } from '../theme';
 import { StatusBadge } from './ui';
 import { PrepChips, ReadyIn, FindingPartner } from './PrepTime';
 import { comboOf, comboLine } from '../utils/combo';
@@ -155,7 +156,7 @@ export default function SellerOrderCard({ order: o, now, actions, onChanged }) {
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, padding: 14 },
   cardHot: { borderColor: '#FCA5A5' },
   timer: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 10 },
   timerText: { fontSize: 13, fontWeight: '700' },

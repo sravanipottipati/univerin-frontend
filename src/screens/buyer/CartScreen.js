@@ -3,12 +3,13 @@
 import React, { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Image, Alert } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ScrollView, Image, Alert } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../i18n';
 import CustomisationLines from '../../components/CustomisationLines';
-import { colors, radius, type } from '../../theme';
+import { colors, radius, type, lift } from '../../theme';
 import { Button, EmptyState } from '../../components/ui';
 import BottomSpace from '../../components/BottomSpace';
 import useMultiRecovery from '../../hooks/useMultiRecovery';
@@ -258,7 +259,7 @@ const s = StyleSheet.create({
   notice:      { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.warning50, paddingHorizontal: 16, paddingVertical: 10 },
   noticeText:  { ...type.small, color: colors.warning700, flex: 1 },
 
-  card:        { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14 },
+  card:        { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, padding: 14 },
   shopRow:     { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
   logo:        { width: 48, height: 48, borderRadius: radius.md, backgroundColor: colors.brand50, borderWidth: 1, borderColor: colors.brand100,
                  alignItems: 'center', justifyContent: 'center' },

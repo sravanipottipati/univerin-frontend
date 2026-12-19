@@ -1,7 +1,8 @@
 // Scan or type a buyer's coupon, enter the bill, see the discount, confirm.
 // The server checks everything and records the use once (founder's addendum A).
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { Text, TextInput } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import client from '../../../api/client';
@@ -144,20 +145,20 @@ const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
   cameraBox: { height: 300, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#000' },
   closeCam: { position: 'absolute', top: 10, right: 10, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 20, padding: 6 },
-  scanBtn: { height: 140, borderRadius: radius.lg, borderWidth: 2, borderColor: '#BFDBFE', borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#EFF6FF' },
+  scanBtn: { height: 140, borderRadius: radius.lg, borderWidth: 2, borderColor: '#BFDBFE', borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#EAF1FE' },
   scanText: { fontSize: 15, fontWeight: '700', color: '#1669ef' },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151', marginTop: 16, marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, color: '#111827' },
+  label: { fontSize: 13, fontWeight: '600', color: '#42506F', marginTop: 16, marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, color: '#0B1F4D' },
   link: { color: '#1669ef', fontWeight: '600', marginTop: 6 },
   result: { marginTop: 16, borderRadius: radius.md, padding: 14 },
   ok: { backgroundColor: '#F0FDF4', borderWidth: 1, borderColor: '#BBF7D0' },
   okTitle: { fontSize: 16, fontWeight: '700', color: '#15803D' },
-  okLine: { fontSize: 13, color: '#374151', marginTop: 4 },
+  okLine: { fontSize: 13, color: '#42506F', marginTop: 4 },
   sum: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
-  payText: { fontSize: 17, fontWeight: '800', color: '#111827' },
+  payText: { fontSize: 17, fontWeight: '800', color: '#0B1F4D' },
   bad: { backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FECACA' },
   badText: { color: '#B91C1C', fontWeight: '700' },
-  hint: { fontSize: 12, color: '#6B7280' },
-  recent: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F3F4F6', gap: 8 },
-  recentTitle: { fontSize: 14, fontWeight: '600', color: '#111827' },
+  hint: { fontSize: 12, color: '#5B6785' },
+  recent: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#EEF2F9', gap: 8 },
+  recentTitle: { fontSize: 14, fontWeight: '600', color: '#0B1F4D' },
 });

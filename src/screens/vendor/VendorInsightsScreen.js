@@ -1,11 +1,12 @@
 // Restaurant insights: best sellers, busy hours, customers, coupons and ratings (12 Dec 2026).
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, RefreshControl } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';
-import { radius } from '../../theme';
+import { radius, lift } from '../../theme';
 import ScreenHeader from '../../components/ScreenHeader';
 import BottomSpace from '../../components/BottomSpace';
 
@@ -185,23 +186,23 @@ export default function VendorInsightsScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F5F7FC' },
   periods: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 12 },
-  period: { flex: 1, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#fff', alignItems: 'center' },
+  period: { flex: 1, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: '#E6EAF2', backgroundColor: '#fff', alignItems: 'center' },
   periodOn: { backgroundColor: BLUE, borderColor: BLUE },
-  periodText: { fontSize: 13, color: '#374151', fontWeight: '600' },
+  periodText: { fontSize: 13, color: '#42506F', fontWeight: '600' },
   periodTextOn: { color: '#fff' },
-  empty: { padding: 20, color: '#6B7280' },
+  empty: { padding: 20, color: '#5B6785' },
   kpis: { flexDirection: 'row', gap: 12, marginBottom: 12 },
-  kpi: { flex: 1, backgroundColor: '#fff', borderRadius: radius.lg, borderWidth: 1, borderColor: '#E5E7EB', padding: 14 },
-  kpiLabel: { fontSize: 12, color: '#6B7280' },
+  kpi: { flex: 1, backgroundColor: '#fff', borderRadius: radius.lg, ...lift, padding: 14 },
+  kpiLabel: { fontSize: 12, color: '#5B6785' },
   kpiValue: { fontSize: 22, fontWeight: '700', color: '#111', marginTop: 4 },
   kpiFoot: { fontSize: 11, color: '#9CA3AF', marginTop: 2 },
   change: { fontSize: 12, fontWeight: '600', marginTop: 2 },
-  card: { backgroundColor: '#fff', borderRadius: radius.lg, borderWidth: 1, borderColor: '#E5E7EB', padding: 16, marginBottom: 12 },
+  card: { backgroundColor: '#fff', borderRadius: radius.lg, ...lift, padding: 16, marginBottom: 12 },
   cardTitle: { fontSize: 16, fontWeight: '700', color: '#111', marginBottom: 10 },
-  sub: { fontSize: 12, color: '#6B7280' },
-  hint: { fontSize: 12, color: '#6B7280', marginTop: 4 },
+  sub: { fontSize: 12, color: '#5B6785' },
+  hint: { fontSize: 12, color: '#5B6785', marginTop: 4 },
   itemRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   itemName: { fontSize: 14, fontWeight: '600', color: '#111' },
   itemQty: { fontSize: 14, fontWeight: '700', color: '#111' },
@@ -212,14 +213,14 @@ const s = StyleSheet.create({
   colBar: { width: '70%', borderTopLeftRadius: 3, borderTopRightRadius: 3 },
   colLabel: { fontSize: 9, color: '#9CA3AF', marginTop: 4 },
   dayRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
-  dayName: { width: 40, fontSize: 13, color: '#374151' },
+  dayName: { width: 40, fontSize: 13, color: '#42506F' },
   dayCount: { width: 28, textAlign: 'right', fontSize: 13, fontWeight: '600', color: '#111' },
-  mini: { flex: 1, alignItems: 'center', paddingVertical: 8, backgroundColor: '#F9FAFB', borderRadius: radius.md },
+  mini: { flex: 1, alignItems: 'center', paddingVertical: 8, backgroundColor: '#F5F7FC', borderRadius: radius.md },
   miniValue: { fontSize: 20, fontWeight: '700', color: '#111' },
-  couponRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  couponRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#EEF2F9' },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   ratingValue: { fontSize: 22, fontWeight: '700', color: '#111' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
-  tag: { fontSize: 12, color: '#1E3A8A', backgroundColor: '#EFF6FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, overflow: 'hidden' },
-  lowLine: { fontSize: 13, color: '#374151', marginTop: 6 },
+  tag: { fontSize: 12, color: '#1E3A8A', backgroundColor: '#EAF1FE', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, overflow: 'hidden' },
+  lowLine: { fontSize: 13, color: '#42506F', marginTop: 6 },
 });

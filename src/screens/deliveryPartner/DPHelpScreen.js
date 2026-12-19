@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, Linking, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, ScrollView, Linking, TouchableOpacity } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage } from '../../i18n';
@@ -50,23 +51,23 @@ export default function DPHelpScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
+  container: { flex: 1, backgroundColor: '#F5F7FC' },
   backBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 2,
     marginBottom: 16, marginTop: 44, alignSelf: 'flex-start',
     paddingVertical: 8, paddingRight: 12,
   },
   backBtnText: { fontSize: 16, color: '#1669ef', fontWeight: '600' },
-  title: { fontSize: 20, fontWeight: '700', color: '#111827', marginBottom: 4 },
-  subtitle: { fontSize: 13, color: '#6B7280', marginBottom: 20 },
+  title: { fontSize: 20, fontWeight: '700', color: '#0B1F4D', marginBottom: 4 },
+  subtitle: { fontSize: 13, color: '#5B6785', marginBottom: 20 },
   contactCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 14, marginBottom: 10, backgroundColor: '#fff',
+    borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md, padding: 14, marginBottom: 10, backgroundColor: '#fff',
   },
-  contactTitle: { fontSize: 14, fontWeight: '700', color: '#111827' },
-  contactSubtext: { fontSize: 12, color: '#6B7280', marginTop: 2 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#111827', marginTop: 20, marginBottom: 10 },
-  faqItem: { marginBottom: 10, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: '#E5E7EB', padding: 14 },
-  faqQ: { fontSize: 13, fontWeight: '700', color: '#111827', marginBottom: 4 },
-  faqA: { fontSize: 13, color: '#6B7280', lineHeight: 18 },
+  contactTitle: { fontSize: 14, fontWeight: '700', color: '#0B1F4D' },
+  contactSubtext: { fontSize: 12, color: '#5B6785', marginTop: 2 },
+  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#0B1F4D', marginTop: 20, marginBottom: 10 },
+  faqItem: { marginBottom: 10, backgroundColor: '#fff', borderRadius: radius.md, borderWidth: 1, borderColor: '#E6EAF2', padding: 14 },
+  faqQ: { fontSize: 13, fontWeight: '700', color: '#0B1F4D', marginBottom: 4 },
+  faqA: { fontSize: 13, color: '#5B6785', lineHeight: 18 },
 });

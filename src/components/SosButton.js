@@ -1,7 +1,8 @@
 // SOS for delivery partners (sir, 18 Dec 2026). It calls at once, and UNIVERIN sees the
 // partner's live place on the admin Alerts page until the partner says "I am safe".
 import React, { useEffect, useState } from 'react';
-import { Alert, Linking, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';

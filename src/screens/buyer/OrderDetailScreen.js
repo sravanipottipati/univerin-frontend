@@ -2,10 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import MapView, { Marker } from 'react-native-maps';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, Alert, Image,
   useWindowDimensions,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -14,7 +15,7 @@ import client from '../../api/client';
 import { API_BASE_URL } from '../../config';
 import { useLanguage } from '../../i18n';
 import CustomisationLines from '../../components/CustomisationLines';
-import { colors, radius, type } from '../../theme';
+import { colors, radius, type, lift } from '../../theme';
 import CardHead from '../../components/CardHead';
 
 const DEFAULT_PRODUCT_IMG = require('../../../assets/default_product.png');
@@ -24,9 +25,9 @@ import BottomSpace from '../../components/BottomSpace';
 
 const STATUS_INFO = {
   placed:     { label: 'Order Placed',      icon: 'receipt-outline',          color: '#B45309', bg: '#FFF7ED', desc: 'Your order has been placed successfully!' },
-  accepted:   { label: 'Order Accepted',    icon: 'checkmark-circle-outline', color: '#1257C7', bg: '#EFF6FF', desc: 'Shop has accepted your order!' },
+  accepted:   { label: 'Order Accepted',    icon: 'checkmark-circle-outline', color: '#1257C7', bg: '#EAF1FE', desc: 'Shop has accepted your order!' },
   preparing:  { label: 'Preparing',         icon: 'restaurant-outline',       color: '#B45309', bg: '#FFF7ED', desc: 'Shop is preparing your order' },
-  dispatched: { label: 'Out for Delivery',  icon: 'bicycle-outline',          color: '#1257C7', bg: '#EFF6FF', desc: 'Your order is on the way!' },
+  dispatched: { label: 'Out for Delivery',  icon: 'bicycle-outline',          color: '#1257C7', bg: '#EAF1FE', desc: 'Your order is on the way!' },
   delivered:  { label: 'Delivered',         icon: 'home-outline',             color: '#15803D', bg: '#F0FDF4', desc: 'Order delivered successfully!' },
   cancelled:  { label: 'Cancelled',         icon: 'close-circle-outline',     color: '#DC2626', bg: '#FEF2F2', desc: 'This order was cancelled' },
   rejected:   { label: 'Rejected by Shop',  icon: 'close-circle-outline',     color: '#DC2626', bg: '#FEF2F2', desc: 'Shop rejected this order' },
@@ -110,7 +111,7 @@ function BuyerLiveTrackingMap({ orderId }) {
     <View style={styles.card}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
         <Ionicons name="navigate-circle-outline" size={23} color="#1669ef" />
-        <Text style={{ fontSize: 16, fontWeight: '700', color: '#111827', flexShrink: 1 }}>
+        <Text style={{ fontSize: 16, fontWeight: '700', color: '#0B1F4D', flexShrink: 1 }}>
           {t('order.trackTitle')}
         </Text>
       </View>
@@ -385,18 +386,18 @@ export default function OrderDetailScreen({ navigation, route }) {
                       <View style={[
                         styles.stepCircle,
                         isDone && { backgroundColor: '#1669ef', borderColor: '#1669ef' },
-                        !isDone && { backgroundColor: '#fff', borderColor: '#D1D5DB' },
+                        !isDone && { backgroundColor: '#fff', borderColor: '#CBD3E3' },
                         isCurrent && { shadowColor: '#1669ef', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.4, shadowRadius: 4, elevation: 4 },
                       ]}>
                         <Ionicons
                           name={isDone ? step.activeIcon : step.icon}
                           size={16}
-                          color={isDone ? '#fff' : '#D1D5DB'}
+                          color={isDone ? '#fff' : '#CBD3E3'}
                         />
                       </View>
                       <Text maxFontSizeMultiplier={1} style={[
                         styles.stepLabel, width < 350 && { fontSize: 10 },
-                        isDone ? { color: '#1669ef', fontWeight: '700' } : { color: '#6B7280' },
+                        isDone ? { color: '#1669ef', fontWeight: '700' } : { color: '#5B6785' },
                       ]}>
                         {t(`step.${step.key}`)}
                       </Text>
@@ -570,22 +571,22 @@ function RefundStatusCard({ refund, t }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
+  container: { flex: 1, backgroundColor: '#F5F7FC' },
   center:    { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  errorText: { fontSize: 16, color: '#6B7280' },
+  errorText: { fontSize: 16, color: '#5B6785' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingTop: 52, paddingHorizontal: 16, paddingBottom: 14,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
+    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2',
   },
   backBtn:     { width: 36, height: 36, justifyContent: 'center' },
   headerTitle: { ...type.title, color: colors.ink, flex: 1, textAlign: 'center' },
-  headerSub:   { fontSize: 12, color: '#6B7280', marginTop: 2 },
+  headerSub:   { fontSize: 12, color: '#5B6785', marginTop: 2 },
   deliveryOtpCard: {
     marginHorizontal: 16,
     marginBottom: 16,
     padding: 20,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#EAF1FE',
     borderWidth: 1,
     borderColor: '#BFDBFE',
     borderRadius: radius.lg,
@@ -600,7 +601,7 @@ const styles = StyleSheet.create({
   deliveryOtpCode: {
     fontSize: 34,
     fontWeight: '800',
-    color: '#111827',
+    color: '#0B1F4D',
     letterSpacing: 8,
     marginVertical: 12,
   },
@@ -616,38 +617,38 @@ const styles = StyleSheet.create({
   },
   statusIconBox: { width: 48, height: 48, borderRadius: radius.pill, justifyContent: 'center', alignItems: 'center' },
   statusLabel:   { fontSize: 16, fontWeight: '800', marginBottom: 2 },
-  statusDesc:    { fontSize: 12, color: '#6B7280' },
+  statusDesc:    { fontSize: 12, color: '#5B6785' },
   statusAmount:  { fontSize: 18, fontWeight: '900', color: '#111' },
-  card:      { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, marginHorizontal: 16, marginBottom: 12, padding: 14 },
+  card:      { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, marginHorizontal: 16, marginBottom: 12, padding: 14 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: '#111', marginBottom: 16 },
-  divider:   { height: 1, backgroundColor: '#F6F7F9', marginVertical: 8 },
+  divider:   { height: 1, backgroundColor: '#F5F7FC', marginVertical: 8 },
   stepperContainer: { position: 'relative', paddingVertical: 4 },
-  stepperLine:      { position: 'absolute', top: 20, left: '10%', right: '10%', height: 3, backgroundColor: '#E5E7EB', borderRadius: radius.sm },
+  stepperLine:      { position: 'absolute', top: 20, left: '10%', right: '10%', height: 3, backgroundColor: '#E6EAF2', borderRadius: radius.sm },
   stepperLineFill:  { position: 'absolute', top: 20, left: '10%', height: 3, backgroundColor: '#1669ef', borderRadius: radius.sm, maxWidth: '80%' },
   stepperRow:       { flexDirection: 'row', justifyContent: 'space-between' },
   stepCol:          { alignItems: 'center', flex: 1 },
   stepCircle: { width: 36, height: 36, borderRadius: radius.pill, justifyContent: 'center', alignItems: 'center', borderWidth: 2, marginBottom: 6 },
   stepLabel: { fontSize: 12, textAlign: 'center', lineHeight: 16 },
   itemRow:       { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, gap: 12 },
-  itemRowBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F5F5' },
-  itemQtyBox:    { width: 32, height: 32, borderRadius: radius.sm, backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center' },
+  itemRowBorder: { borderBottomWidth: 1, borderBottomColor: '#F5F7FC' },
+  itemQtyBox:    { width: 32, height: 32, borderRadius: radius.sm, backgroundColor: '#EAF1FE', justifyContent: 'center', alignItems: 'center' },
   itemQtyText:   { fontSize: 13, fontWeight: 'bold', color: '#1669ef' },
   itemName:      { fontSize: 14, fontWeight: '600', color: '#111', marginBottom: 2 },
-  itemUnit:      { fontSize: 12, color: '#6B7280' },
+  itemUnit:      { fontSize: 12, color: '#5B6785' },
   itemPrice:     { fontSize: 14, fontWeight: 'bold', color: '#111' },
   billRow:        { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
-  billLabel:      { fontSize: 13, color: '#6B7280' },
+  billLabel:      { fontSize: 13, color: '#5B6785' },
   billValue:      { fontSize: 13, color: '#111' },
   billTotal:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.brand50, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, marginTop: 8 },
   billTotalLabel: { ...type.bodyBold, color: colors.ink },
   billTotalValue: { ...type.heading, color: colors.brand700 },
   addressText: { ...type.body, color: colors.ink2, flexShrink: 1 },
   infoRow:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6 },
-  infoLabel: { fontSize: 13, color: '#6B7280' },
+  infoLabel: { fontSize: 13, color: '#5B6785' },
   infoValue: { fontSize: 13, color: '#111', fontWeight: '500' },
   actionBtnsCard:    { margin: 16, gap: 10 },
   invoiceBtn:      { marginBottom: 10 },
-  reorderBtnFull:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#1669ef', backgroundColor: '#EFF6FF' },
+  reorderBtnFull:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#1669ef', backgroundColor: '#EAF1FE' },
   reorderBtnFullText:{ fontSize: 15, fontWeight: '700', color: '#1669ef' },
   rateBtnFull:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 14, borderRadius: radius.md, backgroundColor: '#FEF3C7' },
   rateBtnFullText:   { fontSize: 15, fontWeight: '700', color: '#92400e' },
@@ -673,7 +674,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', gap: 8,
   },
   deliveredText: { fontSize: 16, fontWeight: '700', color: '#15803D' },
-  deliveredSub:  { fontSize: 13, color: '#6B7280' },
+  deliveredSub:  { fontSize: 13, color: '#5B6785' },
 
   // Buyer redesign (Dec 2026)
   shopRow:   { flexDirection: 'row', alignItems: 'center', gap: 12 },

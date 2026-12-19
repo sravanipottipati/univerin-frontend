@@ -1,13 +1,14 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Linking, Vibration,
+  View, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Linking, Vibration,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import { comboOf, comboLine } from '../../utils/combo';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SwipeButton from '../../components/SwipeButton';
@@ -365,14 +366,14 @@ const styles = StyleSheet.create({
   stepText: { textAlign: 'center', fontSize: 12, lineHeight: 15, color: colors.muted },
   stepTextOn: { color: colors.ink, fontWeight: '700' },
 
-  card: { marginTop: 12, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14 },
+  card: { marginTop: 12, backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, padding: 14 },
   destHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   destIcon: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   destLabel: { fontSize: 12, fontWeight: '600', color: colors.muted },
   destTitle: { fontSize: 17, fontWeight: '800', color: colors.ink, marginTop: 1 },
   addr: { fontSize: 14, lineHeight: 20, color: colors.ink2, marginTop: 10 },
   destActions: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  navBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, paddingHorizontal: 8, borderRadius: radius.md, backgroundColor: colors.brand600 },
+  navBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, paddingVertical: 6, paddingHorizontal: 8, borderRadius: radius.md, backgroundColor: colors.brand600 },
   navText: { flexShrink: 1, textAlign: 'center', fontSize: 15, fontWeight: '700', color: '#fff' },
   callBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, paddingHorizontal: 16, borderRadius: radius.md, borderWidth: 1, borderColor: '#BBF7D0', backgroundColor: colors.success50 },
   callText: { fontSize: 15, fontWeight: '700', color: colors.success700 },

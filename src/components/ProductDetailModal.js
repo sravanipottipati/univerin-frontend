@@ -1,6 +1,7 @@
 // Product details sheet (buyer redesign, Dec 2026).
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Modal, ScrollView, Image, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Modal, ScrollView, Image, ActivityIndicator } from 'react-native';
+import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../api/client';
 import { useCart } from '../context/CartContext';

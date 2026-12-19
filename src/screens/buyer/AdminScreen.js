@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, RefreshControl, Alert,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -105,7 +106,7 @@ export default function AdminScreen({ navigation }) {
     }
   };
 
-  const StatCard = ({ icon, label, value, color = '#1669ef', bg = '#eff6ff' }) => (
+  const StatCard = ({ icon, label, value, color = '#1669ef', bg = '#EAF1FE' }) => (
     <View style={[styles.statCard, { backgroundColor: bg }]}>
       <Text style={styles.statIcon}>{icon}</Text>
       <Text style={[styles.statValue, { color }]}>{value}</Text>
@@ -164,7 +165,7 @@ export default function AdminScreen({ navigation }) {
             {/* All Time Stats */}
             <Text style={styles.sectionTitle}>📊 All Time</Text>
             <View style={styles.statsGrid}>
-              <StatCard icon="📦" label="Total Orders"  value={stats.all_time.total_orders}  color="#1669ef" bg="#eff6ff" />
+              <StatCard icon="📦" label="Total Orders"  value={stats.all_time.total_orders}  color="#1669ef" bg="#EAF1FE" />
               <StatCard icon="💰" label="Total Revenue" value={`₹${stats.all_time.total_revenue.toFixed(0)}`} color="#16a34a" bg="#f0fdf4" />
               <StatCard icon="🏪" label="Vendors"       value={stats.all_time.total_vendors}  color="#ea580c" bg="#fff7ed" />
               <StatCard icon="👥" label="Buyers"        value={stats.all_time.total_buyers}   color="#7c3aed" bg="#f5f3ff" />
@@ -173,7 +174,7 @@ export default function AdminScreen({ navigation }) {
             {/* This Month Stats */}
             <Text style={styles.sectionTitle}>📅 {MONTHS[selectedMonth - 1]} {selectedYear}</Text>
             <View style={styles.statsGrid}>
-              <StatCard icon="🛒" label="Orders"    value={stats.this_month.total_orders}              color="#1669ef" bg="#eff6ff" />
+              <StatCard icon="🛒" label="Orders"    value={stats.this_month.total_orders}              color="#1669ef" bg="#EAF1FE" />
               <StatCard icon="💵" label="Revenue"   value={`₹${stats.this_month.total_revenue.toFixed(0)}`} color="#16a34a" bg="#f0fdf4" />
               <StatCard icon="✅" label="Delivered" value={stats.this_month.delivered}                 color="#16a34a" bg="#f0fdf4" />
               <StatCard icon="❌" label="Cancelled" value={stats.this_month.cancelled}                 color="#ef4444" bg="#fef2f2" />
@@ -227,7 +228,7 @@ export default function AdminScreen({ navigation }) {
                 onPress={downloadTCSExcel}
                 disabled={downloading}
                 loading={downloading}
-                icon={<Ionicons name="download-outline" size={18} color="#111827" />}
+                icon={<Ionicons name="download-outline" size={18} color="#0B1F4D" />}
                 style={styles.downloadBtn}
               >
                 Download TCS {MONTHS[selectedMonth - 1]} {selectedYear}
@@ -243,7 +244,7 @@ export default function AdminScreen({ navigation }) {
                 onPress={downloadTDSExcel}
                 disabled={downloading}
                 loading={downloading}
-                icon={<Ionicons name="download-outline" size={18} color="#111827" />}
+                icon={<Ionicons name="download-outline" size={18} color="#0B1F4D" />}
                 style={styles.downloadBtn}
               >
                 Download TDS {MONTHS[selectedMonth - 1]} {selectedYear}
@@ -279,7 +280,7 @@ export default function AdminScreen({ navigation }) {
               <Button
                 variant="secondary"
                 onPress={() => navigation.navigate('AdminFSSAI')}
-                icon={<Ionicons name="shield-checkmark-outline" size={18} color="#111827" />}
+                icon={<Ionicons name="shield-checkmark-outline" size={18} color="#0B1F4D" />}
                 style={styles.downloadBtn}
               >
                 Open FSSAI Verification Panel
@@ -292,11 +293,11 @@ export default function AdminScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container:   { flex: 1, backgroundColor: '#F6F7F9' },
+  container:   { flex: 1, backgroundColor: '#F5F7FC' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
+    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2',
   },
   backBtn:     { width: 36, height: 36, justifyContent: 'center' },
   refreshBtn:  { width: 36, height: 36, justifyContent: 'center', alignItems: 'flex-end' },
@@ -309,13 +310,13 @@ const styles = StyleSheet.create({
   monthScroll:   { marginBottom: 12 },
   monthBtn: {
     paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill,
-    backgroundColor: '#F3F4F6', marginRight: 8,
+    backgroundColor: '#EEF2F9', marginRight: 8,
   },
   monthBtnActive:     { backgroundColor: '#1669ef' },
-  monthBtnText:       { fontSize: 13, color: '#4B5563', fontWeight: '500' },
+  monthBtnText:       { fontSize: 13, color: '#42506F', fontWeight: '500' },
   monthBtnTextActive: { color: '#fff' },
   yearRow:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 24 },
-  yearBtn:   { width: 36, height: 36, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F3F4F6', borderRadius: radius.pill },
+  yearBtn:   { width: 36, height: 36, justifyContent: 'center', alignItems: 'center', backgroundColor: '#EEF2F9', borderRadius: radius.pill },
   yearBtnText: { fontSize: 20, color: '#111' },
   yearText:  { fontSize: 16, fontWeight: 'bold', color: '#111' },
 
@@ -331,7 +332,7 @@ const styles = StyleSheet.create({
   },
   statIcon:  { fontSize: 24, marginBottom: 8 },
   statValue: { fontSize: 20, fontWeight: 'bold', marginBottom: 4 },
-  statLabel: { fontSize: 12, color: '#6B7280', textAlign: 'center' },
+  statLabel: { fontSize: 12, color: '#5B6785', textAlign: 'center' },
 
   earningsCard: {
     backgroundColor: '#fff', marginHorizontal: 16,
@@ -340,17 +341,17 @@ const styles = StyleSheet.create({
   earningsRow:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
   earningsLabel: { fontSize: 14, color: '#444' },
   earningsValue: { fontSize: 14, color: '#111', fontWeight: '600' },
-  divider:       { height: 1, backgroundColor: '#F0F0F0' },
+  divider:       { height: 1, backgroundColor: '#E6EAF2' },
 
   downloadCard: {
     backgroundColor: '#fff', marginHorizontal: 16,
     borderRadius: radius.lg, padding: 16, marginBottom: 16,
   },
   downloadTitle:    { fontSize: 15, fontWeight: 'bold', color: '#111', marginBottom: 4 },
-  downloadSubtitle: { fontSize: 12, color: '#6B7280', marginBottom: 16 },
+  downloadSubtitle: { fontSize: 12, color: '#5B6785', marginBottom: 16 },
   downloadBtn: { },
 
   errorState: { alignItems: 'center', marginTop: 60 },
-  errorText:  { fontSize: 16, color: '#6B7280', marginBottom: 8 },
+  errorText:  { fontSize: 16, color: '#5B6785', marginBottom: 8 },
   retryText:  { fontSize: 14, color: '#1669ef', fontWeight: '600' },
 });

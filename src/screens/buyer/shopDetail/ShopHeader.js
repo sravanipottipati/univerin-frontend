@@ -2,7 +2,8 @@
 // share buttons, and a shop card that overlaps it.
 import { closedLabel } from '../../../utils/shopOpen';
 import React from 'react';
-import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, Image, StyleSheet } from 'react-native';
+import { Text } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '../../../i18n';
@@ -119,7 +120,7 @@ const s = StyleSheet.create({
   placeRow:    { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
   place:       { ...type.small, color: colors.muted, flexShrink: 1 },
   openBadge:   { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.success50, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 },
-  closedBadge: { backgroundColor: '#F3F4F6' },
+  closedBadge: { backgroundColor: '#EEF2F9' },
   openDot:     { width: 8, height: 8, borderRadius: radius.pill },
   openText:    { ...type.caption, fontWeight: '700', color: colors.success700 },
 

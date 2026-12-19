@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet,
+  View, TouchableOpacity, StyleSheet,
   Alert, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform,
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
@@ -84,7 +85,7 @@ export default function DPVehicleDetailsScreen({ navigation }) {
               style={[styles.typeCard, vehicleType === v.id && styles.typeCardActive]}
               onPress={() => setVehicleType(v.id)}
             >
-              <Ionicons name={v.icon} size={26} color={vehicleType === v.id ? '#1669ef' : '#6B7280'} />
+              <Ionicons name={v.icon} size={26} color={vehicleType === v.id ? '#1669ef' : '#5B6785'} />
               <Text style={[styles.typeLabel, vehicleType === v.id && styles.typeLabelActive]}>{t(`dpveh.type.${v.id}`)}</Text>
             </TouchableOpacity>
           ))}
@@ -114,25 +115,25 @@ export default function DPVehicleDetailsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
+  container: { flex: 1, backgroundColor: '#F5F7FC' },
   inner: { flexGrow: 1, padding: 24 },
-  title: { fontSize: 22, fontWeight: '800', color: '#111827', marginBottom: 4, marginTop: 4 },
-  step: { fontSize: 12, fontWeight: '700', color: '#1257C7', backgroundColor: '#EFF6FF', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, overflow: 'hidden', marginTop: 32 },
-  subtitle: { fontSize: 14, color: '#6B7280', marginBottom: 24 },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 10, marginTop: 8 },
+  title: { fontSize: 22, fontWeight: '800', color: '#0B1F4D', marginBottom: 4, marginTop: 4 },
+  step: { fontSize: 12, fontWeight: '700', color: '#1257C7', backgroundColor: '#EAF1FE', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, overflow: 'hidden', marginTop: 32 },
+  subtitle: { fontSize: 14, color: '#5B6785', marginBottom: 24 },
+  label: { fontSize: 13, fontWeight: '600', color: '#42506F', marginBottom: 10, marginTop: 8 },
   typeRow: { flexDirection: 'row', gap: 10, marginBottom: 20 },
   typeCard: {
-    flex: 1, borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, backgroundColor: '#fff',
+    flex: 1, borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md, backgroundColor: '#fff',
     paddingVertical: 16, alignItems: 'center', gap: 6,
   },
-  typeCardActive: { borderColor: '#1669ef', backgroundColor: '#EFF6FF' },
+  typeCardActive: { borderColor: '#1669ef', backgroundColor: '#EAF1FE' },
   townRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
-  townChip: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 16 },
-  typeLabel: { fontSize: 13, color: '#6B7280', fontWeight: '600' },
+  townChip: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 16 },
+  typeLabel: { fontSize: 13, color: '#5B6785', fontWeight: '600' },
   typeLabelActive: { color: '#1669ef' },
   input: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
-    paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#111827', backgroundColor: '#fff',
+    borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md,
+    paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#0B1F4D', backgroundColor: '#fff',
   },
   primaryBtn: { marginTop: 28 },
 });

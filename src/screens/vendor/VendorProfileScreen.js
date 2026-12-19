@@ -3,8 +3,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  View, Text, TouchableOpacity, StyleSheet, Alert, ScrollView, Switch,
+  View, TouchableOpacity, StyleSheet, Alert, ScrollView, Switch,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import { getAutoPrint, setAutoPrint } from '../../utils/printOrder';
 import { directPrint } from '../../utils/printer';
 import { canSpeak, getAnnounce, setAnnounce, testAnnounce } from '../../utils/announceOrders';
@@ -12,7 +13,7 @@ import { useAuth } from '../../context/AuthContext';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import Constants from 'expo-constants';
 import SellerTabs from '../../components/SellerTabs';
 import { READABLE } from '../../components/wide';
@@ -258,7 +259,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.ink },
   bell: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
 
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, overflow: 'hidden' },
   who: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   logo: { width: 52, height: 52, borderRadius: radius.md, backgroundColor: colors.brand50, borderWidth: 1, borderColor: colors.brand100, alignItems: 'center', justifyContent: 'center' },
   logoText: { fontSize: 20, fontWeight: '800', color: colors.brand700 },
@@ -270,9 +271,9 @@ const styles = StyleSheet.create({
   editText: { fontSize: 12, fontWeight: '700', color: colors.brand700 },
 
   hero: { flexDirection: 'row', alignItems: 'center', marginTop: 12, backgroundColor: colors.ink, borderRadius: radius.lg, padding: 16 },
-  heroLabel: { fontSize: 12, fontWeight: '500', color: '#D1D5DB' },
+  heroLabel: { fontSize: 12, fontWeight: '500', color: '#CBD3E3' },
   heroValue: { fontSize: 28, lineHeight: 34, fontWeight: '800', color: '#fff', marginTop: 2 },
-  heroLink: { fontSize: 13, fontWeight: '600', color: '#D1D5DB', marginTop: 4 },
+  heroLink: { fontSize: 13, fontWeight: '600', color: '#CBD3E3', marginTop: 4 },
   heroIcon: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: '#1F2937', alignItems: 'center', justifyContent: 'center' },
 
   notice: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, padding: 14, borderRadius: radius.md, backgroundColor: colors.warning50, borderWidth: 1, borderColor: '#FED7AA' },

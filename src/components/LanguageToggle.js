@@ -1,6 +1,7 @@
 // Small "English | తెలుగు" switch for screens shown before login.
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from './AppText';
 import { useLanguage, LANGUAGES } from '../i18n';
 import { radius } from '../theme';
 
@@ -23,6 +24,6 @@ const st = StyleSheet.create({
   wrap:   { flexDirection: 'row', alignSelf: 'center', backgroundColor: '#EEF2F7', borderRadius: radius.pill, padding: 3 },
   btn:    { paddingHorizontal: 16, paddingVertical: 7, borderRadius: radius.pill },
   on:     { backgroundColor: '#1669EF' },
-  text:   { fontSize: 14, fontWeight: '600', color: '#374151' },
+  text:   { fontSize: 14, fontWeight: '600', color: '#42506F' },
   textOn: { color: '#fff' },
 });

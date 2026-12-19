@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, Linking, Alert, Modal, TextInput, KeyboardAvoidingView,
+  View, TouchableOpacity, StyleSheet,
+  ScrollView, ActivityIndicator, Linking, Alert, Modal, KeyboardAvoidingView,
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -17,7 +18,7 @@ import { directPrint, printerErrorKey } from '../../utils/printer';
 import { customisationRows } from '../../utils/customisation';
 
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import { Button, StatusBadge } from '../../components/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { shortOrderNo } from '../../utils/orderNo';
@@ -28,9 +29,9 @@ import { DEFAULT_PREP } from '../../hooks/useOrderActions';
 import { announce, canSpeak } from '../../utils/announceOrders';
 const STATUS_INFO = {
   placed:     { label: 'New Order',        icon: 'receipt-outline',          color: '#B45309', bg: '#FFF7ED' },
-  accepted:   { label: 'Accepted',         icon: 'checkmark-circle-outline', color: '#1257C7', bg: '#EFF6FF' },
+  accepted:   { label: 'Accepted',         icon: 'checkmark-circle-outline', color: '#1257C7', bg: '#EAF1FE' },
   preparing:  { label: 'Preparing',        icon: 'restaurant-outline',       color: '#B45309', bg: '#FFF7ED' },
-  dispatched: { label: 'Out for Delivery', icon: 'bicycle-outline',          color: '#1257C7', bg: '#EFF6FF' },
+  dispatched: { label: 'Out for Delivery', icon: 'bicycle-outline',          color: '#1257C7', bg: '#EAF1FE' },
   delivered:  { label: 'Delivered',        icon: 'home-outline',             color: '#15803D', bg: '#F0FDF4' },
   cancelled:  { label: 'Cancelled',        icon: 'close-circle-outline',     color: '#DC2626', bg: '#FEF2F2' },
   rejected:   { label: 'Rejected',         icon: 'close-circle-outline',     color: '#DC2626', bg: '#FEF2F2' },
@@ -532,7 +533,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 17, fontWeight: '700', color: colors.ink },
   headerSub: { fontSize: 12, color: colors.muted, marginTop: 1 },
 
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, padding: 14 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: colors.ink, marginBottom: 8 },
   hint: { fontSize: 12, color: colors.muted, marginTop: 8 },
   hidden: { opacity: 0 },

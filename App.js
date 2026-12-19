@@ -55,7 +55,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import BuyerTabNavigator from './src/navigation/BuyerTabNavigator';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { CartProvider } from './src/context/CartContext';
-import { ActivityIndicator, View, Platform, Image, Text } from 'react-native';
+import { Platform } from 'react-native';
+import BrandScreen, { BRAND_MS } from './src/components/BrandScreen';
 import * as SplashScreen from 'expo-splash-screen';
 
 // Keep the Univerin opening screen up until the app knows who is signed in,
@@ -157,28 +158,15 @@ const Wide = {
 
 const Stack = createNativeStackNavigator();
 
-// Opening screen: Univerin logo with the company line under it (founder, Dec 2026).
-function BrandScreen() {
-  return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' }}>
-      <Image source={require('./assets/app-logo-full.png')} style={{ width: 240, height: 72 }} resizeMode="contain" />
-      <View style={{ width: 180, height: 1, backgroundColor: '#E5E7EB', marginTop: 22, marginBottom: 14 }} />
-      <Text style={{ fontSize: 12, fontWeight: '700', letterSpacing: 2.4, color: '#4B5563' }}>
-        A UNIVERIN PRIVATE LIMITED COMPANY
-      </Text>
-    </View>
-  );
-}
-
 function AppNavigator() {
   const { user, loading, sessionKey } = useAuth();
   const [brandDone, setBrandDone] = useState(false);
 
-  // The phone's own splash (the round U) hands over to the Univerin brand
-  // screen below, which stays about a second, like other food apps.
+  // The phone's own splash (white U on blue) hands over to BrandScreen, where the sun
+  // drops into the U and the name shows. It stays a little over a second.
   useEffect(() => {
     SplashScreen.hideAsync().catch(() => {});
-    const timer = setTimeout(() => setBrandDone(true), 1000);
+    const timer = setTimeout(() => setBrandDone(true), BRAND_MS);
     return () => clearTimeout(timer);
   }, []);
   console.log('[NAV] Current user:', user?.user_type ?? 'GUEST');

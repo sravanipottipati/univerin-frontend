@@ -1,7 +1,8 @@
 // Create or edit a restaurant offer: discount, minimum bill, validity, days,
 // hours, quantity, who can use it (founder, 12 Dec 2026).
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { Text, TextInput } from '../../../components/AppText';
 
 import client from '../../../api/client';
 import { useLanguage } from '../../../i18n';
@@ -152,17 +153,17 @@ export default function VendorCouponFormScreen({ navigation, route }) {
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
-  preview: { backgroundColor: '#EFF6FF', borderRadius: radius.md, padding: 14, borderWidth: 1, borderColor: '#BFDBFE', borderStyle: 'dashed' },
+  preview: { backgroundColor: '#EAF1FE', borderRadius: radius.md, padding: 14, borderWidth: 1, borderColor: '#BFDBFE', borderStyle: 'dashed' },
   previewText: { fontSize: 16, fontWeight: '700', color: '#1257C7', textAlign: 'center' },
   note: { fontSize: 12, color: '#B45309', marginTop: 10 },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151', marginTop: 16, marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#111827' },
-  locked: { backgroundColor: '#F3F4F6', color: '#6B7280' },
+  label: { fontSize: 13, fontWeight: '600', color: '#42506F', marginTop: 16, marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#0B1F4D' },
+  locked: { backgroundColor: '#EEF2F9', color: '#5B6785' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   two: { flexDirection: 'row', gap: 12 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: '#E6EAF2', backgroundColor: '#F5F7FC' },
   chipOn: { backgroundColor: '#1669ef', borderColor: '#1669ef' },
-  chipText: { fontSize: 13, fontWeight: '600', color: '#4B5563' },
+  chipText: { fontSize: 13, fontWeight: '600', color: '#42506F' },
   chipTextOn: { color: '#fff' },
-  hint: { fontSize: 12, color: '#6B7280', marginTop: 6 },
+  hint: { fontSize: 12, color: '#5B6785', marginTop: 6 },
 });

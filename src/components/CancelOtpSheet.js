@@ -1,6 +1,7 @@
 // Cancelling an order the restaurant has already accepted: confirm with an SMS OTP (founder, 15 Dec 2026).
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Modal, KeyboardAvoidingView } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Modal, KeyboardAvoidingView } from 'react-native';
+import { Text, TextInput } from './AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import client from '../api/client';
 import { useLanguage } from '../i18n';

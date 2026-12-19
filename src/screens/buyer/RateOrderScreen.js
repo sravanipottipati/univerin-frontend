@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, TextInput, Alert, ActivityIndicator, ScrollView } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, ScrollView } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
 
@@ -60,7 +61,7 @@ export default function RateOrderScreen({ navigation, route }) {
                 <Ionicons
                   name={star <= rating ? 'star' : 'star-outline'}
                   size={44}
-                  color={star <= rating ? '#FFA500' : '#D1D5DB'}
+                  color={star <= rating ? '#FFA500' : '#CBD3E3'}
                 />
               </TouchableOpacity>
             ))}
@@ -89,7 +90,7 @@ export default function RateOrderScreen({ navigation, route }) {
               <View style={styles.starsRow}>
                 {[1, 2, 3, 4, 5].map((star) => (
                   <TouchableOpacity key={star} onPress={() => setDpRating(star)}>
-                    <Ionicons name={star <= dpRating ? 'star' : 'star-outline'} size={34} color={star <= dpRating ? '#FFA500' : '#D1D5DB'} />
+                    <Ionicons name={star <= dpRating ? 'star' : 'star-outline'} size={34} color={star <= dpRating ? '#FFA500' : '#CBD3E3'} />
                   </TouchableOpacity>
                 ))}
               </View>
@@ -111,7 +112,7 @@ export default function RateOrderScreen({ navigation, route }) {
           <TextInput
             style={styles.commentInput}
             placeholder={tr('rate.tell_us_about_your_experience')}
-            placeholderTextColor="#6B7280"
+            placeholderTextColor="#5B6785"
             value={comment}
             onChangeText={setComment}
             multiline
@@ -137,23 +138,23 @@ export default function RateOrderScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   container:     { flex: 1, backgroundColor: colors.page },
-  header:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  header:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2' },
   backBtn:       { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
   card:          { backgroundColor: colors.surface, borderRadius: radius.lg, margin: 16, padding: 20, borderWidth: 1, borderColor: colors.line },
   shopName:      { fontSize: 18, fontWeight: '700', color: '#111', marginBottom: 4 },
-  orderNum:      { fontSize: 13, color: '#6B7280', marginBottom: 20 },
+  orderNum:      { fontSize: 13, color: '#5B6785', marginBottom: 20 },
   rateLabel:     { fontSize: 15, fontWeight: '600', color: '#111', marginBottom: 12, textAlign: 'center' },
   starsRow:      { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: 8 },
-  ratingLabel:   { fontSize: 14, color: '#6B7280', textAlign: 'center', marginBottom: 20 },
+  ratingLabel:   { fontSize: 14, color: '#5B6785', textAlign: 'center', marginBottom: 20 },
   sectionLabel:  { fontSize: 14, fontWeight: '600', color: '#111', marginBottom: 10 },
   tagsRow:       { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
-  tag:           { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#F9FAFB' },
-  tagActive:     { backgroundColor: '#EFF6FF', borderColor: '#1669ef' },
-  tagText:       { fontSize: 13, color: '#4B5563' },
+  tag:           { paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: '#E6EAF2', backgroundColor: '#F5F7FC' },
+  tagActive:     { backgroundColor: '#EAF1FE', borderColor: '#1669ef' },
+  tagText:       { fontSize: 13, color: '#42506F' },
   tagTextActive: { color: '#1669ef', fontWeight: '600' },
-  commentInput:  { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB', height: 100, textAlignVertical: 'top' },
-  footer:        { padding: 16, paddingBottom: 30, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#F0F0F0' },
+  commentInput:  { borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F5F7FC', height: 100, textAlignVertical: 'top' },
+  footer:        { padding: 16, paddingBottom: 30, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#E6EAF2' },
   submitBtn:     { },
-  dpBox:         { borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingTop: 16, marginBottom: 8 },
+  dpBox:         { borderTopWidth: 1, borderTopColor: '#EEF2F9', paddingTop: 16, marginBottom: 8 },
 });

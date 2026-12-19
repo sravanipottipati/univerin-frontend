@@ -1,11 +1,12 @@
 // Where my earnings are paid: UPI ID or bank account (12 Dec 2026).
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import ScreenHeader from '../../components/ScreenHeader';
 import { Button } from '../../components/ui';
 import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
@@ -95,7 +96,7 @@ const s = StyleSheet.create({
   currentBox: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 14, marginTop: 12, borderWidth: 1, borderColor: colors.line },
   currentLabel: { fontSize: 12, color: colors.muted },
   currentValue: { fontSize: 15, fontWeight: '700', color: colors.ink, marginTop: 4 },
-  card: { marginTop: 12, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14 },
+  card: { marginTop: 12, backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, padding: 14 },
   label: { fontSize: 13, fontWeight: '700', color: colors.ink, marginTop: 14, marginBottom: 6 },
   row: { flexDirection: 'row', gap: 8 },
   chip: { paddingHorizontal: 18, height: 40, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface },

@@ -3,9 +3,10 @@
 // editing passes `product` in the route params.
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, ScrollView, KeyboardAvoidingView,
-  Platform, TextInput, ActivityIndicator, Alert, Image, Switch, Modal,
+  View, TouchableOpacity, StyleSheet, ScrollView, KeyboardAvoidingView,
+  Platform, ActivityIndicator, Alert, Image, Switch, Modal,
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import client from '../../api/client';
@@ -61,21 +62,21 @@ function Picker({ label, required, value, options, onChange, placeholder, disabl
       <Text style={s.label}>{label}{required && <Text style={s.req}> *</Text>}</Text>
       <TouchableOpacity style={[s.input, s.select, disabled && { opacity: 0.5 }]} disabled={disabled}
         onPress={() => setOpen(true)}>
-        <Text style={[s.selectText, !value && !typing && { color: '#6B7280' }]} numberOfLines={1}>
+        <Text style={[s.selectText, !value && !typing && { color: '#5B6785' }]} numberOfLines={1}>
           {typing ? OTHER : (value ? foodName(value, lang) : placeholder)}
         </Text>
-        <Ionicons name="chevron-down" size={16} color="#4B5563" />
+        <Ionicons name="chevron-down" size={16} color="#42506F" />
       </TouchableOpacity>
       {typing && (
         <TextInput style={[s.input, { marginTop: 6 }]} value={value} onChangeText={onChange}
-          placeholder={tr('food.typeField', { field: label.toLowerCase() })} placeholderTextColor="#6B7280" maxLength={60} />
+          placeholder={tr('food.typeField', { field: label.toLowerCase() })} placeholderTextColor="#5B6785" maxLength={60} />
       )}
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
         <View style={s.sheetBg}>
           <View style={s.sheet}>
             <View style={s.sheetHead}>
               <Text style={s.sheetTitle}>{label}</Text>
-              <TouchableOpacity onPress={() => setOpen(false)}><Ionicons name="close" size={22} color="#111827" /></TouchableOpacity>
+              <TouchableOpacity onPress={() => setOpen(false)}><Ionicons name="close" size={22} color="#0B1F4D" /></TouchableOpacity>
             </View>
             <ScrollView style={{ maxHeight: 420 }}>
               {options.map(opt => (
@@ -297,7 +298,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
       <View style={s.container}>
         <View style={[s.header, { paddingTop: insets.top + 10 }]}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={s.iconBtn}>
-            <Ionicons name="arrow-back" size={22} color="#111827" />
+            <Ionicons name="arrow-back" size={22} color="#0B1F4D" />
           </TouchableOpacity>
           <Text style={s.headerTitle}>{editing ? tr('food.editTitle') : tr('food.addTitle')}</Text>
           {editing ? (
@@ -321,7 +322,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
               <View style={{ flex: 1 }}>
                 <Text style={[s.label, { marginTop: 0 }]}>{tr('food.product_name')}<Text style={s.req}> *</Text></Text>
                 <TextInput style={s.input} value={name} onChangeText={setName}
-                  placeholder={tr('food.e_g_chicken_dum_biryani')} placeholderTextColor="#6B7280" maxLength={200} />
+                  placeholder={tr('food.e_g_chicken_dum_biryani')} placeholderTextColor="#5B6785" maxLength={200} />
               </View>
             </View>
 
@@ -336,7 +337,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
             <View style={s.row}>
               {[false, true].map(c => (
                 <TouchableOpacity key={String(c)} onPress={() => setIsCombo(c)} style={[s.chip, isCombo === c && s.chipOn]}>
-                  <Ionicons name={c ? 'albums-outline' : 'fast-food-outline'} size={15} color={isCombo === c ? BLUE : '#4B5563'} />
+                  <Ionicons name={c ? 'albums-outline' : 'fast-food-outline'} size={15} color={isCombo === c ? BLUE : '#42506F'} />
                   <Text style={[s.chipText, isCombo === c && { color: BLUE }]}>{c ? tr('combo.combo') : tr('combo.single')}</Text>
                 </TouchableOpacity>
               ))}
@@ -348,10 +349,10 @@ export default function FoodItemFormScreen({ navigation, route }) {
                 {comboItems.map((c, i) => (
                   <View key={i} style={[s.tableRow, { marginBottom: 8 }]}>
                     <TextInput style={[s.cell, { width: 54, textAlign: 'center' }]} value={c.qty} keyboardType="number-pad" maxLength={2}
-                      onChangeText={v => setComboItem(i, 'qty', v.replace(/[^0-9]/g, ''))} placeholder="1" placeholderTextColor="#6B7280" />
-                    <Text style={{ color: '#6B7280', fontWeight: '700' }}>×</Text>
+                      onChangeText={v => setComboItem(i, 'qty', v.replace(/[^0-9]/g, ''))} placeholder="1" placeholderTextColor="#5B6785" />
+                    <Text style={{ color: '#5B6785', fontWeight: '700' }}>×</Text>
                     <TextInput style={[s.cell, { flex: 1 }]} value={c.name} onChangeText={v => setComboItem(i, 'name', v)}
-                      placeholder={i === 0 ? tr('combo.eg1') : tr('combo.eg2')} placeholderTextColor="#6B7280" maxLength={60} />
+                      placeholder={i === 0 ? tr('combo.eg1') : tr('combo.eg2')} placeholderTextColor="#5B6785" maxLength={60} />
                     <TouchableOpacity onPress={() => setComboItems(list => list.length > 1 ? list.filter((_, idx) => idx !== i) : list)} style={{ padding: 6 }}
                       accessibilityLabel={tr('food.delete')}>
                       <Ionicons name="close-circle" size={22} color="#9CA3AF" />
@@ -405,16 +406,16 @@ export default function FoodItemFormScreen({ navigation, route }) {
                 <View key={row.id || `new-${i}`} style={s.variant}>
                   <View style={s.tableRow}>
                     <TextInput style={[s.cell, { flex: 1.3 }]} value={row.name} onChangeText={v => updateRow(i, 'name', v)}
-                      placeholder={rows.length > 1 ? tr('food.half') : tr('customise.optional')} placeholderTextColor="#6B7280" maxLength={100} />
+                      placeholder={rows.length > 1 ? tr('food.half') : tr('customise.optional')} placeholderTextColor="#5B6785" maxLength={100} />
                     <TextInput style={[s.cell, { flex: 1 }]} value={row.regular} keyboardType="decimal-pad"
-                      onChangeText={v => updateRow(i, 'regular', v.replace(/[^0-9.]/g, ''))} placeholder="100" placeholderTextColor="#6B7280" />
+                      onChangeText={v => updateRow(i, 'regular', v.replace(/[^0-9.]/g, ''))} placeholder="100" placeholderTextColor="#5B6785" />
                     <TextInput style={[s.cell, { flex: 1 }, offerBad && { borderColor: '#DC2626' }]} value={row.offer} keyboardType="decimal-pad"
-                      onChangeText={v => updateRow(i, 'offer', v.replace(/[^0-9.]/g, ''))} placeholder="e.g. 90" placeholderTextColor="#6B7280" />
+                      onChangeText={v => updateRow(i, 'offer', v.replace(/[^0-9.]/g, ''))} placeholder="e.g. 90" placeholderTextColor="#5B6785" />
                     <View style={{ width: 92, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
                       <Switch value={row.available} onValueChange={v => updateRow(i, 'available', v)}
-                        trackColor={{ true: '#86EFAC', false: '#D1D5DB' }} thumbColor={row.available ? '#16A34A' : '#F9FAFB'} />
+                        trackColor={{ true: '#86EFAC', false: '#CBD3E3' }} thumbColor={row.available ? '#16A34A' : '#F5F7FC'} />
                       <TouchableOpacity onPress={() => removeRow(i)} disabled={rows.length === 1} style={{ padding: 4, opacity: rows.length === 1 ? 0.3 : 1 }}>
-                        <Ionicons name="trash-outline" size={18} color="#4B5563" />
+                        <Ionicons name="trash-outline" size={18} color="#42506F" />
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -434,7 +435,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
             <View style={s.divider} />
             <Text style={[s.label, { marginTop: 0 }]}>{tr('food.description')}</Text>
             <TextInput style={[s.input, { minHeight: 70, textAlignVertical: 'top' }]} value={description} onChangeText={setDesc}
-              placeholder={tr('food.e_g_spicy_andhra_style')} placeholderTextColor="#6B7280" multiline maxLength={500} />
+              placeholder={tr('food.e_g_spicy_andhra_style')} placeholderTextColor="#5B6785" multiline maxLength={500} />
 
             {gstRegistered && (
               <>
@@ -463,9 +464,9 @@ export default function FoodItemFormScreen({ navigation, route }) {
             <View style={s.row}>
               {[true, false].map(v => (
                 <TouchableOpacity key={String(v)} onPress={() => setAvailable(v)}
-                  style={[s.chip, available === v && (v ? { borderColor: '#16A34A', backgroundColor: '#F0FDF4' } : { borderColor: '#4B5563', backgroundColor: '#F3F4F6' })]}>
-                  <Ionicons name={available === v ? 'radio-button-on' : 'radio-button-off'} size={16} color={v ? '#16A34A' : '#4B5563'} />
-                  <Text style={[s.chipText, available === v && { color: v ? '#16A34A' : '#111827' }]}>{v ? tr('food.available') : tr('order.unavailable')}</Text>
+                  style={[s.chip, available === v && (v ? { borderColor: '#16A34A', backgroundColor: '#F0FDF4' } : { borderColor: '#42506F', backgroundColor: '#EEF2F9' })]}>
+                  <Ionicons name={available === v ? 'radio-button-on' : 'radio-button-off'} size={16} color={v ? '#16A34A' : '#42506F'} />
+                  <Text style={[s.chipText, available === v && { color: v ? '#16A34A' : '#0B1F4D' }]}>{v ? tr('food.available') : tr('order.unavailable')}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -482,32 +483,32 @@ export default function FoodItemFormScreen({ navigation, route }) {
 }
 
 const s = StyleSheet.create({
-  container:   { flex: 1, backgroundColor: '#F6F7F9' },
-  header:      { flexDirection: 'row', alignItems: 'center', paddingTop: 52, paddingHorizontal: 12, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  container:   { flex: 1, backgroundColor: '#F5F7FC' },
+  header:      { flexDirection: 'row', alignItems: 'center', paddingTop: 52, paddingHorizontal: 12, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2' },
   iconBtn:     { width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#111827' },
-  card:        { backgroundColor: '#fff', borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: '#E5E7EB' },
-  upload:      { width: 112, height: 112, borderRadius: radius.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: BLUE, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#0B1F4D' },
+  card:        { backgroundColor: '#fff', borderRadius: radius.lg, padding: 16, borderWidth: 1, borderColor: '#E6EAF2' },
+  upload:      { width: 112, height: 112, borderRadius: radius.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: BLUE, backgroundColor: '#EAF1FE', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   uploadImg:   { width: '100%', height: '100%' },
   uploadText:  { fontSize: 12, fontWeight: '600', color: '#1257C7', marginTop: 4, textAlign: 'center' },
-  uploadHint:  { fontSize: 12, color: '#4B5563' },
-  label:       { fontSize: 14, fontWeight: '600', color: '#111827', marginTop: 14, marginBottom: 6 },
+  uploadHint:  { fontSize: 12, color: '#42506F' },
+  label:       { fontSize: 14, fontWeight: '600', color: '#0B1F4D', marginTop: 14, marginBottom: 6 },
   req:         { color: '#DC2626' },
-  hint:        { fontSize: 12, color: '#4B5563', marginBottom: 8 },
-  input:       { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: '#111827', backgroundColor: '#fff' },
+  hint:        { fontSize: 12, color: '#42506F', marginBottom: 8 },
+  input:       { borderWidth: 1, borderColor: '#CBD3E3', borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: '#0B1F4D', backgroundColor: '#fff' },
   select:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  selectText:  { fontSize: 15, color: '#111827', flex: 1, marginRight: 6 },
+  selectText:  { fontSize: 15, color: '#0B1F4D', flex: 1, marginRight: 6 },
   row:         { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  chip:        { flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#fff' },
-  chipOn:      { borderColor: BLUE, backgroundColor: '#EFF6FF' },
-  chipText:    { fontSize: 14, fontWeight: '600', color: '#4B5563' },
-  divider:     { height: 1, backgroundColor: '#E5E7EB', marginVertical: 16 },
-  comboBox:    { marginTop: 12, padding: 12, borderRadius: radius.md, backgroundColor: '#F5F9FF', borderWidth: 1, borderColor: '#DBEAFE' },
-  tableHead:   { flexDirection: 'row', gap: 6, backgroundColor: '#F3F4F6', borderRadius: radius.sm, paddingVertical: 7, paddingHorizontal: 6 },
-  th:          { fontSize: 12.5, fontWeight: '700', color: '#374151' },
-  variant:     { paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
+  chip:        { flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#E6EAF2', backgroundColor: '#fff' },
+  chipOn:      { borderColor: BLUE, backgroundColor: '#EAF1FE' },
+  chipText:    { fontSize: 14, fontWeight: '600', color: '#42506F' },
+  divider:     { height: 1, backgroundColor: '#E6EAF2', marginVertical: 16 },
+  comboBox:    { marginTop: 12, padding: 12, borderRadius: radius.md, backgroundColor: '#F5F9FF', borderWidth: 1, borderColor: '#D6E4FD' },
+  tableHead:   { flexDirection: 'row', gap: 6, backgroundColor: '#EEF2F9', borderRadius: radius.sm, paddingVertical: 7, paddingHorizontal: 6 },
+  th:          { fontSize: 12.5, fontWeight: '700', color: '#42506F' },
+  variant:     { paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#EEF2F9' },
   tableRow:    { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  cell:        { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 7, fontSize: 14, color: '#111827' },
+  cell:        { borderWidth: 1, borderColor: '#CBD3E3', borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 7, fontSize: 14, color: '#0B1F4D' },
   offBadge:    { alignSelf: 'flex-start', marginTop: 5, fontSize: 12, fontWeight: '700', color: '#15803D', backgroundColor: '#DCFCE7', borderRadius: radius.sm, paddingHorizontal: 7, paddingVertical: 2 },
   err:         { fontSize: 12, color: '#B91C1C', marginTop: 4 },
   addVariant:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 10, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1.5, borderColor: BLUE, backgroundColor: '#F5F9FF' },
@@ -516,8 +517,8 @@ const s = StyleSheet.create({
   saveText:    { color: '#fff', fontSize: 16, fontWeight: '700' },
   sheetBg:     { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
   sheet:       { backgroundColor: '#fff', borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, paddingBottom: 24 },
-  sheetHead:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
-  sheetTitle:  { fontSize: 17, fontWeight: '700', color: '#111827' },
-  option:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
-  optionText:  { fontSize: 15, color: '#111827' },
+  sheetHead:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: '#E6EAF2' },
+  sheetTitle:  { fontSize: 17, fontWeight: '700', color: '#0B1F4D' },
+  option:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: '#EEF2F9' },
+  optionText:  { fontSize: 15, color: '#0B1F4D' },
 });

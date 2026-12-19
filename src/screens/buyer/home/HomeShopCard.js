@@ -1,7 +1,8 @@
 // Part of the Home screen (split out of HomeScreen.js, no change in behaviour).
 import { closedLabel } from '../../../utils/shopOpen';
 import React from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { View, TouchableOpacity, Image } from 'react-native';
+import { Text } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../../i18n';
 import { foodName } from '../../../i18n/foodNames';
@@ -31,7 +32,7 @@ export default function HomeShopCard({ shop, onPress }) {
             {shop.total_reviews > 0 ? ` (${shop.total_reviews})` : ''}
           </Text>
           <Text style={hs.metaSep}>|</Text>
-          <Ionicons name="time-outline" size={13} color="#4B5563" />
+          <Ionicons name="time-outline" size={13} color="#42506F" />
           <Text style={hs.metaText}>{mins}–{mins + 10} {t('common.mins')}</Text>
         </View>
         <View style={hs.metaRow}>

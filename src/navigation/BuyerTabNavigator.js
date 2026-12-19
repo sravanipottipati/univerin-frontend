@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from '../components/AppText';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -82,7 +83,7 @@ export default function BuyerTabNavigator() {
       screenOptions={{
         headerShown: false,
         animation: 'none',
-        sceneStyle: { backgroundColor: '#F8F9FA' },
+        sceneStyle: { backgroundColor: '#F5F7FC' },
       }}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
@@ -98,7 +99,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#fff',
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
+    borderTopColor: '#E6EAF2',
     paddingTop: 10,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -2 },
@@ -114,7 +115,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#5B6785',
   },
   activeLabel: {
     color: '#1669ef',

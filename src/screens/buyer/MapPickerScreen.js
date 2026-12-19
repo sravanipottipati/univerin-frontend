@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
-  ActivityIndicator, Alert, TextInput, ScrollView, Platform
+  View, TouchableOpacity, StyleSheet,
+  ActivityIndicator, Alert, ScrollView, Platform
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import MapView, { Marker } from 'react-native-maps';
 import * as Location from 'expo-location';
 import { getDevicePosition } from '../../utils/location';
@@ -214,7 +215,7 @@ export default function MapPickerScreen({ navigation, route }) {
         <TextInput
           style={styles.searchBarInput}
           placeholder={t('map.search_for_area_street_name')}
-          placeholderTextColor="#6B7280"
+          placeholderTextColor="#5B6785"
           value={searchText}
           onChangeText={setSearchText}
           onSubmitEditing={handleSearchAddress}
@@ -248,14 +249,14 @@ export default function MapPickerScreen({ navigation, route }) {
             <TextInput
               style={styles.input}
               placeholder={t('map.house_flat_floor_no')}
-              placeholderTextColor="#6B7280"
+              placeholderTextColor="#5B6785"
               value={houseNo}
               onChangeText={setHouseNo}
             />
             <TextInput
               style={styles.input}
               placeholder={t('map.landmark_optional')}
-              placeholderTextColor="#6B7280"
+              placeholderTextColor="#5B6785"
               value={landmark}
               onChangeText={setLandmark}
             />
@@ -275,7 +276,7 @@ export default function MapPickerScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   container:    { flex: 1, backgroundColor: '#fff' },
-  header:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  header:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2' },
   backBtn:      { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   headerTitle:  { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
   map:          { position: 'absolute', top: 90, left: 0, right: 0, bottom: 0 },
@@ -289,6 +290,6 @@ const styles = StyleSheet.create({
   searchBarInput: { flex: 1, fontSize: 14, color: '#111' },
   card:         { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#fff', padding: 16, paddingBottom: 34, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, shadowColor: '#000', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 8 },
   addressText:  { fontSize: 14, color: '#111', marginBottom: 12, fontWeight: '500' },
-  input:        { borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', marginBottom: 10 },
+  input:        { borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md, padding: 12, fontSize: 14, color: '#111', marginBottom: 10 },
   confirmBtn:   { },
 });

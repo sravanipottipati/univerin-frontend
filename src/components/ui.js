@@ -1,8 +1,9 @@
 // Shared building blocks from the design system. New and redesigned screens
 // use these so buttons, cards and badges look the same everywhere.
 import React from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
-import { colors, type, radius, statusColors } from '../theme';
+import { View, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
+import { Text } from './AppText';
+import { colors, type, radius, statusColors, lift } from '../theme';
 
 // The label can be given as title="..." or as children (for labels built from several parts).
 export function Button({ title, children, onPress, variant = 'primary', disabled, loading, style, icon }) {
@@ -39,7 +40,7 @@ const TONES = {
   warning: { text: colors.warning700, bg: colors.warning50 },
   danger:  { text: colors.danger600,  bg: colors.danger50 },
   offer:   { text: colors.accent700,  bg: colors.accent50 },
-  neutral: { text: colors.ink2,       bg: '#F3F4F6' },
+  neutral: { text: colors.ink2,       bg: '#EEF2F9' },
 };
 
 // Order status pill, same on buyer, seller and delivery screens. icon is optional.
@@ -68,7 +69,7 @@ const ui = StyleSheet.create({
   btn:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: radius.md, borderWidth: 1.5, paddingVertical: 13, paddingHorizontal: 18 },
   btnOff:  { opacity: 0.5 },
   btnText: { ...type.bodyBold, fontWeight: '700', flexShrink: 1, textAlign: 'center' },
-  card:    { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 16 },
+  card:    { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, padding: 16 },
   badge:   { ...type.caption, fontWeight: '700', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden', alignSelf: 'flex-start' },
   badgeBox: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
   badgeText: { ...type.caption, fontWeight: '700' },

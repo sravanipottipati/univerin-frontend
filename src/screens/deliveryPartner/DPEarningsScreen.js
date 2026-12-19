@@ -1,12 +1,13 @@
 // Delivery partner earnings (redesign, 13 Dec 2026): today / 7 days / all time, rating, recent deliveries.
 import React, { useCallback, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView, RefreshControl } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView, RefreshControl } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import PartnerTabs from '../../components/PartnerTabs';
 import { shortOrderNo } from '../../utils/orderNo';
 
@@ -155,13 +156,13 @@ const s = StyleSheet.create({
   chipText: { fontSize: 13, fontWeight: '600', color: colors.ink2 },
   chipTextOn: { color: '#fff' },
   hero: { marginTop: 12, backgroundColor: colors.ink, borderRadius: radius.lg, padding: 16 },
-  heroLabel: { fontSize: 12, fontWeight: '500', color: '#D1D5DB' },
+  heroLabel: { fontSize: 12, fontWeight: '500', color: '#CBD3E3' },
   heroValue: { fontSize: 34, lineHeight: 40, fontWeight: '800', color: '#fff', marginTop: 2 },
   tiles: { flexDirection: 'row', gap: 8, marginTop: 14 },
   tile: { flex: 1, backgroundColor: '#1F2937', borderRadius: radius.md, padding: 10 },
   tileValue: { fontSize: 18, fontWeight: '800', color: '#fff' },
-  tileLabel: { fontSize: 12, color: '#D1D5DB', marginTop: 2 },
-  card: { marginTop: 12, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, padding: 14, overflow: 'hidden' },
+  tileLabel: { fontSize: 12, color: '#CBD3E3', marginTop: 2 },
+  card: { marginTop: 12, backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, padding: 14, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   icon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { fontSize: 15, fontWeight: '700', color: colors.ink },

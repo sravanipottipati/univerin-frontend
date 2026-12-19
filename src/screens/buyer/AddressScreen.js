@@ -2,9 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, Alert, Modal, TextInput, KeyboardAvoidingView, Platform,
+  View, TouchableOpacity, StyleSheet,
+  ScrollView, ActivityIndicator, Alert, Modal, KeyboardAvoidingView, Platform,
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import client from '../../api/client';
 import * as Location from 'expo-location';
 import { getDevicePosition } from '../../utils/location';
@@ -224,7 +225,7 @@ export default function AddressScreen({ navigation, route }) {
                 {editAddress ? t('addr.editTitle') : t('addr.addTitle')}
               </Text>
               <TouchableOpacity onPress={() => setModal(false)}>
-                <Ionicons name="close" size={24} color="#111827" />
+                <Ionicons name="close" size={24} color="#0B1F4D" />
               </TouchableOpacity>
             </View>
 
@@ -238,7 +239,7 @@ export default function AddressScreen({ navigation, route }) {
                   onPress={() => setLabel(l)}
                 >
                   <Text style={[styles.labelChipText, label === l && styles.labelChipTextActive]}>
-                    <Ionicons name={labelIcon(l)} size={14} color={label === l ? "#1669EF" : "#4B5563"} /> {l}
+                    <Ionicons name={labelIcon(l)} size={14} color={label === l ? "#1669EF" : "#42506F"} /> {l}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -264,7 +265,7 @@ export default function AddressScreen({ navigation, route }) {
             <TextInput
               style={[styles.input, styles.textArea]}
               placeholder={t('addr.house_no_street_area')}
-              placeholderTextColor="#6B7280"
+              placeholderTextColor="#5B6785"
               value={fullAddress}
               onChangeText={setFullAddr}
               multiline
@@ -277,7 +278,7 @@ export default function AddressScreen({ navigation, route }) {
                 <TextInput
                   style={styles.input}
                   placeholder={t('addr.town')}
-                  placeholderTextColor="#6B7280"
+                  placeholderTextColor="#5B6785"
                   value={town}
                   onChangeText={setTown}
                 />
@@ -287,7 +288,7 @@ export default function AddressScreen({ navigation, route }) {
                 <TextInput
                   style={styles.input}
                   placeholder="524001"
-                  placeholderTextColor="#6B7280"
+                  placeholderTextColor="#5B6785"
                   value={pincode}
                   onChangeText={setPincode}
                   keyboardType="numeric"
@@ -300,7 +301,7 @@ export default function AddressScreen({ navigation, route }) {
               <TextInput
                 style={styles.input}
                 placeholder={t('addr.e_g_andhra_pradesh')}
-                placeholderTextColor="#6B7280"
+                placeholderTextColor="#5B6785"
                 value={state}
                 onChangeText={setState}
               />
@@ -331,7 +332,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
+    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2',
   },
   backBtn: { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   backText: { fontSize: 24, color: '#111' },
@@ -345,7 +346,7 @@ const styles = StyleSheet.create({
   emptyState: { alignItems: 'center', marginTop: 60 },
   emptyEmoji: { fontSize: 52, marginBottom: 12 },
   emptyTitle: { fontSize: 18, fontWeight: 'bold', color: '#111', marginBottom: 6 },
-  emptySubtitle: { fontSize: 14, color: '#6B7280', marginBottom: 24 },
+  emptySubtitle: { fontSize: 14, color: '#5B6785', marginBottom: 24 },
   addFirstBtn: { },
 
   addressCard: {
@@ -357,14 +358,14 @@ const styles = StyleSheet.create({
   labelIcon: { fontSize: 18 },
   labelText: { fontSize: 14, fontWeight: 'bold', color: '#111' },
   defaultBadge: {
-    backgroundColor: '#eff6ff', borderRadius: radius.pill,
+    backgroundColor: '#EAF1FE', borderRadius: radius.pill,
     paddingHorizontal: 8, paddingVertical: 2,
   },
   defaultBadgeText: { fontSize: 12, color: '#1669ef', fontWeight: '600' },
   cardActions: { flexDirection: 'row', gap: 8 },
   editBtn: {
     width: 32, height: 32, borderRadius: radius.sm,
-    backgroundColor: '#eff6ff', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#EAF1FE', justifyContent: 'center', alignItems: 'center',
   },
   editBtnText: { fontSize: 14 },
   deleteBtn: {
@@ -373,7 +374,7 @@ const styles = StyleSheet.create({
   },
   deleteBtnText: { fontSize: 14 },
   addressText: { fontSize: 14, color: '#111', lineHeight: 20, marginBottom: 4 },
-  townText: { fontSize: 13, color: '#6B7280', marginBottom: 10 },
+  townText: { fontSize: 13, color: '#5B6785', marginBottom: 10 },
   setDefaultBtn: {
     alignSelf: 'flex-start', borderWidth: 1, borderColor: '#1669ef',
     borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 5,
@@ -393,15 +394,15 @@ const styles = StyleSheet.create({
     alignItems: 'center', marginBottom: 16,
   },
   locationRow:     { flexDirection: 'row', gap: 10, marginTop: 14, marginBottom: 12 },
-  locationBtn:     { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 11, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#1669ef', backgroundColor: '#EFF6FF' },
+  locationBtn:     { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 11, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#1669ef', backgroundColor: '#EAF1FE' },
   locationBtnText: { fontSize: 14, fontWeight: '600', color: '#1669ef' },
   modalTitle: { fontSize: 17, fontWeight: 'bold', color: '#111' },
-  modalClose: { fontSize: 20, color: '#6B7280' },
+  modalClose: { fontSize: 20, color: '#5B6785' },
 
-  fieldLabel: { fontSize: 13, fontWeight: '600', color: '#4B5563', marginBottom: 6, marginTop: 12 },
+  fieldLabel: { fontSize: 13, fontWeight: '600', color: '#42506F', marginBottom: 6, marginTop: 12 },
   input: {
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md,
-    padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F9FAFB',
+    borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md,
+    padding: 12, fontSize: 14, color: '#111', backgroundColor: '#F5F7FC',
   },
   textArea: { minHeight: 70, textAlignVertical: 'top' },
   rowFields: { flexDirection: 'row', gap: 12 },
@@ -409,12 +410,12 @@ const styles = StyleSheet.create({
 
   labelSelector: { flexDirection: 'row', gap: 8 },
   labelChip: {
-    flex: 1, borderWidth: 1, borderColor: '#E5E7EB',
+    flex: 1, borderWidth: 1, borderColor: '#E6EAF2',
     borderRadius: radius.md, padding: 10, alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: '#F5F7FC',
   },
-  labelChipActive: { borderColor: '#1669ef', backgroundColor: '#eff6ff' },
-  labelChipText: { fontSize: 13, color: '#4B5563', fontWeight: '500' },
+  labelChipActive: { borderColor: '#1669ef', backgroundColor: '#EAF1FE' },
+  labelChipText: { fontSize: 13, color: '#42506F', fontWeight: '500' },
   labelChipTextActive: { color: '#1669ef', fontWeight: 'bold' },
 
   saveBtn: { marginTop: 20 },

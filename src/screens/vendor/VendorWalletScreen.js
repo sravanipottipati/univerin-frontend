@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, RefreshControl, Modal, TextInput, KeyboardAvoidingView, Platform, Alert
+  View, TouchableOpacity, StyleSheet,
+  ScrollView, ActivityIndicator, RefreshControl, Modal, KeyboardAvoidingView, Platform, Alert
 } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import client from '../../api/client';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -11,7 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import { Button } from '../../components/ui';
 import SellerTabs from '../../components/SellerTabs';
 import { money, sellerShare, orderLabel } from './sellerShared';
@@ -430,15 +431,15 @@ const styles = StyleSheet.create({
   chipTextOn: { color: '#fff' },
 
   hero: { marginTop: 12, backgroundColor: colors.ink, borderRadius: radius.lg, padding: 16 },
-  heroLabel: { fontSize: 12, fontWeight: '500', color: '#D1D5DB' },
+  heroLabel: { fontSize: 12, fontWeight: '500', color: '#CBD3E3' },
   heroValue: { fontSize: 34, lineHeight: 40, fontWeight: '800', color: '#fff', marginTop: 2 },
-  heroSub: { fontSize: 12, color: '#D1D5DB', marginTop: 2 },
+  heroSub: { fontSize: 12, color: '#CBD3E3', marginTop: 2 },
   tiles: { flexDirection: 'row', gap: 8, marginTop: 14 },
   tile: { flex: 1, backgroundColor: '#1F2937', borderRadius: radius.md, padding: 10 },
   tileValue: { fontSize: 18, fontWeight: '800', color: '#fff' },
-  tileLabel: { fontSize: 12, color: '#D1D5DB', marginTop: 2 },
+  tileLabel: { fontSize: 12, color: '#CBD3E3', marginTop: 2 },
 
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, overflow: 'hidden' },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, overflow: 'hidden' },
   twoUp: { flexDirection: 'row', gap: 12, marginTop: 12 },
   stat: { flex: 1, padding: 14 },
   statIcon: { width: 32, height: 32, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },

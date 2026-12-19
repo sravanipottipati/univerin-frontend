@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from './AppText';
 import { radius } from '../theme';
 import { useLanguage } from '../i18n';
 
@@ -23,7 +24,7 @@ export default function ShopCard({ shop, onPress }) {
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
       {/* Top Row */}
       <View style={styles.topRow}>
-        <View style={[styles.emojiBox, { backgroundColor: categoryColor[shop.category] || '#f5f5f5' }]}>
+        <View style={[styles.emojiBox, { backgroundColor: categoryColor[shop.category] || '#F5F7FC' }]}>
           <Text style={styles.emoji}>{categoryEmoji[shop.category] || '🏪'}</Text>
         </View>
         <View style={styles.info}>
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
     marginBottom: 12, elevation: 2,
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.06, shadowRadius: 6,
-    borderWidth: 1, borderColor: '#f0f0f0',
+    borderWidth: 1, borderColor: '#E6EAF2',
   },
   topRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12 },
   emojiBox: {
@@ -72,9 +73,9 @@ const styles = StyleSheet.create({
   emoji: { fontSize: 28 },
   info: { flex: 1 },
   name: { fontSize: 16, fontWeight: 'bold', color: '#111', marginBottom: 3 },
-  category: { fontSize: 12, color: '#6B7280', textTransform: 'capitalize', marginBottom: 6 },
+  category: { fontSize: 12, color: '#5B6785', textTransform: 'capitalize', marginBottom: 6 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  meta: { fontSize: 12, color: '#4B5563' },
+  meta: { fontSize: 12, color: '#42506F' },
   metaDot: { color: '#ccc', fontSize: 12 },
   rightCol: { alignItems: 'flex-end', gap: 6 },
   rating: { fontSize: 13, color: '#F57F17', fontWeight: '600' },
@@ -83,9 +84,9 @@ const styles = StyleSheet.create({
   bottomRow: {
     flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'center', borderTopWidth: 1,
-    borderTopColor: '#f5f5f5', paddingTop: 12,
+    borderTopColor: '#F5F7FC', paddingTop: 12,
   },
-  town: { fontSize: 13, color: '#6B7280' },
+  town: { fontSize: 13, color: '#5B6785' },
   orderBtn: {
     backgroundColor: '#111', paddingHorizontal: 14,
     paddingVertical: 7, borderRadius: radius.pill,

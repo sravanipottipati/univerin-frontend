@@ -27,7 +27,7 @@ export const SkeletonBox = ({ width, height, borderRadius = 8, style }) => {
       style={[
         {
           width, height, borderRadius,
-          backgroundColor: '#E5E7EB',
+          backgroundColor: '#E6EAF2',
           opacity,
         },
         style,
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   productCard: {
     flexDirection: 'row', justifyContent: 'space-between',
     paddingVertical: 16, paddingHorizontal: 16,
-    borderBottomWidth: 1, borderBottomColor: '#F5F5F5',
+    borderBottomWidth: 1, borderBottomColor: '#F5F7FC',
     backgroundColor: '#fff',
   },
   productLeft:  { flex: 1, paddingRight: 12 },
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   notifCard: {
     flexDirection: 'row', alignItems: 'flex-start',
     backgroundColor: '#fff', padding: 16, gap: 12,
-    borderBottomWidth: 1, borderBottomColor: '#F5F5F5',
+    borderBottomWidth: 1, borderBottomColor: '#F5F7FC',
   },
   notifInfo: { flex: 1 },
 });

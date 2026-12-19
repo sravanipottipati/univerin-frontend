@@ -1,12 +1,13 @@
 // My Coupons: ready, used and expired coupons; show the QR + code at the restaurant.
 import React, { useCallback, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Modal, ActivityIndicator } from 'react-native';
+import { Text } from '../../../components/AppText';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
 import client from '../../../api/client';
 import { useLanguage } from '../../../i18n';
-import { radius } from '../../../theme';
+import { radius, lift } from '../../../theme';
 import ScreenHeader from '../../../components/ScreenHeader';
 import QRCode from '../../../components/QRCode';
 import BottomSpace from '../../../components/BottomSpace';
@@ -70,26 +71,26 @@ export default function MyCouponsScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F9FAFB' },
+  container: { flex: 1, backgroundColor: '#F5F7FC' },
   empty: { alignItems: 'center', padding: 32, gap: 8 },
-  emptyTitle: { fontSize: 16, fontWeight: '700', color: '#111827' },
-  emptySub: { fontSize: 13, color: '#6B7280', textAlign: 'center' },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.lg, borderWidth: 1, borderColor: '#E5E7EB', padding: 14, marginBottom: 10 },
-  shop: { fontSize: 12, color: '#6B7280', fontWeight: '600' },
-  head: { fontSize: 15, fontWeight: '700', color: '#111827', marginTop: 2 },
-  sub: { fontSize: 12, color: '#6B7280', marginTop: 4 },
+  emptyTitle: { fontSize: 16, fontWeight: '700', color: '#0B1F4D' },
+  emptySub: { fontSize: 13, color: '#5B6785', textAlign: 'center' },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radius.lg, ...lift, padding: 14, marginBottom: 10 },
+  shop: { fontSize: 12, color: '#5B6785', fontWeight: '600' },
+  head: { fontSize: 15, fontWeight: '700', color: '#0B1F4D', marginTop: 2 },
+  sub: { fontSize: 12, color: '#5B6785', marginTop: 4 },
   qrBtn: { alignItems: 'center', gap: 2 },
   qrText: { fontSize: 11, color: '#1669ef', fontWeight: '700' },
-  state: { fontSize: 12, fontWeight: '700', color: '#6B7280' },
+  state: { fontSize: 12, fontWeight: '700', color: '#5B6785' },
   back: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 20 },
   sheet: { backgroundColor: '#fff', borderRadius: radius.lg, padding: 20 },
-  mShop: { fontSize: 13, color: '#6B7280', textAlign: 'center' },
-  mHead: { fontSize: 18, fontWeight: '800', color: '#111827', textAlign: 'center', marginTop: 4 },
-  codeLabel: { fontSize: 12, color: '#6B7280', textAlign: 'center' },
-  code: { fontSize: 26, fontWeight: '800', letterSpacing: 4, textAlign: 'center', color: '#111827', marginTop: 4 },
+  mShop: { fontSize: 13, color: '#5B6785', textAlign: 'center' },
+  mHead: { fontSize: 18, fontWeight: '800', color: '#0B1F4D', textAlign: 'center', marginTop: 4 },
+  codeLabel: { fontSize: 12, color: '#5B6785', textAlign: 'center' },
+  code: { fontSize: 26, fontWeight: '800', letterSpacing: 4, textAlign: 'center', color: '#0B1F4D', marginTop: 4 },
   warn: { fontSize: 12, color: '#B45309', textAlign: 'center', marginTop: 8 },
-  howTo: { fontSize: 12, color: '#4B5563', textAlign: 'center', marginTop: 10 },
-  terms: { fontSize: 11, color: '#6B7280', marginTop: 10 },
-  close: { marginTop: 16, alignSelf: 'center', paddingHorizontal: 24, paddingVertical: 10, borderRadius: radius.pill, backgroundColor: '#F3F4F6' },
-  closeText: { fontWeight: '700', color: '#111827' },
+  howTo: { fontSize: 12, color: '#42506F', textAlign: 'center', marginTop: 10 },
+  terms: { fontSize: 11, color: '#5B6785', marginTop: 10 },
+  close: { marginTop: 16, alignSelf: 'center', paddingHorizontal: 24, paddingVertical: 10, borderRadius: radius.pill, backgroundColor: '#EEF2F9' },
+  closeText: { fontWeight: '700', color: '#0B1F4D' },
 });

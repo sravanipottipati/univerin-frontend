@@ -1,6 +1,7 @@
 // Part of the Checkout screen (split out of CheckoutScreen.js, no change in behaviour).
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { Text } from '../../../components/AppText';
 import { radius } from '../../../theme';
 import { useLanguage } from '../../../i18n';
 

@@ -1,7 +1,8 @@
 import React from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView,
+  View, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { radius } from '../../theme';
 import BottomSpace from '../../components/BottomSpace';
@@ -121,11 +122,11 @@ export default function RefundPolicyScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container:   { flex: 1, backgroundColor: '#F6F7F9' },
+  container:   { flex: 1, backgroundColor: '#F5F7FC' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12,
-    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
+    backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2',
   },
   backBtn:     { width: 36, height: 36, justifyContent: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
@@ -144,7 +145,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff', borderRadius: radius.md, padding: 16, marginBottom: 12,
     borderLeftWidth: 4, borderLeftColor: '#ea580c',
   },
-  introText: { fontSize: 13, color: '#4B5563', lineHeight: 20 },
+  introText: { fontSize: 13, color: '#42506F', lineHeight: 20 },
 
   sectionCard:  { backgroundColor: '#fff', borderRadius: radius.md, padding: 16, marginBottom: 12 },
   sectionTitle: { fontSize: 14, fontWeight: 'bold', color: '#ea580c', marginBottom: 12 },
@@ -159,5 +160,5 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff', borderRadius: radius.md, padding: 16,
     alignItems: 'center', marginTop: 8,
   },
-  footerText: { fontSize: 12, color: '#6B7280', marginBottom: 4 },
+  footerText: { fontSize: 12, color: '#5B6785', marginBottom: 4 },
 });

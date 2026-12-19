@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, Image,
+  View, TouchableOpacity, StyleSheet, Image,
   Alert, ActivityIndicator, ScrollView,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -94,7 +95,7 @@ export default function DPDocumentUploadScreen({ navigation }) {
             <Image source={{ uri: images[doc.key].uri }} style={styles.docThumb} />
           ) : (
             <View style={styles.docPlaceholder}>
-              <Ionicons name={doc.useCamera ? 'camera-outline' : 'document-attach-outline'} size={22} color="#6B7280" />
+              <Ionicons name={doc.useCamera ? 'camera-outline' : 'document-attach-outline'} size={22} color="#5B6785" />
             </View>
           )}
           <View style={{ flex: 1 }}>
@@ -121,22 +122,22 @@ export default function DPDocumentUploadScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F6F7F9' },
+  container: { flex: 1, backgroundColor: '#F5F7FC' },
   inner: { padding: 24, paddingBottom: 40 },
-  title: { fontSize: 22, fontWeight: '800', color: '#111827', marginBottom: 4, marginTop: 4 },
-  step: { fontSize: 12, fontWeight: '700', color: '#1257C7', backgroundColor: '#EFF6FF', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, overflow: 'hidden', marginTop: 32 },
-  subtitle: { fontSize: 14, color: '#6B7280', marginBottom: 24 },
+  title: { fontSize: 22, fontWeight: '800', color: '#0B1F4D', marginBottom: 4, marginTop: 4 },
+  step: { fontSize: 12, fontWeight: '700', color: '#1257C7', backgroundColor: '#EAF1FE', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, overflow: 'hidden', marginTop: 32 },
+  subtitle: { fontSize: 14, color: '#5B6785', marginBottom: 24 },
   docCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    borderWidth: 1, borderColor: '#E5E7EB', borderRadius: radius.md, backgroundColor: '#fff',
+    borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md, backgroundColor: '#fff',
     padding: 12, marginBottom: 12,
   },
   docThumb: { width: 48, height: 48, borderRadius: radius.sm },
   docPlaceholder: {
-    width: 48, height: 48, borderRadius: radius.sm, backgroundColor: '#F3F4F6',
+    width: 48, height: 48, borderRadius: radius.sm, backgroundColor: '#EEF2F9',
     alignItems: 'center', justifyContent: 'center',
   },
-  docLabel: { fontSize: 14, fontWeight: '600', color: '#111827' },
-  docStatus: { fontSize: 12, color: '#6B7280', marginTop: 2 },
+  docLabel: { fontSize: 14, fontWeight: '600', color: '#0B1F4D' },
+  docStatus: { fontSize: 12, color: '#5B6785', marginTop: 2 },
   primaryBtn: { marginTop: 20 },
 });

@@ -3,6 +3,7 @@
 // Screen readers cannot slide, so they get a normal button press.
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, PanResponder, StyleSheet, View } from 'react-native';
+import { AnimatedText } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius } from '../theme';
 
@@ -55,10 +56,10 @@ export default function SwipeButton({ label, onDone, color = colors.brand600, ic
       onAccessibilityAction={() => live.current.run()}
       onAccessibilityTap={() => live.current.run()}
     >
-      <Animated.Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75}
+      <AnimatedText numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75}
         style={[s.label, { marginLeft: knob + PAD * 3, opacity: end ? x.interpolate({ inputRange: [0, end], outputRange: [1, 0.15], extrapolate: 'clamp' }) : 1 }]}>
         {label}
-      </Animated.Text>
+      </AnimatedText>
       <Animated.View {...pan.panHandlers} hitSlop={{ top: 8, bottom: 8, left: 8, right: 24 }}
         style={[s.knob, { width: knob, height: knob, transform: [{ translateX: x }] }]}>
         {working ? <ActivityIndicator color={color} /> : <Ionicons name={icon} size={24} color={color} />}

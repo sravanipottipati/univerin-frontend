@@ -1,7 +1,8 @@
 // Preparation time (founder, 13 Dec 2026): seller picks it when accepting (default 10 min)
 // and can add 5 minutes any time with one tap. No confirmations.
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../api/client';
 import { useLanguage } from '../i18n';

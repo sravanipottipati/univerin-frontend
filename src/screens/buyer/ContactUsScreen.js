@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView, Linking, Alert } from 'react-native';
+import { View, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView, Linking, Alert } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLanguage, translate } from '../../i18n';
@@ -26,7 +27,7 @@ export default function ContactUsScreen({ navigation }) {
         <Text style={styles.sectionTitle}>{t('contact.get_in_touch')}</Text>
         <View style={styles.contactCard}>
           <TouchableOpacity style={styles.contactItem} onPress={openEmail}>
-            <View style={[styles.contactIconBox, { backgroundColor: '#eff6ff' }]}>
+            <View style={[styles.contactIconBox, { backgroundColor: '#EAF1FE' }]}>
               <Ionicons name="mail-outline" size={24} color="#1669EF" />
             </View>
             <View style={styles.contactInfo}>
@@ -67,7 +68,7 @@ export default function ContactUsScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.page },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E6EAF2' },
   backBtn: { width: 36, height: 36, justifyContent: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: '#111', flex: 1, textAlign: 'center' },
   scroll: { padding: 16 },
@@ -82,11 +83,11 @@ const styles = StyleSheet.create({
   contactIcon: { fontSize: 24 },
   contactInfo: { flex: 1 },
   contactTitle: { fontSize: 14, fontWeight: '600', color: '#111', marginBottom: 2 },
-  contactSub: { fontSize: 13, color: '#4B5563', marginBottom: 2 },
-  contactHint: { fontSize: 12, color: '#6B7280' },
-  divider: { height: 1, backgroundColor: '#F6F7F9', marginHorizontal: 16 },
+  contactSub: { fontSize: 13, color: '#42506F', marginBottom: 2 },
+  contactHint: { fontSize: 12, color: '#5B6785' },
+  divider: { height: 1, backgroundColor: '#F5F7FC', marginHorizontal: 16 },
   infoCard: { backgroundColor: colors.surface, borderRadius: radius.lg, marginBottom: 16, overflow: 'hidden', borderWidth: 1, borderColor: colors.line },
   infoRow: { flexDirection: 'row', padding: 16, gap: 12 },
-  infoLabel: { fontSize: 13, color: '#6B7280', width: 100, flexShrink: 0 },
+  infoLabel: { fontSize: 13, color: '#5B6785', width: 100, flexShrink: 0 },
   infoValue: { fontSize: 13, color: '#111', flex: 1, fontWeight: '500' },
 });

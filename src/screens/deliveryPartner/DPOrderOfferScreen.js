@@ -1,8 +1,9 @@
 import React, { useState, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity, FlatList,
+  View, StyleSheet, TouchableOpacity, FlatList,
   ActivityIndicator, Alert, RefreshControl, Linking,
 } from 'react-native';
+import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -10,7 +11,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import { comboOf, comboLine } from '../../utils/combo';
 import RouteStrip from '../../components/RouteStrip';
 export default function DPOrderOfferScreen({ navigation }) {
@@ -281,9 +282,9 @@ const styles = StyleSheet.create({
   refreshButton: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 18, borderRadius: radius.md, backgroundColor: colors.brand50, marginTop: 6 },
   refreshButtonText: { color: colors.brand700, fontWeight: '700', fontSize: 14 },
 
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, marginBottom: 14, overflow: 'hidden' },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, marginBottom: 14, overflow: 'hidden' },
   earnBar: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.ink, paddingHorizontal: 16, paddingVertical: 12 },
-  earnLabel: { fontSize: 12, color: '#D1D5DB' },
+  earnLabel: { fontSize: 12, color: '#CBD3E3' },
   earnValue: { fontSize: 28, lineHeight: 34, fontWeight: '800', color: '#fff' },
   bonusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.warning50 },
   bonusText: { fontSize: 12, fontWeight: '800', color: colors.warning700 },

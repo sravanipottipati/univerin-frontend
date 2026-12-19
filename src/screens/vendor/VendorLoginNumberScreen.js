@@ -1,12 +1,13 @@
 // Change the login number (founder, 15 Dec 2026): OTP on both numbers, or admin approval when the old SIM is lost.
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { View, TouchableOpacity, ScrollView, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../i18n';
-import { colors, radius } from '../../theme';
+import { colors, radius, lift } from '../../theme';
 import { Button } from '../../components/ui';
 import ScreenHeader from '../../components/ScreenHeader';
 import useKeyboardAwareScroll from '../../hooks/useKeyboardAwareScroll';
@@ -129,7 +130,7 @@ const s = StyleSheet.create({
   centre: { padding: 24, alignItems: 'center' },
   flex: { flex: 1 },
   gap: { marginTop: 16 },
-  card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: 16 },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, ...lift, padding: 16 },
   waiting: { backgroundColor: colors.warning50, borderColor: '#FED7AA' },
   rejected: { backgroundColor: colors.danger50, borderColor: '#FECACA' },
   number: { fontSize: 22, fontWeight: '800', color: colors.ink, marginTop: 4 },
