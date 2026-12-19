@@ -2505,4 +2505,10 @@ export default {
   'bday.m11': 'Nov',
   'bday.m12': 'Dec',
   'rw.birthday': 'Birthday',
+  'again.title': 'Order again',
+  'again.partTitle': 'Some items are not added',
+  'again.partBody': 'These are not available, or need your choice again: {items}. The rest is in your cart.',
+  'again.closed': 'This shop is closed now. Please try later.',
+  'again.gone': 'These items are not available now.',
+  'again.failed': 'Could not add the items. Please try again.',
 };
