@@ -14,6 +14,7 @@ import { colors, radius } from '../../theme';
 
 const rupees = (v) => `₹${Math.round(Number(v) || 0).toLocaleString('en-IN')}`;
 const HEAT = { high: '#15803D', medium: '#86EFAC', low: '#DCFCE7' };
+const STATE = { approved: colors.brand700, paid: colors.success700, held: colors.warning700, rejected: colors.muted };
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const dayOf = (date) => { const [y, m, d] = date.split('-').map(Number); return DAYS[new Date(y, m - 1, d).getDay()]; };
 
@@ -73,6 +74,39 @@ export default function DPWeekScreen({ navigation }) {
             </View>
             {w.best && <Text style={s.best}>{t('week.best', { day: t(`week.${dayOf(w.best.date)}`), amount: rupees(w.best.earnings), n: w.best.deliveries })}</Text>}
           </View>
+
+          {!!d.bonus && (
+            <View style={s.card}>
+              <Text style={s.title}>{t('bonus.title')}</Text>
+              <Text style={s.meta}>{t('bonus.rule')}</Text>
+              {d.bonus.tiers.map((x, i) => {
+                const next = d.bonus.tiers[i + 1];
+                const here = d.bonus.done >= x.min && (!next || d.bonus.done < next.min);
+                return (
+                  <View key={x.min} style={[s.tier, here && s.tierOn]}>
+                    <Text style={[s.tierText, here && s.tierHere]}>{t('bonus.tier', { n: next ? `${x.min}–${next.min - 1}` : `${x.min}+` })}</Text>
+                    <Text style={[s.tierText, s.tierPay, here && s.tierHere]}>₹{Number(x.amount)}</Text>
+                  </View>
+                );
+              })}
+              <Text style={s.hint}>{t(d.bonus.budget_over ? 'bonus.over' : 'bonus.safe')}</Text>
+            </View>
+          )}
+
+          {d.rewards?.length > 0 && (
+            <View style={s.card}>
+              <Text style={s.title}>{t('bonus.history')}</Text>
+              {d.rewards.map((r) => (
+                <View key={r.day + r.kind} style={s.reward}>
+                  <View style={s.flex}>
+                    <Text style={s.shopName}>{new Date(`${r.day}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {t('bonus.tier', { n: r.deliveries })}</Text>
+                    <Text style={[s.meta, { color: STATE[r.state] }]}>{t(`bonus.state.${r.state}`)}{r.reason === 'budget' || r.reason === 'same_customer' ? ` · ${t(`bonus.why.${r.reason}`)}` : ''}</Text>
+                  </View>
+                  <Text style={s.rewardPay}>₹{Number(r.amount)}</Text>
+                </View>
+              ))}
+            </View>
+          )}
 
           <View style={s.card}>
             <View style={s.row}>
@@ -142,6 +176,13 @@ const s = StyleSheet.create({
   best: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.success700, marginTop: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   medal: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  tier: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, paddingHorizontal: 10, paddingVertical: 8, marginTop: 4, borderRadius: radius.sm },
+  tierOn: { backgroundColor: colors.success50 },
+  tierText: { flexShrink: 1, fontSize: 14, color: colors.ink },
+  tierPay: { flexShrink: 0, fontWeight: '800' },
+  tierHere: { color: colors.success700, fontWeight: '800' },
+  reward: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
+  rewardPay: { fontSize: 15, fontWeight: '800', color: colors.ink },
   safe: { fontSize: 12, lineHeight: 17, color: colors.muted, marginTop: 6 },
   hours: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
   hour: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.sm },

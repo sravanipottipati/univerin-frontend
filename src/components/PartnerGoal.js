@@ -17,17 +17,26 @@ export const clockHour = (h) => `${h % 12 || 12} ${h % 24 < 12 ? 'AM' : 'PM'}`;
 
 export function GoalCard({ data, onPress }) {
   const { t } = useLanguage();
-  const { done, goal } = data.target;
+  // With a daily bonus in this town the card shows the next bonus; otherwise the simple target.
+  const bonus = data.bonus && !data.bonus.budget_over ? data.bonus : null;
+  const done = bonus ? bonus.done : data.target.done;
+  const goal = bonus ? bonus.next?.at || Math.max(done, 1) : data.target.goal;
   const full = done >= goal;
+  const won = bonus && Number(bonus.amount) > 0;
   return (
     <TouchableOpacity style={s.card} onPress={onPress} activeOpacity={0.85} accessibilityRole="button">
       <View style={s.row}>
         <Ionicons name={full ? 'trophy' : 'flag'} size={20} color={full ? LEVELS.gold : colors.brand600} />
-        <Text style={s.title}>{t('goal.today')}</Text>
+        <Text style={s.title}>{t(bonus ? 'bonus.today' : 'goal.today')}</Text>
+        {won && <Text style={s.won}>₹{Number(bonus.amount)}</Text>}
         <Text style={s.count}>{done} / {goal}</Text>
       </View>
       <Bar value={done / goal} color={full ? colors.success700 : colors.brand600} />
-      <Text style={s.sub}>{full ? t('goal.reached') : t('goal.left', { n: goal - done })}</Text>
+      <Text style={s.sub}>
+        {!bonus ? (full ? t('goal.reached') : t('goal.left', { n: goal - done }))
+          : bonus.next ? t('bonus.next', { n: bonus.next.left, amount: Number(bonus.next.amount) }) : t('bonus.top')}
+      </Text>
+      {!!data.bonus?.budget_over && <Text style={s.sub}>{t('bonus.over')}</Text>}
       <View style={[s.row, s.level]}>
         <View style={[s.medal, { backgroundColor: LEVELS[data.level.name] }]}><Ionicons name="ribbon" size={15} color="#fff" /></View>
         <Text style={s.levelText}>{t(`goal.${data.level.name}`)}{data.level.next ? ` · ${t('goal.toNext', { n: data.level.left, level: t(`goal.${data.level.next}`) })}` : ''}</Text>
@@ -81,6 +90,7 @@ const s = StyleSheet.create({
   homeOn: { backgroundColor: colors.success50, borderColor: '#BBF7D0' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   title: { flex: 1, fontSize: 15, fontWeight: '800', color: colors.ink },
+  won: { fontSize: 14, fontWeight: '800', color: colors.success700, backgroundColor: colors.success50, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, overflow: 'hidden' },
   count: { fontSize: 17, fontWeight: '900', color: colors.ink },
   sub: { fontSize: 13, lineHeight: 18, color: colors.ink2 },
   track: { height: 10, borderRadius: 5, backgroundColor: colors.line, overflow: 'hidden', marginVertical: 10 },

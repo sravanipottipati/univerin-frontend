@@ -405,7 +405,7 @@ export default function DPHomeScreen({ navigation }) {
           <Text style={styles.hello} numberOfLines={1}>{t('dphome.hello', { name: firstName || t('vorder.delivery_partner') })}</Text>
           <Text style={styles.meta} numberOfLines={1}>{user?.town || t('dphome.univerin')}</Text>
         </View>
-        <SosButton active={!!smart?.sos} onChange={(sos) => setSmart((x) => ({ ...x, sos }))} />
+        <SosButton active={!!smart?.sos} numbers={smart?.sos_numbers} onChange={(sos) => setSmart((x) => ({ ...x, sos }))} />
         <TouchableOpacity style={styles.bell} onPress={() => navigation.navigate('DPNotifications')} accessibilityLabel={t('vhome.notifications')}>
           <Ionicons name="notifications-outline" size={22} color={colors.ink} />
         </TouchableOpacity>

@@ -37,7 +37,8 @@ export default function DPActiveOrderScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [sos, setSos] = useState(false);
-  useEffect(() => { client.get('/dp/assistant/').then((r) => setSos(!!r.data?.sos)).catch(() => {}); }, []);
+  const [sosNumbers, setSosNumbers] = useState(null);
+  useEffect(() => { client.get('/dp/assistant/').then((r) => { setSos(!!r.data?.sos); setSosNumbers(r.data?.sos_numbers); }).catch(() => {}); }, []);
 
   const many = orders.length > 1;
   const order = orders.find((o) => o.id === chosen) || orders.find((o) => o.id === stops[0]?.order_id) || orders[0] || null;
@@ -308,7 +309,7 @@ export default function DPActiveOrderScreen({ navigation }) {
         <PartnerHelp order={order} onChanged={() => fetchOrder()} />
         <View style={styles.sosRow}>
           <Text style={styles.sosText}>{t('sos.hint')}</Text>
-          <SosButton active={sos} onChange={setSos} />
+          <SosButton active={sos} numbers={sosNumbers} onChange={setSos} />
         </View>
 
         {/* Where the food goes next. After pickup the shop is no longer needed, so nothing is shown. */}

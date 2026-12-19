@@ -1,24 +1,34 @@
 // SOS for delivery partners (sir, 18 Dec 2026). It calls at once, and UNIVERIN sees the
 // partner's live place on the admin Alerts page until the partner says "I am safe".
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Linking, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import client from '../api/client';
 import { useLanguage } from '../i18n';
 import { colors, radius } from '../theme';
 import BottomSpace from './BottomSpace';
 
-const SUPPORT = '+919010056936';
+// Used until the server has sent the numbers once; they can be changed in Railway (SOS_NUMBERS).
+const NUMBERS = ['7095124427', '9000869619'];
+const KEY = 'dp_sos_numbers';
 
-export default function SosButton({ active, onChange }) {
+export default function SosButton({ active, numbers, onChange }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState(NUMBERS);
+  // Kept on the phone, so SOS has the right numbers without internet too.
+  const fresh = numbers?.length ? numbers.join() : '';
+  useEffect(() => {
+    if (fresh) { setSaved(fresh.split(',')); AsyncStorage.setItem(KEY, fresh).catch(() => {}); return; }
+    AsyncStorage.getItem(KEY).then((v) => { if (v) setSaved(v.split(',')); }).catch(() => {});
+  }, [fresh]);
 
   const start = async (number) => {
     // The call comes first; nothing else may delay it.
-    Linking.openURL(`tel:${number}`).catch(() => Alert.alert(t('sos.title'), t('sos.callFailed', { number })));
+    Linking.openURL(`tel:+91${number}`).catch(() => Alert.alert(t('sos.title'), t('sos.callFailed', { number })));
     setOpen(false);
     let place = {};
     try {
@@ -41,7 +51,12 @@ export default function SosButton({ active, onChange }) {
         <View style={s.sheet}>
           <Text style={s.title}>{t(active ? 'sos.on' : 'sos.ask')}</Text>
           <Text style={s.text}>{t(active ? 'sos.onMsg' : 'sos.msg')}</Text>
-          <TouchableOpacity style={s.red} onPress={() => start(SUPPORT)}><Ionicons name="call" size={20} color="#fff" /><Text style={s.redText}>{t('sos.callSupport')}</Text></TouchableOpacity>
+          {saved.map((number, i) => (
+            <TouchableOpacity key={number} style={i ? s.second : s.red} onPress={() => start(number)} accessibilityRole="button">
+              <Ionicons name="call" size={20} color={i ? colors.danger600 : '#fff'} />
+              <Text style={i ? s.secondText : s.redText}>{t(i ? 'sos.callSecond' : 'sos.callFirst')} · {number}</Text>
+            </TouchableOpacity>
+          ))}
           {active && <TouchableOpacity style={s.safe} onPress={safe}><Ionicons name="checkmark-circle" size={20} color={colors.success700} /><Text style={s.safeText}>{t('sos.safe')}</Text></TouchableOpacity>}
           <TouchableOpacity style={s.close} onPress={() => setOpen(false)}><Text style={s.closeText}>{t('help.close')}</Text></TouchableOpacity>
           <BottomSpace have={8} />
@@ -63,6 +78,8 @@ const s = StyleSheet.create({
   text: { fontSize: 14, lineHeight: 20, color: colors.ink2, marginTop: 4 },
   red: { ...row, backgroundColor: colors.danger600 },
   redText: { flexShrink: 1, fontSize: 17, fontWeight: '800', color: '#fff', textAlign: 'center' },
+  second: { ...row, borderWidth: 1, borderColor: colors.danger600 },
+  secondText: { flexShrink: 1, fontSize: 16, fontWeight: '700', color: colors.danger600, textAlign: 'center' },
   safe: { ...row, backgroundColor: colors.success50 },
   safeText: { flexShrink: 1, fontSize: 16, fontWeight: '800', color: colors.success700, textAlign: 'center' },
   close: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 6 },

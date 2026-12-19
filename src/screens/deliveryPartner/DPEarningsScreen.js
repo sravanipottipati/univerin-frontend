@@ -84,6 +84,7 @@ export default function DPEarningsScreen({ navigation }) {
           {e?.balance != null && (
             <View style={s.card}>
               <View style={s.balRow}><Text style={[s.meta, { flexShrink: 1 }]}>{t('earn.unpaidPay')}</Text><Text style={s.balValue}>{rupees(e.unpaid_pay)}</Text></View>
+              {Number(e.unpaid_bonus) > 0 && <Text style={[s.meta, { color: colors.success700 }]}>{t('bonus.included', { amount: rupees(e.unpaid_bonus) })}</Text>}
               <View style={s.balRow}><Text style={[s.meta, { flexShrink: 1 }]}>{t('earn.cashInHand')}</Text><Text style={s.balValue}>−{rupees(e.cash_in_hand)}</Text></View>
               <View style={[s.balRow, s.balTotal]}>
                 <Text style={[s.cardTitle, { flexShrink: 1 }]}>{t(Number(e.balance) < 0 ? 'earn.youGive' : 'earn.youGetNext')}</Text>
