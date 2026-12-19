@@ -4,8 +4,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View, TouchableOpacity, StyleSheet, ScrollView, KeyboardAvoidingView,
-  Platform, ActivityIndicator, Alert, Image, Switch, Modal,
+  Platform, ActivityIndicator, Image, Switch, Modal,
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';

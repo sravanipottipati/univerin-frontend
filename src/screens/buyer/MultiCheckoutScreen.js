@@ -1,7 +1,8 @@
 // Checkout for many shops (founder, 17 Dec 2026): one address, one bill, one online payment.
 // Every rupee comes from the server (/billing/multi-quote/); the app only shows it.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, BackHandler, KeyboardAvoidingView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, BackHandler, KeyboardAvoidingView, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';

@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { View, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, RefreshControl, Alert } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, RefreshControl, } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import client from '../../api/client';
 import { useLanguage } from '../../i18n';

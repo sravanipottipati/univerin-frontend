@@ -1,6 +1,6 @@
 // Accept (cooking starts at once), food ready and reject, for the seller's Home and Orders screens.
 import { useState } from 'react';
-import { Alert } from 'react-native';
+import Alert from '../components/AppAlert';
 import client from '../api/client';
 import { useLanguage } from '../i18n';
 import { getAutoPrint, printOrderTicket } from '../utils/printOrder';

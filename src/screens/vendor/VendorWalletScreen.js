@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import {
   View, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, RefreshControl, Modal, KeyboardAvoidingView, Platform, Alert
-} from 'react-native';
+  ScrollView, ActivityIndicator, RefreshControl, Modal, KeyboardAvoidingView, Platform, } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text, TextInput } from '../../components/AppText';
 import client from '../../api/client';
 import * as FileSystem from 'expo-file-system/legacy';

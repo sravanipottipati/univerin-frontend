@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View, TouchableOpacity, StyleSheet,
-  Alert, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform, Modal, Image, Linking
+  ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform, Modal, Image, Linking
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text, TextInput } from '../../components/AppText';
 import { StatusBar } from 'expo-status-bar';
 import * as Location from 'expo-location';

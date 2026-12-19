@@ -2,8 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   View, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, Linking, Alert, Modal, KeyboardAvoidingView,
+  ScrollView, ActivityIndicator, Linking, Modal, KeyboardAvoidingView,
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as FileSystem from 'expo-file-system/legacy';

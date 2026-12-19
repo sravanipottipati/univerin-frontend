@@ -1,6 +1,7 @@
 // Delivery partner profile (redesign, 13 Dec 2026). Logout now stops GPS sharing first.
 import React, { useCallback, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Alert, ScrollView, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';

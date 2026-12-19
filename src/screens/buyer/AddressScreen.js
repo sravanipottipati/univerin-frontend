@@ -3,8 +3,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   View, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, Alert, Modal, KeyboardAvoidingView, Platform,
+  ScrollView, ActivityIndicator, Modal, KeyboardAvoidingView, Platform,
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text, TextInput } from '../../components/AppText';
 import client from '../../api/client';
 import * as Location from 'expo-location';

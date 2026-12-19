@@ -4,8 +4,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator,
-  RefreshControl, Switch, Alert,
+  RefreshControl, Switch, 
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

@@ -1,8 +1,9 @@
 import React, { useState, useRef } from 'react';
 import {
   View, TouchableOpacity, StyleSheet,
-  Alert, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Image,
+  ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Image,
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text, TextInput } from '../../components/AppText';
 import client from '../../api/client';
 import { useAuth } from '../../context/AuthContext';

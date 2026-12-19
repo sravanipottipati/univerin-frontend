@@ -57,6 +57,7 @@ import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { CartProvider } from './src/context/CartContext';
 import { Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { AlertHost } from './src/components/AppAlert';
 import BrandScreen, { BRAND_MS } from './src/components/BrandScreen';
 import * as SplashScreen from 'expo-splash-screen';
 
@@ -283,6 +284,7 @@ export default function App() {
       <CartProvider>
         <AppNavigator />
         <OrderAnnouncer />
+        <AlertHost />
       </CartProvider>
       </LanguageProvider>
       </AuthProvider>

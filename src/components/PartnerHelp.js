@@ -1,7 +1,8 @@
 // Help for a delivery partner during a delivery (sir, 18 Dec 2026): ready messages to the
 // customer, and a Problem button that does something about the problem.
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Linking, Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
+import Alert from './AppAlert';
 import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 

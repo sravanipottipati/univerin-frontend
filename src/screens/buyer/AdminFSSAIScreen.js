@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, Alert, RefreshControl, Linking,
+  ScrollView, ActivityIndicator, RefreshControl, Linking,
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';

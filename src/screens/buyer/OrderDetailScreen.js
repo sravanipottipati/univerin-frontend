@@ -3,9 +3,10 @@ import { useFocusEffect } from '@react-navigation/native';
 import MapView, { Marker } from 'react-native-maps';
 import {
   View, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, Alert, Image,
+  ScrollView, ActivityIndicator, Image,
   useWindowDimensions, Platform,
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as Sharing from 'expo-sharing';

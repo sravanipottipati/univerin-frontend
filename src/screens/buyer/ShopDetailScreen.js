@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { closedLabel } from '../../utils/shopOpen';
 import {
   View, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, Modal, Image, Dimensions, Alert, Share,
+  ScrollView, ActivityIndicator, Modal, Image, Dimensions, Share,
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';

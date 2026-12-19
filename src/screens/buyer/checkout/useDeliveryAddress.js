@@ -1,7 +1,7 @@
 // Where to deliver: saved address, current location, map, or typed. For the multi-shop checkout.
 // (CheckoutScreen.js keeps its own copy, so the one-shop checkout is not touched.)
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-native';
+import Alert from '../../../components/AppAlert';
 import { useFocusEffect } from '@react-navigation/native';
 import * as Location from 'expo-location';
 import client from '../../../api/client';

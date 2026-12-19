@@ -1,7 +1,8 @@
 // Pickup check (sir, 17 Dec 2026): the partner scans the QR on the packet, or types
 // the 4-digit code, before the order becomes "picked up". A wrong packet is refused.
 import React, { useEffect, useRef, useState } from 'react';
-import { View, TouchableOpacity, StyleSheet, Alert, ScrollView, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 

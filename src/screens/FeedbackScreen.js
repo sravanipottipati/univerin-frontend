@@ -1,7 +1,8 @@
 // Feedback to UNIVERIN, the same screen for buyers, sellers and delivery partners
 // (founder, 18 Dec 2026). The Town Admin and Super Admin read it and can reply here.
 import React, { useCallback, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import Alert from '../components/AppAlert';
 import { Text, TextInput } from '../components/AppText';
 import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';

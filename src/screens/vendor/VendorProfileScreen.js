@@ -3,8 +3,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  View, TouchableOpacity, StyleSheet, Alert, ScrollView, Switch,
+  View, TouchableOpacity, StyleSheet, ScrollView, Switch,
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import { getAutoPrint, setAutoPrint } from '../../utils/printOrder';
 import { directPrint } from '../../utils/printer';

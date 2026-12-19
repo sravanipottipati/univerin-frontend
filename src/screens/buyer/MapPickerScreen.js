@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, TouchableOpacity, StyleSheet,
-  ActivityIndicator, Alert, ScrollView, Platform
+  ActivityIndicator, ScrollView, Platform
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text, TextInput } from '../../components/AppText';
 import MapView, { Marker } from 'react-native-maps';
 import * as Location from 'expo-location';

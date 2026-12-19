@@ -1,7 +1,8 @@
 // Today's target, the level and going home mode, on the delivery partner's home screen
 // (sir, 18 Dec 2026). They count deliveries only, never speed.
 import React, { useState } from 'react';
-import { Alert, StyleSheet, Switch, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Switch, TouchableOpacity, View } from 'react-native';
+import Alert from './AppAlert';
 import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';

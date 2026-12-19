@@ -1,6 +1,7 @@
 // Change the login number (founder, 15 Dec 2026): OTP on both numbers, or admin approval when the old SIM is lost.
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, TouchableOpacity, ScrollView, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { View, TouchableOpacity, ScrollView, StyleSheet, ActivityIndicator, } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { View, StyleSheet, TouchableOpacity, Alert, Switch, AppState, ScrollView, RefreshControl } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Switch, AppState, ScrollView, RefreshControl } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GoalCard, GoingHome, clockHour } from '../../components/PartnerGoal';

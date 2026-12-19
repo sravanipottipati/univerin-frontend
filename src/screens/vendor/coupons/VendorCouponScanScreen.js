@@ -1,7 +1,8 @@
 // Scan or type a buyer's coupon, enter the bill, see the discount, confirm.
 // The server checks everything and records the use once (founder's addendum A).
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import Alert from '../../../components/AppAlert';
 import { Text, TextInput } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 

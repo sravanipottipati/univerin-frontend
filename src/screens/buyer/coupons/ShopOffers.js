@@ -1,7 +1,8 @@
 // Offers on a restaurant's page: UNIVERIN's own for online orders (used at checkout),
 // and the restaurant's dine-in offers with "Get coupon" (founder's addendum A).
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, } from 'react-native';
+import Alert from '../../../components/AppAlert';
 import { Text } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 

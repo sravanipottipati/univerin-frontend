@@ -1,6 +1,7 @@
 // Printer settings: find, pair, save and test a Bluetooth receipt printer (founder, 15 Dec 2026).
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, TouchableOpacity, StyleSheet, Alert, ScrollView, Switch, ActivityIndicator, Linking } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ScrollView, Switch, ActivityIndicator, Linking } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 

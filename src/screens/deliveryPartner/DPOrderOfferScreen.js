@@ -1,8 +1,9 @@
 import React, { useState, useCallback } from 'react';
 import {
   View, StyleSheet, TouchableOpacity, FlatList,
-  ActivityIndicator, Alert, RefreshControl, Linking,
+  ActivityIndicator, RefreshControl, Linking,
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';

@@ -1,7 +1,8 @@
 // Create or edit a restaurant offer: discount, minimum bill, validity, days,
 // hours, quantity, who can use it (founder, 12 Dec 2026).
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
+import Alert from '../../../components/AppAlert';
 import { Text, TextInput } from '../../../components/AppText';
 
 import client from '../../../api/client';

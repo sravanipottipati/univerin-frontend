@@ -1,5 +1,5 @@
 import React, { createContext, useState, useContext, useEffect, useRef } from 'react';
-import { Alert } from 'react-native';
+import Alert from '../components/AppAlert';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import client from '../api/client';
 import CustomiseSheet from '../components/CustomiseSheet';

@@ -3,7 +3,8 @@
 import React, { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { View, TouchableOpacity, StyleSheet, ScrollView, Image, Alert } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ScrollView, Image, } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useCart } from '../../context/CartContext';

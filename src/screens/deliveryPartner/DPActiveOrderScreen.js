@@ -1,8 +1,9 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  View, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Linking, Vibration,
+  View, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView, Linking, Vibration,
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';

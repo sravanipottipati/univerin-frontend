@@ -1,6 +1,7 @@
 // Seller side of buyer customisation: option groups on a food item.
 import React from 'react';
-import { View, TouchableOpacity, Switch, StyleSheet, Alert } from 'react-native';
+import { View, TouchableOpacity, Switch, StyleSheet, } from 'react-native';
+import Alert from './AppAlert';
 import { Text, TextInput } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { CUSTOMISATION_TEMPLATES, TEMPLATE_LABEL } from '../utils/customisation';

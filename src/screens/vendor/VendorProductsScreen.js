@@ -6,8 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   View, TouchableOpacity, StyleSheet,
-  ScrollView, ActivityIndicator, RefreshControl, Alert, Switch, Image, 
+  ScrollView, ActivityIndicator, RefreshControl, Switch, Image, 
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text, TextInput } from '../../components/AppText';
 import client from '../../api/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';

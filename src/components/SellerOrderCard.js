@@ -1,6 +1,7 @@
 // One order, everything the kitchen needs without opening it (founder, 15 Dec 2026).
 import React, { useState } from 'react';
-import { View, TouchableOpacity, StyleSheet, Alert, Linking, Modal } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Linking, Modal } from 'react-native';
+import Alert from './AppAlert';
 import { Text } from './AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

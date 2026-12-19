@@ -3,8 +3,9 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View, TouchableOpacity, StyleSheet,
   ScrollView, RefreshControl, Image,
-  Dimensions, FlatList, Alert, Platform, Linking, ToastAndroid, Modal,
+  Dimensions, FlatList, Platform, Linking, ToastAndroid, Modal,
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import * as Location from 'expo-location';

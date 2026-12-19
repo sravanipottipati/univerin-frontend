@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import {
   View, TouchableOpacity, StyleSheet,
-  ScrollView, Linking, Alert,
+  ScrollView, Linking, 
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text, TextInput } from '../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 

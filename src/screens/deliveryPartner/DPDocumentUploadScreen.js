@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import {
   View, TouchableOpacity, StyleSheet, Image,
-  Alert, ActivityIndicator, ScrollView,
+  ActivityIndicator, ScrollView,
 } from 'react-native';
+import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
