@@ -13,6 +13,7 @@ import { colors, radius, lift, sunset } from '../../../theme';
 import ScreenHeader from '../../../components/ScreenHeader';
 import BottomSpace from '../../../components/BottomSpace';
 import { TERMS } from './terms';
+import InviteCard from './InviteCard';
 
 const rupees = (v) => `₹${Number(v).toFixed(2).replace(/\.00$/, '')}`;
 const day = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -36,7 +37,7 @@ export default function RewardsScreen({ navigation }) {
   return (
     <View style={s.page}>
       <ScreenHeader title={t('rw.title')} onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={{ padding: 16 }} refreshControl={<RefreshControl refreshing={busy} onRefresh={refresh} />}>
+      <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={busy} onRefresh={refresh} />}>
         {!data && !failed && <ActivityIndicator style={{ marginTop: 40 }} color={colors.brand600} />}
         {!data && failed && (
           <View style={s.empty}>
@@ -46,6 +47,7 @@ export default function RewardsScreen({ navigation }) {
         )}
         {data && !p && !data.ready?.length && <View style={s.empty}><Text style={s.emptyText}>{t('rw.notHere')}</Text></View>}
         {p && <Progress p={p} t={t} />}
+        {!!data?.invite && <InviteCard invite={data.invite} rupees={rupees} t={t} onDone={load} />}
         {!!p?.level && <Level l={p.level} t={t} />}
         {!!p?.order_steps?.length && <Bigger p={p} t={t} />}
 
