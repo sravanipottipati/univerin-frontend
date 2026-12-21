@@ -2525,4 +2525,5 @@ export default {
   'shop.searchCount': '"{q}" కోసం {count} దొరికాయి',
   'shop.noMatch': 'వంటకం దొరకలేదు',
   'shop.noMatchSub': 'వేరే పదం వాడండి, లేదా స్పెల్లింగ్ చూడండి.',
+  'checkout.youSaved': '🎉 ఈ ఆర్డర్‌లో మీకు {amount} ఆదా',
 };

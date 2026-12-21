@@ -112,9 +112,20 @@ export function ServerBill({ quote, calcDistance, distance, feeNote, style, chil
         <Text style={styles.billTotalLabel}>{t('checkout.totalAmount')}</Text>
         <Text style={styles.billTotalValue}>{rupees(quote.customer_total)}</Text>
       </View>
+      {saved(quote) > 0 && (
+        <View style={[styles.savingsBanner, { marginTop: 10, marginBottom: 0 }]}>
+          <Text style={styles.savingsText}>{t('checkout.youSaved', { amount: rupees(saved(quote)).replace('.00', '') })}</Text>
+        </View>
+      )}
       {children}
     </View>
   );
+}
+
+// "You saved ₹X" (founder, 21 Dec 2026): offers, rewards and the delivery fee the buyer did not pay.
+function saved(q) {
+  const fee = q.free_delivery ? Number(q.band_delivery_fee || 0) * (1 + Number(q.gst_rates?.delivery || 0) / 100) : 0;
+  return Math.round((Number(q.restaurant_discount || 0) + Number(q.univerin_discount || 0) + fee) * 100) / 100;
 }
 
 // "GST on food (5%)": the rate comes from the server's bill.

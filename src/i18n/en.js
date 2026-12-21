@@ -2523,4 +2523,5 @@ export default {
   'shop.searchCount': '{count} found for "{q}"',
   'shop.noMatch': 'No dish found',
   'shop.noMatchSub': 'Try another word, or check the spelling.',
+  'checkout.youSaved': '🎉 You saved {amount} on this order',
 };
