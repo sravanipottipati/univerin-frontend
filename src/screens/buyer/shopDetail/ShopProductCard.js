@@ -151,7 +151,7 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
         {/* Variant pills */}
         {hasVariants && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false}
-            style={{ marginBottom: 6 }} contentContainerStyle={{ gap: 4 }}>
+            style={{ flexGrow: 0, marginBottom: 6 }} contentContainerStyle={{ gap: 6, alignItems: 'center' }}>
             {product.variants.map(v => {
               const isActive = selectedVariant?.id === v.id;
               const isVarOOS = v.stock_quantity === 0;

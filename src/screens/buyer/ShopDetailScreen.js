@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { closedLabel } from '../../utils/shopOpen';
 import {
   View, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, Modal, Image, Dimensions, Share,
 } from 'react-native';
 import Alert from '../../components/AppAlert';
-import { Text } from '../../components/AppText';
+import { Text, TextInput } from '../../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import client from '../../api/client';
@@ -48,10 +48,23 @@ export default function ShopDetailScreen({ navigation, route }) {
   // only then do they need room for the phone's status bar.
   const [headerHeight, setHeaderHeight] = useState(0);
   const [tabsStuck, setTabsStuck] = useState(false);
+  const [query, setQuery] = useState('');
+  const listRef = useRef(null);
+  const searchRef = useRef(null);
+  const scrollY = useRef(0);
   const onScroll = (e) => {
-    const stuck = headerHeight > 0 && e.nativeEvent.contentOffset.y >= headerHeight;
+    scrollY.current = e.nativeEvent.contentOffset.y;
+    const stuck = headerHeight > 0 && scrollY.current >= headerHeight - insets.top;
     if (stuck !== tabsStuck) setTabsStuck(stuck);
   };
+  // After a filter, show the list from its first item (not wherever the buyer had scrolled to).
+  const toListTop = () => {
+    const top = headerHeight - insets.top;          // the tabs just under the phone's status bar
+    if (headerHeight > 0 && scrollY.current > top) listRef.current?.scrollTo({ y: top, animated: false });
+  };
+  const pickCategory = (cat) => { setActiveCategory(cat); setActiveSubcategory('all'); toListTop(); };
+  const pickSubcategory = (sub) => { setActiveSubcategory(sub); toListTop(); };
+  const openSearch = () => { listRef.current?.scrollTo({ y: 0, animated: true }); setTimeout(() => searchRef.current?.focus(), 350); };
   const shareShop = () => {
     Share.share({ message: t('shop.shareMsg', { name: shop?.shop_name || shopName, link: PLAY_STORE_LINK }) }).catch(() => {});
   };
@@ -131,7 +144,15 @@ export default function ShopDetailScreen({ navigation, route }) {
     ? visibleProducts
     : visibleProducts.filter(p => p.category === activeCategory);
   const subcategories = [...new Set(categoryProducts.map(p => p.subcategory).filter(s => s && s.trim()))];
-  const filteredProducts  = activeSubcategory === 'all'
+  // Search looks in every category, in English and in Telugu names.
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (p) => {
+    const text = [p.name, p.description, p.category, p.subcategory, foodName(p.name, 'te'), foodName(p.category, 'te')]
+      .filter(Boolean).join(' ').toLowerCase();
+    return words.every((w) => text.includes(w));
+  };
+  const filteredProducts  = words.length ? visibleProducts.filter(matches)
+    : activeSubcategory === 'all'
     ? categoryProducts
     : categoryProducts.filter(p => p.subcategory === activeSubcategory);
 
@@ -140,6 +161,57 @@ export default function ShopDetailScreen({ navigation, route }) {
   for (let i = 0; i < filteredProducts.length; i += 1) {
     gridRows.push(filteredProducts.slice(i, i + 1));
   }
+
+  // The tabs are drawn twice: in the page, and fixed at the top once the page has scrolled past them.
+  // A fixed copy outside the list is the only way taps on it reach it on every Android phone.
+  const renderTabs = (stuck) => (
+    <>
+      {/* Category Tabs */}
+      {!words.length && productCategories.length > 1 && (
+        <View style={styles.categoryTabsWrapper}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}
+            style={styles.categoryTabs} contentContainerStyle={{ paddingHorizontal: 16 }} keyboardShouldPersistTaps="handled">
+            {stuck && (
+              <TouchableOpacity style={[styles.categoryTab, { paddingHorizontal: 12 }]} onPress={openSearch} accessibilityLabel={t('shop.search')}>
+                <Ionicons name="search" size={18} color="#0B1F4D" />
+              </TouchableOpacity>
+            )}
+            {productCategories.map(cat => {
+              const { label } = getCatLabel(cat, lang, t);
+              const isActive = activeCategory === cat;
+              return (
+                <TouchableOpacity key={cat}
+                  style={[styles.categoryTab, isActive && styles.categoryTabOn]}
+                  onPress={() => pickCategory(cat)}>
+                  <Text style={[styles.categoryTabText, isActive && { color: '#fff' }]}>{label}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
+
+      {!words.length && subcategories.length > 0 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}
+          style={{ maxHeight: 50, marginTop: 4, marginBottom: 4 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }}>
+          <TouchableOpacity
+            style={[styles.subcatChip, activeSubcategory === 'all' && { backgroundColor: shopColor, borderColor: shopColor }]}
+            onPress={() => pickSubcategory('all')}>
+            <Text style={[styles.subcatChipText, activeSubcategory === 'all' && { color: '#fff' }]}>{t('shop.all')}</Text>
+          </TouchableOpacity>
+          {subcategories.map(sub => (
+            <TouchableOpacity key={sub}
+              style={[styles.subcatChip, activeSubcategory === sub && { backgroundColor: shopColor, borderColor: shopColor }]}
+              onPress={() => pickSubcategory(sub)}>
+              <Text style={[styles.subcatChipText, activeSubcategory === sub && { color: '#fff' }]}>
+                {/[A-Z ]/.test(sub) ? foodName(sub, lang) : sub.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      )}
+    </>
+  );
 
   if (loading) return (
     <View style={styles.loadingContainer}>
@@ -150,8 +222,8 @@ export default function ShopDetailScreen({ navigation, route }) {
   return (
     <View style={styles.container}>
       <ScrollView style={styles.productsList} showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={[1]} onScroll={onScroll} scrollEventThrottle={32}>
-        <View onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>
+        ref={listRef} onScroll={onScroll} scrollEventThrottle={32} keyboardShouldPersistTaps="handled">
+        <View>
           <ShopHeader
             shop={shop}
             shopName={shopName}
@@ -163,61 +235,31 @@ export default function ShopDetailScreen({ navigation, route }) {
           <ShopOffers vendorId={shop?.id} navigation={navigation} />
         </View>
 
-        <View style={[styles.stickyTabs, tabsStuck && { paddingTop: insets.top, backgroundColor: '#0A2472' }]}>
-      {/* Category Tabs */}
-      {productCategories.length > 1 && (
-        <View style={styles.categoryTabsWrapper}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}
-            style={styles.categoryTabs} contentContainerStyle={{ paddingHorizontal: 16 }}>
-            {productCategories.map(cat => {
-              const { label } = getCatLabel(cat, lang, t);
-              const isActive = activeCategory === cat;
-              return (
-                <TouchableOpacity key={cat}
-                  style={[styles.categoryTab, isActive && styles.categoryTabOn]}
-                  onPress={() => { setActiveCategory(cat); setActiveSubcategory('all'); }}>
-                  <Text style={[styles.categoryTabText, isActive && { color: '#fff' }]}>{label}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
+        {/* Search in this shop */}
+        <View style={styles.shopSearch}>
+          <Ionicons name="search" size={18} color="#5B6785" />
+          <TextInput ref={searchRef} style={styles.shopSearchInput} value={query} onChangeText={setQuery} placeholder={t('shop.searchPh')}
+            placeholderTextColor="#8A94AD" returnKeyType="search" autoCorrect={false} />
+          {!!query && <TouchableOpacity onPress={() => setQuery('')} accessibilityLabel={t('common.cancel')}><Ionicons name="close-circle" size={18} color="#5B6785" /></TouchableOpacity>}
         </View>
-      )}
-
-      {subcategories.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}
-          style={{ maxHeight: 50, marginTop: 4, marginBottom: 4 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }}>
-          <TouchableOpacity
-            style={[styles.subcatChip, activeSubcategory === 'all' && { backgroundColor: shopColor, borderColor: shopColor }]}
-            onPress={() => setActiveSubcategory('all')}>
-            <Text style={[styles.subcatChipText, activeSubcategory === 'all' && { color: '#fff' }]}>{t('shop.all')}</Text>
-          </TouchableOpacity>
-          {subcategories.map(sub => (
-            <TouchableOpacity key={sub}
-              style={[styles.subcatChip, activeSubcategory === sub && { backgroundColor: shopColor, borderColor: shopColor }]}
-              onPress={() => setActiveSubcategory(sub)}>
-              <Text style={[styles.subcatChipText, activeSubcategory === sub && { color: '#fff' }]}>
-                {/[A-Z ]/.test(sub) ? foodName(sub, lang) : sub.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      )}
-
+        {/* Where the tabs are in the page; the fixed copy appears when they reach the top. */}
+        <View style={styles.stickyTabs} onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.y)}>
+        {renderTabs(false)}
         </View>
 
         {/* Products Grid */}
         <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
         <Text style={styles.itemsCount}>
-          {filteredProducts.length === 1 ? t('common.item') : t('common.items', { count: filteredProducts.length })}
+          {words.length ? t('shop.searchCount', { count: filteredProducts.length, q: query.trim() })
+            : filteredProducts.length === 1 ? t('common.item') : t('common.items', { count: filteredProducts.length })}
         </Text>
         {filteredProducts.length === 0 ? (
           <View style={styles.emptyState}>
             <View style={styles.emptyIconBox}>
               <Ionicons name="cube-outline" size={40} color="#9CA3AF" />
             </View>
-            <Text style={styles.emptyTitle}>{t('shop.noProducts')}</Text>
-            <Text style={styles.emptySubtitle}>{t('shop.noProductsSub')}</Text>
+            <Text style={styles.emptyTitle}>{words.length ? t('shop.noMatch') : t('shop.noProducts')}</Text>
+            <Text style={styles.emptySubtitle}>{words.length ? t('shop.noMatchSub') : t('shop.noProductsSub')}</Text>
           </View>
         ) : (
           gridRows.map((row, rowIdx) => (
@@ -237,6 +279,10 @@ export default function ShopDetailScreen({ navigation, route }) {
         <View style={{ height: 148 + Math.max(insets.bottom, 24) }} />
         </View>
       </ScrollView>
+
+      {tabsStuck && !words.length && (productCategories.length > 1 || subcategories.length > 0) && (
+        <View style={[styles.stuckTabs, { paddingTop: insets.top }]}>{renderTabs(true)}</View>
+      )}
 
       {/* Cart Footer */}
       {shopCartCount > 0 && (

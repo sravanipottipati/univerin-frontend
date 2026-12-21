@@ -2518,4 +2518,9 @@ export default {
   'offmsg.yes': 'Yes, send',
   'offmsg.no': 'No, thanks',
   'offmsg.failed': 'Could not save your choice. Please try again.',
+  'shop.search': 'Search in this shop',
+  'shop.searchPh': 'Search dishes in this shop',
+  'shop.searchCount': '{count} found for "{q}"',
+  'shop.noMatch': 'No dish found',
+  'shop.noMatchSub': 'Try another word, or check the spelling.',
 };

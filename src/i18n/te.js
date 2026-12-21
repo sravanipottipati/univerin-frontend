@@ -2520,4 +2520,9 @@ export default {
   'offmsg.yes': 'అవును, పంపండి',
   'offmsg.no': 'వద్దు',
   'offmsg.failed': 'సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి.',
+  'shop.search': 'ఈ షాపులో వెతకండి',
+  'shop.searchPh': 'ఈ షాపులో వంటకాలు వెతకండి',
+  'shop.searchCount': '"{q}" కోసం {count} దొరికాయి',
+  'shop.noMatch': 'వంటకం దొరకలేదు',
+  'shop.noMatchSub': 'వేరే పదం వాడండి, లేదా స్పెల్లింగ్ చూడండి.',
 };
