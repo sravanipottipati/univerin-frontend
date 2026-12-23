@@ -184,6 +184,9 @@ export default function VendorProductsScreen({ navigation }) {
                   {t('vprod.sizes', { n: variants.length })}: {variants.map(v => v.name).join(' · ')}
                 </Text>
               )}
+              <Text style={[st.badge, product.prep_minutes == null ? st.badgeCustom : st.badgePrep]} numberOfLines={1}>
+                {product.prep_minutes == null ? t('vprod.prepNone') : product.prep_minutes === 0 ? t('vprod.prepReady') : t('vprod.prep', { n: product.prep_minutes })}
+              </Text>
               {custom > 0 && <Text style={[st.badge, st.badgeCustom]}>{t('vprod.customisable')}</Text>}
               {!!product.cuisine && <Text style={st.badge}>{product.cuisine}</Text>}
               {product.is_draft && <Text style={[st.badge, st.badgeDraft]}>{t('vprod.draft')}</Text>}
@@ -338,6 +341,7 @@ const st = StyleSheet.create({
   badges:      { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 7 },
   badge:       { fontSize: 12, color: '#1257C7', backgroundColor: '#EAF1FE', borderRadius: radius.sm, paddingHorizontal: 7, paddingVertical: 2, maxWidth: '100%' },
   badgeCustom: { color: '#92400E', backgroundColor: '#FFFBEB' },
+  badgePrep: { color: '#0F5132', backgroundColor: '#ECFDF3' },
   badgeDraft:  { color: '#42506F', backgroundColor: '#EEF2F9' },
   cardBottom:  { flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: '#EEF2F9', paddingHorizontal: 12, paddingVertical: 6 },
   stockRow:    { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
