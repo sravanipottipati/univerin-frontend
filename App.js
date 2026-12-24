@@ -50,7 +50,14 @@ async function registerForPushNotificationsAsync() {
     return null;
   }
 }
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
+import ErrorBoundary, { takePendingCode } from './src/components/ErrorBoundary';
+import { installErrorHandler, flushReports, setScreen } from './src/utils/errorReport';
+
+// Crash reports (founder, 22 Dec 2026): catch errors as early as possible.
+installErrorHandler();
+const navRef = createNavigationContainerRef();
+const routeName = () => { try { return navRef.getCurrentRoute()?.name || ''; } catch { return ''; } };
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import BuyerTabNavigator from './src/navigation/BuyerTabNavigator';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
@@ -195,7 +202,14 @@ function AppNavigator() {
   };
 
   return (
-    <NavigationContainer key={`session-${sessionKey}`}>
+    <NavigationContainer key={`session-${sessionKey}`} ref={navRef}
+      onReady={() => {
+        setScreen(routeName());
+        flushReports();                                   // reports saved before the app closed
+        const code = takePendingCode();                   // "Tell us" on the error screen
+        if (code && user) setTimeout(() => { try { navRef.navigate('Feedback', { errorCode: code }); } catch { /* fine */ } }, 300);
+      }}
+      onStateChange={() => setScreen(routeName())}>
       <Stack.Navigator
         initialRouteName={getInitialRoute()}
         screenOptions={{ headerShown: false, animation: 'fade' }}
@@ -283,11 +297,13 @@ export default function App() {
       <StatusBar style="light" />
       <AuthProvider>
       <LanguageProvider>
+      <ErrorBoundary>
       <CartProvider>
         <AppNavigator />
         <OrderAnnouncer />
         <AlertHost />
       </CartProvider>
+      </ErrorBoundary>
       </LanguageProvider>
       </AuthProvider>
     </SafeAreaProvider>
