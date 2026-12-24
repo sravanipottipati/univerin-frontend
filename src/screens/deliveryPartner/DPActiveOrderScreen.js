@@ -16,6 +16,7 @@ import SwipeButton from '../../components/SwipeButton';
 import RouteStrip, { useKm } from '../../components/RouteStrip';
 import SosButton from '../../components/SosButton';
 import PartnerHelp from '../../components/PartnerHelp';
+import HandOver from '../../components/HandOver';
 import useNear from '../../hooks/useNear';
 import { say, sayOffers, setVoice, voiceOn } from '../../utils/partnerVoice';
 import StopList, { groupStops } from '../../components/StopList';
@@ -309,6 +310,7 @@ export default function DPActiveOrderScreen({ navigation }) {
 
         {/* Ready messages, the Problem button and SOS */}
         <PartnerHelp order={order} onChanged={() => fetchOrder()} />
+        <HandOver order={order} onDone={() => navigation.reset({ index: 0, routes: [{ name: 'DPHome' }] })} />
         <View style={styles.sosRow}>
           <Text style={styles.sosText}>{t('sos.hint')}</Text>
           <SosButton active={sos} numbers={sosNumbers} onChange={setSos} />

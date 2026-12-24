@@ -252,10 +252,8 @@ export default function DPOrderOfferScreen({ navigation }) {
                 </Text>
               </View>
 
+              <Text style={{ fontSize: 12, color: colors.muted, textAlign: 'center', marginBottom: 8 }}>{t('dpoffer.passHint')}</Text>
               <View style={styles.actionRow}>
-                <TouchableOpacity style={styles.declineBtn} onPress={() => handleReject(item.id)}>
-                  <Text style={styles.declineText} numberOfLines={1} adjustsFontSizeToFit>{t('dpoffer.decline')}</Text>
-                </TouchableOpacity>
                 <TouchableOpacity style={styles.acceptBtn} onPress={() => handleAccept(item.id)} disabled={acceptingId === item.id}>
                   {acceptingId === item.id ? <ActivityIndicator color="#fff" /> : <Text style={styles.acceptText} numberOfLines={1} adjustsFontSizeToFit>{t('dpoffer.accept')}</Text>}
                 </TouchableOpacity>

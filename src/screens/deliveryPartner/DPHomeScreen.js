@@ -486,6 +486,16 @@ export default function DPHomeScreen({ navigation }) {
           )}
         </View>
 
+        {/* Another rider cannot finish an order: take it over with their code (24 Dec 2026). */}
+        <TouchableOpacity style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]} onPress={() => navigation.navigate('DPTakeOver')} accessibilityRole="button">
+          <Ionicons name="swap-horizontal" size={22} color={colors.brand700} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: colors.ink }}>{t('takeover.title')}</Text>
+            <Text style={{ fontSize: 13, color: colors.muted }}>{t('takeover.homeSub')}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.disabled} />
+        </TouchableOpacity>
+
         {isOnline && !!smart?.home && <GoingHome home={smart.home} onChange={(home) => setSmart((x) => ({ ...x, home }))} />}
       </ScrollView>
 
