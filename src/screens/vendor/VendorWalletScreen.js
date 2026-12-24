@@ -19,6 +19,7 @@ import { money, sellerShare, orderLabel } from './sellerShared';
 import { READABLE } from '../../components/wide';
 import useTablet from '../../hooks/useTablet';
 import BottomSpace from '../../components/BottomSpace';
+import { openStatement } from '../../utils/statement';
 
 // Earnings (redesign, 13 Dec 2026): same look as Dashboard, Orders and Menu.
 const PERIODS = [
@@ -341,6 +342,12 @@ export default function VendorWalletScreen({ navigation }) {
                   <Text style={styles.lineTitle}>{txn.from === txn.to ? formatDate(txn.to) : `${formatDate(txn.from)} – ${formatDate(txn.to)}`}</Text>
                   <Text style={styles.meta}>{t('vwallet.fromOrders', { n: txn.orders })}</Text>
                   {paid && !!txn.reference && <Text style={styles.meta} selectable>{t('vwallet.bankRef', { ref: txn.reference })}</Text>}
+                  <TouchableOpacity onPress={() => openStatement(`/wallet/statement/${txn.id}/`, `UNIVERIN statement ${txn.from}.pdf`, '/wallet/summary/')
+                    .catch(() => Alert.alert(t('vwallet.statement'), t('vwallet.statementFailed')))}
+                    accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, alignSelf: 'flex-start' }}>
+                    <Ionicons name="document-text-outline" size={15} color={colors.brand700} />
+                    <Text style={[styles.meta, { color: colors.brand700, fontWeight: '700' }]}>{t('vwallet.statement')}</Text>
+                  </TouchableOpacity>
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 4 }}>
                   <Text style={styles.lineAmount}>{money(txn.amount)}</Text>

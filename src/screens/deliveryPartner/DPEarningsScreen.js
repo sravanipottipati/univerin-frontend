@@ -10,6 +10,8 @@ import { useLanguage } from '../../i18n';
 import { colors, radius, lift, sunset } from '../../theme';
 import PartnerTabs from '../../components/PartnerTabs';
 import { shortOrderNo } from '../../utils/orderNo';
+import Alert from '../../components/AppAlert';
+import { openStatement } from '../../utils/statement';
 
 const PERIODS = [
   { key: 'today', label: 'vwallet.pToday', amount: 'today_earnings', count: 'today_deliveries', bonus: 'today_incentives' },
@@ -114,6 +116,32 @@ export default function DPEarningsScreen({ navigation }) {
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.disabled} />
           </TouchableOpacity>
+
+          {e?.payouts?.length > 0 && (
+            <>
+              <Text style={s.section}>{t('dpearn.payments')}</Text>
+              <View style={[s.card, { padding: 0 }]}>
+                {e.payouts.map((p, i) => {
+                  const day = (v) => new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                  const owe = Number(p.amount) < 0;
+                  return (
+                    <TouchableOpacity key={p.id} style={[s.line, i < e.payouts.length - 1 && s.lineBorder]} accessibilityRole="button"
+                      onPress={() => openStatement(`/statement/${p.id}/`, `UNIVERIN statement ${p.from}.pdf`, '/dp/earnings/')
+                        .catch(() => Alert.alert(t('vwallet.statement'), t('vwallet.statementFailed')))}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={s.lineTitle}>{p.from === p.to ? day(p.to) : `${day(p.from)} – ${day(p.to)}`}</Text>
+                        <Text style={s.meta}>{t(p.status === 'paid' ? (owe ? 'dpearn.received' : 'dpearn.paid') : 'dpearn.notPaid')}{p.reference ? ` · ${p.reference}` : ''}</Text>
+                      </View>
+                      <View style={{ alignItems: 'flex-end' }}>
+                        <Text style={[s.lineTitle, owe && { color: colors.warning700 }]}>{owe ? '−' : ''}{rupees(Math.abs(Number(p.amount)))}</Text>
+                        <Text style={[s.meta, { color: colors.brand700, fontWeight: '700' }]}>{t('vwallet.statement')} ›</Text>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </>
+          )}
 
           <Text style={s.section}>{t('dpearn.recent')}</Text>
           <View style={[s.card, { padding: 0 }]}>
