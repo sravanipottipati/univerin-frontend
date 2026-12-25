@@ -28,6 +28,7 @@ import { Button } from '../../components/ui';
 import { hs, styles } from './home/styles';
 import { heroDish, DEFAULT_RADIUS, TEAL, BUSINESS_TYPES, EXPLORE, getTownCoords, isCoordInIndia } from './home/data';
 import OrderAgain from './home/OrderAgain';
+import YourUsual from './home/YourUsual';
 import HomeShopCard from './home/HomeShopCard';
 import HomeEmptyState from './home/HomeEmptyState';
 import useMultiRecovery from '../../hooks/useMultiRecovery';
@@ -536,6 +537,7 @@ export default function HomeScreen({ navigation, route }) {
         </View>
 
         {/* ── Order again (nothing for a new buyer) ── */}
+        {!activeType && <YourUsual shops={shops} navigation={navigation} />}
         {!activeType && <OrderAgain shops={shops} navigation={navigation} />}
 
         {/* ── Explore by Category ── */}
