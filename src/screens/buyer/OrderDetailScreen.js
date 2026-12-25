@@ -407,6 +407,7 @@ export default function OrderDetailScreen({ navigation, route }) {
           <View style={{ flex: 1 }}>
             <Text style={styles.shopName} numberOfLines={2}>{order.vendor_name || order.shop_name || t('order.shop')}</Text>
             <Text style={styles.orderId}>{t('order.id')}: #{order.order_number}</Text>
+            {order.schedule?.scheduled_for ? <Text style={[styles.orderId, { color: '#C2410C', fontWeight: '700' }]}>🕐 {t('sched.buyer', { day: order.schedule.day === 'today' ? t('sched.today') : order.schedule.day, time: order.schedule.time })}</Text> : null}
             <View style={styles.dateBox}>
               <View style={styles.dateRow}>
                 <Ionicons name="calendar-outline" size={14} color={colors.muted} />

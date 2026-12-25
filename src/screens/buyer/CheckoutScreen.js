@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import CouponCard from './checkout/CouponCard';
+import WhenCard from './checkout/WhenCard';
 import CustomisationLines from '../../components/CustomisationLines';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -430,6 +431,7 @@ export default function CheckoutScreen({ navigation, route }) {
   const [quoteNonce, setQuoteNonce] = useState(0);
   // Restaurant coupon: 'auto' = best one, '' = none, or a code the buyer chose.
   const [couponChoice, setCouponChoice] = useState('auto');
+  const [scheduledFor, setScheduledFor] = useState('');   // scheduled orders: '' = as soon as possible
   const [couponMeta, setCouponMeta] = useState(null);
   const quoteItems = cartItems.map(item => ({
     product_id: item.base_product_id || item.id,
@@ -672,6 +674,7 @@ export default function CheckoutScreen({ navigation, route }) {
           delivery_longitude: lng,
           notes: note,
           receiver_phone: receiver,
+          ...(scheduledFor ? { scheduled_for: scheduledFor } : {}),
         });
         // Verify the server-confirmed amount before opening Razorpay.
         const backendAmountPaise = Number(payRes.data?.amount);
@@ -1035,6 +1038,7 @@ export default function CheckoutScreen({ navigation, route }) {
             waiting={billWaiting}
           />
 
+          {payment === 'online' && <WhenCard vendorId={shop?.id} value={scheduledFor} onChange={setScheduledFor} />}
           {v2 && <CouponCard meta={couponMeta} choice={couponChoice} setChoice={setCouponChoice} />}
 
           <PaymentMethodCard payment={payment} setPayment={setPayment} />

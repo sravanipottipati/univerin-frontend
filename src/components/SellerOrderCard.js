@@ -59,7 +59,10 @@ export default function SellerOrderCard({ order: o, now, actions, onChanged }) {
   const hasPartner = !!o.delivery_partner;
   const items = o.items || [];
   const count = items.reduce((n, i) => n + (Number(i.quantity) || 0), 0);
-  const timer = isNew ? acceptTimer(o, now, t) : null;
+  // Scheduled orders (25 Dec 2026): no 10-minute timer; show the time and when to start cooking.
+  const sched = o.schedule?.scheduled_for ? o.schedule : null;
+  const timer = isNew && !sched ? acceptTimer(o, now, t) : null;
+  const cookAt = sched && new Date(sched.cook_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
   const hot = timer && (timer.late || timer.urgent);
 
   const open = () => navigation.navigate('VendorOrderDetail', { orderId: o.id });
@@ -77,6 +80,14 @@ export default function SellerOrderCard({ order: o, now, actions, onChanged }) {
           </Text>
         </View>
       ) : <View style={s.badge}><StatusBadge status={o.status} label={t(`vorder.status.${o.status}`)} /></View>}
+      {sched && (
+        <View style={[s.timer, { backgroundColor: '#FFF7ED' }]}>
+          <Ionicons name="calendar-outline" size={16} color="#C2410C" />
+          <Text style={[s.timerText, { color: '#C2410C', flexShrink: 1 }]}>
+            {t('sched.seller', { day: sched.day === 'today' ? t('sched.today') : sched.day, time: sched.time, cook: cookAt })}
+          </Text>
+        </View>
+      )}
 
       <View style={s.row}>
         <TouchableOpacity style={s.flex} onPress={open} accessibilityRole="button" accessibilityLabel={t('card.open')}>
