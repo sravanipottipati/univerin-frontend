@@ -29,6 +29,8 @@ import { hs, styles } from './home/styles';
 import { heroDish, DEFAULT_RADIUS, TEAL, BUSINESS_TYPES, EXPLORE, getTownCoords, isCoordInIndia } from './home/data';
 import OrderAgain from './home/OrderAgain';
 import YourUsual from './home/YourUsual';
+import VegSwitch from '../../components/VegSwitch';
+import { hasVeg, useVegMode } from '../../utils/vegMode';
 import HomeShopCard from './home/HomeShopCard';
 import HomeEmptyState from './home/HomeEmptyState';
 import useMultiRecovery from '../../hooks/useMultiRecovery';
@@ -453,9 +455,11 @@ export default function HomeScreen({ navigation, route }) {
     setShowAllShops(false);
   };
 
+  const vegMode = useVegMode();
+  // Veg mode hides shops with no veg food; closed shops go after the open ones (founder, 25 Dec 2026).
   const filteredShops = shops.filter(shop =>
-    category === 'all' || shop.category === category
-  );
+    (category === 'all' || shop.category === category) && (!vegMode || hasVeg(shop))
+  ).sort((a, b) => (a.is_open === false ? 1 : 0) - (b.is_open === false ? 1 : 0));
 
   
   
@@ -504,11 +508,12 @@ export default function HomeScreen({ navigation, route }) {
         </View>
       </View>
 
-      <View style={styles.searchWrap}>
-      <TouchableOpacity style={styles.searchBar} onPress={() => navigation.navigate('Search')} activeOpacity={0.8}>
+      <View style={[styles.searchWrap, { flexDirection: 'row', alignItems: 'center' }]}>
+      <TouchableOpacity style={[styles.searchBar, { flex: 1, marginRight: 8 }]} onPress={() => navigation.navigate('Search')} activeOpacity={0.8}>
         <Ionicons name="search-outline" size={18} color="#42506F" />
         <Text style={styles.searchPlaceholder} numberOfLines={1}>{t('home.search')}</Text>
       </TouchableOpacity>
+      <VegSwitch style={{ marginRight: 16, marginTop: 4, marginBottom: 12 }} />
       </View>
 
       <ScrollView

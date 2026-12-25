@@ -20,6 +20,8 @@ import ProductCard from './shopDetail/ShopProductCard';
 import ShopHeader from './shopDetail/ShopHeader';
 import ShopOffers from './coupons/ShopOffers';
 import BottomSpace from '../../components/BottomSpace';
+import VegSwitch from '../../components/VegSwitch';
+import { isVegProduct, useVegMode } from '../../utils/vegMode';
 
 const PLAY_STORE_LINK = 'https://play.google.com/store/apps/details?id=com.univerin.app';
 
@@ -139,7 +141,8 @@ export default function ShopDetailScreen({ navigation, route }) {
   };
 
   const productCategories = ['all', ...new Set(products.map(p => p.category))];
-  const visibleProducts   = products.filter(p => p.is_available !== false).sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
+  const vegMode = useVegMode();
+  const visibleProducts   = products.filter(p => p.is_available !== false && (!vegMode || isVegProduct(p))).sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
   const categoryProducts  = activeCategory === 'all'
     ? visibleProducts
     : visibleProducts.filter(p => p.category === activeCategory);
@@ -247,8 +250,18 @@ export default function ShopDetailScreen({ navigation, route }) {
         {renderTabs(false)}
         </View>
 
-        {/* Products Grid */}
+        {/* Products Grid (grey when the shop is closed; veg mode hides non-veg) */}
         <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+          <VegSwitch style={{ borderWidth: 1.5, borderColor: '#E3E9F6', minHeight: 40 }} />
+          {vegMode && <Text style={{ flex: 1, fontSize: 12.5, color: '#15803D', fontWeight: '600' }}>{t('veg.on')}</Text>}
+        </View>
+        {shop?.is_open === false && (
+          <View style={{ backgroundColor: '#F3F4F6', borderRadius: 12, padding: 12, marginBottom: 10 }}>
+            <Text style={{ fontWeight: '800', color: '#374151' }}>{closedLabel(shop, t)}</Text>
+            <Text style={{ fontSize: 13, color: '#6B7280', marginTop: 2 }}>{t('st.closedMenu')}</Text>
+          </View>
+        )}
         <Text style={styles.itemsCount}>
           {words.length ? t('shop.searchCount', { count: filteredProducts.length, q: query.trim() })
             : filteredProducts.length === 1 ? t('common.item') : t('common.items', { count: filteredProducts.length })}
@@ -263,7 +276,7 @@ export default function ShopDetailScreen({ navigation, route }) {
           </View>
         ) : (
           gridRows.map((row, rowIdx) => (
-            <View key={rowIdx} style={styles.gridRow}>
+            <View key={rowIdx} style={[styles.gridRow, shop?.is_open === false && { opacity: 0.55 }]}>
               {row.map(product => (
                 <ProductCard key={product.id} product={product}
                   cart={cart}

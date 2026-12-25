@@ -15,6 +15,7 @@ import { useLanguage } from '../../i18n';
 import { colors, radius } from '../../theme';
 import { Button } from '../../components/ui';
 import BottomSpace from '../../components/BottomSpace';
+import { hasVeg, isVegProduct, useVegMode } from '../../utils/vegMode';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const TEAL = '#1669ef';
@@ -51,7 +52,12 @@ export default function SearchScreen({ navigation, route }) {
   const startQuery = route?.params?.query || '';
   const { t } = useLanguage();
   const [query, setQuery]           = useState('');
-  const [results, setResults]       = useState(null);
+  const [rawResults, setResults] = useState(null);
+  // Veg mode (25 Dec 2026): only veg dishes, and shops that have veg food.
+  const vegMode = useVegMode();
+  const results = rawResults && vegMode
+    ? { ...rawResults, products: (rawResults.products || []).filter(isVegProduct), shops: (rawResults.shops || []).filter(hasVeg) }
+    : rawResults;
   const [loading, setLoading]       = useState(false);
   const [activeTab, setActiveTab]   = useState('products');
   const [showFilter, setShowFilter] = useState(false);
