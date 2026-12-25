@@ -14,7 +14,7 @@ const ADDR_ICON = { Home: 'home-outline', Work: 'briefcase-outline' };
 export default function DeliveryAddressCard({
   navigation, addresses, selectedAddr, address, locatingCurrent,
   onPickAddress, onUseCurrentLocation, onChangeAddress,
-  receiverPhone, onChangeReceiverPhone,
+  receiverPhone, onChangeReceiverPhone, receiverName, onChangeReceiverName,
 }) {
   const { t } = useLanguage();
   return (
@@ -82,6 +82,14 @@ export default function DeliveryAddressCard({
         />
       </View>
       <Text style={styles.phoneHint}>{t('checkout.receiverPhoneHint')}</Text>
+      {/* Ordering for family (25 Dec 2026): their name, so the rider and the tracking link greet them */}
+      {!!receiverPhone && onChangeReceiverName && (
+        <>
+          <Text style={[styles.fieldLabel, { marginTop: 12 }]}>{t('family.name')}</Text>
+          <TextInput style={[styles.phoneBox, styles.phoneInput, { paddingHorizontal: 12 }]} placeholder={t('family.namePh')} placeholderTextColor={colors.muted}
+            value={receiverName} onChangeText={onChangeReceiverName} maxLength={60} />
+        </>
+      )}
     </View>
   );
 }

@@ -4,7 +4,7 @@ import MapView, { Marker } from 'react-native-maps';
 import {
   View, TouchableOpacity, StyleSheet,
   ScrollView, ActivityIndicator, Image,
-  useWindowDimensions, Platform,
+  useWindowDimensions, Platform, Share,
 } from 'react-native';
 import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
@@ -407,6 +407,19 @@ export default function OrderDetailScreen({ navigation, route }) {
           <View style={{ flex: 1 }}>
             <Text style={styles.shopName} numberOfLines={2}>{order.vendor_name || order.shop_name || t('order.shop')}</Text>
             <Text style={styles.orderId}>{t('order.id')}: #{order.order_number}</Text>
+            {order.can_share && !['delivered', 'cancelled', 'rejected'].includes(order.status) ? (
+              <TouchableOpacity style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#16A34A', borderRadius: 12, minHeight: 46 }}
+                accessibilityRole="button" onPress={async () => {
+                  try {
+                    const { data } = await client.post(`/orders/${order.id}/share/`);
+                    const who = order.receiver_name ? `${order.receiver_name}, ` : '';
+                    await Share.share({ message: t('family.shareText', { who, shop: order.shop_name, url: data.url }) });
+                  } catch (e) { if (e?.response) Alert.alert(t('common.error'), e.response.data?.error || t('family.shareFailed')); }
+                }}>
+                <Ionicons name="logo-whatsapp" size={18} color="#fff" />
+                <Text style={{ color: '#fff', fontWeight: '800' }}>{order.receiver_name ? t('family.sendTo', { name: order.receiver_name }) : t('family.share')}</Text>
+              </TouchableOpacity>
+            ) : null}
             {order.delay && t(`why.${order.delay.reason}${order.delay.minutes != null ? '' : '0'}`) ? (
               <View style={{ marginTop: 8, backgroundColor: '#FFF8EB', borderRadius: 10, padding: 10 }}>
                 <Text style={{ fontWeight: '800', color: '#92400E' }}>{t('why.title')}</Text>

@@ -2647,4 +2647,10 @@ export default {
   'why.other_drop': "Your partner drops one more order nearby first. About {n} min to you.",
   'why.almost_there0': "Running a few minutes late. Your partner is almost there.",
   'why.waiting_shop0': "The restaurant has not accepted yet. We cancel and refund you automatically if they do not accept soon.",
+  'family.name': "Their name (optional)",
+  'family.namePh': "e.g. Amma",
+  'family.share': "Share live tracking on WhatsApp",
+  'family.sendTo': "Send tracking to {name}",
+  'family.shareText': "{who}your food from {shop} is on its way. Follow it live here: {url}",
+  'family.shareFailed': "Could not make the link. Please try again.",
 };

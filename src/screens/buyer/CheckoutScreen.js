@@ -48,6 +48,7 @@ export default function CheckoutScreen({ navigation, route }) {
   const [calcDistance, setCalcDistance] = useState(null);
   const [note, setNote]                 = useState('');
   const [receiverPhone, setReceiverPhone] = useState('');
+  const [receiverName, setReceiverName] = useState('');
   const [loading, setLoading]           = useState(false);
   const [locatingCurrent, setLocatingCurrent] = useState(false);
   const [payment, setPayment]           = useState('online');
@@ -675,6 +676,7 @@ export default function CheckoutScreen({ navigation, route }) {
           notes: note,
           receiver_phone: receiver,
           ...(scheduledFor ? { scheduled_for: scheduledFor } : {}),
+          ...(receiver && receiverName.trim() ? { receiver_name: receiverName.trim() } : {}),
         });
         // Verify the server-confirmed amount before opening Razorpay.
         const backendAmountPaise = Number(payRes.data?.amount);
@@ -1002,6 +1004,8 @@ export default function CheckoutScreen({ navigation, route }) {
             onChangeAddress={onChangeAddress}
             receiverPhone={receiverPhone}
             onChangeReceiverPhone={(v) => setReceiverPhone(v.replace(/\D/g, '').slice(0, 10))}
+            receiverName={receiverName}
+            onChangeReceiverName={setReceiverName}
           />
 
           {deliveryInfo.outOfRange && (
