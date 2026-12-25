@@ -25,15 +25,15 @@ import { isVegProduct, useVegMode } from '../../utils/vegMode';
 
 const PLAY_STORE_LINK = 'https://play.google.com/store/apps/details?id=com.univerin.app';
 
-// Shops opened in this app session, so going back to one is instant.
-const shopCache = new Map();
+// Shops kept on the phone (utils/shopCache.js), so opening one is instant, even offline.
+import { getShop, loadSaved, putShop } from '../../utils/shopCache';
 
 // ─── MAIN SCREEN ──────────────────────────────────────────────────────────────
 export default function ShopDetailScreen({ navigation, route }) {
   const { t, lang } = useLanguage();
   const { vendorId, shopName, distance } = route.params;
   // A shop opened before shows straight away; fresh data replaces it.
-  const cached = shopCache.get(vendorId);
+  const cached = getShop(vendorId);
   const [shop, setShop]                     = useState(cached?.shop || null);
   const [products, setProducts]             = useState(cached?.products || []);
   const [loading, setLoading]               = useState(!cached);
@@ -122,12 +122,22 @@ export default function ShopDetailScreen({ navigation, route }) {
       const items = Array.isArray(res.data.products) ? res.data.products : [];
       setShop(res.data);
       setProducts(items);
-      shopCache.set(vendorId, { shop: res.data, products: items });
-    } catch (e) { console.log('Error:', e.message); }
+      putShop(vendorId, res.data, items);
+    } catch (e) {
+      console.log('Error:', e.message);
+      // No internet: show the copy saved on the phone, if there is one.
+      const saved = await loadSaved(vendorId);
+      if (saved) { setShop((now) => now || saved.shop); setProducts((now) => (now.length ? now : saved.products || [])); }
+    }
     finally { setLoading(false); }
   };
 
-  useEffect(() => { fetchShopData(); }, []);
+  useEffect(() => {
+    // Instant app: right after a cold start the phone copy may still be loading; show it as soon as it is there.
+    if (!cached) loadSaved(vendorId).then((saved) => { if (saved) { setShop((now) => now || saved.shop); setProducts((now) => (now.length ? now : saved.products || [])); setLoading(false); } });
+    fetchShopData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleAddToCart = (product, variant = null) => {
     if (shop?.is_open === false) {

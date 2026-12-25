@@ -29,6 +29,7 @@ import { hs, styles } from './home/styles';
 import { heroDish, DEFAULT_RADIUS, TEAL, BUSINESS_TYPES, EXPLORE, getTownCoords, isCoordInIndia } from './home/data';
 import OrderAgain from './home/OrderAgain';
 import YourUsual from './home/YourUsual';
+import { preload } from '../../utils/shopCache';
 import VegSwitch from '../../components/VegSwitch';
 import { hasVeg, useVegMode } from '../../utils/vegMode';
 import HomeShopCard from './home/HomeShopCard';
@@ -248,11 +249,14 @@ export default function HomeScreen({ navigation, route }) {
         : Array.isArray(res.data?.results) ? res.data.results
         : [];
       setShops(list);
+      preload(list);                                   // instant app: menus ready before the tap
       AsyncStorage.setItem('home_shops_cache', JSON.stringify({ shops: list.slice(0, 30) })).catch(() => {});
     } catch (e) {
       if (!isLatest()) return;
-      setShops([]);
-      setIsOffline(e.message === 'Network Error' || !e.response);
+      const offline = e.message === 'Network Error' || !e.response;
+      // Instant app: with no internet keep the shops already on screen (from the last visit) instead of a blank page.
+      if (!offline) setShops([]);
+      setIsOffline(offline);
     } finally {
       if (isLatest()) {
         setLoading(false);
