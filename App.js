@@ -126,6 +126,7 @@ import DPEarningsScreen from './src/screens/deliveryPartner/DPEarningsScreen';
 import DPAvailabilityScreen from './src/screens/deliveryPartner/DPAvailabilityScreen';
 import DPPayoutScreen from './src/screens/deliveryPartner/DPPayoutScreen';
 import DPTakeOverScreen from './src/screens/deliveryPartner/DPTakeOverScreen';
+import DPDepositScreen from './src/screens/deliveryPartner/DPDepositScreen';
 import VendorCouponsScreen from './src/screens/vendor/coupons/VendorCouponsScreen';
 import VendorAgreementScreen from './src/screens/vendor/VendorAgreementScreen';
 import VendorInsightsScreen from './src/screens/vendor/VendorInsightsScreen';
@@ -268,6 +269,7 @@ function AppNavigator() {
         <Stack.Screen name="DPAvailability" component={DPAvailabilityScreen} />
         <Stack.Screen name="DPPayout" component={DPPayoutScreen} />
         <Stack.Screen name="DPTakeOver" component={DPTakeOverScreen} />
+        <Stack.Screen name="DPDeposit" component={DPDepositScreen} />
         <Stack.Screen name="DPNotifications" component={DPNotificationsScreen} />
         <Stack.Screen name="VendorOrders"        component={VendorOrdersScreen} />
         <Stack.Screen name="VendorCoupons"       component={Wide.Coupons} />

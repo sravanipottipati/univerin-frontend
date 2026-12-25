@@ -121,7 +121,8 @@ export default function DPProfileScreen({ navigation }) {
         <Text style={s.section}>{t('vprof.secMoney')}</Text>
         <View style={s.card}>
           <Row icon="wallet-outline" tint={colors.success700} bg={colors.success50} label={t('dpprof.earnings')} onPress={() => navigation.navigate('DPEarnings')} />
-          <Row icon="card-outline" label={t('dppay.title')} onPress={() => navigation.navigate('DPPayout')} last />
+          <Row icon="card-outline" label={t('dppay.title')} onPress={() => navigation.navigate('DPPayout')} />
+          <Row icon="shield-checkmark-outline" label={t('dep.title')} onPress={() => navigation.navigate('DPDeposit')} last />
         </View>
 
         <Text style={s.section}>{t('dpprof.secWork')}</Text>

@@ -30,7 +30,7 @@ export function buildRazorpayHtml(razorpayData) {
         amount: ${razorpayData.amount},
         currency: '${razorpayData.currency}',
         name: 'Univerin',
-        description: 'Order from ${razorpayData.shop_name}',
+        description: '${razorpayData.description || ('Order from ' + razorpayData.shop_name)}',
         order_id: '${razorpayData.razorpay_order_id}',
         theme: { color: '#1669ef' },
         prefill: {

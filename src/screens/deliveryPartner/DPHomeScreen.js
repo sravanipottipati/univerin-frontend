@@ -45,8 +45,10 @@ export default function DPHomeScreen({ navigation }) {
   const loadEarn = () => client.get('/dp/earnings/').then((r) => setEarn(r.data)).catch(() => {});
   // Target, level, busy time, going home and SOS (sir, 18 Dec 2026). Older servers do not have it.
   const [smart, setSmart] = useState(null);
+  const [deposit, setDeposit] = useState(null);      // security deposit: pay before taking orders
   const loadSmart = () => client.get('/dp/assistant/').then((r) => setSmart(r.data)).catch(() => {});
-  useFocusEffect(useCallback(() => { loadEarn(); loadSmart(); }, []));
+  const loadDeposit = () => client.get('/dp/deposit/').then((r) => setDeposit(r.data)).catch(() => {});
+  useFocusEffect(useCallback(() => { loadEarn(); loadSmart(); loadDeposit(); }, []));
   const [isOnline, setIsOnline] = useState(false);
   const [toggling, setToggling] = useState(false);
 
@@ -333,6 +335,11 @@ export default function DPHomeScreen({ navigation }) {
           console.warn('Could not stop GPS tracking:', stopError.message);
         }
       }
+      // No security deposit yet: open its screen instead of an error box.
+      if (value && e.response?.data?.deposit_required) {
+        navigation.navigate('DPDeposit');
+        return;
+      }
       const serverError = e.response?.data?.error || e.response?.data?.detail;
       const statusCode = e.response?.status;
       const errorMessage = serverError
@@ -470,6 +477,18 @@ export default function DPHomeScreen({ navigation }) {
         </View>
 
         {!!smart?.target && <GoalCard data={smart} onPress={() => navigation.navigate('DPWeek')} />}
+
+        {deposit?.required && !deposit.can_take_orders && (
+          <TouchableOpacity style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: '#FCD34D', backgroundColor: '#FFFBEB' }]}
+            onPress={() => navigation.navigate('DPDeposit')} accessibilityRole="button">
+            <Ionicons name="shield-checkmark-outline" size={24} color={colors.warning700} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 15, fontWeight: '800', color: colors.ink }}>{t(deposit.status === 'top_up' ? 'dep.homeTopUp' : 'dep.homeTitle', { amount: `₹${Math.round(Number(deposit.due))}` })}</Text>
+              <Text style={{ fontSize: 13, color: colors.ink2 }}>{t('dep.homeSub')}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.warning700} />
+          </TouchableOpacity>
+        )}
 
         {/* Orders */}
         <View style={styles.card}>
