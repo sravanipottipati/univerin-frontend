@@ -2675,4 +2675,10 @@ export default {
   'ref.appliedBody': "{name} will get a reward when you finish your deliveries. All the best!",
   'ref.failed': "Could not add the code. Please try again.",
   'ref.shareText': "Join UNIVERIN as a delivery partner in our town. Choose your own hours and get paid for every delivery. Use my code {code} when you join. ({steps}) Download: {link}",
+  'mon.bronze': "Bronze",
+  'mon.silver': "Silver",
+  'mon.gold': "Gold",
+  'mon.thisMonth': "{n} deliveries this month",
+  'mon.next': "{left} more deliveries for {status} ({amount} this month)",
+  'mon.top': "Gold reached! The top Gold rider in your town also gets {amount}.",
 };

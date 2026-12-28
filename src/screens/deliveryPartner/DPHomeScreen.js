@@ -47,9 +47,10 @@ export default function DPHomeScreen({ navigation }) {
   const [smart, setSmart] = useState(null);
   const [deposit, setDeposit] = useState(null);      // security deposit: pay before taking orders
   const [referral, setReferral] = useState(null);    // rider referral (28 Dec 2026)
+  const [month, setMonth] = useState(null);          // monthly Silver / Gold status
   const loadSmart = () => client.get('/dp/assistant/').then((r) => setSmart(r.data)).catch(() => {});
   const loadDeposit = () => client.get('/dp/deposit/').then((r) => setDeposit(r.data)).catch(() => {});
-  useFocusEffect(useCallback(() => { loadEarn(); loadSmart(); loadDeposit(); client.get('/dp/referral/').then((r) => setReferral(r.data)).catch(() => {}); }, []));
+  useFocusEffect(useCallback(() => { loadEarn(); loadSmart(); loadDeposit(); client.get('/dp/referral/').then((r) => setReferral(r.data)).catch(() => {}); client.get('/dp/month/').then((r) => setMonth(r.data)).catch(() => {}); }, []));
   const [isOnline, setIsOnline] = useState(false);
   const [toggling, setToggling] = useState(false);
 
@@ -478,6 +479,23 @@ export default function DPHomeScreen({ navigation }) {
         </View>
 
         {!!smart?.target && <GoalCard data={smart} onPress={() => navigation.navigate('DPWeek')} />}
+
+        {month?.enabled && (
+          <View style={[styles.card, { gap: 6 }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Ionicons name="medal-outline" size={22} color={month.status === 'gold' ? '#B45309' : month.status === 'silver' ? '#64748B' : '#92400E'} />
+              <Text style={{ fontSize: 15, fontWeight: '800', color: colors.ink, flex: 1 }}>{t(`mon.${month.status}`)} · {t('mon.thisMonth', { n: month.deliveries })}</Text>
+            </View>
+            {month.next ? (
+              <>
+                <View style={{ height: 8, borderRadius: 4, backgroundColor: '#E5E7EB', overflow: 'hidden' }}>
+                  <View style={{ height: 8, width: `${Math.min(100, (month.deliveries / month.next.at) * 100)}%`, backgroundColor: month.next.status === 'gold' ? '#D97706' : '#64748B' }} />
+                </View>
+                <Text style={{ fontSize: 13, color: colors.ink2 }}>{t('mon.next', { left: month.next.left, status: t(`mon.${month.next.status}`), amount: `₹${Math.round(Number(month.next.reward))}` })}</Text>
+              </>
+            ) : <Text style={{ fontSize: 13, color: colors.ink2 }}>{t('mon.top', { amount: `₹${Math.round(Number(month.champion))}` })}</Text>}
+          </View>
+        )}
 
         {referral?.enabled && (
           <TouchableOpacity style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: '#BBF7D0', backgroundColor: '#F0FDF4' }]}
