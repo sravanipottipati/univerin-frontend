@@ -110,6 +110,8 @@ export default function FoodItemFormScreen({ navigation, route }) {
   // A shop can sell in more than one category (e.g. restaurant + bakery): offer all their lists (founder, 15 Dec 2026).
   const [shopTypes, setShopTypes] = useState(shopCategory ? [shopCategory] : []);
   const [gstRegistered, setGstRegistered] = useState(false);
+  // New billing (launch, 28 Dec 2026): GST on food comes from UNIVERIN's settings, so the seller does not pick it.
+  const [autoGst, setAutoGst] = useState(null);   // e.g. '5%' when the new billing is on
   // Lists come from the server (admin can edit them); the copy built into
   // the app is only used if the server can't be reached.
   const [remoteMaster, setRemoteMaster] = useState(null);
@@ -177,6 +179,7 @@ export default function FoodItemFormScreen({ navigation, route }) {
       }
       setGstRegistered(!!(res.data?.gstin && res.data.gstin.trim()));
     }).catch(() => {});
+    client.get('/billing/my-agreement/').then((r) => { if (r.data?.in_use === 'new') setAutoGst(r.data.new_terms?.food_gst || '5%'); }).catch(() => {});
   }, []);
 
   const subOptions = master[category] || [];
@@ -438,7 +441,9 @@ export default function FoodItemFormScreen({ navigation, route }) {
             <TextInput style={[s.input, { minHeight: 70, textAlignVertical: 'top' }]} value={description} onChangeText={setDesc}
               placeholder={tr('food.e_g_spicy_andhra_style')} placeholderTextColor="#5B6785" multiline maxLength={500} />
 
-            {gstRegistered && (
+            {autoGst ? (
+              <Text style={{ fontSize: 13, color: '#5B6785', marginTop: 12 }}>{tr('food.gstAuto', { rate: autoGst })}</Text>
+            ) : gstRegistered && (
               <>
                 <Text style={s.label}>{tr('food.gst')}</Text>
                 <View style={s.row}>

@@ -2681,4 +2681,5 @@ export default {
   'mon.thisMonth': "{n} deliveries this month",
   'mon.next': "{left} more deliveries for {status} ({amount} this month)",
   'mon.top': "Gold reached! The top Gold rider in your town also gets {amount}.",
+  'food.gstAuto': "GST on food ({rate}) is added by UNIVERIN on every bill. You do not need to choose it.",
 };
