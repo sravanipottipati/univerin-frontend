@@ -2682,4 +2682,13 @@ export default {
   'mon.next': "{left} more deliveries for {status} ({amount} this month)",
   'mon.top': "Gold reached! The top Gold rider in your town also gets {amount}.",
   'food.gstAuto': "GST on food ({rate}) is added by UNIVERIN on every bill. You do not need to choose it.",
+  'dep.codeOk': "Code added. No deposit for now; you can start taking orders.",
+  'dep.freeUntil': "Free until {date}",
+  'dep.inParts': "Paying in parts",
+  'dep.partDue': "A part is due",
+  'dep.planTitle': "Your deposit plan",
+  'dep.planText': "No deposit until {date}. After that pay {parts} parts of {part}, one every {days} days. Keep paying the parts to keep taking orders.",
+  'dep.nextPart': "Next part: {amount} by {date}",
+  'dep.payEarly': "Pay {amount} now",
+  'dep.haveCode': "Have a code from UNIVERIN?",
 };

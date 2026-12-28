@@ -1,7 +1,7 @@
 // Refundable security deposit, Phase 1 (founder's document v2.0, sections 3.2, 3.3 and 9).
 // The app only opens Razorpay; the server decides the payment is done.
 import React, { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -26,6 +26,8 @@ export default function DPDepositScreen({ navigation }) {
   const [checking, setChecking] = useState(false);
   const [pay, setPay] = useState(null);           // Razorpay details while the payment window is open
   const [refreshing, setRefreshing] = useState(false);
+  const [code, setCode] = useState('');            // founder's code: free month, then parts
+  const [codeBusy, setCodeBusy] = useState(false);
   const poll = useRef(null);
 
   const load = useCallback(async () => {
@@ -33,6 +35,15 @@ export default function DPDepositScreen({ navigation }) {
     finally { setRefreshing(false); }
   }, []);
   useFocusEffect(useCallback(() => { load(); return () => clearInterval(poll.current); }, [load]));
+
+  const useCode = async () => {
+    if (!code.trim() || codeBusy) return;
+    setCodeBusy(true);
+    try { const r = await client.post('/dp/deposit/code/', { code: code.trim() }); setD(r.data); setCode(''); Alert.alert(t('ref.appliedTitle'), t('dep.codeOk')); }
+    catch (e) { Alert.alert(t('common.error'), e.response?.data?.error || t('ref.failed')); }
+    finally { setCodeBusy(false); }
+  };
+  const day = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
   const start = async () => {
     setBusy(true);
@@ -111,7 +122,8 @@ export default function DPDepositScreen({ navigation }) {
               <View style={s.pill}>
                 <Ionicons name={d.can_take_orders ? 'checkmark-circle' : 'alert-circle'} size={16} color={d.can_take_orders ? colors.success700 : colors.warning700} />
                 <Text style={[s.pillText, { color: d.can_take_orders ? colors.success700 : colors.warning700 }]}>
-                  {d.waived ? t('dep.waived') : d.can_take_orders ? t('dep.paid') : t(d.status === 'top_up' ? 'dep.topUpNeeded' : 'dep.notPaid')}
+                  {d.waived ? t('dep.waived') : d.plan && d.status !== 'paid' ? (d.can_take_orders ? (d.plan.free_now ? t('dep.freeUntil', { date: day(d.plan.free_until) }) : t('dep.inParts')) : t('dep.partDue'))
+                    : d.can_take_orders ? t('dep.paid') : t(d.status === 'top_up' ? 'dep.topUpNeeded' : 'dep.notPaid')}
                 </Text>
               </View>
             </View>
@@ -127,6 +139,32 @@ export default function DPDepositScreen({ navigation }) {
                 </TouchableOpacity>
                 <Text style={s.small}>{t('dep.blocked')}</Text>
               </>
+            )}
+
+            {d.plan && d.status !== 'paid' && (
+              <View style={s.card}>
+                <Text style={s.cardTitle}>{t('dep.planTitle')}</Text>
+                <Text style={s.text}>{t('dep.planText', { date: day(d.plan.free_until), parts: d.plan.parts, part: rupees(d.plan.part), days: d.plan.every_days })}</Text>
+                {d.plan.next_at && <Text style={[s.text, { fontWeight: '700', marginTop: 6 }]}>{t('dep.nextPart', { amount: rupees(d.plan.next_amount), date: day(d.plan.next_at) })}</Text>}
+                {d.can_take_orders && Number(d.due) > 0 && !checking && (
+                  <TouchableOpacity style={[s.main, { marginTop: 10 }]} onPress={start} disabled={busy} accessibilityRole="button">
+                    {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.mainText}>{t('dep.payEarly', { amount: rupees(d.due) })}</Text>}
+                  </TouchableOpacity>
+                )}
+              </View>
+            )}
+
+            {!d.plan && d.status === 'not_paid' && (
+              <View style={s.card}>
+                <Text style={s.cardTitle}>{t('dep.haveCode')}</Text>
+                <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+                  <TextInput style={s.codeInput} value={code} onChangeText={(v) => setCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20))}
+                    placeholder="CODE" placeholderTextColor="#9CA3AF" autoCapitalize="characters" />
+                  <TouchableOpacity style={[s.codeBtn, !code && { opacity: 0.5 }]} disabled={!code || codeBusy} onPress={useCode}>
+                    {codeBusy ? <ActivityIndicator color="#fff" /> : <Text style={s.mainText}>{t('ref.apply')}</Text>}
+                  </TouchableOpacity>
+                </View>
+              </View>
             )}
 
             <View style={s.card}>
@@ -187,4 +225,6 @@ const s = StyleSheet.create({
   lineBorder: { borderBottomWidth: 1, borderBottomColor: colors.line },
   lineTitle: { fontSize: 14, fontWeight: '700', color: colors.ink },
   meta: { fontSize: 12, color: colors.muted, marginTop: 2 },
+  codeInput: { flex: 1, borderWidth: 1.5, borderColor: '#E3E9F6', borderRadius: radius.md, paddingHorizontal: 12, minHeight: 46, fontSize: 17, letterSpacing: 2, color: '#0B1F4D' },
+  codeBtn: { backgroundColor: colors.brand600, borderRadius: radius.md, paddingHorizontal: 18, justifyContent: 'center' },
 });

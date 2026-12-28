@@ -31,7 +31,7 @@ export default function DPReferralScreen({ navigation }) {
     setBusy(true);
     try {
       const r = await client.post('/dp/referral/apply/', { code: code.trim() });
-      Alert.alert(t('ref.appliedTitle'), t('ref.appliedBody', { name: r.data.referrer }));
+      Alert.alert(t('ref.appliedTitle'), r.data.deposit_plan ? t('dep.codeOk') : t('ref.appliedBody', { name: r.data.referrer }));
       setCode(''); load();
     } catch (e) { Alert.alert(t('common.error'), e.response?.data?.error || t('ref.failed')); }
     finally { setBusy(false); }
