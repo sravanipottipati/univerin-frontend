@@ -250,7 +250,6 @@ export default function ProfileScreen({ navigation }) {
       { icon: 'receipt-outline', tint: '#EAF1FE', color: '#1257C7', label: t('orders.title'), sub: t('profile.ordersSub'), screen: 'MyOrders' },
       { icon: 'heart-outline', tint: '#FEF2F2', color: '#DC2626', label: t('profile.wishlist'), sub: t('profile.wishlistSub'), screen: 'Wishlist' },
       { icon: 'ticket-outline', tint: '#FFFBEB', color: '#B45309', label: t('coupons.mine'), sub: t('coupons.mineSub'), screen: 'MyCoupons' },
-      ...(hasInvite ? [{ icon: 'people-outline', tint: '#EEF4FF', color: '#1669EF', label: t('inv.title'), sub: t('inv.profileSub'), screen: 'Rewards' }] : []),
       ...(hasRewards ? [{ icon: 'gift-outline', tint: '#FDF0F3', color: '#B5305A', label: t('rw.title'), sub: t('rw.profileSub'), screen: 'Rewards' }] : []),
     ] },
     { title: t('profile.sec.support'), rows: [
@@ -266,6 +265,10 @@ export default function ProfileScreen({ navigation }) {
       { icon: 'lock-closed-outline', tint: '#FFF7ED', color: '#B45309', label: t('profile.privacy'), screen: 'PrivacyPolicy' },
       { icon: 'document-text-outline', tint: '#F5F3FF', color: '#6D28D9', label: t('profile.terms'), screen: 'TermsAndConditions' },
       { icon: 'refresh-outline', tint: '#EAF1FE', color: '#1257C7', label: t('profile.refund'), screen: 'RefundPolicy' },
+    ] },
+    // Founder, 29 Dec 2026: Refer a friend as its own section at the end of Profile, always shown.
+    { title: t('inv.section'), rows: [
+      { icon: 'people-outline', tint: '#EEF4FF', color: '#1669EF', label: t('inv.title'), sub: t('inv.profileSub'), screen: 'Rewards' },
     ] },
     ...(isAdmin ? [{ title: t('menu.admin'), rows: [
       { icon: 'construct-outline', tint: '#EEF2F9', color: '#42506F', label: t('menu.admin'), screen: 'Admin' },
