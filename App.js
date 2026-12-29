@@ -172,7 +172,7 @@ const Wide = {
 const Stack = createNativeStackNavigator();
 
 function AppNavigator() {
-  const { user, loading, sessionKey } = useAuth();
+  const { user, loading, sessionKey, firstOpen } = useAuth();
   const [brandDone, setBrandDone] = useState(false);
 
   // The phone's own splash (white U on blue) hands over to BrandScreen, where the sun
@@ -197,7 +197,7 @@ function AppNavigator() {
   if (loading || !brandDone) return <BrandScreen />;
 
   const getInitialRoute = () => {
-    if (!user) return 'Login';
+    if (!user) return firstOpen ? 'Register' : 'Login';   // new phone: Create account first
     if (user.user_type === 'vendor') return 'VendorHome';
     if (user.user_type === 'delivery_partner') return 'DPHome';
     if (user.user_type === 'buyer' && !user.town) return 'TownSelection';

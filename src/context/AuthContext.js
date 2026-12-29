@@ -10,6 +10,8 @@ export const AuthProvider = ({ children }) => {
   // Goes up when the background check signs the user out, so the app
   // restarts its screens on the login page.
   const [sessionKey, setSessionKey] = useState(0);
+  // Founder, 29 Dec 2026: a phone that never signed in opens on "Create account", not on Log in.
+  const [firstOpen, setFirstOpen] = useState(false);
 
   useEffect(() => { loadUser(); }, []);
 
@@ -25,6 +27,7 @@ export const AuthProvider = ({ children }) => {
   const loadUser = async () => {
     let savedUser = null;
     try {
+      try { setFirstOpen(!(await AsyncStorage.getItem('univerin.seen'))); } catch { setFirstOpen(false); }
       const [userData, accessToken, refreshToken] = await Promise.all([
         AsyncStorage.getItem('user'),
         AsyncStorage.getItem('access_token'),
@@ -36,7 +39,7 @@ export const AuthProvider = ({ children }) => {
         return;
       }
       try { savedUser = JSON.parse(userData); } catch { savedUser = null; }
-      if (savedUser) setUser(savedUser);
+      if (savedUser) { setUser(savedUser); setFirstOpen(false); AsyncStorage.setItem('univerin.seen', '1').catch(() => {}); }
     } catch (e) {
       console.error('[AUTH] Session restoration failed:', e);
       setUser(null);
@@ -56,7 +59,7 @@ export const AuthProvider = ({ children }) => {
         if (savedUser) setSessionKey(k => k + 1);
         return;
       }
-      await AsyncStorage.setItem('user', JSON.stringify(currentUser));
+      AsyncStorage.setItem('univerin.seen', '1').catch(() => {}); await AsyncStorage.setItem('user', JSON.stringify(currentUser));
       setUser(currentUser);
     } catch (error) {
       const status = error.response?.status;
@@ -75,7 +78,7 @@ export const AuthProvider = ({ children }) => {
     const { user, tokens } = response.data;
     await AsyncStorage.setItem('access_token', tokens.access);
     await AsyncStorage.setItem('refresh_token', tokens.refresh);
-    await AsyncStorage.setItem('user', JSON.stringify(user));
+    AsyncStorage.setItem('univerin.seen', '1').catch(() => {}); await AsyncStorage.setItem('user', JSON.stringify(user));
     setUser(user);
     return user;
   };
@@ -91,7 +94,7 @@ export const AuthProvider = ({ children }) => {
     try {
       await AsyncStorage.setItem('access_token', tokens.access);
       await AsyncStorage.setItem('refresh_token', tokens.refresh);
-      await AsyncStorage.setItem('user', JSON.stringify(user));
+      AsyncStorage.setItem('univerin.seen', '1').catch(() => {}); await AsyncStorage.setItem('user', JSON.stringify(user));
     } catch (storageErr) {
       console.log('Storage write error after successful registration:', storageErr.message);
     }
@@ -102,7 +105,7 @@ export const AuthProvider = ({ children }) => {
   const loginWithTokens = async (tokens, userData) => {
     await AsyncStorage.setItem('access_token', tokens.access);
     await AsyncStorage.setItem('refresh_token', tokens.refresh);
-    await AsyncStorage.setItem('user', JSON.stringify(userData));
+    AsyncStorage.setItem('univerin.seen', '1').catch(() => {}); await AsyncStorage.setItem('user', JSON.stringify(userData));
     setUser(userData);
     return userData;
   };
@@ -123,7 +126,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, setUser, loading, sessionKey, login, loginWithTokens, register, logout }}>
+    <AuthContext.Provider value={{ user, setUser, loading, sessionKey, firstOpen, login, loginWithTokens, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

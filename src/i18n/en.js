@@ -2536,6 +2536,7 @@ export default {
   'rw.biggerNote': 'By food value, after shop discounts and before GST. At most {cap} for one payment.',
   'rw.invite': 'Invited a friend',
   'rw.invited': 'Joined with a friend',
+  'inv.profileSub': 'Share your code. You both get a reward',
   'inv.title': 'Invite a friend',
   'inv.how': 'You both get {amount} off after your friend\'s first order with food of {min} or more.',
   'inv.yourCode': 'Your code',
