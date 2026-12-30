@@ -46,7 +46,7 @@ export default function RewardsScreen({ navigation }) {
             <TouchableOpacity onPress={load} style={s.retry}><Text style={s.link}>{t('rw.retry')}</Text></TouchableOpacity>
           </View>
         )}
-        {data && !p && !data.ready?.length && <View style={s.empty}><Text style={s.emptyText}>{t('rw.notHere')}</Text></View>}
+        {data && !p && !data.ready?.length && !data.invite && <View style={s.empty}><Text style={s.emptyText}>{t('rw.notHere')}</Text></View>}
         {p && <Progress p={p} t={t} />}
         {!!data?.invite && <InviteCard invite={data.invite} rupees={rupees} t={t} onDone={load} />}
         {!!data?.birthday && <BirthdayCard birthday={data.birthday} rupees={rupees} t={t} onDone={load} />}
