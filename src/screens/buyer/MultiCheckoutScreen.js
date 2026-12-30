@@ -237,8 +237,8 @@ export default function MultiCheckoutScreen({ navigation, route }) {
           {ready?.ok ? (
             <>
               {ready.shops.map((p) => <Row key={p.vendor_id} label={p.shop_name} value={rupees(p.shop_total)} />)}
-              <Row label={`${t('checkout.platformFeeV2')} (${t('multi.once')})`} value={rupees(ready.platform_fee)} />
-              <Row label={t('checkout.platformGst')} value={rupees(ready.platform_gst)} />
+              {some(ready.platform_fee) && <Row label={`${t('checkout.platformFeeV2')} (${t('multi.once')})`} value={rupees(ready.platform_fee)} />}
+              {some(ready.platform_gst) && <Row label={t('checkout.platformGst')} value={rupees(ready.platform_gst)} />}
               <View style={s.total}><Text style={s.totalLabel}>{t('checkout.totalAmount')}</Text><Text style={s.totalValue}>{rupees(ready.total)}</Text></View>
               <Text style={s.small}>{t('multi.refundNote')}</Text>
             </>
@@ -296,9 +296,8 @@ function ShopCard({ t, cart, part, loading, removed, onOffer, onRemove, note, on
         <View style={s.bill}>
           <Row label={t('checkout.itemsTotal')} value={rupees(b.food_value)} />
           {some(b.restaurant_discount) && <Row label={t('checkout.discount')} value={`−${rupees(b.restaurant_discount)}`} tone="good" />}
-          <Row label={gst(t('checkout.foodGst'), b.gst_rates?.food)} value={rupees(b.restaurant_gst)} />
           <Row label={t('checkout.deliveryFeeV2')} value={b.free_delivery ? t('checkout.free') : rupees(b.customer_delivery_fee)} tone={b.free_delivery ? 'good' : undefined} />
-          {some(b.delivery_gst) && <Row label={gst(t('checkout.deliveryGst'), b.gst_rates?.delivery)} value={rupees(b.delivery_gst)} />}
+          <Row label={t('checkout.taxes')} value={rupees(Number(b.restaurant_gst || 0) + Number(b.delivery_gst || 0))} />
           {some(b.univerin_discount) && <Row label={t('checkout.univerinOffer')} value={`−${rupees(b.univerin_discount)}`} tone="good" />}
           <View style={s.shopTotal}><Text style={s.totalLabel}>{t('multi.shopTotal')}</Text><Text style={s.totalLabel}>{rupees(part.shop_total)}</Text></View>
           {b.coupon ? (

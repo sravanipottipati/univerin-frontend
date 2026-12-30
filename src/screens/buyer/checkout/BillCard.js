@@ -1,6 +1,6 @@
 // Part of the Checkout screen (split out of CheckoutScreen.js, no change in behaviour).
-import React from 'react';
-import { View, } from 'react-native';
+import React, { useState } from 'react';
+import { View, TouchableOpacity } from 'react-native';
 import { Text } from '../../../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../../i18n';
@@ -70,6 +70,8 @@ const rupees = (v) => `₹${Number(v).toFixed(2)}`;
 export function ServerBill({ quote, calcDistance, distance, feeNote, style, children }) {
   const { t } = useLanguage();
   const km = calcDistance || distance;
+  const [showTax, setShowTax] = useState(false);
+  const taxes = Number(quote.restaurant_gst || 0) + Number(quote.delivery_gst || 0) + (feeNote ? 0 : Number(quote.platform_gst || 0));
   const Row = ({ label, sub, value, free }) => (
     <View style={styles.billRow}>
       <View>
@@ -88,21 +90,31 @@ export function ServerBill({ quote, calcDistance, distance, feeNote, style, chil
       {Number(quote.restaurant_discount) > 0 && (
         <Row label={t('checkout.discount')} value={`−${rupees(quote.restaurant_discount)}`} />
       )}
-      <Row label={withRate(t('checkout.foodGst'), quote.gst_rates?.food)} value={rupees(quote.restaurant_gst)} />
       <Row
         label={t('checkout.deliveryFeeV2')}
         sub={km ? t('checkout.kmAway', { km }) : ''}
         free={quote.free_delivery}
         value={rupees(quote.customer_delivery_fee)}
       />
-      {Number(quote.delivery_gst) > 0 && (
-        <Row label={withRate(t('checkout.deliveryGst'), quote.gst_rates?.delivery)} value={rupees(quote.delivery_gst)} />
-      )}
       {feeNote ? <Text style={styles.billLabelSub}>{feeNote}</Text> : (
-        <>
-          <Row label={t('checkout.platformFeeV2')} value={rupees(quote.platform_fee)} />
-          <Row label={withRate(t('checkout.platformGst'), quote.gst_rates?.platform)} value={rupees(quote.platform_gst)} />
-        </>
+        Number(quote.platform_fee) > 0 && <Row label={t('checkout.platformFeeV2')} value={rupees(quote.platform_fee)} />
+      )}
+      {/* Founder, 30 Dec 2026: all GST in one line; tap to see each part. */}
+      <TouchableOpacity onPress={() => setShowTax((x) => !x)} activeOpacity={0.7}>
+        <View style={styles.billRow}>
+          <View>
+            <Text style={styles.billLabel}>{t('checkout.taxes')} <Ionicons name={showTax ? 'chevron-up' : 'chevron-down'} size={13} /></Text>
+            {!showTax && <Text style={styles.billLabelSub}>{t('checkout.taxesSub')}</Text>}
+          </View>
+          <Text style={styles.billValue}>{rupees(taxes)}</Text>
+        </View>
+      </TouchableOpacity>
+      {showTax && (
+        <View style={{ paddingLeft: 12 }}>
+          <Row label={withRate(t('checkout.foodGst'), quote.gst_rates?.food)} value={rupees(quote.restaurant_gst)} />
+          {Number(quote.delivery_gst) > 0 && <Row label={withRate(t('checkout.deliveryGst'), quote.gst_rates?.delivery)} value={rupees(quote.delivery_gst)} />}
+          {!feeNote && Number(quote.platform_gst) > 0 && <Row label={withRate(t('checkout.platformGst'), quote.gst_rates?.platform)} value={rupees(quote.platform_gst)} />}
+        </View>
       )}
       {Number(quote.univerin_discount) > 0 && (
         <Row label={t('checkout.univerinOffer')} value={`−${rupees(quote.univerin_discount)}`} />

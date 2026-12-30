@@ -176,6 +176,8 @@ export default {
   "checkout.changeLocation": "డెలివరీ లొకేషన్ మార్చండి →",
   "checkout.summary": "ఆర్డర్ వివరాలు",
   "checkout.bill": "బిల్ వివరాలు",
+  'checkout.taxes': 'పన్నులు (GST)',
+  'checkout.taxesSub': 'వివరాలు చూడటానికి నొక్కండి',
   "checkout.gstShop": "GST రిజిస్టర్డ్ షాప్ · GSTIN: {gstin}",
   "checkout.itemsTotal": "ఐటమ్స్ మొత్తం",
   "checkout.inclGst": " (GST తో)",

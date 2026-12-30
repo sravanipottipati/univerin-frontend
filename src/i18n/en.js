@@ -174,6 +174,8 @@ export default {
   "checkout.changeLocation": "Change Delivery Location →",
   "checkout.summary": "Order Summary",
   "checkout.bill": "Bill Details",
+  'checkout.taxes': 'Taxes (GST)',
+  'checkout.taxesSub': 'Tap to see details',
   "checkout.gstShop": "GST Registered Shop · GSTIN: {gstin}",
   "checkout.itemsTotal": "Items Total",
   "checkout.inclGst": " (incl. GST)",
