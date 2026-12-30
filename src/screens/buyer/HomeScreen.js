@@ -238,6 +238,7 @@ export default function HomeScreen({ navigation, route }) {
         lat: String(coords.lat),
         lng: String(coords.lng),
         radius: String(DEFAULT_RADIUS),
+        lite: '1',                                      // cards only; each shop page loads its own menu (30 Dec 2026)
       });
 
       const res = await client.get(`/vendors/nearby/?${params.toString()}`);

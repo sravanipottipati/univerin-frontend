@@ -60,6 +60,9 @@ export default function SearchScreen({ navigation, route }) {
     : rawResults;
   const [loading, setLoading]       = useState(false);
   const [activeTab, setActiveTab]   = useState('products');
+  // Founder, 30 Dec 2026: first 20 dishes at once, more while scrolling.
+  const [shown, setShown] = useState(20);
+  useEffect(() => { setShown(20); }, [rawResults, activeTab]);
   const [showFilter, setShowFilter] = useState(false);
   const [sortBy,    setSortBy]      = useState('relevant');
   const [minPrice,  setMinPrice]    = useState('');
@@ -395,7 +398,8 @@ export default function SearchScreen({ navigation, route }) {
         </View>
 
       ) : results ? (
-        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} scrollEventThrottle={64}
+          onScroll={(e) => { const n = e.nativeEvent; if (n.layoutMeasurement.height + n.contentOffset.y >= n.contentSize.height - 900) setShown((x) => x + 20); }}>
 
           {/* Products tab */}
           {activeTab === 'products' && (
@@ -404,7 +408,7 @@ export default function SearchScreen({ navigation, route }) {
                 <Text style={styles.tabEmptyText}>{t('search.noProducts')}</Text>
               </View>
             ) : (
-              results.products.map((product) => {
+              results.products.slice(0, shown).map((product) => {
                 const mrp         = product.mrp || null;
                 const discountPct = mrp && mrp > product.price
                   ? Math.round(((mrp - product.price) / mrp) * 100)

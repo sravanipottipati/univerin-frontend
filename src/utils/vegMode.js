@@ -22,5 +22,7 @@ export function useVegMode() {
 
 // Same rule as the veg dot on menus: food_type when the seller set it, else the veg / non-veg switch.
 export const isVegProduct = (p) => (p?.food_type ? ['veg', 'vegan'].includes(p.food_type) : p?.is_veg !== false);
-export const hasVeg = (shop) => !Array.isArray(shop?.products) || !shop.products.length || shop.products.some((p) => !p.is_draft && isVegProduct(p));
-export const pureVeg = (shop) => Array.isArray(shop?.products) && shop.products.some((p) => !p.is_draft) && shop.products.filter((p) => !p.is_draft).every(isVegProduct);
+export const hasVeg = (shop) => (typeof shop?.has_veg === 'boolean' ? shop.has_veg : hasVegMenu(shop));
+const hasVegMenu = (shop) => !Array.isArray(shop?.products) || !shop.products.length || shop.products.some((p) => !p.is_draft && isVegProduct(p));
+export const pureVeg = (shop) => (typeof shop?.pure_veg === 'boolean' ? shop.pure_veg : pureVegMenu(shop));
+const pureVegMenu = (shop) => Array.isArray(shop?.products) && shop.products.some((p) => !p.is_draft) && shop.products.filter((p) => !p.is_draft).every(isVegProduct);

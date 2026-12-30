@@ -29,6 +29,8 @@ const PLAY_STORE_LINK = 'https://play.google.com/store/apps/details?id=com.unive
 import { getShop, loadSaved, putShop } from '../../utils/shopCache';
 
 // ─── MAIN SCREEN ──────────────────────────────────────────────────────────────
+const PAGE = 16;   // dishes shown at first, and added each time the buyer nears the end
+
 export default function ShopDetailScreen({ navigation, route }) {
   const { t, lang } = useLanguage();
   const { vendorId, shopName, distance } = route.params;
@@ -56,6 +58,8 @@ export default function ShopDetailScreen({ navigation, route }) {
   const scrollY = useRef(0);
   const onScroll = (e) => {
     scrollY.current = e.nativeEvent.contentOffset.y;
+    const { layoutMeasurement, contentSize } = e.nativeEvent;
+    if (layoutMeasurement.height + scrollY.current >= contentSize.height - 900) setShown((n) => n + PAGE);
     const stuck = headerHeight > 0 && scrollY.current >= headerHeight - insets.top;
     if (stuck !== tabsStuck) setTabsStuck(stuck);
   };
@@ -170,10 +174,14 @@ export default function ShopDetailScreen({ navigation, route }) {
     : categoryProducts.filter(p => p.subcategory === activeSubcategory);
 
   // One dish per row, like a menu
+  // Founder, 30 Dec 2026: the first dishes at once, more while scrolling (photos load only for dishes on screen).
+  const [shown, setShown] = useState(PAGE);
+  useEffect(() => { setShown(PAGE); }, [query, activeCategory, activeSubcategory, vegMode]);
   const gridRows = [];
-  for (let i = 0; i < filteredProducts.length; i += 1) {
+  for (let i = 0; i < Math.min(filteredProducts.length, shown); i += 1) {
     gridRows.push(filteredProducts.slice(i, i + 1));
   }
+  const more = filteredProducts.length > shown;
 
   // The tabs are drawn twice: in the page, and fixed at the top once the page has scrolled past them.
   // A fixed copy outside the list is the only way taps on it reach it on every Android phone.
@@ -285,7 +293,7 @@ export default function ShopDetailScreen({ navigation, route }) {
             <Text style={styles.emptySubtitle}>{words.length ? t('shop.noMatchSub') : t('shop.noProductsSub')}</Text>
           </View>
         ) : (
-          gridRows.map((row, rowIdx) => (
+          <>{gridRows.map((row, rowIdx) => (
             <View key={rowIdx} style={[styles.gridRow, shop?.is_open === false && { opacity: 0.55 }]}>
               {row.map(product => (
                 <ProductCard key={product.id} product={product}
@@ -297,7 +305,8 @@ export default function ShopDetailScreen({ navigation, route }) {
                   }} />
               ))}
             </View>
-          ))
+          ))}
+          {more && <ActivityIndicator style={{ marginVertical: 16 }} color="#1669ef" />}</>
         )}
         <View style={{ height: 148 + Math.max(insets.bottom, 24) }} />
         </View>

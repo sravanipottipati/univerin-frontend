@@ -43,6 +43,7 @@ export const TYPE_EMOJI = { restaurant: '🍛', bakery: '🍰', cafe: '☕', jui
 
 // Up to three tags for a shop card: its cuisines, then its menu sections.
 export const shopTags = (shop) => {
+  if (Array.isArray(shop.tags) && shop.tags.length) return shop.tags.slice(0, 3);   // light home list (30 Dec 2026)
   const tags = [];
   const add = (t) => { if (t && !tags.includes(t) && tags.length < 3) tags.push(t); };
   for (const p of shop.products || []) if (p.cuisine) add(p.cuisine);
