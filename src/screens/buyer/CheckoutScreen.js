@@ -510,9 +510,11 @@ export default function CheckoutScreen({ navigation, route }) {
 
         const defaultAddr = data.find(a => a.is_default);
         if (defaultAddr) {
-          setDeliveryLocation(defaultAddr.full_address);
+          const at = Number.isFinite(Number(defaultAddr.latitude)) && defaultAddr.latitude !== null
+            ? { lat: Number(defaultAddr.latitude), lng: Number(defaultAddr.longitude) } : null;
+          setDeliveryLocation(defaultAddr.full_address, at);
           setSelectedAddr(defaultAddr);
-          geocodeAndSetDistance(defaultAddr.full_address);
+          if (!at) geocodeAndSetDistance(defaultAddr.full_address);
         } else if (globalStore.lastPickedLocation) {
           // No saved address - fall back to last location picked on Home/Map Picker
           setDeliveryLocation(
@@ -970,10 +972,15 @@ export default function CheckoutScreen({ navigation, route }) {
     );
   }
 
+  // Founder, 31 Dec 2026: a saved address with its exact point is used as it is; looking the text up
+  // again gives the middle of the town in small places.
+  const savedPoint = (addr) => (Number.isFinite(Number(addr?.latitude)) && Number.isFinite(Number(addr?.longitude)) && addr.latitude !== null
+    ? { lat: Number(addr.latitude), lng: Number(addr.longitude) } : null);
   const pickSavedAddress = (addr) => {
-    setDeliveryLocation(addr.full_address);
+    const at = savedPoint(addr);
+    setDeliveryLocation(addr.full_address, at);
     setSelectedAddr(addr);
-    geocodeAndSetDistance(addr.full_address);
+    if (!at) geocodeAndSetDistance(addr.full_address);
   };
 
   const onChangeAddress = (text) => {

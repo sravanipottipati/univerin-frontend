@@ -43,7 +43,12 @@ export default function useDeliveryAddress() {
     setCoords(at); setFinding(false);
   };
 
-  const pickSaved = (addr) => lookUp(addr.full_address, choose(addr.full_address, null, addr));
+  const pickSaved = (addr) => {
+    // The saved exact point first (31 Dec 2026); only an old address without one is looked up.
+    const ok = addr && addr.latitude !== null && Number.isFinite(Number(addr.latitude)) && Number.isFinite(Number(addr.longitude));
+    if (ok) { choose(addr.full_address, { lat: Number(addr.latitude), lng: Number(addr.longitude) }, addr); return; }
+    lookUp(addr.full_address, choose(addr.full_address, null, addr));
+  };
 
   const type = (text) => {
     const id = choose(text);

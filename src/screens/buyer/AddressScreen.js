@@ -29,6 +29,7 @@ export default function AddressScreen({ navigation, route }) {
   const [fullAddress, setFullAddr]  = useState('');
   const [town, setTown]             = useState('');
   const [pincode, setPincode]       = useState('');
+  const [point, setPoint]           = useState(null);   // the exact map point, saved with the address (31 Dec 2026)
   const [state, setState]           = useState('Andhra Pradesh');
   const [saving, setSaving]         = useState(false);
 
@@ -67,6 +68,7 @@ export default function AddressScreen({ navigation, route }) {
     if (route?.params?.selectedLocation) {
       const loc = route.params.selectedLocation;
       setFullAddr(loc.full_address);
+      if (Number.isFinite(Number(loc.lat)) && Number.isFinite(Number(loc.lng))) setPoint({ lat: Number(loc.lat), lng: Number(loc.lng) });
       if (loc.town) setTown(loc.town);
       if (loc.pincode) setPincode(loc.pincode);
       // NOTE: do NOT reset editAddress here — if the user was editing an
@@ -117,12 +119,15 @@ export default function AddressScreen({ navigation, route }) {
       if (editAddress) {
         await client.patch(`/users/addresses/${editAddress.id}/`, {
           label, full_address: fullAddress, town, pincode, state,
+          ...(point ? { latitude: point.lat, longitude: point.lng } : {}),
         });
       } else {
         await client.post('/users/addresses/', {
           label, full_address: fullAddress, town, pincode, state,
+          ...(point ? { latitude: point.lat, longitude: point.lng } : {}),
         });
       }
+      setPoint(null);
       setModal(false);
       fetchAddresses();
     } catch (e) {

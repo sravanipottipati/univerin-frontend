@@ -22,6 +22,7 @@ import { say, sayOffers, setVoice, voiceOn } from '../../utils/partnerVoice';
 import StopList, { groupStops } from '../../components/StopList';
 import { loadPartnerOrders } from '../../utils/partnerOrders';
 import { shortOrderNo } from '../../utils/orderNo';
+import SaveExactLocation from '../../components/SaveExactLocation';
 const STEPS = [
   { key: 'accepted',         label: 'Heading to Shop',   next: 'arrived_at_shop',  buttonLabel: 'Arrived at Shop' },
   { key: 'arrived_at_shop',  label: 'At the Shop',       next: 'picked_up',        buttonLabel: 'Order Picked Up' },
@@ -263,6 +264,7 @@ export default function DPActiveOrderScreen({ navigation }) {
           {/* Only the part of the route that is still ahead (sir, 18 Dec 2026) */}
           <RouteStrip order={order} stage={order.dp_status} style={styles.route} />
           {order.dp_status === 'arrived_at_buyer' && <Text style={styles.stageNote}>{t('route.atCustomer')}</Text>}
+          {order.dp_status === 'arrived_at_buyer' && <SaveExactLocation key={order.id} orderId={order.id} rough={!!order.location_rough} t={t} />}
           {toShop && order.ready_in_minutes != null && (
             <View style={styles.readyRow}>
               <Ionicons name="flame-outline" size={16} color={colors.warning700} />
