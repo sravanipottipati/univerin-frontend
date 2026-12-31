@@ -291,9 +291,9 @@ const styles = StyleSheet.create({
   checkboxText: { flex: 1, fontSize: 13, color: '#42506F', lineHeight: 18 },
   primaryBtn: { marginTop: 16 },
   loginLink: { textAlign: 'center', color: '#1669ef', fontSize: 13, marginTop: 12, fontWeight: '600' },
-  otpRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 20 },
+  otpRow: { flexDirection: 'row', justifyContent: 'center', marginTop: 20, gap: 6 },
   otpBox: {
-    width: 44, height: 52, borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md,
+    flex: 1, maxWidth: 50, minWidth: 0, height: 52, borderWidth: 1, borderColor: '#E6EAF2', borderRadius: radius.md,
     textAlign: 'center', fontSize: 20, fontWeight: '700', color: '#0B1F4D',
   },
   resendText: { textAlign: 'center', color: '#1669ef', fontSize: 13, marginTop: 16, fontWeight: '600' },

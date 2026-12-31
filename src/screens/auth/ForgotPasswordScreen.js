@@ -341,8 +341,8 @@ const styles = StyleSheet.create({
   input:        { flex: 1, padding: 14, fontSize: 15, color: '#111' },
 
   // OTP boxes
-  otpRow:     { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 24, gap: 8 },
-  otpBox:     { width: 46, height: 56, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#E6EAF2', backgroundColor: '#F5F7FC', fontSize: 22, fontWeight: '700', color: '#111', textAlign: 'center' },
+  otpRow:     { flexDirection: 'row', justifyContent: 'center', marginBottom: 24, gap: 6 },
+  otpBox:     { flex: 1, maxWidth: 52, minWidth: 0, height: 56, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#E6EAF2', backgroundColor: '#F5F7FC', fontSize: 22, fontWeight: '700', color: '#111', textAlign: 'center' },
   otpBoxFilled: { borderColor: '#1669ef', backgroundColor: '#EAF1FE' },
 
   // Resend
