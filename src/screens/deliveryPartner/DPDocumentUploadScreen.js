@@ -9,6 +9,20 @@ import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
+import * as ImageManipulator from 'expo-image-manipulator';
+
+// Founder, 31 Dec 2026: shrink every document photo before sending: 1600 px wide, JPEG 60%
+// (about 200-400 KB), still easy to read. If shrinking fails, the picked photo is sent as it is.
+async function shrink(asset) {
+  try {
+    const wide = (asset.width || 0) > 1600;
+    const out = await ImageManipulator.manipulateAsync(asset.uri, wide ? [{ resize: { width: 1600 } }] : [],
+      { compress: 0.6, format: ImageManipulator.SaveFormat.JPEG });
+    return { ...asset, uri: out.uri, width: out.width, height: out.height };
+  } catch (e) {
+    return asset;
+  }
+}
 import client from '../../api/client';
 
 import { useLanguage } from '../../i18n';
@@ -54,14 +68,15 @@ export default function DPDocumentUploadScreen({ navigation }) {
       if (useCamera) {
         const perm = await ImagePicker.requestCameraPermissionsAsync();
         if (perm.status !== 'granted') return Alert.alert(t('dpdoc.permission_needed'), t('dpdoc.camera_access_is_required_for'));
-        result = await ImagePicker.launchCameraAsync({ allowsEditing: true, quality: 0.4, cameraType: ImagePicker.CameraType.front });
+        result = await ImagePicker.launchCameraAsync({ allowsEditing: true, quality: 0.7, cameraType: ImagePicker.CameraType.front });
       } else {
-        result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: false, quality: 0.4 });
+        result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: false, quality: 0.7 });
       }
       if (!result.canceled) {
-        setImages((prev) => ({ ...prev, [docKey]: result.assets[0] }));
+        const small = await shrink(result.assets[0]);
+        setImages((prev) => ({ ...prev, [docKey]: small }));
         setSent((x) => ({ ...x, [docKey]: false }));
-        sendOne(docKey, result.assets[0]);
+        sendOne(docKey, small);
       }
     } catch (e) {
       Alert.alert(t('dpdoc.error'), t('dpdoc.could_not_pick_image'));
