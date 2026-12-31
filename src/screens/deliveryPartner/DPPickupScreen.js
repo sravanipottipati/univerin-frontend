@@ -94,9 +94,8 @@ export default function DPPickupScreen({ route, navigation }) {
                 keyboardType="number-pad" placeholder="0000" placeholderTextColor={colors.muted} accessibilityLabel={t('pick.code')} />
               <Button onPress={() => send({ pickup_code: code })} disabled={busy || code.length !== 4} style={s.confirm}>{t('pick.confirm')}</Button>
             </View>
-            <TouchableOpacity style={s.skip} onPress={noCode} disabled={busy} accessibilityRole="button">
-              <Text style={s.skipText}>{t('pick.noCode')}</Text>
-            </TouchableOpacity>
+            {/* Founder, 31 Dec 2026: no pickup without the restaurant's code; the restaurant sees it on its order. */}
+            <Text style={s.hint}>{t('pick.askShop')}</Text>
           </>
         )}
         <BottomSpace have={24} />

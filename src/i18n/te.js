@@ -2139,6 +2139,7 @@ export default {
   "prep.readily": "వెంటనే సిద్ధం",
   "prep.title": "తయారీ సమయం",
   "prep.choose": "తయారీ సమయం ఎంచుకోండి.",
+  'pick.askShop': "ప్యాకెట్ మీద code లేదా? రెస్టారెంట్‌ని అడగండి: వారి app లో ఈ order మీద code ఉంటుంది.",
   "pick.title": "ఆర్డర్ పికప్",
   "pick.yourOrder": "మీ ఆర్డర్",
   "pick.scanHint": "ప్యాకెట్ మీద లేదా రెస్టారెంట్ ఫోన్‌లో ఉన్న QR స్కాన్ చేయండి.",

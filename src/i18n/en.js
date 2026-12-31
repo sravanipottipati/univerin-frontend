@@ -2137,6 +2137,7 @@ export default {
   "prep.readily": "Readily available",
   "prep.title": "Preparation time",
   "prep.choose": "Choose the preparation time.",
+  'pick.askShop': "No code on the packet? Ask the restaurant: the code is on the order in their app.",
   "pick.title": "Pick up order",
   "pick.yourOrder": "Your order",
   "pick.scanHint": "Scan the QR on the packet or on the restaurant's phone.",
