@@ -200,7 +200,7 @@ export default {
   "checkout.payBtn": "₹{amount} చెల్లించండి",
   "checkout.placeBtn": "ఆర్డర్ చేయండి • ₹{amount}",
   "checkout.outsideTitle": "డెలివరీ పరిధి బయట",
-  "checkout.outsideMsg": "క్షమించండి, ఈ షాప్ మీ లొకేషన్‌కి డెలివరీ చేయదు. గరిష్ట డెలివరీ దూరం 6 కి.మీ.",
+  "checkout.outsideMsg": "క్షమించండి, ఈ షాప్ మీ లొకేషన్‌కి డెలివరీ చేయదు.",
   "checkout.enterAddress": "దయచేసి డెలివరీ చిరునామా ఇవ్వండి",
   "checkout.noLocation": "లొకేషన్ తెలుసుకోలేకపోయాం",
 
@@ -1219,7 +1219,7 @@ export default {
   "checkout.checkingPrev": "మునుపటి పేమెంట్ చెక్ చేస్తోంది...",
   "checkout.retryConfirm": "ఆర్డర్ నిర్ధారణ మళ్ళీ ప్రయత్నించండి",
   "checkout.checkRecover": "పేమెంట్ చెక్ చేయండి / ఆర్డర్ రికవర్ చేయండి",
-  "checkout.outsideRange": "డెలివరీ పరిధి బయట — {dist}. గరిష్ఠ దూరం 6 కి.మీ.",
+  "checkout.outsideRange": "డెలివరీ పరిధి బయట — {dist}.",
   "checkout.tooFar": "చాలా దూరం",
 
   // Forgot password messages

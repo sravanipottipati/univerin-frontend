@@ -23,7 +23,7 @@ import { ringFor } from '../../utils/orderRing';
 import { loadPartnerOrders } from '../../utils/partnerOrders';
 import { shortOrderNo } from '../../utils/orderNo';
 
-const startLocationTask = () => Location.startLocationUpdatesAsync(DP_LOCATION_TASK, {
+const startBackgroundTask = () => Location.startLocationUpdatesAsync(DP_LOCATION_TASK, {
   accuracy: Location.Accuracy.High,
   timeInterval: 15000, // every 15 seconds
   distanceInterval: 30, // or every 30 meters, whichever comes first
@@ -33,6 +33,31 @@ const startLocationTask = () => Location.startLocationUpdatesAsync(DP_LOCATION_T
   },
   showsBackgroundLocationIndicator: true,
 });
+
+// Founder, 31 Dec 2026: on some phones Android's background location fails to start
+// ("SharedPreferences.getAll() on a null object"). Then we try once more, and if it still fails the
+// rider goes online anyway and the location is sent while the app is open.
+let watcher = null;
+const sendPoint = async (loc) => {
+  try {
+    const token = await AsyncStorage.getItem('access_token');
+    if (!token || !loc?.coords) return;
+    await client.post('/dp/location/update/', { latitude: loc.coords.latitude, longitude: loc.coords.longitude, many_orders: true },
+      { headers: { Authorization: `Bearer ${token}` } });
+  } catch {}
+};
+const startLocationTask = async () => {
+  try { await startBackgroundTask(); return; } catch (e) { console.warn('Background location failed, retrying:', e?.message); }
+  await new Promise((r) => setTimeout(r, 1500));
+  try { await startBackgroundTask(); return; } catch (e) { console.warn('Background location failed again:', e?.message); }
+  if (!watcher) {
+    try {
+      watcher = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, timeInterval: 15000, distanceInterval: 30 }, sendPoint);
+    } catch {}
+  }
+  try { sendPoint(await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })); } catch {}
+};
+const stopWatcher = () => { try { watcher?.remove(); } catch {} watcher = null; };
 
 export default function DPHomeScreen({ navigation }) {
   const { t, lang } = useLanguage();
@@ -91,12 +116,14 @@ export default function DPHomeScreen({ navigation }) {
         await startLocationTask();
         // Switched Off or logged out while it was starting: stop it again.
         if (tapped() || (await readDutyChoice()) === 'off') {
+          stopWatcher();
           if (await TaskManager.isTaskRegisteredAsync(DP_LOCATION_TASK)) await Location.stopLocationUpdatesAsync(DP_LOCATION_TASK);
           return;
         }
         setIsOnline(true);
       } else if (action === 'stop') {
-        await Location.stopLocationUpdatesAsync(DP_LOCATION_TASK);
+        stopWatcher();
+        await Location.stopLocationUpdatesAsync(DP_LOCATION_TASK).catch(() => {});
         setIsOnline(false);
       } else {
         setIsOnline(action === 'online');
@@ -275,6 +302,7 @@ export default function DPHomeScreen({ navigation }) {
   };
 
   const stopLocationTracking = async () => {
+    stopWatcher();
     const running = await TaskManager.isTaskRegisteredAsync(DP_LOCATION_TASK);
     if (running) {
       await Location.stopLocationUpdatesAsync(DP_LOCATION_TASK);

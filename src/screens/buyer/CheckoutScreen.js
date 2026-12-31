@@ -471,6 +471,8 @@ export default function CheckoutScreen({ navigation, route }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quoteKey]);
   const v2 = quote && !quote.notServiceable ? quote : null;
+  // Founder, 31 Dec 2026: with the new billing the server decides how far a shop delivers (up to 10 km).
+  const outOfRange = quote ? !!quote.notServiceable : deliveryInfo.outOfRange;
   const total = v2 ? Number(v2.customer_total) : legacyTotal;
   const billWaiting = !!shop?.billing && !quote;
   // Cash on delivery is switched off together with the new billing.
@@ -624,7 +626,7 @@ export default function CheckoutScreen({ navigation, route }) {
       }
     }
 
-    if (deliveryInfo.outOfRange) {
+    if (outOfRange) {
       Alert.alert(t('checkout.outsideTitle'), t('checkout.outsideMsg'));
       return;
     }
@@ -1028,7 +1030,7 @@ export default function CheckoutScreen({ navigation, route }) {
             onChangeReceiverName={setReceiverName}
           />
 
-          {deliveryInfo.outOfRange && (
+          {outOfRange && (
             <View style={styles.outOfRangeBanner}>
               <Ionicons name="alert-circle" size={18} color="#dc2626" />
               <View style={{ flex: 1 }}>

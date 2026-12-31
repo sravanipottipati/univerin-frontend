@@ -198,7 +198,7 @@ export default {
   "checkout.payBtn": "Pay ₹{amount}",
   "checkout.placeBtn": "Place Order • ₹{amount}",
   "checkout.outsideTitle": "Outside Delivery Area",
-  "checkout.outsideMsg": "Sorry, this shop does not deliver to your location. Maximum delivery range is 6 km.",
+  "checkout.outsideMsg": "Sorry, this shop does not deliver to your location.",
   "checkout.enterAddress": "Please enter delivery address",
   "checkout.noLocation": "Could not get location",
 
@@ -1217,7 +1217,7 @@ export default {
   "checkout.checkingPrev": "Checking Previous Payment...",
   "checkout.retryConfirm": "Retry Order Confirmation",
   "checkout.checkRecover": "Check Payment / Recover Order",
-  "checkout.outsideRange": "Outside delivery area — {dist}. Max range is 6 km.",
+  "checkout.outsideRange": "Outside delivery area — {dist}.",
   "checkout.tooFar": "too far",
 
   // Forgot password messages
