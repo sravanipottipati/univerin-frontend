@@ -26,6 +26,27 @@ export default function DPDocumentUploadScreen({ navigation }) {
   const { t } = useLanguage();
   const [images, setImages] = useState({});
   const [loading, setLoading] = useState(false);
+  // 31 Dec 2026: each photo is sent as soon as it is chosen, small, with time for slow internet.
+  const [sending, setSending] = useState({});     // docKey -> true while uploading
+  const [sent, setSent] = useState({});           // docKey -> true when the server has it
+
+  const sendOne = async (docKey, asset) => {
+    setSending((x) => ({ ...x, [docKey]: true }));
+    try {
+      const token = await AsyncStorage.getItem('access_token');
+      const formData = new FormData();
+      formData.append(docKey, { uri: asset.uri, name: `${docKey}.jpg`, type: 'image/jpeg' });
+      await client.post('/dp/onboarding/documents/', formData, {
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' }, timeout: 120000,
+      });
+      setSent((x) => ({ ...x, [docKey]: true }));
+    } catch (e) {
+      setImages((prev) => { const n = { ...prev }; delete n[docKey]; return n; });
+      Alert.alert(t('dpdoc.error'), e.response?.data?.error || t('dpdoc.oneFailed'));
+    } finally {
+      setSending((x) => ({ ...x, [docKey]: false }));
+    }
+  };
 
   const pickImage = async (docKey, useCamera) => {
     try {
@@ -33,12 +54,14 @@ export default function DPDocumentUploadScreen({ navigation }) {
       if (useCamera) {
         const perm = await ImagePicker.requestCameraPermissionsAsync();
         if (perm.status !== 'granted') return Alert.alert(t('dpdoc.permission_needed'), t('dpdoc.camera_access_is_required_for'));
-        result = await ImagePicker.launchCameraAsync({ allowsEditing: true, quality: 0.8, cameraType: ImagePicker.CameraType.front });
+        result = await ImagePicker.launchCameraAsync({ allowsEditing: true, quality: 0.4, cameraType: ImagePicker.CameraType.front });
       } else {
-        result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: false, quality: 0.8 });
+        result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: false, quality: 0.4 });
       }
       if (!result.canceled) {
         setImages((prev) => ({ ...prev, [docKey]: result.assets[0] }));
+        setSent((x) => ({ ...x, [docKey]: false }));
+        sendOne(docKey, result.assets[0]);
       }
     } catch (e) {
       Alert.alert(t('dpdoc.error'), t('dpdoc.could_not_pick_image'));
@@ -46,7 +69,8 @@ export default function DPDocumentUploadScreen({ navigation }) {
   };
 
   const requiredDocs = DOC_TYPES.filter((d) => d.required);
-  const allRequiredPicked = requiredDocs.every((d) => images[d.key]);
+  const allRequiredPicked = requiredDocs.every((d) => images[d.key] && sent[d.key]);
+  const anySending = Object.values(sending).some(Boolean);
 
   const handleSubmit = async () => {
     if (!allRequiredPicked) {
@@ -54,20 +78,8 @@ export default function DPDocumentUploadScreen({ navigation }) {
     }
     setLoading(true);
     try {
-      const token = await AsyncStorage.getItem('access_token');
-      const formData = new FormData();
-      DOC_TYPES.forEach((d) => {
-        if (images[d.key]) {
-          formData.append(d.key, {
-            uri: images[d.key].uri,
-            name: `${d.key}.jpg`,
-            type: 'image/jpeg',
-          });
-        }
-      });
-      const res = await client.post('/dp/onboarding/documents/', formData, {
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' },
-      });
+      // The photos are already on the server (sent one by one); this only submits them for checking.
+      const res = await client.post('/dp/onboarding/documents/', {}, { timeout: 60000 });
       if (res.data.status === 'pending_verification') {
         navigation.replace('DPPendingVerification');
       } else {
@@ -92,7 +104,7 @@ export default function DPDocumentUploadScreen({ navigation }) {
         <TouchableOpacity
           key={doc.key}
           style={styles.docCard}
-          onPress={() => pickImage(doc.key, doc.useCamera)}
+          onPress={() => !sending[doc.key] && pickImage(doc.key, doc.useCamera)}
         >
           {images[doc.key] ? (
             <Image source={{ uri: images[doc.key].uri }} style={styles.docThumb} />
@@ -104,16 +116,16 @@ export default function DPDocumentUploadScreen({ navigation }) {
           <View style={{ flex: 1 }}>
             <Text style={styles.docLabel}>{t(`dpdoc.${doc.key}`)}</Text>
             <Text style={styles.docStatus}>
-              {images[doc.key] ? t('dpdoc.uploadedChange') : doc.useCamera ? t('dpdoc.tapPhoto') : t('dpdoc.tapUpload')}
+              {sending[doc.key] ? t('dpdoc.sending') : sent[doc.key] ? t('dpdoc.uploadedChange') : doc.useCamera ? t('dpdoc.tapPhoto') : t('dpdoc.tapUpload')}
             </Text>
           </View>
-          {images[doc.key] && <Ionicons name="checkmark-circle" size={22} color="#16a34a" />}
+          {sending[doc.key] ? <ActivityIndicator color="#1669ef" /> : sent[doc.key] && <Ionicons name="checkmark-circle" size={22} color="#16a34a" />}
         </TouchableOpacity>
       ))}
 
       <Button
         onPress={handleSubmit}
-        disabled={loading || !allRequiredPicked}
+        disabled={loading || anySending || !allRequiredPicked}
         loading={loading}
         style={styles.primaryBtn}
       >
