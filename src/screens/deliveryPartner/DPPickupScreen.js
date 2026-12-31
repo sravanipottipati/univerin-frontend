@@ -18,7 +18,7 @@ try { Cam = require('expo-camera'); } catch (e) { Cam = null; }
 
 export default function DPPickupScreen({ route, navigation }) {
   const { t } = useLanguage();
-  const { orderId, number } = route.params;
+  const { orderId, number, codeNeeded = true } = route.params;   // the restaurant chooses (31 Dec 2026)
   const [camera, setCamera] = useState(null);     // null = asking, true / false
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -94,8 +94,12 @@ export default function DPPickupScreen({ route, navigation }) {
                 keyboardType="number-pad" placeholder="0000" placeholderTextColor={colors.muted} accessibilityLabel={t('pick.code')} />
               <Button onPress={() => send({ pickup_code: code })} disabled={busy || code.length !== 4} style={s.confirm}>{t('pick.confirm')}</Button>
             </View>
-            {/* Founder, 31 Dec 2026: no pickup without the restaurant's code; the restaurant sees it on its order. */}
-            <Text style={s.hint}>{t('pick.askShop')}</Text>
+            {/* Founder, 31 Dec 2026: the code is optional unless the restaurant asks for it. */}
+            {codeNeeded ? <Text style={s.hint}>{t('pick.askShop')}</Text> : (
+              <Button onPress={() => send({ no_pickup_code: true })} disabled={busy} variant="secondary" style={[s.full, { marginTop: 16 }]}>
+                {t('pick.withoutCode')}
+              </Button>
+            )}
           </>
         )}
         <BottomSpace have={24} />

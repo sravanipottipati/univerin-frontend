@@ -31,6 +31,7 @@ import OrderAgain from './home/OrderAgain';
 import YourUsual from './home/YourUsual';
 import { preload } from '../../utils/shopCache';
 import VegSwitch from '../../components/VegSwitch';
+import DeliveryCodeCard from '../../components/DeliveryCodeCard';
 import { hasVeg, useVegMode } from '../../utils/vegMode';
 import HomeShopCard from './home/HomeShopCard';
 import HomeEmptyState from './home/HomeEmptyState';
@@ -547,6 +548,7 @@ export default function HomeScreen({ navigation, route }) {
         </View>
 
         {/* ── Order again (nothing for a new buyer) ── */}
+        <DeliveryCodeCard navigation={navigation} t={t} />
         {!activeType && <YourUsual shops={shops} navigation={navigation} />}
         {!activeType && <OrderAgain shops={shops} navigation={navigation} />}
 

@@ -163,8 +163,10 @@ export default function DPActiveOrderScreen({ navigation }) {
       return;
     }
 
+    // Founder, 31 Dec 2026: the code stays optional. A restaurant that needs no code shows a
+    // "Pick up without code" button on the same screen.
     if (currentStep.next === 'picked_up') {
-      navigation.navigate('DPPickup', { orderId: order.id, number: shortOrderNo(order) });
+      navigation.navigate('DPPickup', { orderId: order.id, number: shortOrderNo(order), codeNeeded: order.pickup_code_required !== false });
       return;
     }
 
