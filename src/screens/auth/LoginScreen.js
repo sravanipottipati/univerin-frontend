@@ -108,7 +108,7 @@ export default function LoginScreen({ navigation }) {
             headers: { Authorization: `Bearer ${res.data.tokens.access}` },
           });
           const dpStatus = statusRes.data.status;
-          if (dpStatus === 'approved') {
+          if (dpStatus === 'approved' || dpStatus === 'on_hold') {   // on hold: home shows why (31 Dec 2026)
             navigation.replace('DPHome');
           } else if (dpStatus === 'pending_verification') {
             navigation.replace('DPPendingVerification');
