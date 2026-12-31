@@ -12,14 +12,18 @@ const EN = { fontFamily: 'Anek', includeFontPadding: false };
 const TE = { fontFamily: 'AnekTe', includeFontPadding: false };
 export const fontFor = (text) => (hasTelugu(text) ? TE : EN);
 
+// Founder, 31 Dec 2026: every screen must fit every phone. Big "font size" in phone settings can still
+// make text larger, but at most 1.3 times, so boxes and buttons never break out of the screen.
+export const MAX_SCALE = 1.3;
+
 export function Text({ style, ...props }) {
-  return <RNText {...props} style={[fontFor(props.children), style]} />;
+  return <RNText maxFontSizeMultiplier={MAX_SCALE} {...props} style={[fontFor(props.children), style]} />;
 }
 
 export function TextInput({ style, ...props }) {
-  return <RNTextInput {...props} style={[fontFor(props.value || props.defaultValue || props.placeholder), style]} />;
+  return <RNTextInput maxFontSizeMultiplier={MAX_SCALE} {...props} style={[fontFor(props.value || props.defaultValue || props.placeholder), style]} />;
 }
 
 export function AnimatedText({ style, ...props }) {
-  return <Animated.Text {...props} style={[fontFor(props.children), style]} />;
+  return <Animated.Text maxFontSizeMultiplier={MAX_SCALE} {...props} style={[fontFor(props.children), style]} />;
 }

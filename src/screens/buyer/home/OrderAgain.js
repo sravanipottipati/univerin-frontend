@@ -1,7 +1,7 @@
 // Order again on Home: the buyer's last orders from shops that deliver here, one tap to the cart.
 // The server gives today's prices and leaves out what cannot be ordered now.
 import React, { useCallback, useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Image, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Image, StyleSheet, ActivityIndicator, Dimensions } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -17,6 +17,8 @@ import { hs } from './styles';
 
 const PHOTO = require('../../../../assets/default_product.png');
 const rupees = (v) => `₹${Number(v).toFixed(2).replace(/\.00$/, '')}`;
+
+const WIDE = Dimensions.get('window').width;   // fit small phones (31 Dec 2026)
 
 export default function OrderAgain({ shops, navigation }) {
   const { t } = useLanguage();
@@ -52,7 +54,7 @@ export default function OrderAgain({ shops, navigation }) {
       <View style={hs.sectionHead}><Text style={hs.sectionTitle}>{t('again.title')}</Text></View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.list}>
         {shown.map((o) => (
-          <View key={o.order_id} style={[s.card, shown.length === 1 && { width: 320 }]}>
+          <View key={o.order_id} style={[s.card, shown.length === 1 && { width: Math.min(320, WIDE - 32) }]}>
             <TouchableOpacity style={s.top} activeOpacity={0.8} onPress={() => navigation.navigate('ShopDetail', { vendorId: o.vendor_id, shopName: o.shop_name })}>
               <Image source={o.image ? { uri: thumb(o.image, 200) } : PHOTO} style={s.photo} resizeMode="cover" />
               <View style={{ flex: 1 }}>
