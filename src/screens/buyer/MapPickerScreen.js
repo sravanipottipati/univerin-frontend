@@ -36,6 +36,10 @@ export default function MapPickerScreen({ navigation, route }) {
   const [locating, setLocating]   = useState(false);
   const [searchText, setSearchText] = useState('');
   const [searching, setSearching]   = useState(false);
+  // Founder, 31 Dec 2026: help buyers put the pin exactly on their house.
+  const [satellite, setSatellite]   = useState(false);
+  const [phoneAt, setPhoneAt]       = useState(null);     // where the phone is (GPS), to warn about a far pin
+  const [roughHint, setRoughHint]   = useState(false);    // the pin came from a search: only near the area
 
   useEffect(() => {
     const saved = globalStore.hasCustomLocation
@@ -74,9 +78,11 @@ export default function MapPickerScreen({ navigation, route }) {
       const position = await getDevicePosition({ precise: true });
       if (!position) throw new Error('Location unavailable');
       const { latitude, longitude } = position;
-      const newRegion = { latitude, longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 };
+      const newRegion = { latitude, longitude, latitudeDelta: 0.004, longitudeDelta: 0.004 };
       setRegion(newRegion);
       setMarker({ latitude, longitude });
+      setPhoneAt({ latitude, longitude });
+      setRoughHint(false);
       mapRef.current?.animateToRegion(newRegion, 500);
       await reverseGeocode(latitude, longitude);
     } catch (e) {
@@ -113,6 +119,7 @@ export default function MapPickerScreen({ navigation, route }) {
         setMarker({ latitude: lat, longitude: lng });
         mapRef.current?.animateToRegion(newRegion, 500);
         setAddress(data.results[0].formatted_address);
+        setRoughHint(true);                // a search finds the area, not the house
       } else {
         Alert.alert(t('map.not_found'), t('map.could_not_find_that_location'));
       }
@@ -124,11 +131,29 @@ export default function MapPickerScreen({ navigation, route }) {
   const handleMapPress = async (e) => {
     const { latitude, longitude } = e.nativeEvent.coordinate;
     setMarker({ latitude, longitude });
+    setRoughHint(false);
     await reverseGeocode(latitude, longitude);
   };
 
-  const handleConfirm = async () => {
+  const kmFromPhone = () => {
+    if (!phoneAt || !marker) return 0;
+    const r = (d) => (d * Math.PI) / 180;
+    const a = Math.sin(r(marker.latitude - phoneAt.latitude) / 2) ** 2
+      + Math.cos(r(phoneAt.latitude)) * Math.cos(r(marker.latitude)) * Math.sin(r(marker.longitude - phoneAt.longitude) / 2) ** 2;
+    return 6371 * 2 * Math.asin(Math.sqrt(a));
+  };
+
+  const handleConfirm = async (sure = false) => {
     if (!marker) { Alert.alert(t('map.error'), t('map.please_select_a_location_on')); return; }
+    if (!sure && roughHint) {
+      Alert.alert(t('loc.searchTitle'), t('loc.searchMsg'), [{ text: t('loc.moveIt'), style: 'cancel' }, { text: t('loc.itsRight'), onPress: () => handleConfirm(true) }]);
+      return;
+    }
+    const far = kmFromPhone();
+    if (!sure && route.params?.isCheckout && far > 2) {
+      Alert.alert(t('loc.farTitle'), t('loc.farMsg', { km: far.toFixed(1) }), [{ text: t('loc.moveIt'), style: 'cancel' }, { text: t('loc.itsRight'), onPress: () => handleConfirm(true) }]);
+      return;
+    }
     const { isHomeScreen } = route.params || {};
     if (isHomeScreen) {
       const selectedLocation = {
@@ -205,9 +230,17 @@ export default function MapPickerScreen({ navigation, route }) {
         onPress={handleMapPress}
         showsUserLocation
         showsMyLocationButton={false}
+        mapType={satellite ? 'hybrid' : 'standard'}
       >
-        {marker && <Marker coordinate={marker} />}
+        {marker && <Marker coordinate={marker} draggable
+          onDragEnd={(e) => { const c = e.nativeEvent.coordinate; setMarker(c); setRoughHint(false); reverseGeocode(c.latitude, c.longitude); }} />}
       </MapView>
+
+      {/* Satellite view: see the roofs and find the house (31 Dec 2026) */}
+      <TouchableOpacity style={styles.satBtn} onPress={() => setSatellite((x) => !x)} accessibilityRole="button">
+        <Ionicons name={satellite ? 'map-outline' : 'earth-outline'} size={18} color="#1669ef" />
+        <Text style={styles.satText}>{satellite ? t('loc.mapView') : t('loc.satellite')}</Text>
+      </TouchableOpacity>
 
       {/* Search Bar */}
       <View style={styles.searchBarWrapper}>
@@ -242,6 +275,10 @@ export default function MapPickerScreen({ navigation, route }) {
 
       {/* Address Card */}
       <ScrollView style={styles.card} contentContainerStyle={{ paddingBottom: 20 }} keyboardShouldPersistTaps='handled'>
+        <View style={styles.tip}>
+          <Ionicons name="hand-left-outline" size={16} color="#92400E" />
+          <Text style={styles.tipText}>{roughHint ? t('loc.searchTip') : t('loc.tip')}</Text>
+        </View>
         {loading
           ? <ActivityIndicator size="small" color="#1669ef" style={{ marginBottom: 8 }} />
           : <Text style={styles.addressText} numberOfLines={2}>{address || t('map.tapToSelect')}</Text>
@@ -265,7 +302,7 @@ export default function MapPickerScreen({ navigation, route }) {
           </>
         )}
         <Button
-          onPress={handleConfirm}
+          onPress={() => handleConfirm(false)}
           style={styles.confirmBtn}
         >
           {route.params?.isHomeScreen ? t('map.setLocation') : route.params?.isCheckout ? t('map.useAddress') : route.params?.isTownSelection ? t('map.confirmThis') : t('map.confirm')}
@@ -278,6 +315,11 @@ export default function MapPickerScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   container:    { flex: 1, backgroundColor: '#fff' },
+  satBtn:       { position: 'absolute', left: 16, top: 170, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#fff',
+                  paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, elevation: 4, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 6 },
+  satText:      { fontSize: 13, fontWeight: '700', color: '#1669ef' },
+  tip:          { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: '#FFF7ED', borderRadius: 10, padding: 10, marginBottom: 10 },
+  tipText:      { flex: 1, fontSize: 13, color: '#92400E', lineHeight: 18 },
   header:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 52, paddingHorizontal: 16, paddingBottom: 16, backgroundColor: '#0A2472', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   backBtn:      { width: 36, height: 36, justifyContent: 'center', alignItems: 'center' },
   headerTitle:  { fontSize: 18, fontWeight: '700', color: '#fff', flex: 1, textAlign: 'center' },

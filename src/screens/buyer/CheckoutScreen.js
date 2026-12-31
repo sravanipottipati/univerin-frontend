@@ -90,6 +90,7 @@ export default function CheckoutScreen({ navigation, route }) {
   const confirmingPaymentRef = useRef(false);
   const processingRazorpayCallbackRef = useRef(false);
   const placingOrderRef = useRef(false);
+  const locationConfirmedRef = useRef(false);   // the buyer said the pin is exactly their house (31 Dec 2026)
   const codRecoveryInProgressRef = useRef(false);
   const pendingPaymentStorageKey = user?.id
     ? `univerin_pending_payment_${user.id}`
@@ -586,6 +587,8 @@ export default function CheckoutScreen({ navigation, route }) {
     } catch (e) { console.log('Geocode error:', e.message); }
   };
 
+  useEffect(() => { locationConfirmedRef.current = false; }, [deliveryCoords?.lat, deliveryCoords?.lng]);   // a new pin needs a new yes
+
   const handlePlaceOrder = async () => {
     if (placingOrderRef.current) return;
     placingOrderRef.current = true;
@@ -673,6 +676,7 @@ export default function CheckoutScreen({ navigation, route }) {
           delivery_address: address,
           delivery_latitude: lat,
           delivery_longitude: lng,
+          ...(locationConfirmedRef.current ? { location_confirmed: true } : {}),
           notes: note,
           receiver_phone: receiver,
           ...(scheduledFor ? { scheduled_for: scheduledFor } : {}),
@@ -766,6 +770,7 @@ export default function CheckoutScreen({ navigation, route }) {
           delivery_address: address,
           delivery_latitude: lat,
           delivery_longitude: lng,
+          ...(locationConfirmedRef.current ? { location_confirmed: true } : {}),
           payment_mode: 'cod',
           instructions: note,
           receiver_phone: receiver,
@@ -804,6 +809,14 @@ export default function CheckoutScreen({ navigation, route }) {
     } catch (e) {
       console.log('ORDER ERROR:', JSON.stringify(e.response?.data), e.message);
       const msg = e.response?.data?.error || t('checkout.orderFailed');
+      if (e.response?.data?.location_rough) {
+        // Founder, 31 Dec 2026: the pin is the middle of the town. Help the buyer put it on the house.
+        Alert.alert(t('loc.roughTitle'), t('loc.roughMsg'), [
+          { text: t('loc.setOnMap'), onPress: () => navigation.navigate('MapPicker', { isCheckout: true, onLocationSelected: null }) },
+          { text: t('loc.exactHouse'), onPress: () => { locationConfirmedRef.current = true; Alert.alert(t('loc.thanks'), t('loc.payAgain')); } },
+        ]);
+        return;
+      }
       Alert.alert(t('common.error'), msg);
     } finally {
       setLoading(false);
