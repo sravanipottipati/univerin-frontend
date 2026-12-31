@@ -15,6 +15,7 @@ import { useLanguage } from '../../i18n';
 import { colors, radius, lift, sunset } from '../../theme';
 import { comboOf, comboLine } from '../../utils/combo';
 import RouteStrip from '../../components/RouteStrip';
+import { ringFor } from '../../utils/orderRing';
 export default function DPOrderOfferScreen({ navigation }) {
   const { t } = useLanguage();
   const [orders, setOrders] = useState([]);
@@ -29,6 +30,7 @@ export default function DPOrderOfferScreen({ navigation }) {
         headers: { Authorization: `Bearer ${token}` },
       });
       setOrders(res.data);
+      if (Array.isArray(res.data)) ringFor(res.data.map((o) => o.id));
     } catch (e) {
       // silent fail on background refresh, only alert on manual pull
     } finally {

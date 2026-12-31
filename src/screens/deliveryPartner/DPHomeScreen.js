@@ -19,6 +19,7 @@ import { dutyAction, readDutyChoice, saveDutyChoice } from '../../tasks/duty';
 import { useLanguage } from '../../i18n';
 import { colors, radius, lift, sunset } from '../../theme';
 import { sayOffers } from '../../utils/partnerVoice';
+import { ringFor } from '../../utils/orderRing';
 import { loadPartnerOrders } from '../../utils/partnerOrders';
 import { shortOrderNo } from '../../utils/orderNo';
 
@@ -147,7 +148,12 @@ export default function DPHomeScreen({ navigation }) {
           const res = await client.get('/dp/orders/available/');
           if (active) {
             setAvailableOrderCount(Array.isArray(res.data) ? res.data.length : 0);
-            if (Array.isArray(res.data)) sayOffers(res.data, langRef.current);
+            if (Array.isArray(res.data) && res.data.length) {
+              // Ring first (loud, our own sound), then the voice says the money and distance.
+              const rang = await ringFor(res.data.map((o) => o.id));
+              const offers = res.data, lang = langRef.current;
+              if (rang) setTimeout(() => sayOffers(offers, lang), 7000); else sayOffers(offers, lang);
+            }
           }
         } catch (error) {
           console.warn('Could not refresh DP offers:', error.message);

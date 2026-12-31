@@ -2,7 +2,7 @@
   "expo": {
     "name": "Univerin",
     "slug": "univerin",
-    "version": "1.0.13",
+    "version": "1.0.14",
     "orientation": "default",
     "icon": "./assets/app-icon.png",
     "userInterfaceStyle": "light",
@@ -92,22 +92,57 @@
         {
           "android": {
             "fonts": [
-          { "fontFamily": "Anek", "fontDefinitions": [
-            { "path": "./assets/fonts/anek_en_400.ttf", "weight": 400 },
-            { "path": "./assets/fonts/anek_en_500.ttf", "weight": 500 },
-            { "path": "./assets/fonts/anek_en_600.ttf", "weight": 600 },
-            { "path": "./assets/fonts/anek_en_700.ttf", "weight": 700 },
-            { "path": "./assets/fonts/anek_en_800.ttf", "weight": 800 }
-          ] },
-          { "fontFamily": "AnekTe", "fontDefinitions": [
-            { "path": "./assets/fonts/anek_te_400.ttf", "weight": 400 },
-            { "path": "./assets/fonts/anek_te_600.ttf", "weight": 600 },
-            { "path": "./assets/fonts/anek_te_700.ttf", "weight": 700 },
-            { "path": "./assets/fonts/anek_te_800.ttf", "weight": 800 }
-          ] }
+              {
+                "fontFamily": "Anek",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/anek_en_400.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./assets/fonts/anek_en_500.ttf",
+                    "weight": 500
+                  },
+                  {
+                    "path": "./assets/fonts/anek_en_600.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "./assets/fonts/anek_en_700.ttf",
+                    "weight": 700
+                  },
+                  {
+                    "path": "./assets/fonts/anek_en_800.ttf",
+                    "weight": 800
+                  }
+                ]
+              },
+              {
+                "fontFamily": "AnekTe",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/anek_te_400.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./assets/fonts/anek_te_600.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "./assets/fonts/anek_te_700.ttf",
+                    "weight": 700
+                  },
+                  {
+                    "path": "./assets/fonts/anek_te_800.ttf",
+                    "weight": 800
+                  }
+                ]
+              }
             ]
           },
-          "ios": { "fonts": [] }
+          "ios": {
+            "fonts": []
+          }
         }
       ],
       [
@@ -118,7 +153,9 @@
           "resizeMode": "contain",
           "backgroundColor": "#1669EF"
         }
-      ]
+      ],
+      "expo-audio",
+      "expo-asset"
     ],
     "extra": {
       "eas": {
