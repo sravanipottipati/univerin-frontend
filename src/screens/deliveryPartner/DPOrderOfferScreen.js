@@ -16,12 +16,16 @@ import { colors, radius, lift, sunset } from '../../theme';
 import { comboOf, comboLine } from '../../utils/combo';
 import RouteStrip from '../../components/RouteStrip';
 import { ringFor } from '../../utils/orderRing';
+import { loadPartnerOrders } from '../../utils/partnerOrders';
+import { shortOrderNo } from '../../utils/orderNo';
+import PartnerTabs from '../../components/PartnerTabs';
 export default function DPOrderOfferScreen({ navigation }) {
   const { t } = useLanguage();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [acceptingId, setAcceptingId] = useState(null);
+  const [mine, setMine] = useState([]);       // Orders tab (founder, 1 Jan 2027): deliveries in hand
 
   const fetchOrders = async () => {
     try {
@@ -31,6 +35,7 @@ export default function DPOrderOfferScreen({ navigation }) {
       });
       setOrders(res.data);
       if (Array.isArray(res.data)) ringFor(res.data.map((o) => o.id));
+      loadPartnerOrders().then((r) => setMine(r.orders || [])).catch(() => {});
     } catch (e) {
       // silent fail on background refresh, only alert on manual pull
     } finally {
@@ -161,7 +166,31 @@ export default function DPOrderOfferScreen({ navigation }) {
       <FlatList
         data={orders}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 120 }}
+        ListHeaderComponent={
+          <View>
+            {mine.length > 0 && <Text style={styles.sectionTitle}>{t('orders.inHand')}</Text>}
+            {mine.map((o) => (
+              <TouchableOpacity key={o.id} style={styles.mineRow} onPress={() => navigation.navigate('DPActiveOrder', { orderId: o.id })} accessibilityRole="button">
+                <Ionicons name="navigate" size={20} color={colors.brand700} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.mineTitle} numberOfLines={1}>#{shortOrderNo(o)} · {o.shop_name}</Text>
+                  <Text style={styles.mineSub} numberOfLines={1}>{t('orders.youGet', { amount: `₹${Math.round(Number(o.pay_total ?? o.delivery_fee ?? 0))}` })} · {t('orders.value', { amount: `₹${Math.round(Number(o.food_value || 0))}` })}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.disabled} />
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity style={styles.mineRow} onPress={() => navigation.navigate('DPTakeOver')} accessibilityRole="button">
+              <Ionicons name="swap-horizontal" size={20} color={colors.brand700} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.mineTitle}>{t('takeover.title')}</Text>
+                <Text style={styles.mineSub}>{t('takeover.homeSub')}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.disabled} />
+            </TouchableOpacity>
+            {orders.length > 0 && <Text style={styles.sectionTitle}>{t('orders.newOnes')}</Text>}
+          </View>
+        }
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.brand600} colors={[colors.brand600]} />}
         ListEmptyComponent={
           <View style={styles.emptyState}>
@@ -184,6 +213,7 @@ export default function DPOrderOfferScreen({ navigation }) {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.earnLabel}>{t('dpoffer.youEarn')}</Text>
                   <Text style={styles.earnValue}>{money(earn)}</Text>
+                  {item.food_value != null && <Text style={styles.earnSub}>{t('offer.orderValue')}: {money(item.food_value)}</Text>}
                 </View>
                 {Number(item.pay_bonus) > 0 && (
                   <View style={styles.bonusPill}><Ionicons name="flash" size={14} color={colors.warning700} />
@@ -264,6 +294,7 @@ export default function DPOrderOfferScreen({ navigation }) {
           );
         }}
       />
+    <PartnerTabs navigation={navigation} active="orders" />
     </SafeAreaView>
   );
 }
@@ -287,6 +318,11 @@ const styles = StyleSheet.create({
   earnBar: { flexDirection: 'row', alignItems: 'center', gap: 10, ...sunset, paddingHorizontal: 16, paddingVertical: 12 },
   earnLabel: { fontSize: 12, color: '#FFD9A6' },
   earnValue: { fontSize: 28, lineHeight: 34, fontWeight: '800', color: '#fff' },
+  earnSub: { fontSize: 13, color: '#E0F2E9', marginTop: 2 },
+  sectionTitle: { fontSize: 15, fontWeight: '800', color: colors.ink, marginTop: 6, marginBottom: 8 },
+  mineRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: radius.lg, padding: 14, marginBottom: 10 },
+  mineTitle: { fontSize: 15, fontWeight: '800', color: colors.ink },
+  mineSub: { fontSize: 13, color: colors.ink2, marginTop: 2 },
   bonusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: colors.warning50 },
   bonusText: { fontSize: 12, fontWeight: '800', color: colors.warning700 },
 

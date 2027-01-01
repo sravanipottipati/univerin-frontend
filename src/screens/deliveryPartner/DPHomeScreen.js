@@ -4,7 +4,7 @@ import { View, StyleSheet, TouchableOpacity, Switch, AppState, ScrollView, Refre
 import Alert from '../../components/AppAlert';
 import { Text } from '../../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GoalCard, GoingHome, clockHour } from '../../components/PartnerGoal';
+import { GoingHome, clockHour } from '../../components/PartnerGoal';
 import PartnerTabs from '../../components/PartnerTabs';
 import SosButton from '../../components/SosButton';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,6 +22,7 @@ import { sayOffers } from '../../utils/partnerVoice';
 import { ringFor } from '../../utils/orderRing';
 import { loadPartnerOrders } from '../../utils/partnerOrders';
 import { shortOrderNo } from '../../utils/orderNo';
+import DPOfferCard from '../../components/DPOfferCard';
 
 const startBackgroundTask = () => Location.startLocationUpdatesAsync(DP_LOCATION_TASK, {
   accuracy: Location.Accuracy.High,
@@ -72,17 +73,18 @@ export default function DPHomeScreen({ navigation }) {
   // Target, level, busy time, going home and SOS (sir, 18 Dec 2026). Older servers do not have it.
   const [smart, setSmart] = useState(null);
   const [deposit, setDeposit] = useState(null);      // security deposit: pay before taking orders
-  const [referral, setReferral] = useState(null);    // rider referral (28 Dec 2026)
-  const [month, setMonth] = useState(null);          // monthly Silver / Gold status
   const loadSmart = () => client.get('/dp/assistant/').then((r) => setSmart(r.data)).catch(() => {});
   const loadDeposit = () => client.get('/dp/deposit/').then((r) => setDeposit(r.data)).catch(() => {});
-  useFocusEffect(useCallback(() => { loadEarn(); loadSmart(); loadDeposit(); client.get('/dp/referral/').then((r) => setReferral(r.data)).catch(() => {}); client.get('/dp/month/').then((r) => setMonth(r.data)).catch(() => {}); }, []));
+  // Home shows only what matters now (founder, 1 Jan 2027); targets and monthly status are in Earnings.
+  useFocusEffect(useCallback(() => { loadEarn(); loadSmart(); loadDeposit(); }, []));
   const [isOnline, setIsOnline] = useState(false);
   const [toggling, setToggling] = useState(false);
 
   const [activeOrder, setActiveOrder] = useState(null);
   const [activeCount, setActiveCount] = useState(0);
   const [availableOrderCount, setAvailableOrderCount] = useState(0);
+  const [offers, setOffers] = useState([]);          // founder, 1 Jan 2027: big order card on Home
+  const [acceptingId, setAcceptingId] = useState(null);
   // Today's online time and any peak/rain bonus running now (12 Dec 2026).
   const [today, setToday] = useState(null);
   // Counts On/Off taps, so an answer asked for before a tap can never undo it.
@@ -175,6 +177,7 @@ export default function DPHomeScreen({ navigation }) {
           const res = await client.get('/dp/orders/available/');
           if (active) {
             setAvailableOrderCount(Array.isArray(res.data) ? res.data.length : 0);
+            setOffers(Array.isArray(res.data) ? res.data : []);
             if (Array.isArray(res.data) && res.data.length) {
               // Ring first (loud, our own sound), then the voice says the money and distance.
               const rang = await ringFor(res.data.map((o) => o.id));
@@ -190,7 +193,7 @@ export default function DPHomeScreen({ navigation }) {
       };
 
       if (isOnline) checkAvailableOrders();
-      else setAvailableOrderCount(0);
+      else { setAvailableOrderCount(0); setOffers([]); }
 
       const interval = setInterval(checkAvailableOrders, 10000);
       const subscription = AppState.addEventListener('change', state => {
@@ -438,6 +441,24 @@ export default function DPHomeScreen({ navigation }) {
     ]);
   };
 
+  const acceptOffer = async (orderId) => {
+    setAcceptingId(orderId);
+    try {
+      await client.post(`/dp/orders/${orderId}/accept/`, {});
+      setOffers((list) => list.filter((o) => o.id !== orderId));
+      navigation.navigate('DPActiveOrder', { orderId });
+    } catch (e) {
+      Alert.alert(t('dpoffer.error'), e.response?.data?.error || t('dpoffer.acceptFailed'));
+      setOffers((list) => list.filter((o) => o.id !== orderId));
+    } finally {
+      setAcceptingId(null);
+    }
+  };
+  const declineOffer = async (orderId) => {
+    setOffers((list) => list.filter((o) => o.id !== orderId));
+    try { await client.post(`/dp/orders/${orderId}/reject/`, {}); } catch {}
+  };
+
   const mins = today?.online_minutes || 0;
   const firstName = (user?.full_name || '').split(' ')[0];
   const onRefresh = async () => { setRefreshing(true); await Promise.all([loadEarn(), loadSmart()]); setRefreshing(false); };
@@ -470,6 +491,18 @@ export default function DPHomeScreen({ navigation }) {
           <Switch value={isOnline} onValueChange={handleToggle} disabled={toggling}
             trackColor={{ false: colors.lineStrong, true: colors.success700 }} thumbColor="#fff" />
         </View>
+
+        {/* New orders: big cards on top (founder, 1 Jan 2027) */}
+        {isOnline && offers.slice(0, 2).map((o) => (
+          <DPOfferCard key={o.id} item={o} busy={acceptingId === o.id}
+            onAccept={() => acceptOffer(o.id)} onDecline={() => declineOffer(o.id)}
+            onOpen={() => navigation.navigate('DPOrderOffer')} />
+        ))}
+        {isOnline && offers.length > 2 && (
+          <TouchableOpacity onPress={() => navigation.navigate('DPOrderOffer')} style={styles.moreOffers}>
+            <Text style={styles.moreOffersText}>{t('offer.more', { count: offers.length - 2 })}</Text>
+          </TouchableOpacity>
+        )}
 
         {today?.bonuses_now?.length > 0 && (
           <View style={styles.bonus}>
@@ -512,37 +545,6 @@ export default function DPHomeScreen({ navigation }) {
           </View>
         </View>
 
-        {!!smart?.target && <GoalCard data={smart} onPress={() => navigation.navigate('DPWeek')} />}
-
-        {month?.enabled && (
-          <View style={[styles.card, { gap: 6 }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Ionicons name="medal-outline" size={22} color={month.status === 'gold' ? '#B45309' : month.status === 'silver' ? '#64748B' : '#92400E'} />
-              <Text style={{ fontSize: 15, fontWeight: '800', color: colors.ink, flex: 1 }}>{t(`mon.${month.status}`)} · {t('mon.thisMonth', { n: month.deliveries })}</Text>
-            </View>
-            {month.next ? (
-              <>
-                <View style={{ height: 8, borderRadius: 4, backgroundColor: '#E5E7EB', overflow: 'hidden' }}>
-                  <View style={{ height: 8, width: `${Math.min(100, (month.deliveries / month.next.at) * 100)}%`, backgroundColor: month.next.status === 'gold' ? '#D97706' : '#64748B' }} />
-                </View>
-                <Text style={{ fontSize: 13, color: colors.ink2 }}>{t('mon.next', { left: month.next.left, status: t(`mon.${month.next.status}`), amount: `₹${Math.round(Number(month.next.reward))}` })}</Text>
-              </>
-            ) : <Text style={{ fontSize: 13, color: colors.ink2 }}>{t('mon.top', { amount: `₹${Math.round(Number(month.champion))}` })}</Text>}
-          </View>
-        )}
-
-        {referral?.enabled && (
-          <TouchableOpacity style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: '#BBF7D0', backgroundColor: '#F0FDF4' }]}
-            onPress={() => navigation.navigate('DPReferral')} accessibilityRole="button">
-            <Ionicons name="people-outline" size={24} color={colors.success700} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 15, fontWeight: '800', color: colors.ink }}>{referral.can_enter_code ? t('ref.haveCode') : t('ref.earnUpTo', { amount: `₹${Math.round(Number(referral.max))}` })}</Text>
-              <Text style={{ fontSize: 13, color: colors.ink2 }}>{referral.can_enter_code ? t('ref.enterHint') : t('ref.perRider')}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.success700} />
-          </TouchableOpacity>
-        )}
-
         {deposit?.required && !deposit.can_take_orders && (
           <TouchableOpacity style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: '#FCD34D', backgroundColor: '#FFFBEB' }]}
             onPress={() => navigation.navigate('DPDeposit')} accessibilityRole="button">
@@ -555,30 +557,16 @@ export default function DPHomeScreen({ navigation }) {
           </TouchableOpacity>
         )}
 
-        {/* Orders */}
-        <View style={styles.card}>
-          <View style={styles.waitIcon}><Ionicons name={isOnline ? 'radio-outline' : 'moon-outline'} size={26} color={isOnline ? colors.brand600 : colors.muted} /></View>
-          <Text style={styles.waitTitle}>{isOnline ? t('dphome.waiting') : t('dphome.goOnline')}</Text>
-          {isOnline && (
-            <TouchableOpacity style={[styles.offersBtn, availableOrderCount > 0 && styles.offersBtnHot]} onPress={() => navigation.navigate('DPOrderOffer')}>
-              <Ionicons name="list" size={18} color="#fff" />
-              <Text style={[styles.offersText, { flexShrink: 1 }]}>{availableOrderCount > 0 ? t('dphome.incoming', { count: availableOrderCount }) : t('dphome.checkOrders')}</Text>
-            </TouchableOpacity>
-          )}
-          {isOnline && !!smart?.busy && (
-            <Text style={styles.busy}>{t('busy.best', { from: clockHour(smart.busy.best_from), to: clockHour(smart.busy.best_to) })}</Text>
-          )}
-        </View>
-
-        {/* Another rider cannot finish an order: take it over with their code (24 Dec 2026). */}
-        <TouchableOpacity style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]} onPress={() => navigation.navigate('DPTakeOver')} accessibilityRole="button">
-          <Ionicons name="swap-horizontal" size={22} color={colors.brand700} />
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 15, fontWeight: '700', color: colors.ink }}>{t('takeover.title')}</Text>
-            <Text style={{ fontSize: 13, color: colors.muted }}>{t('takeover.homeSub')}</Text>
+        {/* Waiting line: the order cards above show the moment an offer comes */}
+        {offers.length === 0 && (
+          <View style={styles.waitLine}>
+            <Ionicons name={isOnline ? 'radio-outline' : 'moon-outline'} size={20} color={isOnline ? colors.brand600 : colors.muted} />
+            <Text style={styles.waitLineText}>{isOnline ? t('dphome.waiting') : t('dphome.goOnline')}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.disabled} />
-        </TouchableOpacity>
+        )}
+        {isOnline && !!smart?.busy && offers.length === 0 && (
+          <Text style={styles.busy}>{t('busy.best', { from: clockHour(smart.busy.best_from), to: clockHour(smart.busy.best_to) })}</Text>
+        )}
 
         {isOnline && !!smart?.home && <GoingHome home={smart.home} onChange={(home) => setSmart((x) => ({ ...x, home }))} />}
       </ScrollView>
@@ -590,6 +578,10 @@ export default function DPHomeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.page },
+  moreOffers: { alignSelf: 'center', paddingVertical: 8, marginBottom: 8 },
+  moreOffersText: { fontSize: 15, fontWeight: '800', color: colors.brand600 },
+  waitLine: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: radius.lg, padding: 14, marginTop: 12 },
+  waitLineText: { fontSize: 15, fontWeight: '700', color: colors.ink, flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#0A2472', paddingHorizontal: 16, paddingBottom: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   logo: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   logoText: { fontSize: 20, fontWeight: '800', color: colors.brand700 },

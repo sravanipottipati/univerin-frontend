@@ -1,4 +1,4 @@
-// Delivery partner bottom tabs (redesign, 13 Dec 2026): Home, Earnings, My hours, Profile.
+// Delivery partner bottom tabs (redesign, 13 Dec 2026; Orders tab 1 Jan 2027): Home, Orders, Earnings, My hours, Profile.
 import React from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Text } from './AppText';
@@ -9,6 +9,7 @@ import { colors } from '../theme';
 
 const TABS = [
   { key: 'home',     route: 'DPHome',         icon: 'bicycle',  iconOff: 'bicycle-outline',  label: 'dptabs.home' },
+  { key: 'orders',   route: 'DPOrderOffer',   icon: 'receipt',  iconOff: 'receipt-outline',  label: 'dptabs.orders' },   // founder, 1 Jan 2027
   { key: 'earnings', route: 'DPEarnings',     icon: 'wallet',   iconOff: 'wallet-outline',   label: 'dptabs.earnings' },
   { key: 'hours',    route: 'DPAvailability', icon: 'calendar', iconOff: 'calendar-outline', label: 'dptabs.hours' },
   { key: 'profile',  route: 'DPProfile',      icon: 'person',   iconOff: 'person-outline',   label: 'dptabs.profile' },

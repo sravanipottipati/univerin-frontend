@@ -13,11 +13,20 @@ import { shortOrderNo } from '../../utils/orderNo';
 import Alert from '../../components/AppAlert';
 import { openStatement } from '../../utils/statement';
 
+// Founder, 1 Jan 2027: this week, this month, last month, 6 months, 1 year, last year (server `periods`).
 const PERIODS = [
   { key: 'today', label: 'vwallet.pToday', amount: 'today_earnings', count: 'today_deliveries', bonus: 'today_incentives' },
-  { key: 'week', label: 'vwallet.pWeek', amount: 'week_earnings', count: 'week_deliveries', bonus: 'week_incentives' },
+  { key: 'this_week', label: 'earnp.thisWeek', server: true },
+  { key: 'this_month', label: 'earnp.thisMonth', server: true },
+  { key: 'last_month', label: 'earnp.lastMonth', server: true },
+  { key: 'six_months', label: 'earnp.sixMonths', server: true },
+  { key: 'one_year', label: 'earnp.oneYear', server: true },
+  { key: 'last_year', label: 'earnp.lastYear', server: true },
   { key: 'all', label: 'dpearn.allTime', amount: 'all_time_earnings', count: 'all_time_deliveries', bonus: 'all_time_incentives' },
 ];
+const pick = (e, p) => (p.server
+  ? { amount: e?.periods?.[p.key]?.earnings, count: e?.periods?.[p.key]?.deliveries, bonus: e?.periods?.[p.key]?.incentives }
+  : { amount: e?.[p.amount], count: e?.[p.count], bonus: e?.[p.bonus] });
 const rupees = (v) => `₹${Math.round(Number(v) || 0).toLocaleString('en-IN')}`;
 
 export default function DPEarningsScreen({ navigation }) {
@@ -27,14 +36,17 @@ export default function DPEarningsScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [period, setPeriod] = useState('today');
+  const [month, setMonth] = useState(null);      // Silver / Gold status, moved here from Home (1 Jan 2027)
 
   const load = async () => {
     try { setE((await client.get('/dp/earnings/')).data); } catch { /* keep what is shown */ } finally { setLoading(false); }
   };
-  useFocusEffect(useCallback(() => { load(); }, []));
+  useFocusEffect(useCallback(() => { load(); client.get('/dp/month/').then((r) => setMonth(r.data)).catch(() => {}); }, []));
 
-  const p = PERIODS.find((x) => x.key === period);
-  const bonus = Number(e?.[p.bonus] || 0);
+  const shown = PERIODS.filter((x) => !x.server || e?.periods);    // an older server has no periods
+  const p = shown.find((x) => x.key === period) || shown[0];
+  const v = pick(e, p);
+  const bonus = Number(v.bonus || 0);
 
   return (
     <View style={s.container}>
@@ -50,7 +62,7 @@ export default function DPEarningsScreen({ navigation }) {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.brand600} colors={[colors.brand600]} />}
           contentContainerStyle={{ padding: 16, paddingBottom: 110 + insets.bottom }}>
           <View style={s.chips}>
-            {PERIODS.map((x) => {
+            {shown.map((x) => {
               const on = x.key === period;
               return (
                 <TouchableOpacity key={x.key} style={[s.chip, on && s.chipOn]} onPress={() => setPeriod(x.key)} accessibilityRole="tab" accessibilityState={{ selected: on }}>
@@ -62,10 +74,10 @@ export default function DPEarningsScreen({ navigation }) {
 
           <View style={s.hero}>
             <Text style={s.heroLabel}>{t('vwallet.youEarned')}</Text>
-            <Text style={s.heroValue}>{rupees(e?.[p.amount])}</Text>
+            <Text style={s.heroValue}>{rupees(v.amount)}</Text>
             <View style={s.tiles}>
               <View style={s.tile}>
-                <Text style={s.tileValue}>{e?.[p.count] || 0}</Text>
+                <Text style={s.tileValue}>{v.count || 0}</Text>
                 <Text style={s.tileLabel}>{t('dphome.deliveries')}</Text>
               </View>
               <View style={s.tile}>
@@ -74,6 +86,16 @@ export default function DPEarningsScreen({ navigation }) {
               </View>
             </View>
           </View>
+
+          {month?.enabled && (
+            <View style={[s.card, s.row]}>
+              <View style={[s.icon, { backgroundColor: colors.warning50 }]}><Ionicons name="medal-outline" size={20} color={colors.warning700} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={s.cardTitle}>{t(`mon.${month.status}`)} · {t('mon.thisMonth', { n: month.deliveries })}</Text>
+                <Text style={s.meta}>{month.next ? t('mon.next', { left: month.next.left, status: t(`mon.${month.next.status}`), amount: `₹${Math.round(Number(month.next.reward))}` }) : t('mon.top', { amount: `₹${Math.round(Number(month.champion))}` })}</Text>
+              </View>
+            </View>
+          )}
 
           <TouchableOpacity style={[s.card, s.row]} onPress={() => navigation.navigate('DPWeek')}>
             <View style={[s.icon, { backgroundColor: colors.success50 }]}><Ionicons name="bar-chart-outline" size={20} color={colors.success700} /></View>
@@ -143,8 +165,33 @@ export default function DPEarningsScreen({ navigation }) {
             </>
           )}
 
-          <Text style={s.section}>{t('dpearn.recent')}</Text>
-          <View style={[s.card, { padding: 0 }]}>
+          {e?.details && (
+            <>
+              <Text style={s.section}>{t('earnp.last10')}</Text>
+              {!e.details.length ? (
+                <View style={[s.card, s.empty]}><Ionicons name="bicycle-outline" size={28} color={colors.muted} /><Text style={s.meta}>{t('dpearn.noDeliveries')}</Text></View>
+              ) : e.details.map((d, i) => (
+                <View key={d.order_number + i} style={s.card}>
+                  <View style={s.balRow}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={s.lineTitle} numberOfLines={1}>{d.shop}</Text>
+                      <Text style={s.meta}>#{shortOrderNo(d)} · {new Date(d.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</Text>
+                    </View>
+                    <Text style={s.lineAmount}>{rupees(d.pay_total)}</Text>
+                  </View>
+                  <Line label={t('earnp.orderValue')} value={rupees(d.food_value)} />
+                  {d.pay_share != null && <Line label={t('earnp.share')} value={rupees(d.pay_share)} />}
+                  {d.pay_buyer_fee != null && Number(d.pay_buyer_fee) > 0 && <Line label={t('earnp.buyerFee')} value={rupees(d.pay_buyer_fee)} />}
+                  {d.pay_univerin != null && Number(d.pay_univerin) > 0 && <Line label={t('earnp.univerin')} value={rupees(d.pay_univerin)} />}
+                  {Number(d.pay_bonus) > 0 && <Line label={t('dpearn.bonus')} value={rupees(d.pay_bonus)} />}
+                  {Number(d.pay_tip) > 0 && <Line label={t('earnp.tip')} value={rupees(d.pay_tip)} />}
+                </View>
+              ))}
+            </>
+          )}
+
+          {!e?.details && <Text style={s.section}>{t('dpearn.recent')}</Text>}
+          {!e?.details && <View style={[s.card, { padding: 0 }]}>
             {!e?.recent?.length ? (
               <View style={s.empty}>
                 <Ionicons name="bicycle-outline" size={28} color={colors.muted} />
@@ -162,7 +209,7 @@ export default function DPEarningsScreen({ navigation }) {
                 </View>
               </View>
             ))}
-          </View>
+          </View>}
         </ScrollView>
       )}
       <PartnerTabs navigation={navigation} active="earnings" />
@@ -178,8 +225,8 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#0A2472', paddingHorizontal: 16, paddingBottom: 16, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   title: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: '#fff'},
   bell: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
-  chips: { flexDirection: 'row', gap: 8 },
-  chip: { flex: 1, height: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { minWidth: '22%', flexGrow: 1, height: 40, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   chipOn: { backgroundColor: colors.deep, borderColor: colors.deep },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.ink2 },
   chipTextOn: { color: '#fff' },
@@ -202,3 +249,12 @@ const s = StyleSheet.create({
   lineAmount: { fontSize: 15, fontWeight: '800', color: colors.ink },
   empty: { alignItems: 'center', gap: 6, padding: 24 },
 });
+
+function Line({ label, value }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
+      <Text style={{ fontSize: 13, color: colors.ink2, flexShrink: 1 }}>{label}</Text>
+      <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>{value}</Text>
+    </View>
+  );
+}
