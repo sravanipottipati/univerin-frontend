@@ -464,7 +464,8 @@ export default function HomeScreen({ navigation, route }) {
   const vegMode = useVegMode();
   // Veg mode hides shops with no veg food; closed shops go after the open ones (founder, 25 Dec 2026).
   const filteredShops = shops.filter(shop =>
-    (category === 'all' || shop.category === category) && (!vegMode || hasVeg(shop))
+    // A shop's extra categories count too (founder, 1 Jan 2027: Thanush Cafe is also a restaurant).
+    (category === 'all' || shop.category === category || (shop.categories || []).includes(category)) && (!vegMode || hasVeg(shop))
   ).sort((a, b) => (a.is_open === false ? 1 : 0) - (b.is_open === false ? 1 : 0));
 
   
@@ -478,7 +479,8 @@ export default function HomeScreen({ navigation, route }) {
 
   
 
-  const visibleShops = showAllShops ? filteredShops : filteredShops.slice(0, 5);
+  // Founder, 1 Jan 2027: every shop near the buyer shows, not only the first 5 (closed ones were hidden below).
+  const visibleShops = showAllShops ? filteredShops : filteredShops.slice(0, 30);
   const isAdminUser = !!(user && (user.user_type === 'admin' || user.is_staff || user.is_admin));
   const activeType = BUSINESS_TYPES.find(t => t.id === category);
 
@@ -576,7 +578,7 @@ export default function HomeScreen({ navigation, route }) {
         {/* ── Shops ── */}
         <View style={hs.sectionHead}>
           <Text style={hs.sectionTitle}>{activeType ? t('home.typeNearYou', { type: t(`home.type.${activeType.id}`) }) : t('home.popular')}</Text>
-          {filteredShops.length > 5 && (
+          {filteredShops.length > 30 && (
             <TouchableOpacity onPress={() => setShowAllShops(v => !v)} style={hs.viewAll}>
               <Text style={hs.viewAllText}>{showAllShops ? t('home.showLess') : t('home.viewAllCount', { count: filteredShops.length })}</Text>
               {!showAllShops && <Ionicons name="arrow-forward" size={15} color={TEAL} />}
