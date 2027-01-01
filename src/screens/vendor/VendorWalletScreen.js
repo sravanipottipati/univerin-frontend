@@ -130,23 +130,26 @@ export default function VendorWalletScreen({ navigation }) {
 
   const fetchData = async () => {
     try {
-      const [walletRes, transRes, shopRes, ordersRes] = await Promise.all([
+      // Founder, 1 Jan 2027: each part loads on its own. Before, one slow or failed call (weak
+      // internet) left the whole screen empty and wrongly said "Bank details missing".
+      const [w, tr, sh, or] = await Promise.allSettled([
         client.get('/wallet/summary/'),
         client.get('/wallet/transactions/'),
         client.get('/vendors/myshop/'),
         client.get('/orders/vendor/'),
       ]);
-      setWallet(walletRes.data);
-      const data = Array.isArray(transRes.data)
-        ? transRes.data
-        : transRes.data.transactions || [];
-      setTrans(data);
-      const shopData = shopRes.data;
+      if (w.status === 'fulfilled') setWallet(w.value.data);
+      if (tr.status === 'fulfilled') {
+        const data = Array.isArray(tr.value.data) ? tr.value.data : tr.value.data.transactions || [];
+        setTrans(data);
+      }
+      if (or.status === 'fulfilled') {
+        const ordersData = Array.isArray(or.value.data) ? or.value.data : or.value.data.orders || [];
+        setOrders(ordersData);
+      }
+      if (sh.status !== 'fulfilled') return;      // keep what is on screen; pull down to try again
+      const shopData = sh.value.data;
       setShop(shopData);
-      const ordersData = Array.isArray(ordersRes.data)
-        ? ordersRes.data
-        : ordersRes.data.orders || [];
-      setOrders(ordersData);
       setBankName(shopData.bank_name || '');
       setBankAccountName(shopData.bank_account_name || '');
       setBankAccountNumber(shopData.bank_account_number || '');
@@ -163,7 +166,7 @@ export default function VendorWalletScreen({ navigation }) {
   useEffect(() => { fetchData(); }, []);
   const onRefresh = () => { setRefreshing(true); fetchData(); };
 
-  const hasBankDetails = shop?.bank_account_number && shop?.bank_ifsc_code;
+  const hasBankDetails = !shop || (shop.bank_account_number && shop.bank_ifsc_code);   // unknown until the shop loads
 
   const saveBankDetails = async () => {
     if (!bankAccountName.trim()) { Alert.alert(t('vwallet.error'), t('vwallet.please_enter_account_holder_name')); return; }
