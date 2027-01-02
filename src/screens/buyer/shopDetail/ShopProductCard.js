@@ -25,7 +25,8 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
   );
   const productOutOfStock     = !hasVariants && product.stock_quantity === 0;
   const allVariantsOutOfStock = hasVariants && product.variants.every(v => v.stock_quantity === 0);
-  const isOutOfStock          = productOutOfStock || allVariantsOutOfStock;
+  const switchedOff           = product.is_available === false;   // shown in grey, like the website (2 Jan 2027)
+  const isOutOfStock          = switchedOff || productOutOfStock || allVariantsOutOfStock;
   const handleAddPress = () => {
     if (isOutOfStock) return;
     if (hasVariants && !selectedVariant) {
@@ -57,7 +58,7 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
   }, [variantQty]);
 
   return (
-    <View style={[styles.gridCard, isOutOfStock && { opacity: 0.85 }]}>
+    <View style={[styles.gridCard, isOutOfStock && { opacity: switchedOff ? 0.55 : 0.85 }]}>
 
       <View style={styles.gridImageCol}>
       {/* ── Large Image ── */}
@@ -105,7 +106,7 @@ export default function ShopProductCard({ product, cart, onAdd, onRemove, shopCo
         <Animated.View style={[styles.gridControl, { transform: [{ scale: pop }] }]}>
           {isOutOfStock ? (
             <View style={styles.gridOOSBtn}>
-              <Text style={styles.gridOOSBtnText}>{t('shop.outOfStockLower')}</Text>
+              <Text style={styles.gridOOSBtnText}>{t(switchedOff ? 'shop.notAvailable' : 'shop.outOfStockLower')}</Text>
             </View>
           ) : variantQty === 0 ? (
             <TouchableOpacity style={styles.gridAddBtn} onPress={handleAddPress} accessibilityLabel={t('shop.add')}>

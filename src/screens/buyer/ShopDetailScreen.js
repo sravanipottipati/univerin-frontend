@@ -156,7 +156,9 @@ export default function ShopDetailScreen({ navigation, route }) {
 
   const productCategories = ['all', ...new Set(products.map(p => p.category))];
   const vegMode = useVegMode();
-  const visibleProducts   = products.filter(p => p.is_available !== false && (!vegMode || isVegProduct(p))).sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
+  // Founder, 2 Jan 2027: dishes switched off show in grey ("Not available"), after the others, like the website.
+  const visibleProducts   = products.filter(p => !vegMode || isVegProduct(p))
+    .sort((a, b) => ((a.is_available === false) - (b.is_available === false)) || parseFloat(a.price) - parseFloat(b.price));
   const categoryProducts  = activeCategory === 'all'
     ? visibleProducts
     : visibleProducts.filter(p => p.category === activeCategory);

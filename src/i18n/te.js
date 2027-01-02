@@ -2203,6 +2203,7 @@ export default {
   'earnp.buyerFee': "కస్టమర్ కట్టిన డెలివరీ ఫీ",
   'earnp.univerin': "UNIVERIN కలిపింది",
   'earnp.tip': "టిప్",
+  'shop.notAvailable': "అందుబాటులో లేదు",
   'pick.askShop': "ప్యాకెట్ మీద code లేదా? రెస్టారెంట్‌ని అడగండి: వారి app లో ఈ order మీద code ఉంటుంది.",
   "pick.title": "ఆర్డర్ పికప్",
   "pick.yourOrder": "మీ ఆర్డర్",

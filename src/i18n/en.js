@@ -2201,6 +2201,7 @@ export default {
   'earnp.buyerFee': "Delivery fee paid by buyer",
   'earnp.univerin': "Added by UNIVERIN",
   'earnp.tip': "Tip",
+  'shop.notAvailable': "Not available",
   'pick.askShop': "No code on the packet? Ask the restaurant: the code is on the order in their app.",
   "pick.title": "Pick up order",
   "pick.yourOrder": "Your order",
